@@ -778,7 +778,7 @@ VC_PROBE_REPAIR_BUDGET=4 VC_PROBE_REPAIR_ORDER=reserve go test ./pkg/scheduler/.
 | 起点 | 分支原来的顶端 `703f6c836`，推送前 `git fetch` 确认远端没有新的 commit |
 | 目录 | 新增 `docs/design/topology-filter-rank-verify/final-design/README.md`，即本目录的 `final-design/README.md`（最终方案）。`docs/design/topology-filter-rank-verify/README.md` 更新为当前的 `DESIGN.md`（工作稿，开头指向最终方案，相对链接在分支里有效）。`testdata/` 更新为本目录其余内容的快照，目录结构与本目录相同 |
 | 内容 | 242 个文件，都在 `docs/design/topology-filter-rank-verify/` 之下：新增 232 个，修改 10 个，没有删除。修改的是 `README.md`、`testdata/` 下的 `DESCRIPTION.md`、`THEORY.md`、本文件、五个探测文件（`probes/common`、`history`、`prototype2`、`prototype3`、`relations-dev114`）和 `theory/experiments.py`。新增的是最终方案；第六、八轮的四份原型补丁；探测 `budget`、`nomination`、`nomination-proto`、`termination*` 和 `relations-dev114` 的第六到八轮文件；`evidence/round6`、`round7`、`round8` 的 38 份日志；`theory/termination.py`；第六、七、八轮的子代理报告和它们的草稿目录 |
-| Commit | 本次提交：最终方案、工作稿和配套材料。哈希由随后的一个 commit 同步进本文件 |
+| Commit | `3ce1508d38ab3188f9740dd4a943e8ef83a06b9a`：最终方案、工作稿和配套材料。随后的一个 commit 只把这条哈希同步进本文件 |
 | 对实现代码的改动 | 无。分支相对基线仍然只新增 `docs/design/topology-filter-rank-verify/` 下的文件 |
 | 推送前的检查 | 与前两次相同，结果见下 |
 
