@@ -1,0 +1,98 @@
+=== RUN   TestR8A1PerSeed
+    zz_r8_a_perseed_test.go:222: gain: scheduled by the ladder, not with budget 4: seed 16 (legal placement exists: yes): topo 4x8x2; p0: 12 groups x 2 x 6cpu tier 1 pinned=false; p1: 12 groups x 2 x 6cpu tier 1 pinned=true; p2: 12 groups x 2 x 6cpu tier 2 pinned=false
+    zz_r8_a_perseed_test.go:223:     budget 4: pending; 4 retries [dc x4]; 651 task attempts; budget used up
+    zz_r8_a_perseed_test.go:224:     ladder:   scheduled in dc (tier 3) at retry 7; 7 retries [dc x7]; 921 task attempts
+    zz_r8_a_perseed_test.go:226:     budget8:  scheduled in dc (tier 3) at retry 7; 7 retries [dc x7]; 921 task attempts
+    zz_r8_a_perseed_test.go:226:     mtf256:   scheduled in dc (tier 3) at retry 7; 7 retries [dc x7]; 921 task attempts
+    zz_r8_a_perseed_test.go:226:     class:    scheduled in dc (tier 3) at retry 1; 1 retries [dc x1]; 389 task attempts
+    zz_r8_a_perseed_test.go:233:         budget 4: job c1/job in dc: retry 1 with [c1/job/p1-31, c1/job/p1-33, c1/job/p0-34] first failed; still blocked: [c1/job/p1-28, c1/job/p1-29, c1/job/p0-30]
+    zz_r8_a_perseed_test.go:233:         budget 4: job c1/job in dc: retry 2 with [c1/job/p1-28, c1/job/p1-29, c1/job/p0-30, c1/job/p1-31, c1/job/p1-33, c1/job/p0-34] first failed; still blocked: [c1/job/p0-25, c1/job/p1-26, c1/job/p0-27]
+    zz_r8_a_perseed_test.go:233:         budget 4: job c1/job in dc: retry 3 with [c1/job/p0-25, c1/job/p1-26, c1/job/p0-27, c1/job/p1-28, c1/job/p1-29, c1/job/p0-30, c1/job/p1-31, c1/job/p1-33, c1/job/p0-34] first failed; still blocked: [c1/job/p0-22, c1/job/p0-24]
+    zz_r8_a_perseed_test.go:233:         budget 4: job c1/job in dc: retry 4 with [c1/job/p0-22, c1/job/p0-24, c1/job/p0-25, c1/job/p1-26, c1/job/p0-27, c1/job/p1-28, c1/job/p1-29, c1/job/p0-30, c1/job/p1-31, c1/job/p1-33, c1/job/p0-34] first failed; still blocked: [c1/job/p1-21]
+    zz_r8_a_perseed_test.go:233:         ladder: job c1/job in dc: retry 1 with [c1/job/p1-31, c1/job/p1-33, c1/job/p0-34] first failed; still blocked: [c1/job/p1-28, c1/job/p1-29, c1/job/p0-30]
+    zz_r8_a_perseed_test.go:233:         ladder: job c1/job in dc: retry 2 with [c1/job/p1-28, c1/job/p1-29, c1/job/p0-30, c1/job/p1-31, c1/job/p1-33, c1/job/p0-34] first failed; still blocked: [c1/job/p0-25, c1/job/p1-26, c1/job/p0-27]
+    zz_r8_a_perseed_test.go:233:         ladder: job c1/job in dc: retry 3 with [c1/job/p0-25, c1/job/p1-26, c1/job/p0-27, c1/job/p1-28, c1/job/p1-29, c1/job/p0-30, c1/job/p1-31, c1/job/p1-33, c1/job/p0-34] first failed; still blocked: [c1/job/p0-22, c1/job/p0-24]
+    zz_r8_a_perseed_test.go:233:         ladder: job c1/job in dc: retry 4 with [c1/job/p0-22, c1/job/p0-24, c1/job/p0-25, c1/job/p1-26, c1/job/p0-27, c1/job/p1-28, c1/job/p1-29, c1/job/p0-30, c1/job/p1-31, c1/job/p1-33, c1/job/p0-34] first failed; still blocked: [c1/job/p1-21]
+    zz_r8_a_perseed_test.go:233:         ladder: job c1/job in dc: retry 5 with [c1/job/p1-21, c1/job/p0-22, c1/job/p0-24, c1/job/p0-25, c1/job/p1-26, c1/job/p0-27, c1/job/p1-28, c1/job/p1-29, c1/job/p0-30, c1/job/p1-31, c1/job/p1-33, c1/job/p0-34] first failed; still blocked: [c1/job/p0-19]
+    zz_r8_a_perseed_test.go:233:         ladder: job c1/job in dc: retry 6 with [c1/job/p0-19, c1/job/p1-21, c1/job/p0-22, c1/job/p0-24, c1/job/p0-25, c1/job/p1-26, c1/job/p0-27, c1/job/p1-28, c1/job/p1-29, c1/job/p0-30, c1/job/p1-31, c1/job/p1-33, c1/job/p0-34] first failed; still blocked: [c1/job/p0-18]
+    zz_r8_a_perseed_test.go:233:         ladder: job c1/job in dc: retry 7 with [c1/job/p0-18, c1/job/p0-19, c1/job/p1-21, c1/job/p0-22, c1/job/p0-24, c1/job/p0-25, c1/job/p1-26, c1/job/p0-27, c1/job/p1-28, c1/job/p1-29, c1/job/p0-30, c1/job/p1-31, c1/job/p1-33, c1/job/p0-34] first succeeded
+    zz_r8_a_perseed_test.go:222: gain: scheduled by the ladder, not with budget 4: seed 40 (legal placement exists: yes): topo 4x8x2; p0: 12 groups x 2 x 2cpu tier 2 pinned=false; p1: 12 groups x 2 x 8cpu tier 1 pinned=false; p2: 12 groups x 2 x 6cpu tier 1 pinned=false
+    zz_r8_a_perseed_test.go:223:     budget 4: pending; 4 retries [dc x4]; 670 task attempts; budget used up
+    zz_r8_a_perseed_test.go:224:     ladder:   scheduled in dc (tier 3) at retry 10; 10 retries [dc x10]; 1088 task attempts
+    zz_r8_a_perseed_test.go:226:     budget8:  pending; 8 retries [dc x8]; 946 task attempts; budget used up
+    zz_r8_a_perseed_test.go:226:     mtf256:   pending; 33 retries [dc x33]; 2676 task attempts
+    zz_r8_a_perseed_test.go:226:     class:    pending; 1 retries [dc x1]; 462 task attempts
+    zz_r8_a_perseed_test.go:233:         budget 4: job c1/job in dc: retry 1 with [c1/job/p2-32, c1/job/p1-33] first failed; still blocked: [c1/job/p2-30, c1/job/p1-31]
+    zz_r8_a_perseed_test.go:233:         budget 4: job c1/job in dc: retry 2 with [c1/job/p2-30, c1/job/p1-31, c1/job/p2-32, c1/job/p1-33] first failed; still blocked: [c1/job/p1-27]
+    zz_r8_a_perseed_test.go:233:         budget 4: job c1/job in dc: retry 3 with [c1/job/p1-27, c1/job/p2-30, c1/job/p1-31, c1/job/p2-32, c1/job/p1-33] first failed; still blocked: [c1/job/p1-26]
+    zz_r8_a_perseed_test.go:233:         budget 4: job c1/job in dc: retry 4 with [c1/job/p1-26, c1/job/p1-27, c1/job/p2-30, c1/job/p1-31, c1/job/p2-32, c1/job/p1-33] first failed; still blocked: [c1/job/p1-25]
+    zz_r8_a_perseed_test.go:233:         ladder: job c1/job in dc: retry 1 with [c1/job/p1-33, c1/job/p2-32] first failed; still blocked: [c1/job/p2-30, c1/job/p1-31]
+    zz_r8_a_perseed_test.go:233:         ladder: job c1/job in dc: retry 2 with [c1/job/p1-31, c1/job/p1-33, c1/job/p2-30, c1/job/p2-32] first failed; still blocked: [c1/job/p1-27]
+    zz_r8_a_perseed_test.go:233:         ladder: job c1/job in dc: retry 3 with [c1/job/p1-27, c1/job/p1-31, c1/job/p1-33, c1/job/p2-30, c1/job/p2-32] first failed; still blocked: [c1/job/p1-26]
+    zz_r8_a_perseed_test.go:233:         ladder: job c1/job in dc: retry 4 with [c1/job/p1-26, c1/job/p1-27, c1/job/p1-31, c1/job/p1-33, c1/job/p2-30, c1/job/p2-32] first failed; still blocked: [c1/job/p1-25]
+    zz_r8_a_perseed_test.go:233:         ladder: job c1/job in dc: retry 5 with [c1/job/p1-25, c1/job/p1-26, c1/job/p1-27, c1/job/p1-31, c1/job/p1-33, c1/job/p2-30, c1/job/p2-32] first failed; still blocked: [c1/job/p2-24]
+    zz_r8_a_perseed_test.go:233:         ladder: job c1/job in dc: retry 6 with [c1/job/p1-25, c1/job/p1-26, c1/job/p1-27, c1/job/p1-31, c1/job/p1-33, c1/job/p2-24, c1/job/p2-30, c1/job/p2-32] first failed; still blocked: [c1/job/p2-22, c1/job/p1-23]
+    zz_r8_a_perseed_test.go:233:         ladder: job c1/job in dc: retry 7 with [c1/job/p1-23, c1/job/p1-25, c1/job/p1-26, c1/job/p1-27, c1/job/p1-31, c1/job/p1-33, c1/job/p2-22, c1/job/p2-24, c1/job/p2-30, c1/job/p2-32] first failed; still blocked: [c1/job/p1-19, c1/job/p1-21]
+    zz_r8_a_perseed_test.go:233:         ladder: job c1/job in dc: retry 8 with [c1/job/p1-19, c1/job/p1-21, c1/job/p1-23, c1/job/p1-25, c1/job/p1-26, c1/job/p1-27, c1/job/p1-31, c1/job/p1-33, c1/job/p2-22, c1/job/p2-24, c1/job/p2-30, c1/job/p2-32] first failed; still blocked: [c1/job/p2-18]
+    zz_r8_a_perseed_test.go:233:         ladder: job c1/job in dc: retry 9 with [c1/job/p1-19, c1/job/p1-21, c1/job/p1-23, c1/job/p1-25, c1/job/p1-26, c1/job/p1-27, c1/job/p1-31, c1/job/p1-33, c1/job/p2-18, c1/job/p2-22, c1/job/p2-24, c1/job/p2-30, c1/job/p2-32] first failed; still blocked: [c1/job/p2-15]
+    zz_r8_a_perseed_test.go:233:         ladder: job c1/job in dc: retry 10 with [c1/job/p1-19, c1/job/p1-21, c1/job/p1-23, c1/job/p1-25, c1/job/p1-26, c1/job/p1-27, c1/job/p1-31, c1/job/p1-33, c1/job/p2-15, c1/job/p2-18, c1/job/p2-22, c1/job/p2-24, c1/job/p2-30, c1/job/p2-32] first succeeded
+    zz_r8_a_perseed_test.go:222: gain: scheduled by the ladder, not with budget 4: seed 53 (legal placement exists: yes): topo 4x8x2; p0: 12 groups x 1 x 6cpu tier 1 pinned=true; p1: 12 groups x 2 x 4cpu tier 2 pinned=true; p2: 12 groups x 2 x 4cpu tier 1 pinned=true
+    zz_r8_a_perseed_test.go:223:     budget 4: pending; 4 retries [dc x4]; 513 task attempts; budget used up
+    zz_r8_a_perseed_test.go:224:     ladder:   scheduled in dc (tier 3) at retry 5; 5 retries [dc x5]; 573 task attempts
+    zz_r8_a_perseed_test.go:226:     budget8:  scheduled in dc (tier 3) at retry 5; 5 retries [dc x5]; 573 task attempts
+    zz_r8_a_perseed_test.go:226:     mtf256:   scheduled in dc (tier 3) at retry 5; 5 retries [dc x5]; 573 task attempts
+    zz_r8_a_perseed_test.go:226:     class:    scheduled in dc (tier 3) at retry 2; 2 retries [dc x2]; 393 task attempts
+    zz_r8_a_perseed_test.go:233:         budget 4: job c1/job in dc: retry 1 with [c1/job/p1-35] first failed; still blocked: [c1/job/p1-34]
+    zz_r8_a_perseed_test.go:233:         budget 4: job c1/job in dc: retry 2 with [c1/job/p1-34, c1/job/p1-35] first failed; still blocked: [c1/job/p0-32]
+    zz_r8_a_perseed_test.go:233:         budget 4: job c1/job in dc: retry 3 with [c1/job/p0-32, c1/job/p1-34, c1/job/p1-35] first failed; still blocked: [c1/job/p1-33]
+    zz_r8_a_perseed_test.go:233:         budget 4: job c1/job in dc: retry 4 with [c1/job/p1-33, c1/job/p0-32, c1/job/p1-34, c1/job/p1-35] first failed; still blocked: [c1/job/p0-28, c1/job/p0-30]
+    zz_r8_a_perseed_test.go:233:         ladder: job c1/job in dc: retry 1 with [c1/job/p1-35] first failed; still blocked: [c1/job/p1-34]
+    zz_r8_a_perseed_test.go:233:         ladder: job c1/job in dc: retry 2 with [c1/job/p1-34, c1/job/p1-35] first failed; still blocked: [c1/job/p0-32]
+    zz_r8_a_perseed_test.go:233:         ladder: job c1/job in dc: retry 3 with [c1/job/p0-32, c1/job/p1-34, c1/job/p1-35] first failed; still blocked: [c1/job/p1-33]
+    zz_r8_a_perseed_test.go:233:         ladder: job c1/job in dc: retry 4 with [c1/job/p0-32, c1/job/p1-33, c1/job/p1-34, c1/job/p1-35] first failed; still blocked: [c1/job/p0-28, c1/job/p0-30]
+    zz_r8_a_perseed_test.go:233:         ladder: job c1/job in dc: retry 5 with [c1/job/p0-28, c1/job/p0-30, c1/job/p0-32, c1/job/p1-33, c1/job/p1-34, c1/job/p1-35] first succeeded
+    zz_r8_a_perseed_test.go:274: both scheduled in dc, pods placed differently: seed 67: job-p0-g0-p0: z1-r06-n1 -> z1-r05-n1; job-p0-g22-p0: z0-r01-n1 -> z0-r02-n1; job-p0-g24-p0: z0-r02-n1 -> z0-r01-n0; job-p0-g29-p0: z1-r07-n0 -> z0-r06-n0; job-p0-g31-p0: z1-r07-n0 -> z1-r07-n1; job-p0-g33-p0: z1-r05-n1 -> z1-r07-n0; job-p0-g5-p0: z3-r01-n0 -> z1-r06-n1; job-p1-g12-p0: z2-r02-n0 -> z3-r03-n0; job-p1-g14-p0: z3-r03-n0 -> z1-r00-n0; job-p1-g16-p0: z1-r00-n0 -> z2-r02-n0; job-p1-g17-p0: z2-r01-n1 -> z2-r02-n0; job-p1-g21-p0: z0-r01-n1 -> z2-r01-n1; job-p1-g26-p0: z0-r06-n1 -> z0-r01-n1; job-p2-g1-p0: z2-r03-n1 -> z3-r03-n1; job-p2-g13-p0: z2-r01-n0 -> z2-r02-n1; job-p2-g20-p0: z0-r01-n0 -> z2-r01-n0; job-p2-g25-p0: z0-r06-n0 -> z0-r01-n1; job-p2-g28-p0: z1-r07-n1 -> z0-r06-n1; job-p2-g3-p0: z3-r01-n0 -> z2-r03-n1; job-p2-g32-p0: z3-r06-n0 -> z1-r07-n0; job-p2-g35-p0: z3-r03-n1 -> z3-r06-n0; job-p2-g6-p0: z1-r00-n0 -> z3-r01-n0; job-p2-g7-p0: z2-r02-n0 -> z3-r01-n0; job-p2-g9-p0: z2-r02-n1 -> z1-r00-n0
+    zz_r8_a_perseed_test.go:275:     budget 4: scheduled in dc (tier 3) at retry 3; 3 retries [dc x3]; 390 task attempts
+    zz_r8_a_perseed_test.go:276:     ladder:   scheduled in dc (tier 3) at retry 1; 1 retries [dc x1]; 278 task attempts
+    zz_r8_a_perseed_test.go:222: REGRESSION scheduled with budget 4, not by the ladder: seed 83 (legal placement exists: yes): topo 4x8x2; p0: 12 groups x 2 x 6cpu tier 2 pinned=true; p1: 12 groups x 2 x 2cpu tier 1 pinned=false; p2: 12 groups x 2 x 8cpu tier 2 pinned=true
+    zz_r8_a_perseed_test.go:223:     budget 4: scheduled in dc (tier 3) at retry 3; 3 retries [dc x3]; 616 task attempts
+    zz_r8_a_perseed_test.go:224:     ladder:   pending; 12 retries [dc x12]; 1288 task attempts
+    zz_r8_a_perseed_test.go:226:     budget8:  scheduled in dc (tier 3) at retry 3; 3 retries [dc x3]; 616 task attempts
+    zz_r8_a_perseed_test.go:226:     mtf256:   scheduled in dc (tier 3) at retry 3; 3 retries [dc x3]; 616 task attempts
+    zz_r8_a_perseed_test.go:226:     class:    pending; 1 retries [dc x1]; 473 task attempts
+    zz_r8_a_perseed_test.go:233:         budget 4: job c1/job in dc: retry 1 with [c1/job/p2-31, c1/job/p0-33, c1/job/p0-34] first failed; still blocked: [c1/job/p0-29, c1/job/p0-30]
+    zz_r8_a_perseed_test.go:233:         budget 4: job c1/job in dc: retry 2 with [c1/job/p0-29, c1/job/p0-30, c1/job/p2-31, c1/job/p0-33, c1/job/p0-34] first failed; still blocked: [c1/job/p2-28]
+    zz_r8_a_perseed_test.go:233:         budget 4: job c1/job in dc: retry 3 with [c1/job/p2-28, c1/job/p0-29, c1/job/p0-30, c1/job/p2-31, c1/job/p0-33, c1/job/p0-34] first succeeded
+    zz_r8_a_perseed_test.go:233:         ladder: job c1/job in dc: retry 1 with [c1/job/p2-31, c1/job/p0-33, c1/job/p0-34] first failed; still blocked: [c1/job/p0-29, c1/job/p0-30]
+    zz_r8_a_perseed_test.go:233:         ladder: job c1/job in dc: retry 2 with [c1/job/p2-31, c1/job/p0-29, c1/job/p0-30, c1/job/p0-33, c1/job/p0-34] first failed; still blocked: [c1/job/p2-28]
+    zz_r8_a_perseed_test.go:233:         ladder: job c1/job in dc: retry 3 with [c1/job/p2-28, c1/job/p2-31, c1/job/p0-29, c1/job/p0-30, c1/job/p0-33, c1/job/p0-34] first failed; still blocked: [c1/job/p0-27]
+    zz_r8_a_perseed_test.go:233:         ladder: job c1/job in dc: retry 4 with [c1/job/p2-28, c1/job/p2-31, c1/job/p0-27, c1/job/p0-29, c1/job/p0-30, c1/job/p0-33, c1/job/p0-34] first failed; still blocked: [c1/job/p2-26]
+    zz_r8_a_perseed_test.go:233:         ladder: job c1/job in dc: retry 5 with [c1/job/p2-26, c1/job/p2-28, c1/job/p2-31, c1/job/p0-27, c1/job/p0-29, c1/job/p0-30, c1/job/p0-33, c1/job/p0-34] first failed; still blocked: [c1/job/p2-23]
+    zz_r8_a_perseed_test.go:233:         ladder: job c1/job in dc: retry 6 with [c1/job/p2-23, c1/job/p2-26, c1/job/p2-28, c1/job/p2-31, c1/job/p0-27, c1/job/p0-29, c1/job/p0-30, c1/job/p0-33, c1/job/p0-34] first failed; still blocked: [c1/job/p2-22]
+    zz_r8_a_perseed_test.go:233:         ladder: job c1/job in dc: retry 7 with [c1/job/p2-22, c1/job/p2-23, c1/job/p2-26, c1/job/p2-28, c1/job/p2-31, c1/job/p0-27, c1/job/p0-29, c1/job/p0-30, c1/job/p0-33, c1/job/p0-34] first failed; still blocked: [c1/job/p2-19, c1/job/p2-20]
+    zz_r8_a_perseed_test.go:233:         ladder: job c1/job in dc: retry 8 with [c1/job/p2-19, c1/job/p2-20, c1/job/p2-22, c1/job/p2-23, c1/job/p2-26, c1/job/p2-28, c1/job/p2-31, c1/job/p0-27, c1/job/p0-29, c1/job/p0-30, c1/job/p0-33, c1/job/p0-34] first failed; still blocked: [c1/job/p0-17, c1/job/p2-18, c1/job/p0-24]
+    zz_r8_a_perseed_test.go:233:         ladder: job c1/job in dc: retry 9 with [c1/job/p2-18, c1/job/p2-19, c1/job/p2-20, c1/job/p2-22, c1/job/p2-23, c1/job/p2-26, c1/job/p2-28, c1/job/p2-31, c1/job/p0-17, c1/job/p0-24, c1/job/p0-27, c1/job/p0-29, c1/job/p0-30, c1/job/p0-33, c1/job/p0-34] first failed; still blocked: [c1/job/p0-13, c1/job/p2-14, c1/job/p0-15]
+    zz_r8_a_perseed_test.go:233:         ladder: job c1/job in dc: retry 10 with [c1/job/p2-14, c1/job/p2-18, c1/job/p2-19, c1/job/p2-20, c1/job/p2-22, c1/job/p2-23, c1/job/p2-26, c1/job/p2-28, c1/job/p2-31, c1/job/p0-13, c1/job/p0-15, c1/job/p0-17, c1/job/p0-24, c1/job/p0-27, c1/job/p0-29, c1/job/p0-30, c1/job/p0-33, c1/job/p0-34] first failed; still blocked: [c1/job/p2-9, c1/job/p2-11, c1/job/p0-12]
+    zz_r8_a_perseed_test.go:233:         ladder: job c1/job in dc: retry 11 with [c1/job/p2-9, c1/job/p2-11, c1/job/p2-14, c1/job/p2-18, c1/job/p2-19, c1/job/p2-20, c1/job/p2-22, c1/job/p2-23, c1/job/p2-26, c1/job/p2-28, c1/job/p2-31, c1/job/p0-12, c1/job/p0-13, c1/job/p0-15, c1/job/p0-17, c1/job/p0-24, c1/job/p0-27, c1/job/p0-29, c1/job/p0-30, c1/job/p0-33, c1/job/p0-34] first failed; still blocked: [c1/job/p0-0, c1/job/p2-1, c1/job/p0-6]
+    zz_r8_a_perseed_test.go:233:         ladder: job c1/job in dc: retry 12 with [c1/job/p2-1, c1/job/p2-9, c1/job/p2-11, c1/job/p2-14, c1/job/p2-18, c1/job/p2-19, c1/job/p2-20, c1/job/p2-22, c1/job/p2-23, c1/job/p2-26, c1/job/p2-28, c1/job/p2-31, c1/job/p0-0, c1/job/p0-6, c1/job/p0-12, c1/job/p0-13, c1/job/p0-15, c1/job/p0-17, c1/job/p0-24, c1/job/p0-27, c1/job/p0-29, c1/job/p0-30, c1/job/p0-33, c1/job/p0-34] first failed; still blocked: [c1/job/p0-30, c1/job/p0-33, c1/job/p0-34]
+    zz_r8_a_perseed_test.go:290: family: 36 SubJobs (3 policies x 12), planted; 120 scenarios
+    zz_r8_a_perseed_test.go:291: | measure | value |
+    zz_r8_a_perseed_test.go:292: |---|---|
+    zz_r8_a_perseed_test.go:293: | Jobs that entered the retry | 37 |
+    zz_r8_a_perseed_test.go:294: | scheduled by both rules | 17 |
+    zz_r8_a_perseed_test.go:295: | pending under both rules | 8 |
+    zz_r8_a_perseed_test.go:296: | scheduled with budget 4 only (regression) | 1 [83] |
+    zz_r8_a_perseed_test.go:297: | scheduled by the ladder only (gain) | 11 [16 40 53 54 68 71 96 105 109 119 120] |
+    zz_r8_a_perseed_test.go:298: | both scheduled: same pod-to-node placement | 16 |
+    zz_r8_a_perseed_test.go:299: | both scheduled: same container | 17 |
+    zz_r8_a_perseed_test.go:300: | both scheduled: container of the same tier | 17 |
+    zz_r8_a_perseed_test.go:301: | both scheduled: ladder narrower / wider | 0 / 0 |
+    zz_r8_a_perseed_test.go:302: | Jobs stopped by budget 4 | 19 (of them scheduled by the ladder: 11) |
+    zz_r8_a_perseed_test.go:303: | retries started: budget 4 / ladder | 114 / 290 |
+    zz_r8_a_perseed_test.go:304: | Jobs with more / fewer retries under the ladder | 20 / 1 |
+    zz_r8_a_perseed_test.go:305: | most retries under the ladder: one Job / one container | 25 / 25 |
+    zz_r8_a_perseed_test.go:306: | task attempts of the retried Jobs: budget 4 / ladder | 22627 / 41375 |
+    zz_r8_a_perseed_test.go:307: | task attempts of Jobs pending under both: no retry / budget 4 / ladder | 2782 / 5815 / 15767 |
+    zz_r8_a_perseed_test.go:308: | largest ladder / no-retry ratio of task attempts for one pending Job | 8.55 (seed 15) |
+--- PASS: TestR8A1PerSeed (20.85s)
+PASS

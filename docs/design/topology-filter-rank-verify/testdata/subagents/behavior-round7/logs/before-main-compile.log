@@ -1,0 +1,7 @@
+=== RUN   TestR7CNoTopologyNodeTie
+    zz_probe_r7_behavior_test.go:290: [RANK="" FIT="" DET="" SCOPE="" BUDGET=""] same single-pod Job without topology, 24 sessions, 6 identical nodes: 6 distinct nodes: 1x[Binding@z0-r00-n0] 3x[Binding@z0-r00-n1] 3x[Binding@z0-r00-n2] 3x[Binding@z0-r00-n3] 4x[Binding@z0-r00-n4] 10x[Binding@z0-r00-n5]
+    zz_probe_r7_behavior_test.go:302: [RANK="" FIT="" DET="" SCOPE="" BUDGET=""] same soft-mode Job (2x4CPU, 3 racks x 2 nodes), 24 sessions: 8 distinct placements: 2x[soft-p00=Binding@z0-r00-n0 soft-p01=Binding@z0-r00-n0] 3x[soft-p00=Binding@z0-r00-n0 soft-p01=Binding@z0-r00-n1] 8x[soft-p00=Binding@z0-r00-n1 soft-p01=Binding@z0-r00-n0] 6x[soft-p00=Binding@z0-r00-n1 soft-p01=Binding@z0-r00-n1] 2x[soft-p00=Binding@z0-r01-n0 soft-p01=Binding@z0-r01-n1] 1x[soft-p00=Binding@z0-r01-n1 soft-p01=Binding@z0-r01-n0] 1x[soft-p00=Binding@z0-r02-n0 soft-p01=Binding@z0-r02-n0] 1x[soft-p00=Binding@z0-r02-n1 soft-p01=Binding@z0-r02-n0]
+--- PASS: TestR7CNoTopologyNodeTie (0.13s)
+PASS
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	0.169s
+exit=0

@@ -1,0 +1,8 @@
+# uv run --no-project python ir8_model2.py h corner cut cut2 t3
+h: 461854 tight containers of class H with a legal placement, 5057 needed the retry (distinct effective limits: {2: 4670, 3: 385, 4: 2}); missed 0; no promoted SubJob blocked, no move, front never failed, 'tried once' fired 0 times; every success came before step D (smallest D - steps: 1)
+corner: 200000 runs on arbitrary jobs; 18855 ended with 'D steps'; in 2823 of them no SubJob had moved before (the next step would have been the first move). Smallest: ([0, 2, 1], [((2,), 1, 0, None), ((2,), 1, 0, [0, 1, 2])], [1, 0], 1)
+cut: 8993 feasible instances outside H that need the retry (sizes, node sets and limits differ). The design misses 95; the variant that does not end when a promoted SubJob is blocked and cannot move (it goes on while new SubJobs are blocked) misses 95. Found only by the variant: 0; only by the design: 0; extra retries of the variant: 3
+cut: smallest instance found only by the variant: None
+cut2: 15696 feasible instances (sizes and limits differ, tight) that need the retry. The design misses 188, the variant 188. The design ended with 'promoted blocked, cannot move' while the variant went on: 0. Found only by the variant: 0; only by the design: 0
+cut2: smallest instance found only by the variant (free per node; (size, limit) per SubJob; domains; order; retries design/variant): None
+t3 (generator and trial of theory/, own ladder): 27326 feasible instances; missed: the design 37, ends as soon as a promoted SubJob is blocked again 605, does not end when it cannot move 37, as many steps as SubJobs 37; retries: the design 12678, ends as soon as 11833

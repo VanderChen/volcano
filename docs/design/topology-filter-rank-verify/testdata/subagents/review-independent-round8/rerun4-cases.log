@@ -1,0 +1,267 @@
+# worktree: /tmp/vc-r8-up2 (final prototype after third pass)
+# command: probes/run_probe.sh /tmp/vc-r8-up2 history,prototype,prototype2,prototype2-ext,prototype3,termination-common,termination-cases -run 'TestProto8T(6|9|10|11|12|13|14|15|16)' -v
+=== RUN   TestProto8T6KeyBlindScenario
+    zz_probe_termination_cases_test.go:97: | Job needs | rule | pods placed of 3 | retries started |
+    zz_probe_termination_cases_test.go:98: |---|---|---|---|
+    zz_probe_termination_cases_test.go:108: | 3 of 3 pods | no retry | 0 | 0 |
+    zz_probe_termination_cases_test.go:108: | 3 of 3 pods | round 6: move to front, budget 4 | 3 | 1 |
+    zz_probe_termination_cases_test.go:113:     job c1/job in z0: retry 1 with [c1/job/worker-1, c1/job/worker-0] first succeeded
+    zz_probe_termination_cases_test.go:108: | 3 of 3 pods | the design | 3 | 1 |
+    zz_probe_termination_cases_test.go:113:     job c1/job in z0: retry 1 with [c1/job/worker-1, c1/job/worker-0] first succeeded
+    zz_probe_termination_cases_test.go:108: | 3 of 3 pods | the design, larger request first inside the promoted set | 0 | 0 |
+    zz_probe_termination_cases_test.go:108: | 3 of 3 pods | the design, blocked last goes first whatever the tier limit | 3 | 1 |
+    zz_probe_termination_cases_test.go:113:     job c1/job in z0: retry 1 with [c1/job/worker-1, c1/job/worker-0] first succeeded
+    zz_probe_termination_cases_test.go:108: | 2 of 3 pods | no retry | 0 | 0 |
+    zz_probe_termination_cases_test.go:108: | 2 of 3 pods | round 6: move to front, budget 4 | 3 | 4 |
+    zz_probe_termination_cases_test.go:113:     job c1/job in z0-r00: retry 1 with [c1/job/worker-1, c1/job/worker-0] first failed; still blocked: [c1/job/worker-0]
+    zz_probe_termination_cases_test.go:113:     job c1/job in z0-r00: retry 2 with [c1/job/worker-0, c1/job/worker-1] first failed; still blocked: [c1/job/worker-1, c1/job/worker-0]
+    zz_probe_termination_cases_test.go:113:     job c1/job in z0-r01: retry 3 with [c1/job/worker-1] first failed
+    zz_probe_termination_cases_test.go:113:     job c1/job in z0: retry 4 with [c1/job/worker-1, c1/job/worker-0] first succeeded
+    zz_probe_termination_cases_test.go:108: | 2 of 3 pods | the design | 3 | 3 |
+    zz_probe_termination_cases_test.go:113:     job c1/job in z0-r00: retry 1 with [c1/job/worker-1, c1/job/worker-0] first failed; still blocked: [c1/job/worker-0]
+    zz_probe_termination_cases_test.go:113:     job c1/job in z0-r01: retry 2 with [c1/job/worker-1] first failed
+    zz_probe_termination_cases_test.go:113:     job c1/job in z0: retry 3 with [c1/job/worker-1, c1/job/worker-0] first succeeded
+    zz_probe_termination_cases_test.go:108: | 2 of 3 pods | the design, larger request first inside the promoted set | 0 | 1 |
+    zz_probe_termination_cases_test.go:113:     job c1/job in z0-r01: retry 1 with [c1/job/worker-1] first failed
+    zz_probe_termination_cases_test.go:108: | 2 of 3 pods | the design, blocked last goes first whatever the tier limit | 3 | 3 |
+    zz_probe_termination_cases_test.go:113:     job c1/job in z0-r00: retry 1 with [c1/job/worker-1, c1/job/worker-0] first failed; still blocked: [c1/job/worker-0]
+    zz_probe_termination_cases_test.go:113:     job c1/job in z0-r01: retry 2 with [c1/job/worker-1] first failed
+    zz_probe_termination_cases_test.go:113:     job c1/job in z0: retry 3 with [c1/job/worker-1, c1/job/worker-0] first succeeded
+--- PASS: TestProto8T6KeyBlindScenario (0.04s)
+=== RUN   TestProto8T9ContentionExample
+    zz_probe_termination_cases_test.go:187: | rule | pods placed of 2 | retries started |
+    zz_probe_termination_cases_test.go:188: |---|---|---|
+    zz_probe_termination_cases_test.go:192: | no retry | 0 | 0 |
+    zz_probe_termination_cases_test.go:192: | round 6: move to front, budget 4 | 2 | 2 |
+    zz_probe_termination_cases_test.go:145:     job c1/job in z0-r01: retry 1 with [c1/job/worker-1] first failed
+    zz_probe_termination_cases_test.go:145:     job c1/job in z0: retry 2 with [c1/job/worker-1] first succeeded
+    zz_probe_termination_cases_test.go:192: | the design | 2 | 2 |
+    zz_probe_termination_cases_test.go:145:     job c1/job in z0-r01: retry 1 with [c1/job/worker-1] first failed
+    zz_probe_termination_cases_test.go:145:     job c1/job in z0: retry 2 with [c1/job/worker-1] first succeeded
+    zz_probe_termination_cases_test.go:148:     ended: c1/job in z0-r00 after 0 retries: capacity gate; promoted []
+    zz_probe_termination_cases_test.go:148:     ended: c1/job in <cluster-top-hypernode> after 0 retries: same usable nodes as a narrower container; promoted []
+    zz_probe_termination_cases_test.go:148:     ended: c1/job in z0-r01 after 1 retries: the front SubJob does not fit into the empty container; promoted [c1/job/worker-1]
+    zz_probe_termination_cases_test.go:148:     ended: c1/job in z0 after 1 retries: the retry succeeded; promoted [c1/job/worker-1]
+    zz_probe_termination_cases_test.go:192: | ladder, one SubJob at a time | 2 | 2 |
+    zz_probe_termination_cases_test.go:145:     job c1/job in z0-r01: retry 1 with [c1/job/worker-1] first failed
+    zz_probe_termination_cases_test.go:145:     job c1/job in z0: retry 2 with [c1/job/worker-1] first succeeded
+    zz_probe_termination_cases_test.go:148:     ended: c1/job in z0-r00 after 0 retries: capacity gate; promoted []
+    zz_probe_termination_cases_test.go:148:     ended: c1/job in <cluster-top-hypernode> after 0 retries: same usable nodes as a narrower container; promoted []
+    zz_probe_termination_cases_test.go:148:     ended: c1/job in z0-r01 after 1 retries: the front SubJob does not fit into the empty container; promoted [c1/job/worker-1]
+    zz_probe_termination_cases_test.go:148:     ended: c1/job in z0 after 1 retries: the retry succeeded; promoted [c1/job/worker-1]
+    zz_probe_termination_cases_test.go:192: | the design, a container ends as soon as a promoted SubJob is blocked again | 2 | 2 |
+    zz_probe_termination_cases_test.go:145:     job c1/job in z0-r01: retry 1 with [c1/job/worker-1] first failed
+    zz_probe_termination_cases_test.go:145:     job c1/job in z0: retry 2 with [c1/job/worker-1] first succeeded
+    zz_probe_termination_cases_test.go:148:     ended: c1/job in z0-r00 after 0 retries: capacity gate; promoted []
+    zz_probe_termination_cases_test.go:148:     ended: c1/job in <cluster-top-hypernode> after 0 retries: same usable nodes as a narrower container; promoted []
+    zz_probe_termination_cases_test.go:148:     ended: c1/job in z0-r01 after 1 retries: the front SubJob does not fit into the empty container; promoted [c1/job/worker-1]
+    zz_probe_termination_cases_test.go:148:     ended: c1/job in z0 after 1 retries: the retry succeeded; promoted [c1/job/worker-1]
+    zz_probe_termination_cases_test.go:192: | the design, a promoted SubJob blocked again moves only inside its tier limit | 2 | 2 |
+    zz_probe_termination_cases_test.go:145:     job c1/job in z0-r01: retry 1 with [c1/job/worker-1] first failed
+    zz_probe_termination_cases_test.go:145:     job c1/job in z0: retry 2 with [c1/job/worker-1] first succeeded
+    zz_probe_termination_cases_test.go:148:     ended: c1/job in z0-r00 after 0 retries: capacity gate; promoted []
+    zz_probe_termination_cases_test.go:148:     ended: c1/job in <cluster-top-hypernode> after 0 retries: same usable nodes as a narrower container; promoted []
+    zz_probe_termination_cases_test.go:148:     ended: c1/job in z0-r01 after 1 retries: the front SubJob does not fit into the empty container; promoted [c1/job/worker-1]
+    zz_probe_termination_cases_test.go:148:     ended: c1/job in z0 after 1 retries: the retry succeeded; promoted [c1/job/worker-1]
+    zz_probe_termination_cases_test.go:192: | the design, but interchangeable = same policy and same number of pending tasks | 0 | 0 |
+    zz_probe_termination_cases_test.go:148:     ended: c1/job in z0-r00 after 0 retries: capacity gate; promoted []
+    zz_probe_termination_cases_test.go:148:     ended: c1/job in <cluster-top-hypernode> after 0 retries: same usable nodes as a narrower container; promoted []
+    zz_probe_termination_cases_test.go:148:     ended: c1/job in z0-r01 after 0 retries: a promoted SubJob was blocked again; promoted [c1/job/worker-0 c1/job/worker-1]
+    zz_probe_termination_cases_test.go:148:     ended: c1/job in z0 after 0 retries: a promoted SubJob was blocked again; promoted [c1/job/worker-0 c1/job/worker-1]
+--- PASS: TestProto8T9ContentionExample (0.02s)
+=== RUN   TestProto8T10ElasticEndsWhenNothingIsBlocked
+    zz_probe_termination_cases_test.go:234: the design: pods placed 0 of 3; retries started 3
+    zz_probe_termination_cases_test.go:145:     job c1/job in z0-r00: retry 1 with [c1/job/worker-2] first failed
+    zz_probe_termination_cases_test.go:145:     job c1/job in z0-r01: retry 2 with [c1/job/worker-2] first failed
+    zz_probe_termination_cases_test.go:145:     job c1/job in z0: retry 3 with [c1/job/worker-2] first failed
+    zz_probe_termination_cases_test.go:148:     ended: c1/job in <cluster-top-hypernode> after 0 retries: same usable nodes as a narrower container; promoted []
+    zz_probe_termination_cases_test.go:148:     ended: c1/job in z0-r00 after 1 retries: the retry failed and no new SubJob was blocked; promoted [c1/job/worker-2]
+    zz_probe_termination_cases_test.go:148:     ended: c1/job in z0-r01 after 1 retries: the retry failed and no new SubJob was blocked; promoted [c1/job/worker-2]
+    zz_probe_termination_cases_test.go:148:     ended: c1/job in z0 after 1 retries: the retry failed and no new SubJob was blocked; promoted [c1/job/worker-2]
+--- PASS: TestProto8T10ElasticEndsWhenNothingIsBlocked (0.00s)
+=== RUN   TestProto8T11GrowthBeforeSuccess
+    zz_probe_termination_cases_test.go:279: | narrow SubGroups | SubJobs | rule | pods placed | retries started | promoted SubJobs at each retry |
+    zz_probe_termination_cases_test.go:280: |---|---|---|---|---|---|
+    zz_probe_termination_cases_test.go:290: | 4 | 5 | no retry | 0 of 10 | 0 | [] |
+    zz_probe_termination_cases_test.go:290: | 4 | 5 | round 6: move to front, budget 4 | 10 of 10 | 4 | [1 2 3 4] |
+    zz_probe_termination_cases_test.go:290: | 4 | 5 | the design | 10 of 10 | 3 | [1 2 4] |
+    zz_probe_termination_cases_test.go:145:     job c1/job in z0: retry 1 with [c1/job/narrow-4] first failed; still blocked: [c1/job/narrow-3]
+    zz_probe_termination_cases_test.go:145:     job c1/job in z0: retry 2 with [c1/job/narrow-3, c1/job/narrow-4] first failed; still blocked: [c1/job/narrow-2]
+    zz_probe_termination_cases_test.go:145:     job c1/job in z0: retry 3 with [c1/job/narrow-2, c1/job/narrow-1, c1/job/narrow-3, c1/job/narrow-4] first succeeded
+    zz_probe_termination_cases_test.go:148:     ended: c1/job in z0-r00 after 0 retries: capacity gate; promoted []
+    zz_probe_termination_cases_test.go:148:     ended: c1/job in z0-r01 after 0 retries: capacity gate; promoted []
+    zz_probe_termination_cases_test.go:148:     ended: c1/job in z0-r02 after 0 retries: capacity gate; promoted []
+    zz_probe_termination_cases_test.go:148:     ended: c1/job in z0-r03 after 0 retries: capacity gate; promoted []
+    zz_probe_termination_cases_test.go:148:     ended: c1/job in <cluster-top-hypernode> after 0 retries: same usable nodes as a narrower container; promoted []
+    zz_probe_termination_cases_test.go:148:     ended: c1/job in z0 after 3 retries: the retry succeeded; promoted [c1/job/narrow-1 c1/job/narrow-2 c1/job/narrow-3 c1/job/narrow-4]
+    zz_probe_termination_cases_test.go:290: | 4 | 5 | ladder, one SubJob at a time | 10 of 10 | 4 | [1 2 3 4] |
+    zz_probe_termination_cases_test.go:290: | 4 | 5 | the design, a container ends as soon as a promoted SubJob is blocked again | 10 of 10 | 3 | [1 2 4] |
+    zz_probe_termination_cases_test.go:290: | 4 | 5 | the design, a promoted SubJob blocked again moves only inside its tier limit | 10 of 10 | 3 | [1 2 4] |
+    zz_probe_termination_cases_test.go:290: | 8 | 9 | no retry | 0 of 18 | 0 | [] |
+    zz_probe_termination_cases_test.go:290: | 8 | 9 | round 6: move to front, budget 4 | 0 of 18 | 4 | [1 2 3 4] |
+    zz_probe_termination_cases_test.go:290: | 8 | 9 | the design | 18 of 18 | 4 | [1 2 4 8] |
+    zz_probe_termination_cases_test.go:145:     job c1/job in z0: retry 1 with [c1/job/narrow-8] first failed; still blocked: [c1/job/narrow-7]
+    zz_probe_termination_cases_test.go:145:     job c1/job in z0: retry 2 with [c1/job/narrow-7, c1/job/narrow-8] first failed; still blocked: [c1/job/narrow-6]
+    zz_probe_termination_cases_test.go:145:     job c1/job in z0: retry 3 with [c1/job/narrow-6, c1/job/narrow-5, c1/job/narrow-7, c1/job/narrow-8] first failed; still blocked: [c1/job/narrow-4]
+    zz_probe_termination_cases_test.go:145:     job c1/job in z0: retry 4 with [c1/job/narrow-4, c1/job/narrow-1, c1/job/narrow-2, c1/job/narrow-3, c1/job/narrow-6, c1/job/narrow-5, c1/job/narrow-7, c1/job/narrow-8] first succeeded
+    zz_probe_termination_cases_test.go:148:     ended: c1/job in z0-r00 after 0 retries: capacity gate; promoted []
+    zz_probe_termination_cases_test.go:148:     ended: c1/job in z0-r01 after 0 retries: capacity gate; promoted []
+    zz_probe_termination_cases_test.go:148:     ended: c1/job in z0-r02 after 0 retries: capacity gate; promoted []
+    zz_probe_termination_cases_test.go:148:     ended: c1/job in z0-r03 after 0 retries: capacity gate; promoted []
+    zz_probe_termination_cases_test.go:148:     ended: c1/job in z0-r04 after 0 retries: capacity gate; promoted []
+    zz_probe_termination_cases_test.go:148:     ended: c1/job in z0-r05 after 0 retries: capacity gate; promoted []
+    zz_probe_termination_cases_test.go:148:     ended: c1/job in z0-r06 after 0 retries: capacity gate; promoted []
+    zz_probe_termination_cases_test.go:148:     ended: c1/job in z0-r07 after 0 retries: capacity gate; promoted []
+    zz_probe_termination_cases_test.go:148:     ended: c1/job in <cluster-top-hypernode> after 0 retries: same usable nodes as a narrower container; promoted []
+    zz_probe_termination_cases_test.go:148:     ended: c1/job in z0 after 4 retries: the retry succeeded; promoted [c1/job/narrow-1 c1/job/narrow-2 c1/job/narrow-3 c1/job/narrow-4 c1/job/narrow-5 c1/job/narrow-6 c1/job/narrow-7 c1/job/narrow-8]
+    zz_probe_termination_cases_test.go:290: | 8 | 9 | ladder, one SubJob at a time | 18 of 18 | 8 | [1 2 3 4 5 6 7 8] |
+    zz_probe_termination_cases_test.go:290: | 8 | 9 | the design, a container ends as soon as a promoted SubJob is blocked again | 18 of 18 | 4 | [1 2 4 8] |
+    zz_probe_termination_cases_test.go:290: | 8 | 9 | the design, a promoted SubJob blocked again moves only inside its tier limit | 18 of 18 | 4 | [1 2 4 8] |
+--- PASS: TestProto8T11GrowthBeforeSuccess (0.11s)
+=== RUN   TestProto8T12RetryLeavesNoTrace
+    zz_probe_termination_cases_test.go:315: unschedulable Job, the design: placed 0/3; retries started 1
+    zz_probe_termination_cases_test.go:145:     job c1/job in z0: retry 1 with [c1/job/worker-1, c1/job/worker-2] first failed; still blocked: [c1/job/worker-2]
+    zz_probe_termination_cases_test.go:148:     ended: c1/job in z0-r00 after 0 retries: capacity gate; promoted []
+    zz_probe_termination_cases_test.go:148:     ended: c1/job in z0-r01 after 0 retries: capacity gate; promoted []
+    zz_probe_termination_cases_test.go:148:     ended: c1/job in <cluster-top-hypernode> after 0 retries: same usable nodes as a narrower container; promoted []
+    zz_probe_termination_cases_test.go:148:     ended: c1/job in z0 after 1 retries: a promoted SubJob was blocked again; promoted [c1/job/worker-1 c1/job/worker-2]
+    zz_probe_termination_cases_test.go:317:     fitError: pod group is not ready, 3 Pending, 3 minAvailable; Pending: 1 Schedulable, 2 Unschedulable.
+    zz_probe_termination_cases_test.go:324:     task fit error: job-pinned1: In hyperNode z0-r01: 0/1 nodes are unavailable: 1 node(s) didn't match Pod's node affinity/selector.
+    zz_probe_termination_cases_test.go:324:     task fit error: job-pinned2: In hyperNode z0-r01: 0/1 nodes are unavailable: 1 node(s) didn't match Pod's node affinity/selector.
+    zz_probe_termination_cases_test.go:344: elastic Job, the design: placed 3/3 map[job-flexible:z0-r01-n0 job-pinned1:z0-r00-n0 job-pinned2:z0-r00-n0]; retries started 1
+    zz_probe_termination_cases_test.go:145:     job c1/job in z0-r00: retry 1 with [c1/job/worker-1, c1/job/worker-2] first succeeded
+    zz_probe_termination_cases_test.go:148:     ended: c1/job in <cluster-top-hypernode> after 0 retries: same usable nodes as a narrower container; promoted []
+    zz_probe_termination_cases_test.go:148:     ended: c1/job in z0-r00 after 1 retries: the retry succeeded; promoted [c1/job/worker-1 c1/job/worker-2]
+--- PASS: TestProto8T12RetryLeavesNoTrace (0.01s)
+=== RUN   TestProto8T13NodePoolsMoveAfterBlockedAgain
+    zz_probe_termination_cases_test.go:400: | rule | pods placed of 3 | retries started |
+    zz_probe_termination_cases_test.go:401: |---|---|---|
+    zz_probe_termination_cases_test.go:405: | no retry | 0 | 0 |
+    zz_probe_termination_cases_test.go:405: | round 6: move to front, budget 4 | 3 | 3 |
+    zz_probe_termination_cases_test.go:145:     job c1/job in z0: retry 1 with [c1/job/y-2] first failed; still blocked: [c1/job/x-1]
+    zz_probe_termination_cases_test.go:145:     job c1/job in z0: retry 2 with [c1/job/x-1, c1/job/y-2] first failed; still blocked: [c1/job/y-2]
+    zz_probe_termination_cases_test.go:145:     job c1/job in z0: retry 3 with [c1/job/y-2, c1/job/x-1] first succeeded
+    zz_probe_termination_cases_test.go:405: | the design | 3 | 3 |
+    zz_probe_termination_cases_test.go:145:     job c1/job in z0: retry 1 with [c1/job/y-2] first failed; still blocked: [c1/job/x-1]
+    zz_probe_termination_cases_test.go:145:     job c1/job in z0: retry 2 with [c1/job/x-1, c1/job/y-2] first failed; still blocked: [c1/job/y-2]
+    zz_probe_termination_cases_test.go:145:     job c1/job in z0: retry 3 with [c1/job/y-2, c1/job/x-1] first succeeded
+    zz_probe_termination_cases_test.go:148:     ended: c1/job in z0-r00 after 0 retries: capacity gate; promoted []
+    zz_probe_termination_cases_test.go:148:     ended: c1/job in z0-r01 after 0 retries: capacity gate; promoted []
+    zz_probe_termination_cases_test.go:148:     ended: c1/job in z0-r02 after 0 retries: capacity gate; promoted []
+    zz_probe_termination_cases_test.go:148:     ended: c1/job in <cluster-top-hypernode> after 0 retries: same usable nodes as a narrower container; promoted []
+    zz_probe_termination_cases_test.go:148:     ended: c1/job in z0 after 3 retries: the retry succeeded; promoted [c1/job/x-1 c1/job/y-2]
+    zz_probe_termination_cases_test.go:405: | ladder, one SubJob at a time | 3 | 3 |
+    zz_probe_termination_cases_test.go:145:     job c1/job in z0: retry 1 with [c1/job/y-2] first failed; still blocked: [c1/job/x-1]
+    zz_probe_termination_cases_test.go:145:     job c1/job in z0: retry 2 with [c1/job/x-1, c1/job/y-2] first failed; still blocked: [c1/job/y-2]
+    zz_probe_termination_cases_test.go:145:     job c1/job in z0: retry 3 with [c1/job/y-2, c1/job/x-1] first succeeded
+    zz_probe_termination_cases_test.go:148:     ended: c1/job in z0-r00 after 0 retries: capacity gate; promoted []
+    zz_probe_termination_cases_test.go:148:     ended: c1/job in z0-r01 after 0 retries: capacity gate; promoted []
+    zz_probe_termination_cases_test.go:148:     ended: c1/job in z0-r02 after 0 retries: capacity gate; promoted []
+    zz_probe_termination_cases_test.go:148:     ended: c1/job in <cluster-top-hypernode> after 0 retries: same usable nodes as a narrower container; promoted []
+    zz_probe_termination_cases_test.go:148:     ended: c1/job in z0 after 3 retries: the retry succeeded; promoted [c1/job/x-1 c1/job/y-2]
+    zz_probe_termination_cases_test.go:405: | the design, a container ends as soon as a promoted SubJob is blocked again | 0 | 2 |
+    zz_probe_termination_cases_test.go:145:     job c1/job in z0: retry 1 with [c1/job/y-2] first failed; still blocked: [c1/job/x-1]
+    zz_probe_termination_cases_test.go:145:     job c1/job in z0: retry 2 with [c1/job/x-1, c1/job/y-2] first failed; still blocked: [c1/job/y-2]
+    zz_probe_termination_cases_test.go:148:     ended: c1/job in z0-r00 after 0 retries: capacity gate; promoted []
+    zz_probe_termination_cases_test.go:148:     ended: c1/job in z0-r01 after 0 retries: capacity gate; promoted []
+    zz_probe_termination_cases_test.go:148:     ended: c1/job in z0-r02 after 0 retries: capacity gate; promoted []
+    zz_probe_termination_cases_test.go:148:     ended: c1/job in <cluster-top-hypernode> after 0 retries: same usable nodes as a narrower container; promoted []
+    zz_probe_termination_cases_test.go:148:     ended: c1/job in z0 after 2 retries: a promoted SubJob was blocked again; promoted [c1/job/x-1 c1/job/y-2]
+    zz_probe_termination_cases_test.go:405: | the design, a promoted SubJob blocked again moves only inside its tier limit | 3 | 3 |
+    zz_probe_termination_cases_test.go:145:     job c1/job in z0: retry 1 with [c1/job/y-2] first failed; still blocked: [c1/job/x-1]
+    zz_probe_termination_cases_test.go:145:     job c1/job in z0: retry 2 with [c1/job/x-1, c1/job/y-2] first failed; still blocked: [c1/job/y-2]
+    zz_probe_termination_cases_test.go:145:     job c1/job in z0: retry 3 with [c1/job/y-2, c1/job/x-1] first succeeded
+    zz_probe_termination_cases_test.go:148:     ended: c1/job in z0-r00 after 0 retries: capacity gate; promoted []
+    zz_probe_termination_cases_test.go:148:     ended: c1/job in z0-r01 after 0 retries: capacity gate; promoted []
+    zz_probe_termination_cases_test.go:148:     ended: c1/job in z0-r02 after 0 retries: capacity gate; promoted []
+    zz_probe_termination_cases_test.go:148:     ended: c1/job in <cluster-top-hypernode> after 0 retries: same usable nodes as a narrower container; promoted []
+    zz_probe_termination_cases_test.go:148:     ended: c1/job in z0 after 3 retries: the retry succeeded; promoted [c1/job/x-1 c1/job/y-2]
+--- PASS: TestProto8T13NodePoolsMoveAfterBlockedAgain (0.02s)
+=== RUN   TestProto8T14LabelDecides
+    zz_probe_termination_cases_test.go:456: | rule | pods placed of 2 | retries started |
+    zz_probe_termination_cases_test.go:457: |---|---|---|
+    zz_probe_termination_cases_test.go:461: | no retry | 0 | 0 |
+    zz_probe_termination_cases_test.go:461: | round 6: move to front, budget 4 | 2 | 2 |
+    zz_probe_termination_cases_test.go:145:     job c1/job in z0-r01: retry 1 with [c1/job/worker-1] first failed
+    zz_probe_termination_cases_test.go:145:     job c1/job in z0: retry 2 with [c1/job/worker-1] first succeeded
+    zz_probe_termination_cases_test.go:461: | the design | 2 | 2 |
+    zz_probe_termination_cases_test.go:145:     job c1/job in z0-r01: retry 1 with [c1/job/worker-1] first failed
+    zz_probe_termination_cases_test.go:145:     job c1/job in z0: retry 2 with [c1/job/worker-1] first succeeded
+    zz_probe_termination_cases_test.go:148:     ended: c1/job in z0-r00 after 0 retries: capacity gate; promoted []
+    zz_probe_termination_cases_test.go:148:     ended: c1/job in <cluster-top-hypernode> after 0 retries: same usable nodes as a narrower container; promoted []
+    zz_probe_termination_cases_test.go:148:     ended: c1/job in z0-r01 after 1 retries: the front SubJob does not fit into the empty container; promoted [c1/job/worker-1]
+    zz_probe_termination_cases_test.go:148:     ended: c1/job in z0 after 1 retries: the retry succeeded; promoted [c1/job/worker-1]
+    zz_probe_termination_cases_test.go:461: | the design, but interchangeable = same policy and same number of pending tasks | 0 | 0 |
+    zz_probe_termination_cases_test.go:148:     ended: c1/job in z0-r00 after 0 retries: capacity gate; promoted []
+    zz_probe_termination_cases_test.go:148:     ended: c1/job in <cluster-top-hypernode> after 0 retries: same usable nodes as a narrower container; promoted []
+    zz_probe_termination_cases_test.go:148:     ended: c1/job in z0-r01 after 0 retries: a promoted SubJob was blocked again; promoted [c1/job/worker-0 c1/job/worker-1]
+    zz_probe_termination_cases_test.go:148:     ended: c1/job in z0 after 0 retries: a promoted SubJob was blocked again; promoted [c1/job/worker-0 c1/job/worker-1]
+--- PASS: TestProto8T14LabelDecides (0.01s)
+=== RUN   TestProto8T15MoveAcrossTierLimits
+    zz_probe_termination_cases_test.go:480: | rule | pods placed of 3 | retries started |
+    zz_probe_termination_cases_test.go:481: |---|---|---|
+    zz_probe_termination_cases_test.go:485: | no retry | 0 | 0 |
+    zz_probe_termination_cases_test.go:485: | round 6: move to front, budget 4 | 3 | 3 |
+    zz_probe_termination_cases_test.go:145:     job c1/job in z0: retry 1 with [c1/job/y-2] first failed; still blocked: [c1/job/x-1]
+    zz_probe_termination_cases_test.go:145:     job c1/job in z0: retry 2 with [c1/job/x-1, c1/job/y-2] first failed; still blocked: [c1/job/y-2]
+    zz_probe_termination_cases_test.go:145:     job c1/job in z0: retry 3 with [c1/job/y-2, c1/job/x-1] first succeeded
+    zz_probe_termination_cases_test.go:485: | the design | 3 | 3 |
+    zz_probe_termination_cases_test.go:145:     job c1/job in z0: retry 1 with [c1/job/y-2] first failed; still blocked: [c1/job/x-1]
+    zz_probe_termination_cases_test.go:145:     job c1/job in z0: retry 2 with [c1/job/x-1, c1/job/y-2] first failed; still blocked: [c1/job/y-2]
+    zz_probe_termination_cases_test.go:145:     job c1/job in z0: retry 3 with [c1/job/y-2, c1/job/x-1] first succeeded
+    zz_probe_termination_cases_test.go:148:     ended: c1/job in z0-r00 after 0 retries: capacity gate; promoted []
+    zz_probe_termination_cases_test.go:148:     ended: c1/job in z0-r01 after 0 retries: capacity gate; promoted []
+    zz_probe_termination_cases_test.go:148:     ended: c1/job in z0-r02 after 0 retries: capacity gate; promoted []
+    zz_probe_termination_cases_test.go:148:     ended: c1/job in <cluster-top-hypernode> after 0 retries: same usable nodes as a narrower container; promoted []
+    zz_probe_termination_cases_test.go:148:     ended: c1/job in z0 after 3 retries: the retry succeeded; promoted [c1/job/x-1 c1/job/y-2]
+    zz_probe_termination_cases_test.go:485: | ladder, one SubJob at a time | 3 | 3 |
+    zz_probe_termination_cases_test.go:145:     job c1/job in z0: retry 1 with [c1/job/y-2] first failed; still blocked: [c1/job/x-1]
+    zz_probe_termination_cases_test.go:145:     job c1/job in z0: retry 2 with [c1/job/x-1, c1/job/y-2] first failed; still blocked: [c1/job/y-2]
+    zz_probe_termination_cases_test.go:145:     job c1/job in z0: retry 3 with [c1/job/y-2, c1/job/x-1] first succeeded
+    zz_probe_termination_cases_test.go:148:     ended: c1/job in z0-r00 after 0 retries: capacity gate; promoted []
+    zz_probe_termination_cases_test.go:148:     ended: c1/job in z0-r01 after 0 retries: capacity gate; promoted []
+    zz_probe_termination_cases_test.go:148:     ended: c1/job in z0-r02 after 0 retries: capacity gate; promoted []
+    zz_probe_termination_cases_test.go:148:     ended: c1/job in <cluster-top-hypernode> after 0 retries: same usable nodes as a narrower container; promoted []
+    zz_probe_termination_cases_test.go:148:     ended: c1/job in z0 after 3 retries: the retry succeeded; promoted [c1/job/x-1 c1/job/y-2]
+    zz_probe_termination_cases_test.go:485: | the design, a container ends as soon as a promoted SubJob is blocked again | 0 | 2 |
+    zz_probe_termination_cases_test.go:145:     job c1/job in z0: retry 1 with [c1/job/y-2] first failed; still blocked: [c1/job/x-1]
+    zz_probe_termination_cases_test.go:145:     job c1/job in z0: retry 2 with [c1/job/x-1, c1/job/y-2] first failed; still blocked: [c1/job/y-2]
+    zz_probe_termination_cases_test.go:148:     ended: c1/job in z0-r00 after 0 retries: capacity gate; promoted []
+    zz_probe_termination_cases_test.go:148:     ended: c1/job in z0-r01 after 0 retries: capacity gate; promoted []
+    zz_probe_termination_cases_test.go:148:     ended: c1/job in z0-r02 after 0 retries: capacity gate; promoted []
+    zz_probe_termination_cases_test.go:148:     ended: c1/job in <cluster-top-hypernode> after 0 retries: same usable nodes as a narrower container; promoted []
+    zz_probe_termination_cases_test.go:148:     ended: c1/job in z0 after 2 retries: a promoted SubJob was blocked again; promoted [c1/job/x-1 c1/job/y-2]
+    zz_probe_termination_cases_test.go:485: | the design, a promoted SubJob blocked again moves only inside its tier limit | 0 | 2 |
+    zz_probe_termination_cases_test.go:145:     job c1/job in z0: retry 1 with [c1/job/y-2] first failed; still blocked: [c1/job/x-1]
+    zz_probe_termination_cases_test.go:145:     job c1/job in z0: retry 2 with [c1/job/x-1, c1/job/y-2] first failed; still blocked: [c1/job/y-2]
+    zz_probe_termination_cases_test.go:148:     ended: c1/job in z0-r00 after 0 retries: capacity gate; promoted []
+    zz_probe_termination_cases_test.go:148:     ended: c1/job in z0-r01 after 0 retries: capacity gate; promoted []
+    zz_probe_termination_cases_test.go:148:     ended: c1/job in z0-r02 after 0 retries: capacity gate; promoted []
+    zz_probe_termination_cases_test.go:148:     ended: c1/job in <cluster-top-hypernode> after 0 retries: same usable nodes as a narrower container; promoted []
+    zz_probe_termination_cases_test.go:148:     ended: c1/job in z0 after 2 retries: a promoted SubJob was blocked again; promoted [c1/job/x-1 c1/job/y-2]
+--- PASS: TestProto8T15MoveAcrossTierLimits (0.03s)
+=== RUN   TestProto8T16ControllerLabels
+    zz_probe_termination_cases_test.go:566: | narrow SubGroups (scenario of T11) | rule | pods placed | retries started | promoted SubJobs at each retry | limit on the steps (D) |
+    zz_probe_termination_cases_test.go:567: |---|---|---|---|---|---|
+    zz_probe_termination_cases_test.go:575: | 4 | the design | 10 of 10 | 3 | [1 2 4] | 4 |
+    zz_probe_termination_cases_test.go:575: | 4 | the design, but all labels compared (without the keys of matchLabelKeys) | 10 of 10 | 4 | [1 2 3 4] | 5 |
+    zz_probe_termination_cases_test.go:575: | 4 | all labels compared, pods without the labels of the Job controller | 10 of 10 | 3 | [1 2 4] | 4 |
+    zz_probe_termination_cases_test.go:575: | 8 | the design | 18 of 18 | 4 | [1 2 4 8] | 5 |
+    zz_probe_termination_cases_test.go:575: | 8 | the design, but all labels compared (without the keys of matchLabelKeys) | 18 of 18 | 8 | [1 2 3 4 5 6 7 8] | 9 |
+    zz_probe_termination_cases_test.go:575: | 8 | all labels compared, pods without the labels of the Job controller | 18 of 18 | 4 | [1 2 4 8] | 5 |
+    zz_probe_termination_cases_test.go:588: | SubGroups (one policy, identical pods, no legal placement) | rule | pods placed | retries started | task attempts | limit on the steps (D) |
+    zz_probe_termination_cases_test.go:589: |---|---|---|---|---|---|
+    zz_probe_termination_cases_test.go:594: | 3 | the design | 0 of 3 | 0 | 13 | 3 |
+    zz_probe_termination_cases_test.go:594: | 3 | the design, but all labels compared (without the keys of matchLabelKeys) | 0 of 3 | 2 | 22 | 3 |
+    zz_probe_termination_cases_test.go:594: | 3 | all labels compared, pods without the labels of the Job controller | 0 of 3 | 0 | 13 | 3 |
+    zz_probe_termination_cases_test.go:594: | 12 | the design | 0 of 12 | 0 | 57 | 5 |
+    zz_probe_termination_cases_test.go:594: | 12 | the design, but all labels compared (without the keys of matchLabelKeys) | 0 of 12 | 11 | 238 | 12 |
+    zz_probe_termination_cases_test.go:594: | 12 | all labels compared, pods without the labels of the Job controller | 0 of 12 | 0 | 57 | 5 |
+    zz_probe_termination_cases_test.go:594: | 36 | the design | 0 of 36 | 0 | 151 | 7 |
+    zz_probe_termination_cases_test.go:594: | 36 | the design, but all labels compared (without the keys of matchLabelKeys) | 0 of 36 | 35 | 1570 | 36 |
+    zz_probe_termination_cases_test.go:594: | 36 | all labels compared, pods without the labels of the Job controller | 0 of 36 | 0 | 151 | 7 |
+    zz_probe_termination_cases_test.go:633: label keys read by selectors in the session: [app gen rev shard tenant zone-rev]
+--- PASS: TestProto8T16ControllerLabels (0.44s)
+PASS
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	0.727s
+# exit: 0

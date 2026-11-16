@@ -1,0 +1,31 @@
+# worktree: /tmp/vc-r8-up2 (upstream d423e427c + final probes/prototype-round8-upstream-master-d423e427c.patch)
+# command: probes/run_probe.sh /tmp/vc-r8-up2 history,prototype,prototype2,prototype2-ext,prototype3,termination-common,../subagents/review-independent-round8/probe2 -run '^TestIR8ELabelDecidesWhereASubGroupFits$' -v
+=== RUN   TestIR8ELabelDecidesWhereASubGroupFits
+    zz_probe_ir8_second_test.go:72: | rule | pods placed of 2 | where | retries started |
+    zz_probe_ir8_second_test.go:73: |---|---|---|---|
+    zz_probe_ir8_second_test.go:77: | no retry | 0 | x: y: | 0 |
+    zz_probe_ir8_second_test.go:77: | round 6: move to front, budget 4 | 2 | x:z0-r01-n0 y:z0-r00-n0 | 2 |
+    zz_probe_ir8_second_test.go:79:     job c1/job in z0-r01: retry 1 with [c1/job/worker-1] first failed
+    zz_probe_ir8_second_test.go:79:     job c1/job in z0: retry 2 with [c1/job/worker-1] first succeeded
+    zz_probe_ir8_second_test.go:77: | the design | 0 | x: y: | 0 |
+    zz_probe_ir8_second_test.go:82:     ended: c1/job in z0-r00 after 0 retries: capacity gate; promoted []; limit on the steps 0
+    zz_probe_ir8_second_test.go:82:     ended: c1/job in <cluster-top-hypernode> after 0 retries: same usable nodes as a narrower container; promoted []; limit on the steps 0
+    zz_probe_ir8_second_test.go:82:     ended: c1/job in z0-r01 after 0 retries: a promoted SubJob was blocked again; promoted [c1/job/worker-0 c1/job/worker-1]; limit on the steps 2
+    zz_probe_ir8_second_test.go:82:     ended: c1/job in z0 after 0 retries: a promoted SubJob was blocked again; promoted [c1/job/worker-0 c1/job/worker-1]; limit on the steps 2
+    zz_probe_ir8_second_test.go:77: | the design, every SubJob a class of its own | 2 | x:z0-r01-n0 y:z0-r00-n0 | 2 |
+    zz_probe_ir8_second_test.go:79:     job c1/job in z0-r01: retry 1 with [c1/job/worker-1] first failed
+    zz_probe_ir8_second_test.go:79:     job c1/job in z0: retry 2 with [c1/job/worker-1] first succeeded
+    zz_probe_ir8_second_test.go:82:     ended: c1/job in z0-r00 after 0 retries: capacity gate; promoted []; limit on the steps 0
+    zz_probe_ir8_second_test.go:82:     ended: c1/job in <cluster-top-hypernode> after 0 retries: same usable nodes as a narrower container; promoted []; limit on the steps 0
+    zz_probe_ir8_second_test.go:82:     ended: c1/job in z0-r01 after 1 retries: the front SubJob does not fit into the empty container; promoted [c1/job/worker-1]; limit on the steps 2
+    zz_probe_ir8_second_test.go:82:     ended: c1/job in z0 after 1 retries: the retry succeeded; promoted [c1/job/worker-1]; limit on the steps 2
+    zz_probe_ir8_second_test.go:77: | the design, every order tried (no 'tried once') | 2 | x:z0-r01-n0 y:z0-r00-n0 | 2 |
+    zz_probe_ir8_second_test.go:79:     job c1/job in z0-r01: retry 1 with [c1/job/worker-1] first failed
+    zz_probe_ir8_second_test.go:79:     job c1/job in z0: retry 2 with [c1/job/worker-1] first succeeded
+    zz_probe_ir8_second_test.go:82:     ended: c1/job in z0-r00 after 0 retries: capacity gate; promoted []; limit on the steps 0
+    zz_probe_ir8_second_test.go:82:     ended: c1/job in <cluster-top-hypernode> after 0 retries: same usable nodes as a narrower container; promoted []; limit on the steps 0
+    zz_probe_ir8_second_test.go:82:     ended: c1/job in z0-r01 after 1 retries: the front SubJob does not fit into the empty container; promoted [c1/job/worker-1]; limit on the steps 2
+    zz_probe_ir8_second_test.go:82:     ended: c1/job in z0 after 1 retries: the retry succeeded; promoted [c1/job/worker-1]; limit on the steps 2
+--- PASS: TestIR8ELabelDecidesWhereASubGroupFits (0.02s)
+PASS
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	0.055s

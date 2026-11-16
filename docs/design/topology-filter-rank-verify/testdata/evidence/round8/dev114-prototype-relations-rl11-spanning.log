@@ -1,0 +1,27 @@
+# worktree: dev-1.14 7947e8756 + probes/prototype-round8-dev-1.14-7947e8756.patch (test bed for the SubGroup relation API only)
+# command: probes/run_probe.sh <worktree> history,nomination,nomination-proto,prototype,prototype2,relations-dev114 -run ^TestRelRL11TerminationSpanning$ -v
+=== RUN   TestRelRL11TerminationSpanning
+    zz_probe_relations_round8_test.go:212: anti-affinity with a SubGroup that may span racks: 600 scenarios; oracle: 463 have a legal placement, 137 have none
+    zz_probe_relations_round8_test.go:213: | configuration | scheduled | missed | of the missed: scheduled with budget 16 | Jobs that started a retry | of them scheduled | retries started | most by one Job | most by one Job in one container | containers the counting condition rules out | task attempts, scenarios with a legal placement | task attempts, scenarios without |
+    zz_probe_relations_round8_test.go:214: |---|---|---|---|---|---|---|---|---|---|---|---|
+    zz_probe_relations_round8_test.go:223: | peer exclusion set + affinity group as one unit + reuse among ties, no retry | 449 | 14 | 12 | 0 | 0 | 0 | 0 () | 0 | 0 | 6459 | 962 |
+    zz_probe_relations_round8_test.go:223: | + move to front, budget 4 (round 7) | 461 | 2 | 0 | 69 | 12 | 196 | 4 (seed 105) | 4 | 0 | 6547 | 1426 |
+    zz_probe_relations_round8_test.go:223: | + move to front, budget 16 | 461 | 2 | 0 | 69 | 12 | 245 | 12 (seed 394) | 12 | 0 | 6553 | 1594 |
+    zz_probe_relations_round8_test.go:223: | + the retry of round 8 (the design) | 461 | 2 | 0 | 44 | 12 | 73 | 4 (seed 105) | 4 | 25 | 6533 | 1138 |
+    zz_probe_relations_round8_test.go:223: | the design without the counting condition | 461 | 2 | 0 | 49 | 12 | 82 | 4 (seed 105) | 4 | 0 | 6533 | 1152 |
+    zz_probe_relations_round8_test.go:223: | the design, a container ends as soon as a promoted SubJob is blocked again | 461 | 2 | 0 | 44 | 12 | 67 | 4 (seed 285) | 4 | 25 | 6533 | 1114 |
+    zz_probe_relations_round8_test.go:223: | the design, a container ends after as many steps as the Job has SubJobs | 461 | 2 | 0 | 44 | 12 | 73 | 4 (seed 105) | 4 | 25 | 6533 | 1138 |
+    zz_probe_relations_round8_test.go:223: | the design, a promoted SubJob blocked again moves only inside its tier limit | 461 | 2 | 0 | 44 | 12 | 67 | 4 (seed 285) | 4 | 25 | 6533 | 1114 |
+    zz_probe_relations_round8_test.go:223: | the design, a promoted SubJob that is blocked again and cannot move does not end the container | 461 | 2 | 0 | 44 | 12 | 73 | 4 (seed 105) | 4 | 25 | 6533 | 1138 |
+    zz_probe_relations_round8_test.go:223: | the design, every order tried | 461 | 2 | 0 | 44 | 12 | 104 | 4 (seed 105) | 4 | 25 | 6537 | 1199 |
+    zz_probe_relations_round8_test.go:223: | ladder, one SubJob at a time | 461 | 2 | 0 | 44 | 12 | 73 | 4 (seed 105) | 4 | 25 | 6533 | 1138 |
+    zz_probe_relations_round8_test.go:223: | ladder, whole policy at once | 461 | 2 | 0 | 44 | 12 | 60 | 3 (seed 105) | 3 | 25 | 6525 | 1097 |
+    zz_probe_relations_round8_test.go:223: | one sorted retry | 451 | 12 | 10 | 25 | 2 | 25 | 1 (seed 82) | 1 | 25 | 6477 | 1005 |
+    zz_probe_relations_round8_test.go:223: | the design, larger request first inside the promoted set | 461 | 2 | 0 | 44 | 12 | 67 | 4 (seed 285) | 4 | 25 | 6533 | 1114 |
+    zz_probe_relations_round8_test.go:223: | the design without the reuse key | 461 | 2 | 0 | 44 | 12 | 73 | 4 (seed 105) | 4 | 25 | 6533 | 1138 |
+    zz_probe_relations_round8_test.go:223: | each SubGroup kept inside one domain of the term's tier, one by one + the retry of round 8 | 317 | 146 | 144 | 78 | 0 | 135 | 3 (seed 59) | 1 | 7 | 6139 | 701 |
+    zz_probe_relations_round8_test.go:242: missed by the design, still missed with budget 16: seed 151: topo 1x3x1 fillers map[z0-r00-n0:4] policies [{name:b cpu:4 size:1 groups:2 tier:1 pinned:false} {name:a cpu:4 size:3 groups:1 tier:2 pinned:false}] affinity [] anti [tier1[a b]]
+    zz_probe_relations_round8_test.go:242: missed by the design, still missed with budget 16: seed 479: topo 1x3x2 fillers map[z0-r00-n1:4] policies [{name:a cpu:6 size:3 groups:1 tier:2 pinned:false} {name:b cpu:6 size:1 groups:2 tier:1 pinned:false}] affinity [] anti [tier1[a b]]
+--- PASS: TestRelRL11TerminationSpanning (994.76s)
+PASS
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	995.303s

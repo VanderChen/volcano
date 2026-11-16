@@ -1,0 +1,2610 @@
+diff --git a/pkg/scheduler/actions/allocate/allocate.go b/pkg/scheduler/actions/allocate/allocate.go
+index 1719db946..480add45f 100644
+--- a/pkg/scheduler/actions/allocate/allocate.go
++++ b/pkg/scheduler/actions/allocate/allocate.go
+@@ -19,6 +19,7 @@ package allocate
+ import (
+ 	"fmt"
+ 	"math"
++	"os"
+ 	"slices"
+ 	"time"
+ 
+@@ -122,11 +123,123 @@ type Action struct {
+ 	enablePredicateErrorCache bool
+ 
+ 	recorder *Recorder
++
++	// PROTOTYPE (issue 004), see rank_verify.go.
++	rankThenVerify    bool // rank candidates before the dry-run, stop at the first that verifies
++	fitBound          bool // skip candidates that resources prove infeasible
++	deterministicTies bool // break score ties by name instead of rand / map order
++	// nodePreferenceWeight > 0 adds the aggregated node-order score of a
++	// domain to its rank (ranked mode only).
++	nodePreferenceWeight float64
++	// subGroupJobTopK > 0 pre-ranks the job-level candidates of a SubGroup Job
++	// by an estimate and stops after that many candidates verified; the best
++	// of them by the exact (dry-run) score wins. 0 keeps the exhaustive loop.
++	subGroupJobTopK int
++	trace           *DecisionTrace
++
++	// PROTOTYPE (issue 004, round 2), see scope_repair.go.
++	scopeNodes   sets.Set[string]        // usable nodes of the Job being allocated; nil = all
++	repairBudget int                     // extra Job-level dry-runs allowed per Job and scheduling cycle after the normal search failed
++	repairUsed   map[api.JobID]int       // retries spent in this cycle
++	forcedChoice map[api.SubJobID]string // test only: the single HyperNode a SubJob may try
++	// rankPolicy is test only: it replaces the order inside a tier layer so
++	// that probes can measure what the rank key contributes. "" keeps
++	// (score desc, tie key); "loosest" = lowest non-zero score first;
++	// "name" = by name; "hash:<salt>" = pseudo-random order.
++	rankPolicy string
++	// repairPerLayer retries blocked containers of a layer before the search
++	// moves to the next (wider) layer. It can lower the tier of Jobs that are
++	// schedulable today, so it is a behavior change and off by default.
++	repairPerLayer bool
++	// repairOrder: "" = lowest layer first, "high" = widest container first,
++	// "reserve" = lowest first but one attempt is kept for the widest container.
++	repairOrder string
++	// PROTOTYPE (issue 004, round 6): which retries count against the budget.
++	// "" = every retry that was started counts, so the budget bounds the
++	// Job-level dry-runs of the retry step; "refund" = the round-3 rule: a
++	// retry that ends at its first SubJob is refunded although that SubJob
++	// was dry-run; "trials" = a retry counts when it dry-ran at least one task.
++	repairCharge string
++	// PROTOTYPE (issue 004, round 8): how the retry in one container ends.
++	// "" = round 6: the blocked SubJobs move to the front until an order
++	// repeats or repairBudget is used up.
++	// "ladder" = the set of promoted SubJobs only grows: every blocked SubJob
++	// joins it, the set goes first sorted most-constrained first, the rest
++	// keeps its queue order. The container is finished when a retry blocks
++	// no SubJob outside the set. No budget.
++	// "class" = like "ladder", but a blocked SubJob takes along every SubJob
++	// that is interchangeable with it (same policy, same pending tasks).
++	// "twostep" = like "ladder" the first time a class is blocked; when another
++	// member of that class is blocked later, the whole class is promoted.
++	// "double" = like "ladder" the first time a class is blocked; each time
++	// the class is blocked again the number of its promoted members doubles.
++	// "sorted" = one retry with all SubJobs sorted most-constrained first.
++	repairRule string
++	// repairKey: the order inside the promoted set. "" = (tier limit inside the
++	// container, larger request first, queue order); "hosts" inserts the
++	// number of candidate domains that pass the resource filter in the empty
++	// container after the tier limit; "recent" = the SubJobs blocked last go
++	// first; "limit-recent" = narrower tier limit first, then "recent".
++	repairKey string
++	// repairDedup: an order that differs from a tried one only in which of
++	// several interchangeable SubJobs comes first is not dry-run again.
++	repairDedup bool
++	// repairStop: a container is finished as soon as a promoted SubJob is
++	// blocked again.
++	repairStop bool
++	// repairPrecheck: a counting condition from resources only, checked
++	// before a container is retried. "" = off; "domain" = per tier limit,
++	// the SubJobs that need a domain of that tier number at most the places
++	// the domains offer by their idle totals; "nodes" = also counted node by
++	// node for SubJobs whose tasks are alike.
++	repairPrecheck string
++	// repairClass: which SubJobs count as interchangeable. "" = same policy
++	// and the same pending tasks as the scheduler sees them; "count" = same
++	// policy and the same number of pending tasks; "uid" = none.
++	repairClass string
++	// repairReblock: what a promoted SubJob that is blocked again does, see
++	// repairLadder.reblock: "" (the design), "limit" or "end".
++	repairReblock string
++	// repairSteps: "" = a container ends after as many steps as the promoted
++	// set needs at most to take in every SubJob; "subjobs" = after as many
++	// steps as the Job has SubJobs.
++	repairSteps string
++	// repairLabels: which pod labels are compared when SubJobs are sorted
++	// into classes. "" (the design) = the keys that a label selector of any
++	// pod in the session reads (inter-pod affinity and anti-affinity terms,
++	// topology spread constraints): a label nobody selects on cannot change
++	// where a pod goes. "all" = every label but the keys that tell the
++	// SubGroups of a policy apart; kept to show that it puts every SubJob of
++	// a Job whose pods carry a per-pod label (volcano.sh/task-index) in a
++	// class of its own.
++	repairLabels string
++	// readLabelKeys: the label keys read by selectors, computed on the first
++	// retry of a session.
++	readLabelKeys sets.Set[string]
++	// taskTrials counts task-level dry-runs (one per PrePredicate call).
++	taskTrials int
+ }
+ 
+ func New() *Action {
+ 	return &Action{
+ 		enablePredicateErrorCache: true, // default to enable it
++		// PROTOTYPE (issue 004): environment switches let the unmodified test
++		// suites run against the ranked path.
++		rankThenVerify:    os.Getenv("VC_PROBE_RANK_THEN_VERIFY") == "1",
++		fitBound:          os.Getenv("VC_PROBE_FIT_BOUND") == "1",
++		deterministicTies: os.Getenv("VC_PROBE_DETERMINISTIC") == "1",
++		repairBudget:      probeRepairBudget(),
++		repairOrder:       os.Getenv("VC_PROBE_REPAIR_ORDER"),
++		repairCharge:      os.Getenv("VC_PROBE_REPAIR_CHARGE"),
++		repairRule:        os.Getenv("VC_PROBE_REPAIR_RULE"),
++		repairKey:         os.Getenv("VC_PROBE_REPAIR_KEY"),
++		repairDedup:       os.Getenv("VC_PROBE_REPAIR_DEDUP") == "1",
++		repairStop:        os.Getenv("VC_PROBE_REPAIR_STOP") == "1",
++		repairPrecheck:    os.Getenv("VC_PROBE_REPAIR_PRECHECK"),
++		repairClass:       os.Getenv("VC_PROBE_REPAIR_CLASS"),
++		repairReblock:     os.Getenv("VC_PROBE_REPAIR_REBLOCK"),
++		repairSteps:       os.Getenv("VC_PROBE_REPAIR_STEPS"),
++		repairLabels:      os.Getenv("VC_PROBE_REPAIR_LABELS"),
+ 	}
+ }
+ 
+@@ -139,6 +252,9 @@ func (alloc *Action) Initialize() {}
+ func (alloc *Action) parseArguments(ssn *framework.Session) {
+ 	arguments := framework.GetArgOfActionFromConf(ssn.Configurations, alloc.Name())
+ 	arguments.GetBool(&alloc.enablePredicateErrorCache, conf.EnablePredicateErrCacheKey)
++	arguments.GetBool(&alloc.rankThenVerify, "hyperNodeRankThenVerify")
++	arguments.GetBool(&alloc.fitBound, "hyperNodeFitBound")
++	arguments.GetBool(&alloc.deterministicTies, "deterministicTies")
+ }
+ 
+ func (alloc *Action) Execute(ssn *framework.Session) {
+@@ -155,10 +271,12 @@ func (alloc *Action) Execute(ssn *framework.Session) {
+ 	// 5. use ssn.NodeOrderFn to judge the best node and assign it to T
+ 
+ 	alloc.session = ssn
++	alloc.readLabelKeys = nil
+ 	alloc.queueNodes = make(map[queueNodeCacheKey][]*api.NodeInfo)
+ 	defer func() { alloc.queueNodes = nil }()
+ 	logHyperNodeTiers(ssn)
+ 	alloc.recorder = NewRecorder()
++	alloc.repairUsed = make(map[api.JobID]int)
+ 	actx := alloc.buildAllocateContext()
+ 	klog.V(3).Infof("Try to allocate resource: %d Queues with nominated jobs, %d Queues with regular jobs",
+ 		actx.queuesNominated.Len(), actx.queuesRegular.Len())
+@@ -464,9 +582,15 @@ func (alloc *Action) allocateForJob(job *api.JobInfo, jobWorksheet *JobWorksheet
+ 
+ 	var failedCandidateRejections []unschedulable.Rejection
+ 	hyperNodeGradients, gradientStats := ssn.HyperNodeGradientForJobFn(job, hyperNodeToAllocate, api.PurposeAllocate)
++	alloc.setScope(job, gradientStats)
++	defer func() { alloc.scopeNodes = nil }()
++	var repairable []repairCandidate
+ 	hyperNodeGradients, resourceStats := FilterGradientsByMinResource(
+ 		ssn, hyperNodeGradients, job.GetMinResources(), job.AllocatedHyperNode,
+ 	)
++	hyperNodeGradients, resourceStats = alloc.filterGradientsByUsableResource(
++		hyperNodeGradients, resourceStats, job.GetMinResources(), job.AllocatedHyperNode,
++	)
+ 	job.SetHyperNodeFitErrors(gradientStats, resourceStats, job.GetMinResources(),
+ 		ssn.HyperNodesSetByTier, ssn.HyperNodeTierNameMap, ssn.HyperNodes)
+ 	jobHyperNodeFitErrorBaseline := job.JobFitErrors
+@@ -476,6 +600,20 @@ func (alloc *Action) allocateForJob(job *api.JobInfo, jobWorksheet *JobWorksheet
+ 	}
+ 	klog.V(4).InfoS("HyperNode screening for job", "job", job.UID, "screeningSummary", job.JobFitErrors)
+ 	for gradient, hyperNodes := range hyperNodeGradients {
++		if alloc.rankThenVerify && !job.ContainsSubJobPolicy() {
++			stmt, outcome := alloc.verifyRankedForJob(job, jobWorksheet, gradient, hyperNodes, jobHyperNodeFitErrorBaseline, &failedCandidateRejections)
++			if outcome == rankedDone {
++				return stmt
++			}
++			if outcome == rankedLayerFailed {
++				continue
++			}
++		}
++		verifyTopK := 0
++		if alloc.rankThenVerify && alloc.subGroupJobTopK > 0 && job.ContainsSubJobPolicy() {
++			hyperNodes = alloc.preRankForSubGroupJob(job, jobWorksheet, gradient, hyperNodes)
++			verifyTopK = alloc.subGroupJobTopK
++		}
+ 		stmtBackup := make(map[string]*framework.Statement)   // backup the statement after the job is allocated to a hyperNode
+ 		jobWorksheetsBackup := make(map[string]*JobWorksheet) // backup the job worksheet after the job is allocated to a hyperNode
+ 		subJobsAllocationScores := make(map[string]float64)   // save the subJobs allocation score of the job allocated to a hyperNode
+@@ -485,6 +623,7 @@ func (alloc *Action) allocateForJob(job *api.JobInfo, jobWorksheet *JobWorksheet
+ 			var stmtList []*framework.Statement
+ 			var subJobsAllocationScore float64
+ 			var jobWorksheetCopy *JobWorksheet
++			var blocked []api.SubJobID
+ 
+ 			candidateRejections := ssn.CollectJobRejections(job.UID, func() {
+ 				// Clone jobWorksheet and rest job's fit err to make sure it's a clean cache when everytime filter a hyperNode and do not affect each other between hyperNodes.
+@@ -510,6 +649,8 @@ func (alloc *Action) allocateForJob(job *api.JobInfo, jobWorksheet *JobWorksheet
+ 						if ssn.JobReady(job) {
+ 							break
+ 						}
++					} else if len(stmtList) > 0 {
++						blocked = append(blocked, subJob.UID)
+ 					}
+ 				}
+ 				// reset the subJobs to initial status
+@@ -533,16 +674,29 @@ func (alloc *Action) allocateForJob(job *api.JobInfo, jobWorksheet *JobWorksheet
+ 				subJobsAllocationScores[hyperNode.Name] = subJobsAllocationScore // save the subJobs allocation score of the job
+ 			} else {
+ 				failedCandidateRejections = append(failedCandidateRejections, candidateRejections...)
++				if len(blocked) > 0 {
++					repairable = append(repairable, repairCandidate{layer: gradient, hyperNode: hyperNode, blocked: blocked})
++				}
+ 			}
+ 
+ 			// dry run in every hyperNode
+ 			for _, stmt := range stmtList {
+ 				stmt.Discard()
+ 			}
++			if verifyTopK > 0 && len(subJobsAllocationScores) >= verifyTopK {
++				break
++			}
+ 		}
+ 
+ 		if len(subJobsAllocationScores) == 0 {
+ 			klog.V(5).InfoS("Find solution for job fail", "job", job.UID, "gradient", gradient)
++			if alloc.repairPerLayer && len(repairable) > 0 {
++				stmt := alloc.repairJob(job, jobWorksheet, repairable, jobHyperNodeFitErrorBaseline, &failedCandidateRejections, false)
++				if stmt != nil {
++					return stmt
++				}
++				repairable = nil
++			}
+ 			continue // try next gradient
+ 		}
+ 
+@@ -573,6 +727,13 @@ func (alloc *Action) allocateForJob(job *api.JobInfo, jobWorksheet *JobWorksheet
+ 		return finalStmt
+ 	}
+ 
++	if alloc.repairOrder == "high" {
++		slices.Reverse(repairable)
++	}
++	if stmt := alloc.repairJob(job, jobWorksheet, repairable, jobHyperNodeFitErrorBaseline, &failedCandidateRejections,
++		alloc.repairOrder == "reserve"); stmt != nil {
++		return stmt
++	}
+ 	recordJobRejections(ssn, job.UID, failedCandidateRejections)
+ 	klog.V(5).InfoS("Cannot find any solution for job", "job", job.UID)
+ 	return nil
+@@ -608,6 +769,20 @@ func (alloc *Action) allocateForSubJob(
+ 	hyperNodeGradients, resourceStats := FilterGradientsByMinResource(
+ 		ssn, hyperNodeGradients, minResource, subJob.AllocatedHyperNode,
+ 	)
++	hyperNodeGradients, resourceStats = alloc.filterGradientsByUsableResource(
++		hyperNodeGradients, resourceStats, minResource, subJob.AllocatedHyperNode,
++	)
++	if want, forced := alloc.forcedChoice[subJob.UID]; forced {
++		var only [][]*api.HyperNodeInfo
++		for _, layer := range hyperNodeGradients {
++			for _, hn := range layer {
++				if hn.Name == want {
++					only = [][]*api.HyperNodeInfo{{hn}}
++				}
++			}
++		}
++		hyperNodeGradients = only
++	}
+ 	if len(hyperNodeGradients) == 0 {
+ 		job.MergeSubJobHyperNodeFitErrors(jobHyperNodeFitErrorBaseline, subJob.UID, gradientStats, resourceStats,
+ 			minResource, ssn.HyperNodesSetByTier, ssn.HyperNodeTierNameMap, ssn.HyperNodes)
+@@ -616,6 +791,15 @@ func (alloc *Action) allocateForSubJob(
+ 		return nil, 0
+ 	}
+ 	for gradient, hyperNodes := range hyperNodeGradients {
++		if alloc.rankThenVerify {
++			stmt, score, outcome := alloc.verifyRankedForSubJob(subJob, subJobWorksheet, hyperNodeForJob, gradient, hyperNodes, &failedCandidateRejections)
++			if outcome == rankedDone {
++				return stmt, score
++			}
++			if outcome == rankedLayerFailed {
++				continue
++			}
++		}
+ 		stmtBackup := make(map[string]*framework.Statement)         // backup the statement after the subJob is allocated to a hyperNode
+ 		subJobWorksheetsBackup := make(map[string]*SubJobWorksheet) // backup the subJob worksheet after the subJob is allocated to a hyperNode
+ 		var candidateRejectionsByHyperNode map[string][]unschedulable.Rejection
+@@ -730,7 +914,7 @@ func (alloc *Action) selectBestHyperNodeForJob(subJobsAllocationScores map[strin
+ 	highestScore := math.Inf(-1)
+ 	bestHyperNode := ""
+ 	for hyperNode, score := range subJobsAllocationScores {
+-		if score > highestScore {
++		if score > highestScore || (alloc.deterministic() && score == highestScore && tieLess(string(job.UID), hyperNode, bestHyperNode)) {
+ 			highestScore = score
+ 			bestHyperNode = hyperNode
+ 		}
+@@ -751,6 +935,17 @@ func (alloc *Action) selectBestHyperNodeForSubJob(stmts map[string]*framework.St
+ 	}
+ 
+ 	ssn := alloc.session
++	if alloc.deterministic() {
++		candidates := make([]*api.HyperNodeInfo, 0, len(stmts))
++		for hyperNode := range stmts {
++			candidates = append(candidates, ssn.HyperNodes[hyperNode])
++		}
++		records, err := alloc.rankHyperNodes(string(subJob.UID), subJob, candidates, false, nil)
++		if err != nil {
++			return "", 0, fmt.Errorf("prioritize hyperNodes for subJob %s fail: %w", subJob.UID, err)
++		}
++		return records[0].HyperNode, records[0].Score, nil
++	}
+ 	candidateHyperNodeGroups := make(map[string][]*api.NodeInfo)
+ 	for hyperNode := range stmts {
+ 		candidateHyperNodeGroups[hyperNode] = ssn.RealNodesList[hyperNode]
+@@ -900,6 +1095,7 @@ func (alloc *Action) validateNomination(subJob *api.SubJobInfo, subJobWorksheet
+ 				"subJob", subJob.UID, "task", task.UID, "nominated", nominated)
+ 			return nil, false
+ 		}
++		alloc.taskTrials++
+ 		if err := ssn.PrePredicateFn(task); err != nil {
+ 			klog.V(3).InfoS("PrePredicate failed against nominated node, falling back to normal allocation process",
+ 				"subJob", subJob.UID, "task", task.UID, "node", nominated, "err", err)
+@@ -953,6 +1149,7 @@ func (alloc *Action) allocateResourcesForTasks(subJob *api.SubJobInfo, tasks *ut
+ 		nodes = ssn.QueueNodeFilterFn(queue, nodes)
+ 		alloc.queueNodes[cacheKey] = nodes
+ 	}
++	nodes = alloc.nodesInScope(nodes)
+ 
+ 	nodeNameSet := make(map[string]struct{}, len(nodes))
+ 	for _, n := range nodes {
+@@ -1005,6 +1202,7 @@ func (alloc *Action) allocateResourcesForTasks(subJob *api.SubJobInfo, tasks *ut
+ 
+ 		klog.V(3).Infof("There are <%d> nodes for Job <%v/%v>", len(nodes), job.Namespace, job.Name)
+ 
++		alloc.taskTrials++
+ 		if err := ssn.PrePredicateFn(task); err != nil {
+ 			klog.V(3).Infof("PrePredicate for task %s/%s failed for: %v", task.Namespace, task.Name, err)
+ 			fitErrors := api.NewFitErrors()
+@@ -1231,7 +1429,11 @@ func (alloc *Action) prioritizeNodes(ssn *framework.Session, task *api.TaskInfo,
+ 
+ 			bestNode = ssn.BestNodeFn(task, nodeScores)
+ 			if bestNode == nil {
+-				bestNode, higestScore = util.SelectBestNodeAndScore(nodeScores)
++				if alloc.deterministic() {
++					bestNode, higestScore = selectBestNodeDeterministic(task, nodeScores)
++				} else {
++					bestNode, higestScore = util.SelectBestNodeAndScore(nodeScores)
++				}
+ 			}
+ 		}
+ 
+diff --git a/pkg/scheduler/actions/allocate/rank_verify.go b/pkg/scheduler/actions/allocate/rank_verify.go
+new file mode 100644
+index 000000000..87cfa288c
+--- /dev/null
++++ b/pkg/scheduler/actions/allocate/rank_verify.go
+@@ -0,0 +1,724 @@
++/*
++Copyright 2026 The Volcano Authors.
++
++Licensed under the Apache License, Version 2.0 (the "License");
++you may not use this file except in compliance with the License.
++You may obtain a copy of the License at
++
++    http://www.apache.org/licenses/LICENSE-2.0
++
++Unless required by applicable law or agreed to in writing, software
++distributed under the License is distributed on an "AS IS" BASIS,
++WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++See the License for the specific language governing permissions and
++limitations under the License.
++*/
++
++package allocate
++
++// PROTOTYPE (issue 004): Filter -> Rank -> Verify for HyperNode candidates.
++// Candidates of a tier layer are ranked once, before any dry-run, and then
++// verified with the unchanged per-task pipeline in rank order. The first
++// candidate that verifies wins and its live statement is kept.
++
++import (
++	"fmt"
++	"hash/fnv"
++	"math"
++	"os"
++	"sort"
++	"strings"
++
++	"k8s.io/apimachinery/pkg/util/sets"
++	"k8s.io/klog/v2"
++
++	"volcano.sh/volcano/pkg/scheduler/api"
++	"volcano.sh/volcano/pkg/scheduler/framework"
++	"volcano.sh/volcano/pkg/scheduler/unschedulable"
++	"volcano.sh/volcano/pkg/scheduler/util"
++)
++
++// nodePreferenceTermName labels the aggregated node-order term in a ranking.
++const nodePreferenceTermName = "node-preference"
++
++// Verdict is the outcome of one candidate in one decision.
++type Verdict string
++
++const (
++	VerdictSelected     Verdict = "selected"
++	VerdictFailedVerify Verdict = "failedVerify"
++	VerdictPruned       Verdict = "prunedByFitBound"
++	VerdictNotEvaluated Verdict = "notEvaluated"
++)
++
++// CandidateRecord is one row of a decision: where the candidate ranked, why,
++// and what happened to it.
++type CandidateRecord struct {
++	HyperNode string
++	Tier      int
++	Rank      int
++	Score     float64
++	Terms     map[string]float64
++	Verdict   Verdict
++	Reason    string
++}
++
++// DecisionRecord is one ranked search over the candidates of a tier layer.
++type DecisionRecord struct {
++	Scope      string
++	Within     string
++	Layer      int
++	Candidates []CandidateRecord
++}
++
++func (d DecisionRecord) String() string {
++	var b strings.Builder
++	fmt.Fprintf(&b, "%s within %s layer %d:", d.Scope, d.Within, d.Layer)
++	for _, c := range d.Candidates {
++		fmt.Fprintf(&b, " #%d %s(tier %d) score=%.2f %s", c.Rank, c.HyperNode, c.Tier, c.Score, c.Verdict)
++		if c.Reason != "" {
++			fmt.Fprintf(&b, "[%s]", c.Reason)
++		}
++		b.WriteString(";")
++	}
++	return b.String()
++}
++
++// Count returns how many candidates ended with each verdict.
++func (d DecisionRecord) Count() map[Verdict]int {
++	counts := map[Verdict]int{}
++	for _, c := range d.Candidates {
++		counts[c.Verdict]++
++	}
++	return counts
++}
++
++// rankedOutcome tells the caller what to do with the tier layer.
++type rankedOutcome int
++
++const (
++	// rankedLayerFailed: no candidate of the layer verified; try the next layer.
++	rankedLayerFailed rankedOutcome = iota
++	// rankedDone: return the statement (nil on an unrecoverable error).
++	rankedDone
++	// rankedNeedsAllCandidates: the winner left rejected tasks behind while
++	// rejection tracking is on. The unschedulable-job cache indexes wake-up
++	// hints by the rejections of every reachable candidate, so the caller must
++	// run the exhaustive loop for this layer.
++	rankedNeedsAllCandidates
++)
++
++// mustCollectAllRejections reports whether stopping at the winner would hide
++// rejections that the unschedulable-job cache needs.
++func (alloc *Action) mustCollectAllRejections(winnerRejections []unschedulable.Rejection, evaluated, total int) bool {
++	return alloc.session.RejectionTrackingEnabled() && len(winnerRejections) > 0 && evaluated < total
++}
++
++// DecisionTrace collects the decisions of one allocate execution.
++type DecisionTrace struct {
++	Records []DecisionRecord
++	Scopes  []ScopeRecord
++	Repairs []RepairRecord
++	// RepairSkips lists containers that were not retried because the
++	// counting condition proves that they hold no placement.
++	RepairSkips []string
++	// RepairEnds records how the retry ended in every container the normal
++	// search left with blocked SubJobs (rules without a budget only).
++	RepairEnds []RepairEnd
++	// RepairBudgetExhausted lists Jobs whose repair stopped at the budget:
++	// for them "no solution found" does not mean "no solution exists".
++	RepairBudgetExhausted []string
++}
++
++// probeRepairBudget reads the repair budget for runs of the unmodified suites.
++func probeRepairBudget() int {
++	budget := 0
++	fmt.Sscanf(os.Getenv("VC_PROBE_REPAIR_BUDGET"), "%d", &budget)
++	return budget
++}
++
++func (t *DecisionTrace) add(record DecisionRecord) {
++	if t != nil {
++		t.Records = append(t.Records, record)
++	}
++}
++
++func (alloc *Action) deterministic() bool {
++	return alloc.deterministicTies || alloc.rankThenVerify
++}
++
++// tieKey orders equally scored candidates. It is a pure function of the
++// deciding scope (Job, SubJob or task UID) and the candidate name: the same
++// input always resolves the same way, while different scopes spread over the
++// tied candidates instead of all favouring the lowest name.
++func tieKey(scope, name string) uint64 {
++	h := fnv.New64a()
++	h.Write([]byte(scope))
++	h.Write([]byte{0})
++	h.Write([]byte(name))
++	key := h.Sum64()
++	if tieRound != 0 {
++		// The round must reshuffle the order of the candidates. Appending it
++		// to the FNV input does not: two names keep their relative order in
++		// almost every round. Mix it in with a full 64-bit finalizer.
++		key = mix64(key + uint64(tieRound)*0x9e3779b97f4a7c15)
++	}
++	return key
++}
++
++// mix64 is the splitmix64 finalizer.
++func mix64(x uint64) uint64 {
++	x ^= x >> 30
++	x *= 0xbf58476d1ce4e5b9
++	x ^= x >> 27
++	x *= 0x94d049bb133111eb
++	x ^= x >> 31
++	return x
++}
++
++// tieRound changes the order of equally scored candidates. A product
++// implementation would use, per Job, the number of scheduling cycles in which
++// the Job stayed unschedulable: the first attempt is a pure function of
++// (Job, candidate), and every further failed cycle tries the ties in another
++// order, as today's random tie-break does implicitly. The prototype uses one
++// value for the whole session; probes set it.
++var tieRound int
++
++// tieLess reports whether candidate a precedes candidate b among equals.
++func tieLess(scope, a, b string) bool {
++	ka, kb := tieKey(scope, a), tieKey(scope, b)
++	if ka != kb {
++		return ka < kb
++	}
++	return a < b
++}
++
++// sortRanked orders records by (score desc, tie key asc) and numbers them.
++func sortRanked(scope string, records []CandidateRecord) {
++	sort.SliceStable(records, func(i, j int) bool {
++		if records[i].Score != records[j].Score {
++			return records[i].Score > records[j].Score
++		}
++		return tieLess(scope, records[i].HyperNode, records[j].HyperNode)
++	})
++	for i := range records {
++		records[i].Rank = i + 1
++	}
++}
++
++// rankHyperNodes scores candidates with the registered HyperNodeOrder plugins
++// and orders them by (score desc, tie key asc). With singleton set, every
++// candidate is scored alone, which reproduces the job-level score of the
++// exhaustive path for a Job without SubGroup policy.
++func (alloc *Action) rankHyperNodes(scope string, subJob *api.SubJobInfo, candidates []*api.HyperNodeInfo, singleton bool, pending *util.PriorityQueue) ([]CandidateRecord, error) {
++	ssn := alloc.session
++	records := make([]CandidateRecord, 0, len(candidates))
++	nodePreference := alloc.nodePreferenceTerm(pending, candidates)
++	addTerms := func(rec *CandidateRecord, perPlugin map[string]map[string]float64) {
++		plugins := make([]string, 0, len(perPlugin))
++		for plugin := range perPlugin {
++			plugins = append(plugins, plugin)
++		}
++		sort.Strings(plugins)
++		for _, plugin := range plugins {
++			score, found := perPlugin[plugin][rec.HyperNode]
++			if !found {
++				continue
++			}
++			if rec.Terms == nil {
++				rec.Terms = map[string]float64{}
++			}
++			rec.Terms[plugin] = score
++			rec.Score += score
++		}
++	}
++
++	if singleton {
++		for _, hn := range candidates {
++			perPlugin, err := ssn.HyperNodeOrderMapFn(subJob, map[string][]*api.NodeInfo{hn.Name: ssn.RealNodesList[hn.Name]})
++			if err != nil {
++				return nil, err
++			}
++			rec := CandidateRecord{HyperNode: hn.Name, Tier: hn.Tier(), Verdict: VerdictNotEvaluated}
++			addTerms(&rec, perPlugin)
++			records = append(records, rec)
++		}
++	} else {
++		groups := make(map[string][]*api.NodeInfo, len(candidates))
++		for _, hn := range candidates {
++			groups[hn.Name] = ssn.RealNodesList[hn.Name]
++		}
++		perPlugin, err := ssn.HyperNodeOrderMapFn(subJob, groups)
++		if err != nil {
++			return nil, err
++		}
++		for _, hn := range candidates {
++			rec := CandidateRecord{HyperNode: hn.Name, Tier: hn.Tier(), Verdict: VerdictNotEvaluated}
++			addTerms(&rec, perPlugin)
++			records = append(records, rec)
++		}
++	}
++
++	for i := range records {
++		if term, found := nodePreference[records[i].HyperNode]; found {
++			if records[i].Terms == nil {
++				records[i].Terms = map[string]float64{}
++			}
++			records[i].Terms[nodePreferenceTermName] = term
++			records[i].Score += term
++		}
++	}
++
++	sortRanked(scope, records)
++	alloc.applyRankPolicy(scope, records)
++	return records, nil
++}
++
++// applyRankPolicy is test only, see Action.rankPolicy.
++func (alloc *Action) applyRankPolicy(scope string, records []CandidateRecord) {
++	switch {
++	case alloc.rankPolicy == "":
++		return
++	case alloc.rankPolicy == "loosest":
++		sort.SliceStable(records, func(i, j int) bool {
++			a, b := records[i], records[j]
++			if (a.Score > 0) != (b.Score > 0) {
++				return a.Score > 0
++			}
++			if a.Score != b.Score {
++				return a.Score < b.Score
++			}
++			return tieLess(scope, a.HyperNode, b.HyperNode)
++		})
++	case alloc.rankPolicy == "name":
++		sort.SliceStable(records, func(i, j int) bool { return records[i].HyperNode < records[j].HyperNode })
++	case strings.HasPrefix(alloc.rankPolicy, "hash:"):
++		salted := scope + "/" + alloc.rankPolicy
++		sort.SliceStable(records, func(i, j int) bool { return tieLess(salted, records[i].HyperNode, records[j].HyperNode) })
++	}
++	for i := range records {
++		records[i].Rank = i + 1
++	}
++}
++
++// nodePreferenceTerm lets node-order plugins (preferred node affinity,
++// least/most allocated, taint preference, binpack ...) take part in choosing
++// the domain. One representative pending task is scored once on every node of
++// every candidate, so all candidates share one normalisation cohort; a
++// candidate's term is the mean of its best k node scores, k being the number
++// of pending tasks. Disabled unless nodePreferenceWeight > 0.
++func (alloc *Action) nodePreferenceTerm(pending *util.PriorityQueue, candidates []*api.HyperNodeInfo) map[string]float64 {
++	if alloc.nodePreferenceWeight <= 0 || pending == nil || pending.Empty() {
++		return nil
++	}
++	ssn := alloc.session
++	queue := pending.Clone()
++	task := queue.Pop().(*api.TaskInfo)
++	want := 1 + queue.Len()
++	if err := ssn.PrePredicateFn(task); err != nil {
++		return nil
++	}
++
++	seen := sets.New[string]()
++	var nodes []*api.NodeInfo
++	for _, hn := range candidates {
++		for _, node := range ssn.RealNodesList[hn.Name] {
++			if seen.Has(node.Name) || !task.InitResreq.LessEqual(node.FutureIdle(), api.Zero) {
++				continue
++			}
++			seen.Insert(node.Name)
++			nodes = append(nodes, node)
++		}
++	}
++	if len(nodes) == 0 {
++		return nil
++	}
++	scoreByNode := make(map[string]float64, len(nodes))
++	for score, scored := range util.PrioritizeNodes(task, nodes, ssn.BatchNodeOrderFn, ssn.NodeOrderMapFn, ssn.NodeOrderReduceFn) {
++		for _, node := range scored {
++			scoreByNode[node.Name] = score
++		}
++	}
++
++	terms := make(map[string]float64, len(candidates))
++	for _, hn := range candidates {
++		var scores []float64
++		for _, node := range ssn.RealNodesList[hn.Name] {
++			if score, found := scoreByNode[node.Name]; found {
++				scores = append(scores, score)
++			}
++		}
++		if len(scores) == 0 {
++			continue
++		}
++		sort.Sort(sort.Reverse(sort.Float64Slice(scores)))
++		k := min(want, len(scores))
++		sum := 0.0
++		for _, score := range scores[:k] {
++			sum += score
++		}
++		terms[hn.Name] = alloc.nodePreferenceWeight * sum / float64(k)
++	}
++	return terms
++}
++
++// fitUpperBound returns an upper bound on how many pending tasks of the
++// worksheet can be placed in the HyperNode by resources alone, and how many
++// must be placed for the SubJob to become ready or pipelined. placeable <
++// needed proves the candidate infeasible; the converse proves nothing.
++func (alloc *Action) fitUpperBound(job *api.JobInfo, subJob *api.SubJobInfo, worksheet *SubJobWorksheet, hyperNode string) (placeable, needed int) {
++	ssn := alloc.session
++	if job.ContainsSubJobPolicy() {
++		needed = int(subJob.MinAvailable - subJob.ReadyTaskNum() - subJob.WaitingTaskNum() - subJob.PendingBestEffortTaskNum())
++	} else {
++		needed = int(job.MinAvailable - job.ReadyTaskNum() - job.WaitingTaskNum() - job.PendingBestEffortTaskNum())
++	}
++	if needed < 1 {
++		needed = 1
++	}
++
++	type group struct {
++		initReq, req *api.Resource
++		count        int
++	}
++	groups := map[string]*group{}
++	var order []string
++	pending := worksheet.tasks.Clone()
++	for !pending.Empty() {
++		task := pending.Pop().(*api.TaskInfo)
++		key := string(task.TaskRole) + "|" + task.InitResreq.String() + "|" + task.Resreq.String()
++		g, found := groups[key]
++		if !found {
++			g = &group{initReq: task.InitResreq, req: task.Resreq}
++			groups[key] = g
++			order = append(order, key)
++		}
++		g.count++
++	}
++
++	nodes := alloc.nodesInScope(ssn.RealNodesList[hyperNode])
++	for _, key := range order {
++		g := groups[key]
++		fit := 0
++		for _, node := range nodes {
++			fit += copiesThatFit(g.initReq, g.req, node.FutureIdle())
++			if fit >= g.count {
++				fit = g.count
++				break
++			}
++		}
++		placeable += fit
++	}
++	return placeable, needed
++}
++
++// copiesThatFit returns how many identical tasks fit on a node with the given
++// available resources, rounding in favour of fitting so the result never
++// underestimates. A task is admitted when its InitResreq fits, but the node is
++// only charged its Resreq, so the i-th copy fits when
++// initReq <= available - (i-1)*req in every dimension.
++func copiesThatFit(initReq, req, available *api.Resource) int {
++	const tolerance = 0.1
++	copies := math.MaxInt32
++	for _, name := range initReq.ResourceNames() {
++		first := initReq.Get(name)
++		if first <= tolerance {
++			continue
++		}
++		free := available.Get(name)
++		if free+tolerance < first {
++			return 0
++		}
++		step := req.Get(name)
++		if step <= tolerance {
++			continue // once the first copy fits, this dimension never runs out
++		}
++		if n := int(math.Floor((free-first+tolerance)/step)) + 1; n < copies {
++			copies = n
++		}
++	}
++	return copies
++}
++
++// verifyFailureReason summarises why the last dry-run of the SubJob failed.
++func verifyFailureReason(job *api.JobInfo, subJob *api.SubJobInfo) string {
++	names := make([]string, 0, len(subJob.Tasks))
++	byName := map[string]api.TaskID{}
++	for id, task := range subJob.Tasks {
++		names = append(names, task.Name)
++		byName[task.Name] = id
++	}
++	sort.Strings(names)
++	for _, name := range names {
++		if fitErrors := job.NodesFitErrors[byName[name]]; fitErrors != nil {
++			return fmt.Sprintf("%s: %s", name, fitErrors.Error())
++		}
++	}
++	return "gang minimum not reached"
++}
++
++// verifyRankedForSubJob is the ranked replacement for the per-layer loop of
++// allocateForSubJob.
++func (alloc *Action) verifyRankedForSubJob(
++	subJob *api.SubJobInfo,
++	subJobWorksheet *SubJobWorksheet,
++	hyperNodeForJob *api.HyperNodeInfo,
++	layer int,
++	hyperNodes []*api.HyperNodeInfo,
++	failedCandidateRejections *[]unschedulable.Rejection,
++) (stmt *framework.Statement, score float64, outcome rankedOutcome) {
++	ssn := alloc.session
++	job := ssn.Jobs[subJob.Job]
++	rejectionsBefore := len(*failedCandidateRejections)
++
++	records, err := alloc.rankHyperNodes(string(subJob.UID), subJob, hyperNodes, false, subJobWorksheet.tasks)
++	if err != nil {
++		klog.ErrorS(err, "Cannot rank hyperNodes for subJob", "subJob", subJob.UID, "gradient", layer)
++		return nil, 0, rankedDone
++	}
++	byName := make(map[string]*api.HyperNodeInfo, len(hyperNodes))
++	for _, hn := range hyperNodes {
++		byName[hn.Name] = hn
++	}
++	decision := DecisionRecord{Scope: "subJob " + string(subJob.UID), Within: hyperNodeForJob.Name, Layer: layer}
++	defer func() {
++		decision.Candidates = records
++		alloc.trace.add(decision)
++	}()
++
++	var candidateRejectionsByHyperNode map[string][]unschedulable.Rejection
++	for i := range records {
++		rec := &records[i]
++		hyperNode := byName[rec.HyperNode]
++		if alloc.fitBound {
++			if placeable, needed := alloc.fitUpperBound(job, subJob, subJobWorksheet, hyperNode.Name); placeable < needed {
++				rec.Verdict = VerdictPruned
++				rec.Reason = fmt.Sprintf("resources fit at most %d of %d required pods", placeable, needed)
++				// Keep the reason visible in the Job's fit errors: a pruned
++				// candidate runs no predicate and would otherwise leave none.
++				if !subJobWorksheet.tasks.Empty() {
++					first := subJobWorksheet.tasks.Clone().Pop().(*api.TaskInfo)
++					fitErrors := api.NewFitErrors()
++					fitErrors.SetError(rec.Reason)
++					fitErrors.SetHyperNode(hyperNode.Name)
++					job.ResetSubJobFitErr(subJob.UID)
++					job.NodesFitErrors[first.UID] = fitErrors
++				}
++				continue
++			}
++		}
++
++		var candidateStmt *framework.Statement
++		var worksheetCopy *SubJobWorksheet
++		placementBeforeTry := captureHyperNodePlacement(job, subJob)
++		candidateRejections := ssn.CollectJobRejections(job.UID, func() {
++			job.ResetSubJobFitErr(subJob.UID)
++			worksheetCopy = subJobWorksheet.Clone()
++			candidateStmt = alloc.allocateResourcesForTasks(subJob, worksheetCopy.tasks, hyperNode.Name)
++		})
++		if len(candidateRejections) > 0 {
++			if candidateRejectionsByHyperNode == nil {
++				candidateRejectionsByHyperNode = make(map[string][]unschedulable.Rejection)
++			}
++			candidateRejectionsByHyperNode[hyperNode.Name] = candidateRejections
++		}
++		restoreHyperNodePlacement(job, subJob, placementBeforeTry)
++
++		if candidateStmt == nil || len(candidateStmt.Operations()) == 0 {
++			*failedCandidateRejections = append(*failedCandidateRejections, candidateRejections...)
++			rec.Verdict = VerdictFailedVerify
++			rec.Reason = verifyFailureReason(job, subJob)
++			continue
++		}
++
++		if alloc.mustCollectAllRejections(candidateRejections, i+1, len(records)) {
++			candidateStmt.Discard()
++			*failedCandidateRejections = (*failedCandidateRejections)[:rejectionsBefore]
++			rec.Reason = "winner has rejected tasks; all candidates evaluated for the unschedulable-job cache"
++			return nil, 0, rankedNeedsAllCandidates
++		}
++
++		// The first candidate that verifies in rank order is the winner. Its
++		// statement stays live: no Discard and no RecoverOperations.
++		newAllocatedHyperNode := ssn.HyperNodes.GetLCAHyperNode(subJob.AllocatedHyperNode, hyperNode.Name)
++		subJob.AllocatedHyperNode = newAllocatedHyperNode
++		updateJobAllocatedHyperNodeFromSubJob(ssn, job, subJob, newAllocatedHyperNode)
++		subJobWorksheet.ShallowCopyFrom(worksheetCopy)
++		if len(candidateRejectionsByHyperNode) > 0 {
++			hardMode, highestAllowedTier := subJob.IsHardTopologyMode()
++			recordAllowedCandidateRejections(ssn, job.UID, hyperNode.Name, hardMode, highestAllowedTier, candidateRejectionsByHyperNode)
++		}
++		alloc.recorder.SaveSubJobDecision(subJob.Job, hyperNodeForJob.Name, subJob.UID, newAllocatedHyperNode)
++		rec.Verdict = VerdictSelected
++		return candidateStmt, rec.Score, rankedDone
++	}
++	return nil, 0, rankedLayerFailed
++}
++
++// verifyRankedForJob is the ranked replacement for the per-layer loop of
++// allocateForJob. It applies to Jobs without SubGroup policy, where the
++// job-level score of a candidate equals the HyperNode score of the default
++// SubJob and is therefore known before any dry-run.
++func (alloc *Action) verifyRankedForJob(
++	job *api.JobInfo,
++	jobWorksheet *JobWorksheet,
++	layer int,
++	hyperNodes []*api.HyperNodeInfo,
++	jobHyperNodeFitErrorBaseline string,
++	failedCandidateRejections *[]unschedulable.Rejection,
++) (stmt *framework.Statement, outcome rankedOutcome) {
++	ssn := alloc.session
++	subJob := job.SubJobs[job.DefaultSubJobID()]
++	rejectionsBefore := len(*failedCandidateRejections)
++
++	var pending *util.PriorityQueue
++	if worksheet := jobWorksheet.subJobWorksheets[subJob.UID]; worksheet != nil {
++		pending = worksheet.tasks
++	}
++	records, err := alloc.rankHyperNodes(string(job.UID), subJob, hyperNodes, true, pending)
++	if err != nil {
++		klog.ErrorS(err, "Cannot rank hyperNodes for job", "job", job.UID, "gradient", layer)
++		return nil, rankedDone
++	}
++	byName := make(map[string]*api.HyperNodeInfo, len(hyperNodes))
++	for _, hn := range hyperNodes {
++		byName[hn.Name] = hn
++	}
++	decision := DecisionRecord{Scope: "job " + string(job.UID), Within: "", Layer: layer}
++	defer func() {
++		decision.Candidates = records
++		alloc.trace.add(decision)
++	}()
++
++	var candidateRejectionsByHyperNode map[string][]unschedulable.Rejection
++	for i := range records {
++		rec := &records[i]
++		hyperNode := byName[rec.HyperNode]
++		var stmtList []*framework.Statement
++		var jobWorksheetCopy *JobWorksheet
++		operations := 0
++
++		candidateRejections := ssn.CollectJobRejections(job.UID, func() {
++			job.JobFitErrors = jobHyperNodeFitErrorBaseline
++			job.ResetFitErr()
++			jobWorksheetCopy = jobWorksheet.Clone()
++			for !jobWorksheetCopy.subJobs.Empty() {
++				sj := jobWorksheetCopy.subJobs.Pop().(*api.SubJobInfo)
++				subJobWorksheet := jobWorksheetCopy.subJobWorksheets[sj.UID]
++				subJobStmt, _ := alloc.allocateForSubJob(sj, subJobWorksheet, hyperNode, jobHyperNodeFitErrorBaseline)
++				if subJobStmt != nil && len(subJobStmt.Operations()) > 0 {
++					stmtList = append(stmtList, subJobStmt)
++					operations += len(subJobStmt.Operations())
++					if !subJobWorksheet.Empty() {
++						jobWorksheetCopy.subJobs.Push(sj)
++					}
++					if ssn.JobReady(job) {
++						break
++					}
++				}
++			}
++			alloc.recorder.RecoverSubJobStatus(job)
++		})
++		if len(candidateRejections) > 0 {
++			if candidateRejectionsByHyperNode == nil {
++				candidateRejectionsByHyperNode = make(map[string][]unschedulable.Rejection)
++			}
++			candidateRejectionsByHyperNode[hyperNode.Name] = candidateRejections
++		}
++
++		if operations > 0 && (ssn.JobReady(job) || ssn.JobPipelined(job)) {
++			if alloc.mustCollectAllRejections(candidateRejections, i+1, len(records)) {
++				for _, s := range stmtList {
++					s.Discard()
++				}
++				*failedCandidateRejections = (*failedCandidateRejections)[:rejectionsBefore]
++				rec.Reason = "winner has rejected tasks; all candidates evaluated for the unschedulable-job cache"
++				return nil, rankedNeedsAllCandidates
++			}
++			finalStmt := framework.NewStatement(ssn)
++			finalStmt.Merge(stmtList...)
++			jobWorksheet.ShallowCopyFrom(jobWorksheetCopy)
++			if len(candidateRejectionsByHyperNode) > 0 {
++				hardMode, highestAllowedTier := job.IsHardTopologyMode()
++				recordAllowedCandidateRejections(ssn, job.UID, hyperNode.Name, hardMode, highestAllowedTier, candidateRejectionsByHyperNode)
++			}
++			alloc.recorder.SaveJobDecision(job.UID, hyperNode.Name)
++			rec.Verdict = VerdictSelected
++			return finalStmt, rankedDone
++		}
++
++		*failedCandidateRejections = append(*failedCandidateRejections, candidateRejections...)
++		rec.Verdict = VerdictFailedVerify
++		if operations == 0 {
++			rec.Reason = verifyFailureReason(job, subJob)
++		} else {
++			rec.Reason = "job neither ready nor pipelined"
++		}
++		for _, s := range stmtList {
++			s.Discard()
++		}
++	}
++	return nil, rankedLayerFailed
++}
++
++// preRankForSubGroupJob orders the job-level candidates of a SubGroup Job by
++// an estimate that is available before any dry-run: the sum, over the pending
++// SubJobs, of each SubJob's HyperNode score for the candidate itself. The
++// exact job-level score (sum of the scores of the domains the SubJobs end up
++// in) is only known after the dry-run and is still what selects the winner
++// among the verified candidates.
++func (alloc *Action) preRankForSubGroupJob(job *api.JobInfo, jobWorksheet *JobWorksheet, layer int, hyperNodes []*api.HyperNodeInfo) []*api.HyperNodeInfo {
++	var subJobs []*api.SubJobInfo
++	for queue := jobWorksheet.subJobs.Clone(); !queue.Empty(); {
++		subJobs = append(subJobs, queue.Pop().(*api.SubJobInfo))
++	}
++	records := make([]CandidateRecord, 0, len(hyperNodes))
++	for _, hn := range hyperNodes {
++		rec := CandidateRecord{HyperNode: hn.Name, Tier: hn.Tier(), Verdict: VerdictNotEvaluated, Terms: map[string]float64{}}
++		for _, subJob := range subJobs {
++			one, err := alloc.rankHyperNodes(string(job.UID), subJob, []*api.HyperNodeInfo{hn}, true, nil)
++			if err != nil {
++				klog.ErrorS(err, "Cannot pre-rank hyperNodes for job", "job", job.UID, "gradient", layer)
++				return hyperNodes
++			}
++			rec.Score += one[0].Score
++			for plugin, score := range one[0].Terms {
++				rec.Terms[plugin] += score
++			}
++		}
++		records = append(records, rec)
++	}
++	sortRanked(string(job.UID), records)
++	byName := make(map[string]*api.HyperNodeInfo, len(hyperNodes))
++	for _, hn := range hyperNodes {
++		byName[hn.Name] = hn
++	}
++	ordered := make([]*api.HyperNodeInfo, 0, len(hyperNodes))
++	for i := range records {
++		ordered = append(ordered, byName[records[i].HyperNode])
++	}
++	alloc.trace.add(DecisionRecord{Scope: "job(estimate) " + string(job.UID), Layer: layer, Candidates: records})
++	return ordered
++}
++
++// selectBestNodeDeterministic picks the highest score and breaks ties with
++// the task-scoped tie key.
++func selectBestNodeDeterministic(task *api.TaskInfo, nodeScores map[float64][]*api.NodeInfo) (*api.NodeInfo, float64) {
++	scope := string(task.UID)
++	maxScore := math.Inf(-1)
++	var best *api.NodeInfo
++	for score, nodes := range nodeScores {
++		if len(nodes) == 0 || score < maxScore {
++			continue
++		}
++		for _, node := range nodes {
++			if score > maxScore || best == nil || tieLess(scope, node.Name, best.Name) {
++				best, maxScore = node, score
++			}
++		}
++	}
++	if best == nil {
++		return nil, 0
++	}
++	return best, maxScore
++}
+diff --git a/pkg/scheduler/actions/allocate/recorder.go b/pkg/scheduler/actions/allocate/recorder.go
+index 13d95bbe2..313dfb4a7 100644
+--- a/pkg/scheduler/actions/allocate/recorder.go
++++ b/pkg/scheduler/actions/allocate/recorder.go
+@@ -62,6 +62,13 @@ func (d *Recorder) SaveSubJobDecision(job api.JobID, hyperNodeForJob string, sub
+ 	d.subJobDecisions[job][hyperNodeForJob][subJob] = hyperNodeForSubJob
+ }
+ 
++// ClearSubJobDecisions forgets what an earlier dry-run of the Job in the
++// same container recorded. PROTOTYPE (issue 004): a container is dry-run
++// more than once when the failure-path retry is on.
++func (d *Recorder) ClearSubJobDecisions(job api.JobID, hyperNodeForJob string) {
++	delete(d.subJobDecisions[job], hyperNodeForJob)
++}
++
+ func (d *Recorder) UpdateDecisionToJob(job *api.JobInfo, hyperNodes api.HyperNodeInfoMap) {
+ 	hyperNodeForJob := d.jobDecisions[job.UID]
+ 	if hyperNodeForJob == "" {
+diff --git a/pkg/scheduler/actions/allocate/scope_repair.go b/pkg/scheduler/actions/allocate/scope_repair.go
+new file mode 100644
+index 000000000..addcbc2f0
+--- /dev/null
++++ b/pkg/scheduler/actions/allocate/scope_repair.go
+@@ -0,0 +1,1286 @@
++/*
++Copyright 2026 The Volcano Authors.
++
++Licensed under the Apache License, Version 2.0 (the "License");
++you may not use this file except in compliance with the License.
++You may obtain a copy of the License at
++
++    http://www.apache.org/licenses/LICENSE-2.0
++
++Unless required by applicable law or agreed to in writing, software
++distributed under the License is distributed on an "AS IS" BASIS,
++WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++See the License for the specific language governing permissions and
++limitations under the License.
++*/
++
++package allocate
++
++// PROTOTYPE (issue 004): usable region of a Job and failure-path repair.
++//
++// Region: when an exclusion constraint (required PodGroup anti-affinity)
++// narrows the nodes a Job may use, tasks are only offered nodes inside it,
++// whatever container is being tried.
++//
++// Repair: SubJobs are placed one after another. When the normal search ends
++// without a solution, containers in which a SubJob failed after another SubJob
++// had been placed are tried again with the blocked SubJobs first. Nothing is
++// repaired while the normal search succeeds, so a Job that is schedulable
++// without repair keeps exactly the placement it has today.
++
++import (
++	"encoding/json"
++	"fmt"
++	"math"
++	"sort"
++	"strings"
++
++	v1 "k8s.io/api/core/v1"
++	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
++	"k8s.io/apimachinery/pkg/util/sets"
++
++	"volcano.sh/volcano/pkg/scheduler/api"
++	"volcano.sh/volcano/pkg/scheduler/framework"
++	"volcano.sh/volcano/pkg/scheduler/unschedulable"
++)
++
++// setScope derives the usable nodes of the Job from the gradient statistics.
++func (alloc *Action) setScope(job *api.JobInfo, stats *api.HyperNodeGradientStats) {
++	alloc.scopeNodes = nil
++	if stats == nil || stats.ScopeHyperNodes == nil {
++		return
++	}
++	ssn := alloc.session
++	alloc.scopeNodes = sets.New[string]()
++	for name := range stats.ScopeHyperNodes {
++		for node := range ssn.RealNodesSet[name] {
++			alloc.scopeNodes.Insert(node)
++		}
++	}
++	if alloc.trace != nil {
++		// report the top-most usable HyperNodes only
++		var roots []string
++		for name := range stats.ScopeHyperNodes {
++			inner := false
++			for _, ancestor := range ssn.HyperNodes.GetAncestors(name) {
++				if ancestor != name && stats.ScopeHyperNodes.Has(ancestor) {
++					inner = true
++					break
++				}
++			}
++			if !inner {
++				roots = append(roots, name)
++			}
++		}
++		alloc.trace.Scopes = append(alloc.trace.Scopes, ScopeRecord{Job: string(job.UID), Roots: sets.List(sets.New(roots...))})
++	}
++}
++
++// nodesInScope drops nodes outside the usable region of the current Job.
++func (alloc *Action) nodesInScope(nodes []*api.NodeInfo) []*api.NodeInfo {
++	if alloc.scopeNodes == nil {
++		return nodes
++	}
++	kept := make([]*api.NodeInfo, 0, len(nodes))
++	for _, node := range nodes {
++		if node != nil && alloc.scopeNodes.Has(node.Name) {
++			kept = append(kept, node)
++		}
++	}
++	return kept
++}
++
++// ScopeRecord explains which region a Job was allowed to use.
++type ScopeRecord struct {
++	Job   string
++	Roots []string
++}
++
++// RepairRecord explains one repair attempt.
++type RepairRecord struct {
++	Job       string
++	Container string
++	Attempt   int
++	// First lists the SubJobs moved to the front for this attempt.
++	First   []string
++	Blocked []string
++	Success bool
++	// NotCharged marks an attempt that did not count against the budget.
++	NotCharged bool
++	// TaskTrials is the number of task-level dry-runs the attempt started.
++	TaskTrials int
++}
++
++func (r RepairRecord) String() string {
++	outcome := "failed"
++	if r.Success {
++		outcome = "succeeded"
++	}
++	msg := fmt.Sprintf("job %s in %s: retry %d with [%s] first %s", r.Job, r.Container, r.Attempt, strings.Join(r.First, ", "), outcome)
++	if len(r.Blocked) > 0 {
++		msg += fmt.Sprintf("; still blocked: [%s]", strings.Join(r.Blocked, ", "))
++	}
++	return msg
++}
++
++// RepairEnd records how the retry of a Job in one container ended. Every
++// container the normal search left with blocked SubJobs gets exactly one.
++type RepairEnd struct {
++	Job       string
++	Container string
++	Retries   int
++	Reason    string
++	Promoted  []string
++	// MaxSteps is the number of steps after which the container would have
++	// ended in any case.
++	MaxSteps int
++}
++
++const (
++	endSucceeded       = "the retry succeeded"
++	endPromotedBlocked = "a promoted SubJob was blocked again"
++	endFrontDoesNotFit = "the front SubJob does not fit into the empty container"
++	endNothingNew      = "the retry failed and no new SubJob was blocked"
++	endAsManyAsSubJobs = "as many steps as the growth of the promoted set can take"
++	endCounting        = "counting condition"
++	endCapacity        = "capacity gate"
++	endSameNodes       = "same usable nodes as a narrower container"
++)
++
++// repairCandidate is a container in which the normal search placed some
++// SubJobs and then found others blocked.
++type repairCandidate struct {
++	layer     int
++	hyperNode *api.HyperNodeInfo
++	blocked   []api.SubJobID
++}
++
++func subJobNames(ids []api.SubJobID) []string {
++	names := make([]string, 0, len(ids))
++	for _, id := range ids {
++		names = append(names, string(id))
++	}
++	return names
++}
++
++// blockedFirst puts the SubJobs blocked in the last attempt first, followed
++// by the SubJobs that were first before.
++func blockedFirst(previous, blocked []api.SubJobID) []api.SubJobID {
++	seen := sets.New[api.SubJobID]()
++	order := make([]api.SubJobID, 0, len(previous)+len(blocked))
++	for _, id := range append(append([]api.SubJobID{}, blocked...), previous...) {
++		if !seen.Has(id) {
++			seen.Insert(id)
++			order = append(order, id)
++		}
++	}
++	return order
++}
++
++// placeSubJobsInOrder dry-runs the Job in one container. SubJobs listed in
++// first are handled before the others; the others keep their queue order.
++// blocked lists SubJobs that found no place after another SubJob was placed.
++func (alloc *Action) placeSubJobsInOrder(
++	job *api.JobInfo,
++	jobWorksheet *JobWorksheet,
++	hyperNode *api.HyperNodeInfo,
++	baseline string,
++	first []api.SubJobID,
++) (stmtList []*framework.Statement, worksheet *JobWorksheet, blocked []api.SubJobID, hopeless bool) {
++	ssn := alloc.session
++	// Decisions recorded by an earlier dry-run in this container must not
++	// survive into the committed state.
++	alloc.recorder.ClearSubJobDecisions(job.UID, hyperNode.Name)
++	worksheet = jobWorksheet.Clone()
++	byID := map[api.SubJobID]*api.SubJobInfo{}
++	var queueOrder []*api.SubJobInfo
++	for !worksheet.subJobs.Empty() {
++		subJob := worksheet.subJobs.Pop().(*api.SubJobInfo)
++		byID[subJob.UID] = subJob
++		queueOrder = append(queueOrder, subJob)
++	}
++	var order []*api.SubJobInfo
++	moved := sets.New[api.SubJobID]()
++	for _, id := range first {
++		if subJob, found := byID[id]; found && !moved.Has(id) {
++			moved.Insert(id)
++			order = append(order, subJob)
++		}
++	}
++	for _, subJob := range queueOrder {
++		if !moved.Has(subJob.UID) {
++			order = append(order, subJob)
++		}
++	}
++
++	for len(order) > 0 {
++		subJob := order[0]
++		order = order[1:]
++		subJobWorksheet := worksheet.subJobWorksheets[subJob.UID]
++		stmt, _ := alloc.allocateForSubJob(subJob, subJobWorksheet, hyperNode, baseline)
++		if stmt == nil || len(stmt.Operations()) == 0 {
++			if len(stmtList) > 0 {
++				blocked = append(blocked, subJob.UID)
++				continue
++			}
++			// Nothing has been placed yet, so this container cannot host the
++			// SubJob at all. A Job that needs every task cannot fit here.
++			if int(job.MinAvailable) >= len(job.Tasks) {
++				order = append(order, subJob)
++				hopeless = true
++				break
++			}
++			continue
++		}
++		stmtList = append(stmtList, stmt)
++		if !subJobWorksheet.Empty() {
++			order = append(order, subJob)
++		}
++		if ssn.JobReady(job) {
++			break
++		}
++	}
++	// SubJobs that were not reached stay in the worksheet, as in the normal loop.
++	for _, subJob := range order {
++		worksheet.subJobs.Push(subJob)
++	}
++	alloc.recorder.RecoverSubJobStatus(job)
++	return stmtList, worksheet, blocked, hopeless
++}
++
++// repairJob runs after the normal search found no solution.
++func (alloc *Action) repairJob(
++	job *api.JobInfo,
++	jobWorksheet *JobWorksheet,
++	candidates []repairCandidate,
++	baseline string,
++	failedCandidateRejections *[]unschedulable.Rejection,
++	reserveForLast bool,
++) *framework.Statement {
++	if alloc.repairBudget <= 0 && alloc.repairRule == "" {
++		return nil
++	}
++	ssn := alloc.session
++	// One candidate per distinct set of usable nodes: a container with the
++	// same usable nodes as an earlier, narrower one would repeat its search.
++	var eligible []repairCandidate
++	seen := sets.New[string]()
++	ended := func(container *api.HyperNodeInfo, retries int, reason string, ladder *repairLadder) {
++		if alloc.trace == nil || alloc.repairRule == "" {
++			return
++		}
++		end := RepairEnd{Job: string(job.UID), Container: container.Name, Retries: retries, Reason: reason}
++		if ladder != nil {
++			end.MaxSteps = ladder.maxSteps
++			for _, id := range ladder.queue {
++				if ladder.promoted.Has(id) {
++					end.Promoted = append(end.Promoted, string(id))
++				}
++			}
++		}
++		alloc.trace.RepairEnds = append(alloc.trace.RepairEnds, end)
++	}
++	for _, candidate := range candidates {
++		key := alloc.usableNodeKey(candidate.hyperNode)
++		if seen.Has(key) {
++			ended(candidate.hyperNode, 0, endSameNodes, nil)
++			continue
++		}
++		seen.Insert(key)
++		if !alloc.containerMayHostJob(job, jobWorksheet, candidate.hyperNode) {
++			ended(candidate.hyperNode, 0, endCapacity, nil)
++			continue
++		}
++		if alloc.repairPrecheck != "" && !alloc.containerPassesCounting(job, jobWorksheet, candidate.hyperNode, alloc.repairPrecheck == "nodes") {
++			if alloc.trace != nil {
++				alloc.trace.RepairSkips = append(alloc.trace.RepairSkips, fmt.Sprintf("job %s in %s: fewer places than SubJobs", job.UID, candidate.hyperNode.Name))
++			}
++			ended(candidate.hyperNode, 0, endCounting, nil)
++			continue
++		}
++		eligible = append(eligible, candidate)
++	}
++	if len(eligible) == 0 {
++		return nil
++	}
++	// What the normal search reported stays what the user sees unless a retry
++	// succeeds: fit errors, and which tasks a dry-run managed to place.
++	normalJobFitErrors, normalNodesFitErrors := job.JobFitErrors, job.NodesFitErrors
++	normalLastTransaction := make(map[api.TaskID]*api.TransactionContext, len(job.Tasks))
++	for id, task := range job.Tasks {
++		normalLastTransaction[id] = task.LastTransaction
++	}
++
++	if alloc.repairUsed == nil {
++		alloc.repairUsed = make(map[api.JobID]int)
++	}
++	attempts := alloc.repairUsed[job.UID]
++	defer func() { alloc.repairUsed[job.UID] = attempts }()
++	incomplete := false
++	for i, candidate := range eligible {
++		limit := alloc.repairBudget
++		if reserveForLast && i < len(eligible)-1 {
++			limit-- // keep one attempt for the widest container
++		}
++		var ladder *repairLadder
++		if alloc.repairRule != "" {
++			// The retry ends by itself: no budget.
++			limit = math.MaxInt
++			ladder = alloc.newRepairLadder(job, jobWorksheet, candidate.hyperNode)
++		}
++		if attempts >= limit {
++			incomplete = true
++			continue
++		}
++		first := candidate.blocked
++		if ladder != nil {
++			ladder.remember(nil, candidate.blocked)
++			first = ladder.next(candidate.blocked, alloc.repairDedup)
++			if first == nil {
++				ended(candidate.hyperNode, 0, ladder.ended, ladder)
++				continue
++			}
++		}
++		tried := sets.New[string](strings.Join(subJobNames(first), ","))
++		retries := 0
++		for attempts < limit {
++			attempts++
++			retries++
++			trialsBefore := alloc.taskTrials
++			var stmtList []*framework.Statement
++			var worksheet *JobWorksheet
++			var blocked []api.SubJobID
++			var hopeless bool
++			rejections := ssn.CollectJobRejections(job.UID, func() {
++				job.JobFitErrors = baseline
++				job.ResetFitErr()
++				stmtList, worksheet, blocked, hopeless = alloc.placeSubJobsInOrder(job, jobWorksheet, candidate.hyperNode, baseline, first)
++			})
++			operations := 0
++			for _, stmt := range stmtList {
++				operations += len(stmt.Operations())
++			}
++			success := operations > 0 && (ssn.JobReady(job) || ssn.JobPipelined(job))
++			taskTrials := alloc.taskTrials - trialsBefore
++			charged := alloc.repairCharged(hopeless && !success, taskTrials)
++			if alloc.trace != nil {
++				alloc.trace.Repairs = append(alloc.trace.Repairs, RepairRecord{
++					Job: string(job.UID), Container: candidate.hyperNode.Name, Attempt: attempts,
++					First: subJobNames(first), Blocked: subJobNames(blocked), Success: success, NotCharged: !charged, TaskTrials: taskTrials,
++				})
++			}
++			if success {
++				finalStmt := framework.NewStatement(ssn)
++				finalStmt.Merge(stmtList...)
++				jobWorksheet.ShallowCopyFrom(worksheet)
++				alloc.recorder.SaveJobDecision(job.UID, candidate.hyperNode.Name)
++				ended(candidate.hyperNode, retries, endSucceeded, ladder)
++				return finalStmt
++			}
++			*failedCandidateRejections = append(*failedCandidateRejections, rejections...)
++			for _, stmt := range stmtList {
++				stmt.Discard()
++			}
++			alloc.recorder.ClearSubJobDecisions(job.UID, candidate.hyperNode.Name)
++			if !charged {
++				attempts--
++			}
++			if hopeless {
++				// The SubJob moved to the front does not fit into the empty
++				// container. Whether this attempt is charged: repairCharged.
++				ended(candidate.hyperNode, retries, endFrontDoesNotFit, ladder)
++				break
++			}
++			if len(blocked) == 0 {
++				// An elastic Job: SubJobs that fit nowhere were skipped, the
++				// others were placed, and the Job is still not ready.
++				ended(candidate.hyperNode, retries, endNothingNew, ladder)
++				break
++			}
++			if ladder != nil {
++				ladder.remember(first, blocked)
++				if first = ladder.next(blocked, alloc.repairDedup); first == nil {
++					ended(candidate.hyperNode, retries, ladder.ended, ladder)
++					break
++				}
++				continue
++			}
++			first = blockedFirst(first, blocked)
++			key := strings.Join(subJobNames(first), ",")
++			if tried.Has(key) {
++				break
++			}
++			tried.Insert(key)
++			if attempts >= limit {
++				incomplete = true
++			}
++		}
++	}
++	job.JobFitErrors, job.NodesFitErrors = normalJobFitErrors, normalNodesFitErrors
++	for id, task := range job.Tasks {
++		task.LastTransaction = normalLastTransaction[id]
++	}
++	if alloc.trace != nil && incomplete {
++		alloc.trace.RepairBudgetExhausted = append(alloc.trace.RepairBudgetExhausted, string(job.UID))
++	}
++	return nil
++}
++
++// repairCharged decides whether a retry counts against the budget.
++// endedAtFirstSubJob: the SubJob moved to the front found no place in the
++// container although nothing else of the Job was placed there.
++func (alloc *Action) repairCharged(endedAtFirstSubJob bool, taskTrials int) bool {
++	switch alloc.repairCharge {
++	case "refund":
++		return !endedAtFirstSubJob
++	case "trials":
++		// Free only when resources alone ruled out every candidate of the
++		// first SubJob, so that no task was dry-run.
++		return taskTrials > 0
++	default:
++		return true
++	}
++}
++
++// filterGradientsByUsableResource repeats the aggregate resource check on the
++// usable nodes of every candidate. Without it a partly excluded container
++// passes with resources the Job may not use and is dry-run for nothing.
++func (alloc *Action) filterGradientsByUsableResource(
++	gradients [][]*api.HyperNodeInfo,
++	stats *api.HyperNodeMinResourceFilterStats,
++	minResource *api.Resource,
++	allocatedHyperNode string,
++) ([][]*api.HyperNodeInfo, *api.HyperNodeMinResourceFilterStats) {
++	if alloc.scopeNodes == nil || allocatedHyperNode != "" || minResource == nil || len(gradients) == 0 {
++		return gradients, stats
++	}
++	if stats == nil {
++		stats = &api.HyperNodeMinResourceFilterStats{
++			FinalByTier: make(map[int]int), ExcludedByTier: make(map[int]int), ExcludedByReason: make(map[string]string),
++		}
++	}
++	filtered := make([][]*api.HyperNodeInfo, 0, len(gradients))
++	for _, layer := range gradients {
++		survivors := make([]*api.HyperNodeInfo, 0, len(layer))
++		for _, hyperNode := range layer {
++			all := alloc.session.RealNodesList[hyperNode.Name]
++			idle, futureIdle := api.EmptyResource(), api.EmptyResource()
++			for _, node := range alloc.nodesInScope(all) {
++				idle.Add(node.Idle)
++				futureIdle.Add(node.FutureIdle())
++			}
++			if len(all) == 0 || minResource.LessEqual(idle, api.Zero) || minResource.LessEqual(futureIdle, api.Zero) {
++				survivors = append(survivors, hyperNode)
++				continue
++			}
++			stats.FinalByTier[hyperNode.Tier()]--
++			stats.ExcludedByTier[hyperNode.Tier()]++
++			stats.ExcludedByReason[hyperNode.Name] = fmt.Sprintf("minResource (%s) on usable nodes", minResource.String())
++		}
++		if len(survivors) > 0 {
++			filtered = append(filtered, survivors)
++		}
++	}
++	if len(filtered) == 0 {
++		return nil, stats
++	}
++	return filtered, stats
++}
++
++// usableNodeKey identifies the usable nodes of a container.
++func (alloc *Action) usableNodeKey(hyperNode *api.HyperNodeInfo) string {
++	nodes := alloc.nodesInScope(alloc.session.RealNodesList[hyperNode.Name])
++	names := make([]string, 0, len(nodes))
++	for _, node := range nodes {
++		names = append(names, node.Name)
++	}
++	sort.Strings(names)
++	return strings.Join(names, ",")
++}
++
++// containerMayHostJob is a necessary condition that keeps the repair budget
++// for containers worth retrying: for a strict gang, the usable nodes of the
++// container must offer at least the summed requests of the pending tasks.
++// Fragmentation is ignored, so true proves nothing.
++func (alloc *Action) containerMayHostJob(job *api.JobInfo, jobWorksheet *JobWorksheet, hyperNode *api.HyperNodeInfo) bool {
++	if int(job.MinAvailable) < len(job.Tasks) {
++		return true
++	}
++	need := api.EmptyResource()
++	for _, worksheet := range jobWorksheet.subJobWorksheets {
++		pending := worksheet.tasks.Clone()
++		for !pending.Empty() {
++			need.Add(pending.Pop().(*api.TaskInfo).Resreq)
++		}
++	}
++	have := api.EmptyResource()
++	for _, node := range alloc.nodesInScope(alloc.session.RealNodesList[hyperNode.Name]) {
++		idle := node.FutureIdle()
++		// A node that is over-committed offers nothing; it does not take
++		// capacity away from the other nodes.
++		idle.MilliCPU = max(idle.MilliCPU, 0)
++		idle.Memory = max(idle.Memory, 0)
++		for name, quantity := range idle.ScalarResources {
++			idle.ScalarResources[name] = max(quantity, 0)
++		}
++		have.Add(idle)
++	}
++	return need.LessEqual(have, api.Zero)
++}
++
++// repairLadder orders the retries in one container (round 8).
++type repairLadder struct {
++	rule     string
++	queue    []api.SubJobID // SubJobs in queue order
++	position map[api.SubJobID]int
++	key      map[api.SubJobID][3]float64
++	class    map[api.SubJobID]string
++	promoted sets.Set[api.SubJobID]
++	// stopOnPromoted: the container is finished as soon as a promoted SubJob
++	// is blocked again.
++	stopOnPromoted bool
++	// inner is the order inside the promoted set: "" = by key, "recent" =
++	// the SubJobs blocked last go first, "limit-recent" = narrower tier
++	// limit first, then the SubJobs blocked last.
++	inner string
++	// stamp records when a SubJob joined the promoted set: the number of the
++	// promotion and its place among the SubJobs that joined with it.
++	stamp map[api.SubJobID][2]int
++	batch int
++	// tried maps the class sequence of an order that was dry-run to the
++	// positions of the SubJobs it blocked.
++	tried map[string][]int
++	// Skipped counts orders that were not dry-run because an order with the
++	// same class sequence had been.
++	skipped int
++	// ended says why next returned nil.
++	ended string
++	// reblock: what a promoted SubJob that is blocked again does.
++	// "" (the design): its tier limit understated how constrained it is, so
++	// from now on it sorts with the narrowest tier limit of the promoted set
++	// (blocked last first), provided a promoted SubJob ahead of it is not
++	// interchangeable with it; otherwise the container ends.
++	// "limit": it only moves in front of the promoted SubJobs with its own
++	// tier limit, provided one of those differs from it in tier limit or
++	// tasks. "end": the container ends.
++	reblock string
++	// lifted: promoted SubJobs that were blocked again and moved.
++	lifted sets.Set[api.SubJobID]
++	// shape: tier limit and pending tasks as the scheduler sees them.
++	shape map[api.SubJobID]string
++	// current is the order inside the promoted set of the last step.
++	current []api.SubJobID
++	steps   int
++	// maxSteps: a container ends after as many steps as the promoted set
++	// needs at most to take in every SubJob. Doubling: the sum over the
++	// classes of 1 + ceil(log2(members)).
++	maxSteps int
++}
++
++// growthBound is the number of steps after which the promoted set holds
++// every SubJob, whatever is blocked.
++func (l *repairLadder) growthBound(steps string) int {
++	members := map[string]int{}
++	for _, id := range l.queue {
++		members[l.class[id]]++
++	}
++	bound := 0
++	switch {
++	case steps == "subjobs" || l.rule == "ladder":
++		bound = len(l.queue)
++	case l.rule == "double":
++		for _, m := range members {
++			bound++
++			for n := 1; n < m; n *= 2 {
++				bound++
++			}
++		}
++	case l.rule == "twostep":
++		bound = 2 * len(members)
++	case l.rule == "class":
++		bound = len(members)
++	default:
++		bound = 1
++	}
++	return min(bound, len(l.queue))
++}
++
++// worthMoving reports whether moving a promoted SubJob that was blocked again
++// to the front of the promoted SubJobs with its tier limit changes anything:
++// one of those ahead of it must differ from it.
++func (l *repairLadder) worthMoving(blocked []api.SubJobID) bool {
++	for _, id := range blocked {
++		if !l.promoted.Has(id) {
++			continue
++		}
++		for _, ahead := range l.current {
++			if ahead == id {
++				break
++			}
++			if l.reblock == "limit" {
++				if l.key[ahead][0] == l.key[id][0] && l.shape[ahead] != l.shape[id] {
++					return true
++				}
++			} else if l.class[ahead] != l.class[id] {
++				return true
++			}
++		}
++	}
++	return false
++}
++
++// order returns the full order of a retry that handles `first` first.
++func (l *repairLadder) order(first []api.SubJobID) []api.SubJobID {
++	moved := sets.New[api.SubJobID](first...)
++	order := append([]api.SubJobID{}, first...)
++	for _, id := range l.queue {
++		if !moved.Has(id) {
++			order = append(order, id)
++		}
++	}
++	return order
++}
++
++func (l *repairLadder) signature(order []api.SubJobID) string {
++	classes := make([]string, 0, len(order))
++	for _, id := range order {
++		classes = append(classes, l.class[id])
++	}
++	return strings.Join(classes, "|")
++}
++
++// remember records what a dry-run in the order given by `first` blocked.
++func (l *repairLadder) remember(first, blocked []api.SubJobID) {
++	order := l.order(first)
++	isBlocked := sets.New[api.SubJobID](blocked...)
++	var positions []int
++	for i, id := range order {
++		if isBlocked.Has(id) {
++			positions = append(positions, i)
++		}
++	}
++	l.tried[l.signature(order)] = positions
++}
++
++// next promotes the blocked SubJobs and returns the SubJobs that go first in
++// the next retry; nil: stop. With dedup, an order that differs from a tried
++// one only in which of several interchangeable SubJobs comes first is not
++// dry-run again: its outcome is taken from the tried one.
++func (l *repairLadder) next(blocked []api.SubJobID, dedup bool) []api.SubJobID {
++	for {
++		reblocked := false
++		for _, id := range blocked {
++			reblocked = reblocked || l.promoted.Has(id)
++		}
++		move := reblocked && l.reblock != "end" && l.worthMoving(blocked)
++		if l.stopOnPromoted && reblocked && !move {
++			// A SubJob that went first and was blocked all the same: putting
++			// more SubJobs in front of the others will not help it.
++			l.ended = endPromotedBlocked
++			return nil
++		}
++		if len(blocked) == 0 {
++			// Elastic Jobs only: the retry failed and no SubJob was blocked,
++			// so there is nothing to put first. Checked before the step
++			// limit: this is the reason recorded when both hold.
++			l.ended = endNothingNew
++			return nil
++		}
++		if l.reblock != "end" && l.steps >= l.maxSteps {
++			l.ended = endAsManyAsSubJobs
++			return nil
++		}
++		l.steps++
++		first := l.promote(blocked, move)
++		if first == nil {
++			l.ended = endNothingNew
++		}
++		l.current = first
++		if first == nil || !dedup {
++			return first
++		}
++		order := l.order(first)
++		positions, known := l.tried[l.signature(order)]
++		if !known {
++			return first
++		}
++		l.skipped++
++		blocked = blocked[:0:0]
++		for _, i := range positions {
++			blocked = append(blocked, order[i])
++		}
++	}
++}
++
++func (alloc *Action) newRepairLadder(job *api.JobInfo, jobWorksheet *JobWorksheet, container *api.HyperNodeInfo) *repairLadder {
++	ssn := alloc.session
++	ladder := &repairLadder{
++		rule:           alloc.repairRule,
++		position:       map[api.SubJobID]int{},
++		key:            map[api.SubJobID][3]float64{},
++		class:          map[api.SubJobID]string{},
++		promoted:       sets.New[api.SubJobID](),
++		tried:          map[string][]int{},
++		inner:          alloc.repairKey,
++		stopOnPromoted: alloc.repairStop,
++		stamp:          map[api.SubJobID][2]int{},
++		reblock:        alloc.repairReblock,
++		lifted:         sets.New[api.SubJobID](),
++		shape:          map[api.SubJobID]string{},
++	}
++	readKeys := alloc.selectorLabelKeys()
++	worksheet := jobWorksheet.Clone()
++	for !worksheet.subJobs.Empty() {
++		subJob := worksheet.subJobs.Pop().(*api.SubJobInfo)
++		ladder.position[subJob.UID] = len(ladder.queue)
++		ladder.queue = append(ladder.queue, subJob.UID)
++
++		limit := container.Tier()
++		if hard, tier := subJob.IsHardTopologyMode(); hard && tier < limit {
++			limit = tier
++		}
++		hosts := 0
++		if alloc.repairKey == "hosts" {
++			gradients, _ := ssn.HyperNodeGradientForSubJobFn(subJob, container, api.PurposeAllocate)
++			minResource := subJob.GetMinResources()
++			gradients, stats := FilterGradientsByMinResource(ssn, gradients, minResource, subJob.AllocatedHyperNode)
++			gradients, _ = alloc.filterGradientsByUsableResource(gradients, stats, minResource, subJob.AllocatedHyperNode)
++			if len(gradients) > 0 {
++				hosts = len(gradients[len(gradients)-1])
++			}
++		}
++		pending, request := 0, 0.0
++		// SubJobs are interchangeable when they come from the same policy and
++		// their pending tasks look the same to the scheduler. A SubJob with
++		// tasks that are not pending, or with a task the scheduler may treat
++		// in a way of its own, is a class by itself.
++		var shapes []string
++		alone := subJob.AllocatedHyperNode != ""
++		// repairLabels "all" only: the labels that tell the SubGroups of the
++		// policy apart are not part of what is compared.
++		matchKeys := sets.New[string]()
++		if owner := alloc.session.Jobs[subJob.Job]; owner != nil && owner.PodGroup != nil {
++			for _, policy := range owner.PodGroup.Spec.SubGroupPolicy {
++				if string(subJob.GID) == fmt.Sprintf("%s/%s", owner.UID, policy.Name) {
++					matchKeys.Insert(policy.MatchLabelKeys...)
++				}
++			}
++		}
++		if tasks := worksheet.subJobWorksheets[subJob.UID]; tasks != nil && tasks.tasks != nil {
++			queue := tasks.tasks.Clone()
++			for !queue.Empty() {
++				task := queue.Pop().(*api.TaskInfo)
++				pending++
++				request += task.Resreq.MilliCPU
++				shape, signable := taskShape(task, matchKeys, readKeys, alloc.repairLabels == "all")
++				alone = alone || !signable
++				shapes = append(shapes, shape)
++			}
++		}
++		if pending != len(subJob.Tasks) {
++			alone = true
++		}
++		sort.Strings(shapes)
++		ladder.key[subJob.UID] = [3]float64{float64(limit), float64(hosts), -request}
++		ladder.class[subJob.UID] = fmt.Sprintf("%s/%v/%s", subJob.GID, ladder.key[subJob.UID], strings.Join(shapes, ";"))
++		ladder.shape[subJob.UID] = fmt.Sprintf("%v/%s", ladder.key[subJob.UID][0], strings.Join(shapes, ";"))
++		if alone {
++			ladder.shape[subJob.UID] = "alone/" + string(subJob.UID)
++		}
++		if alone || alloc.repairClass == "uid" {
++			ladder.class[subJob.UID] = "alone/" + string(subJob.UID)
++		} else if alloc.repairClass == "count" {
++			// The class of the first round-8 prototype: policy and number of
++			// pending tasks only. Kept to show what it gets wrong.
++			ladder.class[subJob.UID] = fmt.Sprintf("%s/%d/%v", subJob.GID, pending, ladder.key[subJob.UID])
++		}
++	}
++	ladder.maxSteps = ladder.growthBound(alloc.repairSteps)
++	return ladder
++}
++
++// selectorLabelKeys returns the label keys that a label selector of any pod in
++// the session reads: inter-pod affinity and anti-affinity terms (required and
++// preferred, with matchLabelKeys and mismatchLabelKeys) and topology spread
++// constraints, of the pods on the nodes and of the tasks of the Jobs. Two pods
++// that agree on these keys are matched by the same selectors. Computed on the
++// first retry of a session.
++func (alloc *Action) selectorLabelKeys() sets.Set[string] {
++	if alloc.readLabelKeys != nil {
++		return alloc.readLabelKeys
++	}
++	keys := sets.New[string]()
++	selector := func(s *metav1.LabelSelector) {
++		if s == nil {
++			return
++		}
++		for key := range s.MatchLabels {
++			keys.Insert(key)
++		}
++		for _, expression := range s.MatchExpressions {
++			keys.Insert(expression.Key)
++		}
++	}
++	term := func(t *v1.PodAffinityTerm) {
++		selector(t.LabelSelector)
++		keys.Insert(t.MatchLabelKeys...)
++		keys.Insert(t.MismatchLabelKeys...)
++	}
++	terms := func(required []v1.PodAffinityTerm, preferred []v1.WeightedPodAffinityTerm) {
++		for i := range required {
++			term(&required[i])
++		}
++		for i := range preferred {
++			term(&preferred[i].PodAffinityTerm)
++		}
++	}
++	pod := func(p *v1.Pod) {
++		if p == nil {
++			return
++		}
++		if affinity := p.Spec.Affinity; affinity != nil {
++			if a := affinity.PodAffinity; a != nil {
++				terms(a.RequiredDuringSchedulingIgnoredDuringExecution, a.PreferredDuringSchedulingIgnoredDuringExecution)
++			}
++			if a := affinity.PodAntiAffinity; a != nil {
++				terms(a.RequiredDuringSchedulingIgnoredDuringExecution, a.PreferredDuringSchedulingIgnoredDuringExecution)
++			}
++		}
++		for i := range p.Spec.TopologySpreadConstraints {
++			selector(p.Spec.TopologySpreadConstraints[i].LabelSelector)
++			keys.Insert(p.Spec.TopologySpreadConstraints[i].MatchLabelKeys...)
++		}
++	}
++	for _, job := range alloc.session.Jobs {
++		for _, task := range job.Tasks {
++			pod(task.Pod)
++		}
++	}
++	for _, node := range alloc.session.Nodes {
++		for _, task := range node.Tasks {
++			pod(task.Pod)
++		}
++	}
++	alloc.readLabelKeys = keys
++	return keys
++}
++
++// taskShape lists what the scheduler looks at when it places a task, after the
++// pod signature of kube-scheduler (KEP-5598, SignPod): requests, node selector,
++// node affinity, tolerations, host ports, image names, and in addition
++// priority and task role. Labels: only the keys in readKeys, that is, the
++// keys a label selector of some pod in the session reads; the signature of
++// kube-scheduler takes all labels, which would tell apart any two pods that
++// carry an index label. allLabels: the earlier rule, every label but
++// matchKeys. signable=false:
++// the outcome for this task depends on other pods or on objects of its own
++// (inter-pod affinity, topology spread, volume claims, resource claims,
++// a nominated node), so its SubJob is interchangeable with no other.
++func taskShape(task *api.TaskInfo, matchKeys, readKeys sets.Set[string], allLabels bool) (shape string, signable bool) {
++	pod := task.Pod
++	if pod == nil {
++		return "", false
++	}
++	spec := &pod.Spec
++	// Not spec.NodeName: a dry-run writes it and a discarded dry-run leaves it.
++	if pod.Status.NominatedNodeName != "" || len(spec.ResourceClaims) > 0 || len(spec.TopologySpreadConstraints) > 0 {
++		return "", false
++	}
++	if spec.Affinity != nil && (spec.Affinity.PodAffinity != nil || spec.Affinity.PodAntiAffinity != nil) {
++		return "", false
++	}
++	for _, volume := range spec.Volumes {
++		if volume.PersistentVolumeClaim != nil || volume.Ephemeral != nil {
++			return "", false
++		}
++	}
++	var hostPorts []string
++	for _, container := range spec.Containers {
++		for _, port := range container.Ports {
++			if port.HostPort != 0 {
++				hostPorts = append(hostPorts, fmt.Sprintf("%s/%s/%d", port.HostIP, port.Protocol, port.HostPort))
++			}
++		}
++	}
++	sort.Strings(hostPorts)
++	var nodeAffinity *v1.NodeAffinity
++	if spec.Affinity != nil {
++		nodeAffinity = spec.Affinity.NodeAffinity
++	}
++	// Other pods may have affinity terms or spread constraints that select
++	// these labels; image names decide the image-locality score.
++	labels := map[string]string{}
++	for key, value := range pod.Labels {
++		if (allLabels && !matchKeys.Has(key)) || (!allLabels && readKeys.Has(key)) {
++			labels[key] = value
++		}
++	}
++	var images []string
++	for _, container := range spec.Containers {
++		images = append(images, container.Image)
++	}
++	sort.Strings(images)
++	encoded, err := json.Marshal(struct {
++		Request, InitRequest, Role string
++		Priority                   int32
++		NodeSelector               map[string]string
++		NodeAffinity               *v1.NodeAffinity
++		Tolerations                []v1.Toleration
++		HostPorts, Images          []string
++		Labels                     map[string]string
++	}{task.Resreq.String(), task.InitResreq.String(), task.TaskRole, task.Priority, spec.NodeSelector, nodeAffinity, spec.Tolerations, hostPorts, images, labels})
++	if err != nil {
++		return "", false
++	}
++	return string(encoded), true
++}
++
++// promote adds the blocked SubJobs to the promoted set and returns the
++// SubJobs that go first in the next retry. nil: nothing new, stop.
++func (l *repairLadder) promote(blocked []api.SubJobID, move bool) []api.SubJobID {
++	before := l.promoted.Len()
++	if move && l.reblock == "" {
++		for _, id := range blocked {
++			if l.promoted.Has(id) {
++				l.lifted.Insert(id)
++			}
++		}
++	}
++	switch l.rule {
++	case "sorted":
++		if before > 0 {
++			return nil
++		}
++		l.promoted.Insert(l.queue...)
++	case "class":
++		classes := sets.New[string]()
++		for _, id := range blocked {
++			classes.Insert(l.class[id])
++		}
++		for _, id := range l.queue {
++			if classes.Has(l.class[id]) {
++				l.promoted.Insert(id)
++			}
++		}
++	case "twostep":
++		// A class is promoted member by member the first time it is blocked,
++		// and as a whole when a member is blocked again later.
++		touched := sets.New[string]()
++		for id := range l.promoted {
++			touched.Insert(l.class[id])
++		}
++		whole := sets.New[string]()
++		for _, id := range blocked {
++			if l.promoted.Has(id) {
++				continue
++			}
++			if touched.Has(l.class[id]) {
++				whole.Insert(l.class[id])
++			}
++			l.promoted.Insert(id)
++		}
++		for _, id := range l.queue {
++			if whole.Has(l.class[id]) {
++				l.promoted.Insert(id)
++			}
++		}
++	case "double":
++		// The blocked SubJobs join. A class that had promoted members before
++		// and is blocked again doubles its promoted members; the extra ones
++		// are taken from the end of the queue.
++		had := map[string]int{}
++		for id := range l.promoted {
++			had[l.class[id]]++
++		}
++		again := sets.New[string]()
++		for _, id := range blocked {
++			if !l.promoted.Has(id) {
++				if had[l.class[id]] > 0 {
++					again.Insert(l.class[id])
++				}
++				l.promoted.Insert(id)
++			}
++		}
++		for class := range again {
++			have := 0
++			for id := range l.promoted {
++				if l.class[id] == class {
++					have++
++				}
++			}
++			for i := len(l.queue) - 1; i >= 0 && have < 2*had[class]; i-- {
++				if id := l.queue[i]; l.class[id] == class && !l.promoted.Has(id) {
++					l.promoted.Insert(id)
++					have++
++				}
++			}
++		}
++	default:
++		l.promoted.Insert(blocked...)
++	}
++	if l.promoted.Len() == before && !move {
++		return nil
++	}
++	// Every SubJob blocked in the last dry-run counts as blocked now, also
++	// one that was promoted before; SubJobs promoted along with their class
++	// follow in queue order.
++	l.batch++
++	met := 0
++	for _, id := range blocked {
++		if l.promoted.Has(id) {
++			l.stamp[id] = [2]int{l.batch, met}
++			met++
++		}
++	}
++	for _, id := range l.queue {
++		if _, stamped := l.stamp[id]; !stamped && l.promoted.Has(id) {
++			l.stamp[id] = [2]int{l.batch, met}
++			met++
++		}
++	}
++	recent := func(x, y api.SubJobID) bool {
++		if l.stamp[x][0] != l.stamp[y][0] {
++			return l.stamp[x][0] > l.stamp[y][0]
++		}
++		return l.stamp[x][1] < l.stamp[y][1]
++	}
++	// A SubJob that moved sorts with the narrowest tier limit of the set.
++	narrowest := math.MaxFloat64
++	for id := range l.promoted {
++		narrowest = min(narrowest, l.key[id][0])
++	}
++	sortLimit := func(id api.SubJobID) float64 {
++		if l.lifted.Has(id) {
++			return narrowest
++		}
++		return l.key[id][0]
++	}
++	first := l.promoted.UnsortedList()
++	sort.Slice(first, func(i, j int) bool {
++		switch l.inner {
++		case "recent":
++			return recent(first[i], first[j])
++		case "limit-recent":
++			if a, b := sortLimit(first[i]), sortLimit(first[j]); a != b {
++				return a < b
++			}
++			return recent(first[i], first[j])
++		}
++		a, b := l.key[first[i]], l.key[first[j]]
++		for n := range a {
++			if a[n] != b[n] {
++				return a[n] < b[n]
++			}
++		}
++		return l.position[first[i]] < l.position[first[j]]
++	})
++	return first
++}
++
++// containerPassesCounting is a necessary condition for a strict gang, computed
++// from resources only. false proves that the container holds no legal
++// placement; true proves nothing.
++//
++// Domain totals: for every tier limit h used by the SubJobs, every resource
++// and every threshold t, the SubJobs with limit <= h that request at least t
++// number at most the sum over the top-most domains D of tier <= h inside the
++// container of floor(usable idle of D / t).
++//
++// Per node (perNode): the same count for the SubJobs whose tasks all
++// have one request r, with the capacity of D measured in tasks of that
++// request, node by node: sum over the usable nodes of D of floor(idle / r).
++func (alloc *Action) containerPassesCounting(job *api.JobInfo, jobWorksheet *JobWorksheet, container *api.HyperNodeInfo, perNode bool) bool {
++	if int(job.MinAvailable) < len(job.Tasks) {
++		return true
++	}
++	ssn := alloc.session
++	type unit struct {
++		limit int
++		need  *api.Resource
++		task  *api.Resource // request of one task when all pending tasks of the SubJob are alike
++		shape string
++		size  int
++	}
++	var units []unit
++	limits := sets.New[int]()
++	worksheet := jobWorksheet.Clone()
++	for !worksheet.subJobs.Empty() {
++		subJob := worksheet.subJobs.Pop().(*api.SubJobInfo)
++		u := unit{limit: container.Tier(), need: api.EmptyResource()}
++		if hard, tier := subJob.IsHardTopologyMode(); hard && tier < u.limit {
++			u.limit = tier
++		}
++		if tasks := worksheet.subJobWorksheets[subJob.UID]; tasks != nil && tasks.tasks != nil {
++			queue := tasks.tasks.Clone()
++			for !queue.Empty() {
++				task := queue.Pop().(*api.TaskInfo)
++				u.need.Add(task.Resreq)
++				u.size++
++				switch {
++				case u.size == 1:
++					u.task, u.shape = task.Resreq, task.Resreq.String()
++				case u.shape != task.Resreq.String():
++					u.task = nil
++				}
++			}
++		}
++		units = append(units, u)
++		limits.Insert(u.limit)
++	}
++	value := func(r *api.Resource, name string) float64 {
++		switch name {
++		case "cpu":
++			return r.MilliCPU
++		case "memory":
++			return r.Memory
++		}
++		return r.ScalarResources[v1.ResourceName(name)]
++	}
++	names := sets.New[string]("cpu", "memory")
++	for _, u := range units {
++		for name := range u.need.ScalarResources {
++			names.Insert(string(name))
++		}
++	}
++	free := func(node *api.NodeInfo) *api.Resource {
++		idle := node.FutureIdle()
++		idle.MilliCPU = max(idle.MilliCPU, 0)
++		idle.Memory = max(idle.Memory, 0)
++		for scalar, quantity := range idle.ScalarResources {
++			idle.ScalarResources[scalar] = max(quantity, 0)
++		}
++		return idle
++	}
++	// top-most domains of tier <= h inside the container
++	inside := ssn.RealNodesSet[container.Name]
++	tops := map[int][]string{}
++	top := func(h int) []string {
++		if domains, found := tops[h]; found {
++			return domains
++		}
++		var domains []string
++		if h >= container.Tier() {
++			domains = []string{container.Name}
++		} else {
++			var all []string
++			for name, hn := range ssn.HyperNodes {
++				nodes := ssn.RealNodesSet[name]
++				if hn.Tier() <= h && nodes.Len() > 0 && inside.IsSuperset(nodes) {
++					all = append(all, name)
++				}
++			}
++			for _, a := range all {
++				keep := true
++				na := ssn.RealNodesSet[a]
++				for _, b := range all {
++					nb := ssn.RealNodesSet[b]
++					if a == b || !nb.IsSuperset(na) {
++						continue
++					}
++					if nb.Len() > na.Len() || b < a {
++						keep = false
++						break
++					}
++				}
++				if keep {
++					domains = append(domains, a)
++				}
++			}
++		}
++		tops[h] = domains
++		return domains
++	}
++	for _, h := range sets.List(limits) {
++		var idle []*api.Resource
++		for _, name := range top(h) {
++			have := api.EmptyResource()
++			for _, node := range alloc.nodesInScope(ssn.RealNodesList[name]) {
++				have.Add(free(node))
++			}
++			idle = append(idle, have)
++		}
++		for name := range names {
++			thresholds := sets.New[float64]()
++			for _, u := range units {
++				if u.limit <= h && value(u.need, name) > 0 {
++					thresholds.Insert(value(u.need, name))
++				}
++			}
++			for t := range thresholds {
++				need, room := 0, 0.0
++				for _, u := range units {
++					if u.limit <= h && value(u.need, name) >= t {
++						need++
++					}
++				}
++				for _, have := range idle {
++					room += math.Floor(value(have, name)/t + 1e-9)
++				}
++				if float64(need) > room {
++					return false
++				}
++			}
++		}
++	}
++	if !perNode {
++		return true
++	}
++	shapes := map[string][]unit{}
++	for _, u := range units {
++		if u.task != nil && u.size > 0 {
++			shapes[u.shape] = append(shapes[u.shape], u)
++		}
++	}
++	for _, group := range shapes {
++		one := group[0].task
++		fits := func(node *api.NodeInfo) float64 {
++			idle, n := free(node), math.Inf(1)
++			for name := range names {
++				if request := value(one, name); request > 0 {
++					n = math.Min(n, math.Floor(value(idle, name)/request+1e-9))
++				}
++			}
++			return n
++		}
++		groupLimits := sets.New[int]()
++		for _, u := range group {
++			groupLimits.Insert(u.limit)
++		}
++		for _, h := range sets.List(groupLimits) {
++			var room []float64 // per top-most domain: tasks of this request it can still take
++			unbounded := false
++			for _, name := range top(h) {
++				total := 0.0
++				for _, node := range alloc.nodesInScope(ssn.RealNodesList[name]) {
++					total += fits(node)
++				}
++				unbounded = unbounded || math.IsInf(total, 1)
++				room = append(room, total)
++			}
++			if unbounded {
++				continue // the tasks request nothing
++			}
++			sizes := sets.New[int]()
++			for _, u := range group {
++				if u.limit <= h {
++					sizes.Insert(u.size)
++				}
++			}
++			for t := range sizes {
++				need, have := 0, 0.0
++				for _, u := range group {
++					if u.limit <= h && u.size >= t {
++						need++
++					}
++				}
++				for _, tasks := range room {
++					have += math.Floor(tasks / float64(t))
++				}
++				if float64(need) > have {
++					return false
++				}
++			}
++		}
++	}
++	return true
++}
+diff --git a/pkg/scheduler/api/types.go b/pkg/scheduler/api/types.go
+index 7de4a362a..c62fd6294 100644
+--- a/pkg/scheduler/api/types.go
++++ b/pkg/scheduler/api/types.go
+@@ -442,6 +442,10 @@ type HyperNodeGradientResult struct {
+ 	// Gradients contains eligible HyperNodes when Unconstrained is false.
+ 	// Both nil and empty gradients mean no feasible candidates remain.
+ 	Gradients [][]*HyperNodeInfo
++	// Scope marks Gradients as a usable region instead of a list of containers:
++	// the unit may use nodes under any listed HyperNode and need not fit inside
++	// one of them. PROTOTYPE (issue 004).
++	Scope bool
+ }
+ 
+ // HyperNodeGradientForJobFn returns the plugin's topology constraints for a Job.
+diff --git a/pkg/scheduler/api/unschedule_info.go b/pkg/scheduler/api/unschedule_info.go
+index 5c735731a..3cf27575c 100644
+--- a/pkg/scheduler/api/unschedule_info.go
++++ b/pkg/scheduler/api/unschedule_info.go
+@@ -88,6 +88,9 @@ type HyperNodeGradientStats struct {
+ 	IntersectedByTier    map[int]int
+ 	// ExcludedByReason maps excluded HyperNode name to plugin exclusion labels (comma-separated).
+ 	ExcludedByReason map[string]string
++	// ScopeHyperNodes lists the HyperNodes that lie entirely inside the usable
++	// region; nil means the region is not restricted. PROTOTYPE (issue 004).
++	ScopeHyperNodes sets.Set[string]
+ }
+ 
+ // HyperNodePluginGradient carries one plugin's HyperNode gradient result for intersection.
+@@ -95,6 +98,7 @@ type HyperNodePluginGradient struct {
+ 	PluginName    string
+ 	Unconstrained bool
+ 	Gradients     [][]*HyperNodeInfo
++	Scope         bool
+ }
+ 
+ // HyperNodeMinResourceFilterStats captures minResource filtering on intersected HyperNodes.
+diff --git a/pkg/scheduler/framework/probe_scope.go b/pkg/scheduler/framework/probe_scope.go
+new file mode 100644
+index 000000000..826f825be
+--- /dev/null
++++ b/pkg/scheduler/framework/probe_scope.go
+@@ -0,0 +1,124 @@
++/*
++Copyright 2026 The Volcano Authors.
++
++Licensed under the Apache License, Version 2.0 (the "License");
++you may not use this file except in compliance with the License.
++You may obtain a copy of the License at
++
++    http://www.apache.org/licenses/LICENSE-2.0
++
++Unless required by applicable law or agreed to in writing, software
++distributed under the License is distributed on an "AS IS" BASIS,
++WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++See the License for the specific language governing permissions and
++limitations under the License.
++*/
++
++package framework
++
++// PROTOTYPE (issue 004): compose co-location constraints with exclusion
++// constraints. A co-location constraint lists containers: the unit must fit
++// inside one of them. An exclusion constraint only narrows the usable region.
++// A candidate is a container restricted to the region, so a container that is
++// partly excluded stays a candidate.
++
++import (
++	"os"
++
++	"k8s.io/apimachinery/pkg/util/sets"
++
++	"volcano.sh/volcano/pkg/scheduler/api"
++)
++
++// ProbeScopeUnion enables the composition. Off by default.
++var ProbeScopeUnion = os.Getenv("VC_PROBE_SCOPE_UNION") == "1"
++
++// resolveHyperNodeGradientsWithScope is called when at least one constrained
++// plugin result is marked as a scope.
++func (ssn *Session) resolveHyperNodeGradientsWithScope(
++	constrained []api.HyperNodePluginGradient,
++	root *api.HyperNodeInfo,
++	purpose api.SearchPurpose,
++) ([][]*api.HyperNodeInfo, *api.HyperNodeGradientStats) {
++	var containers, scopes []api.HyperNodePluginGradient
++	for _, result := range constrained {
++		if result.Scope {
++			scopes = append(scopes, result)
++		} else {
++			containers = append(containers, result)
++		}
++	}
++	stats := &api.HyperNodeGradientStats{PluginEligibleByTier: make(map[string]map[int]int, len(constrained))}
++	for _, result := range constrained {
++		stats.PluginEligibleByTier[result.PluginName] = hyperNodeCountByTier(result.Gradients)
++	}
++
++	// Containers: what the co-location constraints allow, or the whole subtree
++	// when no plugin states one.
++	var candidates [][]*api.HyperNodeInfo
++	if len(containers) > 0 {
++		candidates, _ = intersectHyperNodeGradients(containers, purpose)
++	} else {
++		candidates = ssn.expandHyperNodeSubtree(root, purpose)
++	}
++
++	// Region: HyperNodes that every exclusion constraint leaves fully usable.
++	allowed := api.HyperNodeNamesInGradients(scopes[0].Gradients)
++	for _, scope := range scopes[1:] {
++		allowed = allowed.Intersection(api.HyperNodeNamesInGradients(scope.Gradients))
++	}
++	// A container that is an ancestor of a usable HyperNode overlaps the region.
++	overlapping := sets.New[string]()
++	index := ssn.HyperNodeIndex()
++	for name := range allowed {
++		// Ancestors lists the domain itself first; stop at the first one
++		// already seen, the rest of the chain is in the set as well.
++		for _, ancestor := range index.Ancestors(name) {
++			if overlapping.Has(ancestor) {
++				break
++			}
++			overlapping.Insert(ancestor)
++		}
++	}
++
++	result := make([][]*api.HyperNodeInfo, 0, len(candidates))
++	final := sets.New[string]()
++	for _, layer := range candidates {
++		kept := make([]*api.HyperNodeInfo, 0, len(layer))
++		for _, hn := range layer {
++			if hn != nil && overlapping.Has(hn.Name) {
++				kept = append(kept, hn)
++				final.Insert(hn.Name)
++			}
++		}
++		if len(kept) > 0 {
++			result = append(result, kept)
++		}
++	}
++	stats.IntersectedByTier = hyperNodeCountByTier(result)
++	stats.ExcludedByReason = api.ComputePluginExcludedHyperNodes(constrained, final)
++	stats.ScopeHyperNodes = allowed
++	return result, stats
++}
++
++// expandHyperNodeSubtree lists every HyperNode under root, low tier first.
++func (ssn *Session) expandHyperNodeSubtree(root *api.HyperNodeInfo, purpose api.SearchPurpose) [][]*api.HyperNodeInfo {
++	hyperNodeByName := make(map[string]*api.HyperNodeInfo)
++	eligible := sets.New[string]()
++	queue := []*api.HyperNodeInfo{root}
++	for len(queue) > 0 {
++		hn := queue[0]
++		queue = queue[1:]
++		if hn == nil || eligible.Has(hn.Name) {
++			continue
++		}
++		eligible.Insert(hn.Name)
++		hyperNodeByName[hn.Name] = hn
++		for child := range hn.Children {
++			if childHN := ssn.HyperNodes[child]; childHN != nil {
++				queue = append(queue, childHN)
++			}
++		}
++	}
++	return rebuildGradientsByTier(hyperNodeByName, eligible, purpose)
++}
+diff --git a/pkg/scheduler/framework/session_plugins.go b/pkg/scheduler/framework/session_plugins.go
+index 24acdeb83..e6181844a 100644
+--- a/pkg/scheduler/framework/session_plugins.go
++++ b/pkg/scheduler/framework/session_plugins.go
+@@ -1172,6 +1172,7 @@ func (ssn *Session) HyperNodeGradientForJobFn(job *api.JobInfo, hyperNode *api.H
+ 			result := fn(job, hyperNode, purpose)
+ 			gradientByPlugin = append(gradientByPlugin, api.HyperNodePluginGradient{
+ 				PluginName: plugin.Name, Unconstrained: result.Unconstrained, Gradients: result.Gradients,
++				Scope: result.Scope && ProbeScopeUnion && purpose == api.PurposeAllocate,
+ 			})
+ 		}
+ 	}
+@@ -1193,6 +1194,7 @@ func (ssn *Session) HyperNodeGradientForSubJobFn(subJob *api.SubJobInfo, hyperNo
+ 			result := fn(subJob, hyperNode, purpose)
+ 			gradientByPlugin = append(gradientByPlugin, api.HyperNodePluginGradient{
+ 				PluginName: plugin.Name, Unconstrained: result.Unconstrained, Gradients: result.Gradients,
++				Scope: result.Scope && ProbeScopeUnion && purpose == api.PurposeAllocate,
+ 			})
+ 		}
+ 	}
+@@ -1218,6 +1220,11 @@ func (ssn *Session) resolveHyperNodeGradients(gradientByPlugin []api.HyperNodePl
+ 		}
+ 		constrained = append(constrained, result)
+ 	}
++	for _, result := range constrained {
++		if result.Scope {
++			return ssn.resolveHyperNodeGradientsWithScope(constrained, root, purpose)
++		}
++	}
+ 	if len(constrained) > 0 {
+ 		return intersectHyperNodeGradients(constrained, purpose)
+ 	}
+diff --git a/pkg/scheduler/plugins/group-topology-affinity/group_topology_affinity.go b/pkg/scheduler/plugins/group-topology-affinity/group_topology_affinity.go
+index 41dade21d..9fe109118 100644
+--- a/pkg/scheduler/plugins/group-topology-affinity/group_topology_affinity.go
++++ b/pkg/scheduler/plugins/group-topology-affinity/group_topology_affinity.go
+@@ -153,7 +153,7 @@ func (gta *groupTopologyAffinityPlugin) hyperNodeGradient(
+ 			klog.Errorf("build podGroup anti-affinity gradient failed, job=%s, err=%v", job.UID, err)
+ 			return api.HyperNodeGradientResult{}
+ 		}
+-		return api.HyperNodeGradientResult{Gradients: result}
++		return api.HyperNodeGradientResult{Gradients: result, Scope: true}
+ 	}
+ 
+ 	searchRoot, err := getSearchRootForGradient(

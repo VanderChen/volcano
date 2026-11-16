@@ -1,0 +1,29 @@
+=== RUN   TestR8B7PipelineOnly
+    zz_r8_b_edge_test.go:474: tie round 0, no retry: map[]; [JobReady=false JobPipelined=false]; bound=0; retries=0
+    zz_r8_b_edge_test.go:474: tie round 0, budget 4: map[job-flexible:z0-r01-n0(Pipelined) job-pinned:z0-r00-n0(Pipelined)]; [JobReady=false JobPipelined=true]; bound=0; retries=1
+    zz_r8_b_edge_test.go:104:         job c1/job in z0: retry 1 with [c1/job/worker-1] first succeeded (task attempts 3)
+    zz_r8_b_edge_test.go:474: tie round 0, ladder: map[job-flexible:z0-r01-n0(Pipelined) job-pinned:z0-r00-n0(Pipelined)]; [JobReady=false JobPipelined=true]; bound=0; retries=1
+    zz_r8_b_edge_test.go:104:         job c1/job in z0: retry 1 with [c1/job/worker-1] first succeeded (task attempts 3)
+    zz_r8_b_edge_test.go:474: tie round 1, no retry: map[job-flexible:z0-r01-n0(Pipelined) job-pinned:z0-r00-n0(Pipelined)]; [JobReady=false JobPipelined=true]; bound=0; retries=0
+    zz_r8_b_edge_test.go:474: tie round 1, budget 4: map[job-flexible:z0-r01-n0(Pipelined) job-pinned:z0-r00-n0(Pipelined)]; [JobReady=false JobPipelined=true]; bound=0; retries=0
+    zz_r8_b_edge_test.go:474: tie round 1, ladder: map[job-flexible:z0-r01-n0(Pipelined) job-pinned:z0-r00-n0(Pipelined)]; [JobReady=false JobPipelined=true]; bound=0; retries=0
+    zz_r8_b_edge_test.go:474: tie round 2, no retry: map[job-flexible:z0-r01-n0(Pipelined) job-pinned:z0-r00-n0(Pipelined)]; [JobReady=false JobPipelined=true]; bound=0; retries=0
+    zz_r8_b_edge_test.go:474: tie round 2, budget 4: map[job-flexible:z0-r01-n0(Pipelined) job-pinned:z0-r00-n0(Pipelined)]; [JobReady=false JobPipelined=true]; bound=0; retries=0
+    zz_r8_b_edge_test.go:474: tie round 2, ladder: map[job-flexible:z0-r01-n0(Pipelined) job-pinned:z0-r00-n0(Pipelined)]; [JobReady=false JobPipelined=true]; bound=0; retries=0
+    zz_r8_b_edge_test.go:474: tie round 3, no retry: map[]; [JobReady=false JobPipelined=false]; bound=0; retries=0
+    zz_r8_b_edge_test.go:474: tie round 3, budget 4: map[job-flexible:z0-r01-n0(Pipelined) job-pinned:z0-r00-n0(Pipelined)]; [JobReady=false JobPipelined=true]; bound=0; retries=1
+    zz_r8_b_edge_test.go:104:         job c1/job in z0: retry 1 with [c1/job/worker-1] first succeeded (task attempts 2)
+    zz_r8_b_edge_test.go:474: tie round 3, ladder: map[job-flexible:z0-r01-n0(Pipelined) job-pinned:z0-r00-n0(Pipelined)]; [JobReady=false JobPipelined=true]; bound=0; retries=1
+    zz_r8_b_edge_test.go:104:         job c1/job in z0: retry 1 with [c1/job/worker-1] first succeeded (task attempts 2)
+    zz_r8_b_edge_test.go:474: tie round 4, no retry: map[]; [JobReady=false JobPipelined=false]; bound=0; retries=0
+    zz_r8_b_edge_test.go:474: tie round 4, budget 4: map[job-flexible:z0-r01-n0(Pipelined) job-pinned:z0-r00-n0(Pipelined)]; [JobReady=false JobPipelined=true]; bound=0; retries=1
+    zz_r8_b_edge_test.go:104:         job c1/job in z0: retry 1 with [c1/job/worker-1] first succeeded (task attempts 3)
+    zz_r8_b_edge_test.go:474: tie round 4, ladder: map[job-flexible:z0-r01-n0(Pipelined) job-pinned:z0-r00-n0(Pipelined)]; [JobReady=false JobPipelined=true]; bound=0; retries=1
+    zz_r8_b_edge_test.go:104:         job c1/job in z0: retry 1 with [c1/job/worker-1] first succeeded (task attempts 3)
+    zz_r8_b_edge_test.go:474: tie round 5, no retry: map[]; [JobReady=false JobPipelined=false]; bound=0; retries=0
+    zz_r8_b_edge_test.go:474: tie round 5, budget 4: map[job-flexible:z0-r01-n0(Pipelined) job-pinned:z0-r00-n0(Pipelined)]; [JobReady=false JobPipelined=true]; bound=0; retries=1
+    zz_r8_b_edge_test.go:104:         job c1/job in z0: retry 1 with [c1/job/worker-1] first succeeded (task attempts 3)
+    zz_r8_b_edge_test.go:474: tie round 5, ladder: map[job-flexible:z0-r01-n0(Pipelined) job-pinned:z0-r00-n0(Pipelined)]; [JobReady=false JobPipelined=true]; bound=0; retries=1
+    zz_r8_b_edge_test.go:104:         job c1/job in z0: retry 1 with [c1/job/worker-1] first succeeded (task attempts 3)
+--- PASS: TestR8B7PipelineOnly (0.15s)
+PASS

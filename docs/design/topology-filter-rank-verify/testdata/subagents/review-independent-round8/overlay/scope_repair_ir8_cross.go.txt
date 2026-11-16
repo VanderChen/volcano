@@ -1,0 +1,1195 @@
+/*
+Copyright 2026 The Volcano Authors.
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+*/
+
+package allocate
+
+// PROTOTYPE (issue 004): usable region of a Job and failure-path repair.
+//
+// Region: when an exclusion constraint (required PodGroup anti-affinity)
+// narrows the nodes a Job may use, tasks are only offered nodes inside it,
+// whatever container is being tried.
+//
+// Repair: SubJobs are placed one after another. When the normal search ends
+// without a solution, containers in which a SubJob failed after another SubJob
+// had been placed are tried again with the blocked SubJobs first. Nothing is
+// repaired while the normal search succeeds, so a Job that is schedulable
+// without repair keeps exactly the placement it has today.
+
+import (
+	"encoding/json"
+	"os"
+	"fmt"
+	"math"
+	"sort"
+	"strings"
+
+	v1 "k8s.io/api/core/v1"
+	"k8s.io/apimachinery/pkg/util/sets"
+
+	"volcano.sh/volcano/pkg/scheduler/api"
+	"volcano.sh/volcano/pkg/scheduler/framework"
+	"volcano.sh/volcano/pkg/scheduler/unschedulable"
+)
+
+// setScope derives the usable nodes of the Job from the gradient statistics.
+func (alloc *Action) setScope(job *api.JobInfo, stats *api.HyperNodeGradientStats) {
+	alloc.scopeNodes = nil
+	if stats == nil || stats.ScopeHyperNodes == nil {
+		return
+	}
+	ssn := alloc.session
+	alloc.scopeNodes = sets.New[string]()
+	for name := range stats.ScopeHyperNodes {
+		for node := range ssn.RealNodesSet[name] {
+			alloc.scopeNodes.Insert(node)
+		}
+	}
+	if alloc.trace != nil {
+		// report the top-most usable HyperNodes only
+		var roots []string
+		for name := range stats.ScopeHyperNodes {
+			inner := false
+			for _, ancestor := range ssn.HyperNodes.GetAncestors(name) {
+				if ancestor != name && stats.ScopeHyperNodes.Has(ancestor) {
+					inner = true
+					break
+				}
+			}
+			if !inner {
+				roots = append(roots, name)
+			}
+		}
+		alloc.trace.Scopes = append(alloc.trace.Scopes, ScopeRecord{Job: string(job.UID), Roots: sets.List(sets.New(roots...))})
+	}
+}
+
+// nodesInScope drops nodes outside the usable region of the current Job.
+func (alloc *Action) nodesInScope(nodes []*api.NodeInfo) []*api.NodeInfo {
+	if alloc.scopeNodes == nil {
+		return nodes
+	}
+	kept := make([]*api.NodeInfo, 0, len(nodes))
+	for _, node := range nodes {
+		if node != nil && alloc.scopeNodes.Has(node.Name) {
+			kept = append(kept, node)
+		}
+	}
+	return kept
+}
+
+// ScopeRecord explains which region a Job was allowed to use.
+type ScopeRecord struct {
+	Job   string
+	Roots []string
+}
+
+// RepairRecord explains one repair attempt.
+type RepairRecord struct {
+	Job       string
+	Container string
+	Attempt   int
+	// First lists the SubJobs moved to the front for this attempt.
+	First   []string
+	Blocked []string
+	Success bool
+	// NotCharged marks an attempt that did not count against the budget.
+	NotCharged bool
+	// TaskTrials is the number of task-level dry-runs the attempt started.
+	TaskTrials int
+}
+
+func (r RepairRecord) String() string {
+	outcome := "failed"
+	if r.Success {
+		outcome = "succeeded"
+	}
+	msg := fmt.Sprintf("job %s in %s: retry %d with [%s] first %s", r.Job, r.Container, r.Attempt, strings.Join(r.First, ", "), outcome)
+	if len(r.Blocked) > 0 {
+		msg += fmt.Sprintf("; still blocked: [%s]", strings.Join(r.Blocked, ", "))
+	}
+	return msg
+}
+
+// RepairEnd records how the retry of a Job in one container ended. Every
+// container the normal search left with blocked SubJobs gets exactly one.
+type RepairEnd struct {
+	Job       string
+	Container string
+	Retries   int
+	Reason    string
+	Promoted  []string
+	// MaxSteps is the number of steps after which the container would have
+	// ended in any case.
+	MaxSteps int
+}
+
+const (
+	endSucceeded       = "the retry succeeded"
+	endPromotedBlocked = "a promoted SubJob was blocked again"
+	endFrontDoesNotFit = "the front SubJob does not fit into the empty container"
+	endNothingNew      = "the retry failed and no new SubJob was blocked"
+	endAsManyAsSubJobs = "as many steps as the growth of the promoted set can take"
+	endCounting        = "counting condition"
+	endCapacity        = "capacity gate"
+	endSameNodes       = "same usable nodes as a narrower container"
+)
+
+// repairCandidate is a container in which the normal search placed some
+// SubJobs and then found others blocked.
+type repairCandidate struct {
+	layer     int
+	hyperNode *api.HyperNodeInfo
+	blocked   []api.SubJobID
+}
+
+func subJobNames(ids []api.SubJobID) []string {
+	names := make([]string, 0, len(ids))
+	for _, id := range ids {
+		names = append(names, string(id))
+	}
+	return names
+}
+
+// blockedFirst puts the SubJobs blocked in the last attempt first, followed
+// by the SubJobs that were first before.
+func blockedFirst(previous, blocked []api.SubJobID) []api.SubJobID {
+	seen := sets.New[api.SubJobID]()
+	order := make([]api.SubJobID, 0, len(previous)+len(blocked))
+	for _, id := range append(append([]api.SubJobID{}, blocked...), previous...) {
+		if !seen.Has(id) {
+			seen.Insert(id)
+			order = append(order, id)
+		}
+	}
+	return order
+}
+
+// placeSubJobsInOrder dry-runs the Job in one container. SubJobs listed in
+// first are handled before the others; the others keep their queue order.
+// blocked lists SubJobs that found no place after another SubJob was placed.
+func (alloc *Action) placeSubJobsInOrder(
+	job *api.JobInfo,
+	jobWorksheet *JobWorksheet,
+	hyperNode *api.HyperNodeInfo,
+	baseline string,
+	first []api.SubJobID,
+) (stmtList []*framework.Statement, worksheet *JobWorksheet, blocked []api.SubJobID, hopeless bool) {
+	ssn := alloc.session
+	// Decisions recorded by an earlier dry-run in this container must not
+	// survive into the committed state.
+	alloc.recorder.ClearSubJobDecisions(job.UID, hyperNode.Name)
+	worksheet = jobWorksheet.Clone()
+	byID := map[api.SubJobID]*api.SubJobInfo{}
+	var queueOrder []*api.SubJobInfo
+	for !worksheet.subJobs.Empty() {
+		subJob := worksheet.subJobs.Pop().(*api.SubJobInfo)
+		byID[subJob.UID] = subJob
+		queueOrder = append(queueOrder, subJob)
+	}
+	var order []*api.SubJobInfo
+	moved := sets.New[api.SubJobID]()
+	for _, id := range first {
+		if subJob, found := byID[id]; found && !moved.Has(id) {
+			moved.Insert(id)
+			order = append(order, subJob)
+		}
+	}
+	for _, subJob := range queueOrder {
+		if !moved.Has(subJob.UID) {
+			order = append(order, subJob)
+		}
+	}
+
+	for len(order) > 0 {
+		subJob := order[0]
+		order = order[1:]
+		subJobWorksheet := worksheet.subJobWorksheets[subJob.UID]
+		stmt, _ := alloc.allocateForSubJob(subJob, subJobWorksheet, hyperNode, baseline)
+		if stmt == nil || len(stmt.Operations()) == 0 {
+			if len(stmtList) > 0 {
+				blocked = append(blocked, subJob.UID)
+				continue
+			}
+			// Nothing has been placed yet, so this container cannot host the
+			// SubJob at all. A Job that needs every task cannot fit here.
+			if int(job.MinAvailable) >= len(job.Tasks) {
+				order = append(order, subJob)
+				hopeless = true
+				break
+			}
+			continue
+		}
+		stmtList = append(stmtList, stmt)
+		if !subJobWorksheet.Empty() {
+			order = append(order, subJob)
+		}
+		if ssn.JobReady(job) {
+			break
+		}
+	}
+	// SubJobs that were not reached stay in the worksheet, as in the normal loop.
+	for _, subJob := range order {
+		worksheet.subJobs.Push(subJob)
+	}
+	alloc.recorder.RecoverSubJobStatus(job)
+	return stmtList, worksheet, blocked, hopeless
+}
+
+// repairJob runs after the normal search found no solution.
+func (alloc *Action) repairJob(
+	job *api.JobInfo,
+	jobWorksheet *JobWorksheet,
+	candidates []repairCandidate,
+	baseline string,
+	failedCandidateRejections *[]unschedulable.Rejection,
+	reserveForLast bool,
+) *framework.Statement {
+	if alloc.repairBudget <= 0 && alloc.repairRule == "" {
+		return nil
+	}
+	ssn := alloc.session
+	// One candidate per distinct set of usable nodes: a container with the
+	// same usable nodes as an earlier, narrower one would repeat its search.
+	var eligible []repairCandidate
+	seen := sets.New[string]()
+	ended := func(container *api.HyperNodeInfo, retries int, reason string, ladder *repairLadder) {
+		if alloc.trace == nil || alloc.repairRule == "" {
+			return
+		}
+		end := RepairEnd{Job: string(job.UID), Container: container.Name, Retries: retries, Reason: reason}
+		if ladder != nil {
+			end.MaxSteps = ladder.maxSteps
+			for _, id := range ladder.queue {
+				if ladder.promoted.Has(id) {
+					end.Promoted = append(end.Promoted, string(id))
+				}
+			}
+		}
+		alloc.trace.RepairEnds = append(alloc.trace.RepairEnds, end)
+	}
+	for _, candidate := range candidates {
+		key := alloc.usableNodeKey(candidate.hyperNode)
+		if seen.Has(key) {
+			ended(candidate.hyperNode, 0, endSameNodes, nil)
+			continue
+		}
+		seen.Insert(key)
+		if !alloc.containerMayHostJob(job, jobWorksheet, candidate.hyperNode) {
+			ended(candidate.hyperNode, 0, endCapacity, nil)
+			continue
+		}
+		if alloc.repairPrecheck != "" && !alloc.containerPassesCounting(job, jobWorksheet, candidate.hyperNode, alloc.repairPrecheck == "nodes") {
+			if alloc.trace != nil {
+				alloc.trace.RepairSkips = append(alloc.trace.RepairSkips, fmt.Sprintf("job %s in %s: fewer places than SubJobs", job.UID, candidate.hyperNode.Name))
+			}
+			ended(candidate.hyperNode, 0, endCounting, nil)
+			continue
+		}
+		eligible = append(eligible, candidate)
+	}
+	if len(eligible) == 0 {
+		return nil
+	}
+	// What the normal search reported stays what the user sees unless a retry
+	// succeeds: fit errors, and which tasks a dry-run managed to place.
+	normalJobFitErrors, normalNodesFitErrors := job.JobFitErrors, job.NodesFitErrors
+	normalLastTransaction := make(map[api.TaskID]*api.TransactionContext, len(job.Tasks))
+	for id, task := range job.Tasks {
+		normalLastTransaction[id] = task.LastTransaction
+	}
+
+	if alloc.repairUsed == nil {
+		alloc.repairUsed = make(map[api.JobID]int)
+	}
+	attempts := alloc.repairUsed[job.UID]
+	defer func() { alloc.repairUsed[job.UID] = attempts }()
+	incomplete := false
+	for i, candidate := range eligible {
+		limit := alloc.repairBudget
+		if reserveForLast && i < len(eligible)-1 {
+			limit-- // keep one attempt for the widest container
+		}
+		var ladder *repairLadder
+		if alloc.repairRule != "" {
+			// The retry ends by itself: no budget.
+			limit = math.MaxInt
+			ladder = alloc.newRepairLadder(job, jobWorksheet, candidate.hyperNode)
+		}
+		if attempts >= limit {
+			incomplete = true
+			continue
+		}
+		first := candidate.blocked
+		if ladder != nil {
+			ladder.remember(nil, candidate.blocked)
+			first = ladder.next(candidate.blocked, alloc.repairDedup)
+			if first == nil {
+				ended(candidate.hyperNode, 0, ladder.ended, ladder)
+				continue
+			}
+		}
+		tried := sets.New[string](strings.Join(subJobNames(first), ","))
+		retries := 0
+		for attempts < limit {
+			attempts++
+			retries++
+			trialsBefore := alloc.taskTrials
+			var stmtList []*framework.Statement
+			var worksheet *JobWorksheet
+			var blocked []api.SubJobID
+			var hopeless bool
+			rejections := ssn.CollectJobRejections(job.UID, func() {
+				job.JobFitErrors = baseline
+				job.ResetFitErr()
+				stmtList, worksheet, blocked, hopeless = alloc.placeSubJobsInOrder(job, jobWorksheet, candidate.hyperNode, baseline, first)
+			})
+			operations := 0
+			for _, stmt := range stmtList {
+				operations += len(stmt.Operations())
+			}
+			success := operations > 0 && (ssn.JobReady(job) || ssn.JobPipelined(job))
+			taskTrials := alloc.taskTrials - trialsBefore
+			charged := alloc.repairCharged(hopeless && !success, taskTrials)
+			if alloc.trace != nil {
+				alloc.trace.Repairs = append(alloc.trace.Repairs, RepairRecord{
+					Job: string(job.UID), Container: candidate.hyperNode.Name, Attempt: attempts,
+					First: subJobNames(first), Blocked: subJobNames(blocked), Success: success, NotCharged: !charged, TaskTrials: taskTrials,
+				})
+			}
+			if success {
+				finalStmt := framework.NewStatement(ssn)
+				finalStmt.Merge(stmtList...)
+				jobWorksheet.ShallowCopyFrom(worksheet)
+				alloc.recorder.SaveJobDecision(job.UID, candidate.hyperNode.Name)
+				ended(candidate.hyperNode, retries, endSucceeded, ladder)
+				return finalStmt
+			}
+			*failedCandidateRejections = append(*failedCandidateRejections, rejections...)
+			for _, stmt := range stmtList {
+				stmt.Discard()
+			}
+			alloc.recorder.ClearSubJobDecisions(job.UID, candidate.hyperNode.Name)
+			if !charged {
+				attempts--
+			}
+			if hopeless {
+				// The SubJob moved to the front does not fit into the empty
+				// container. Whether this attempt is charged: repairCharged.
+				ended(candidate.hyperNode, retries, endFrontDoesNotFit, ladder)
+				break
+			}
+			if len(blocked) == 0 {
+				// An elastic Job: SubJobs that fit nowhere were skipped, the
+				// others were placed, and the Job is still not ready.
+				ended(candidate.hyperNode, retries, endNothingNew, ladder)
+				break
+			}
+			if ladder != nil {
+				ladder.remember(first, blocked)
+				if first = ladder.next(blocked, alloc.repairDedup); first == nil {
+					ended(candidate.hyperNode, retries, ladder.ended, ladder)
+					break
+				}
+				continue
+			}
+			first = blockedFirst(first, blocked)
+			key := strings.Join(subJobNames(first), ",")
+			if tried.Has(key) {
+				break
+			}
+			tried.Insert(key)
+			if attempts >= limit {
+				incomplete = true
+			}
+		}
+	}
+	job.JobFitErrors, job.NodesFitErrors = normalJobFitErrors, normalNodesFitErrors
+	for id, task := range job.Tasks {
+		task.LastTransaction = normalLastTransaction[id]
+	}
+	if alloc.trace != nil && incomplete {
+		alloc.trace.RepairBudgetExhausted = append(alloc.trace.RepairBudgetExhausted, string(job.UID))
+	}
+	return nil
+}
+
+// repairCharged decides whether a retry counts against the budget.
+// endedAtFirstSubJob: the SubJob moved to the front found no place in the
+// container although nothing else of the Job was placed there.
+func (alloc *Action) repairCharged(endedAtFirstSubJob bool, taskTrials int) bool {
+	switch alloc.repairCharge {
+	case "refund":
+		return !endedAtFirstSubJob
+	case "trials":
+		// Free only when resources alone ruled out every candidate of the
+		// first SubJob, so that no task was dry-run.
+		return taskTrials > 0
+	default:
+		return true
+	}
+}
+
+// filterGradientsByUsableResource repeats the aggregate resource check on the
+// usable nodes of every candidate. Without it a partly excluded container
+// passes with resources the Job may not use and is dry-run for nothing.
+func (alloc *Action) filterGradientsByUsableResource(
+	gradients [][]*api.HyperNodeInfo,
+	stats *api.HyperNodeMinResourceFilterStats,
+	minResource *api.Resource,
+	allocatedHyperNode string,
+) ([][]*api.HyperNodeInfo, *api.HyperNodeMinResourceFilterStats) {
+	if alloc.scopeNodes == nil || allocatedHyperNode != "" || minResource == nil || len(gradients) == 0 {
+		return gradients, stats
+	}
+	if stats == nil {
+		stats = &api.HyperNodeMinResourceFilterStats{
+			FinalByTier: make(map[int]int), ExcludedByTier: make(map[int]int), ExcludedByReason: make(map[string]string),
+		}
+	}
+	filtered := make([][]*api.HyperNodeInfo, 0, len(gradients))
+	for _, layer := range gradients {
+		survivors := make([]*api.HyperNodeInfo, 0, len(layer))
+		for _, hyperNode := range layer {
+			all := alloc.session.RealNodesList[hyperNode.Name]
+			idle, futureIdle := api.EmptyResource(), api.EmptyResource()
+			for _, node := range alloc.nodesInScope(all) {
+				idle.Add(node.Idle)
+				futureIdle.Add(node.FutureIdle())
+			}
+			if len(all) == 0 || minResource.LessEqual(idle, api.Zero) || minResource.LessEqual(futureIdle, api.Zero) {
+				survivors = append(survivors, hyperNode)
+				continue
+			}
+			stats.FinalByTier[hyperNode.Tier()]--
+			stats.ExcludedByTier[hyperNode.Tier()]++
+			stats.ExcludedByReason[hyperNode.Name] = fmt.Sprintf("minResource (%s) on usable nodes", minResource.String())
+		}
+		if len(survivors) > 0 {
+			filtered = append(filtered, survivors)
+		}
+	}
+	if len(filtered) == 0 {
+		return nil, stats
+	}
+	return filtered, stats
+}
+
+// usableNodeKey identifies the usable nodes of a container.
+func (alloc *Action) usableNodeKey(hyperNode *api.HyperNodeInfo) string {
+	nodes := alloc.nodesInScope(alloc.session.RealNodesList[hyperNode.Name])
+	names := make([]string, 0, len(nodes))
+	for _, node := range nodes {
+		names = append(names, node.Name)
+	}
+	sort.Strings(names)
+	return strings.Join(names, ",")
+}
+
+// containerMayHostJob is a necessary condition that keeps the repair budget
+// for containers worth retrying: for a strict gang, the usable nodes of the
+// container must offer at least the summed requests of the pending tasks.
+// Fragmentation is ignored, so true proves nothing.
+func (alloc *Action) containerMayHostJob(job *api.JobInfo, jobWorksheet *JobWorksheet, hyperNode *api.HyperNodeInfo) bool {
+	if int(job.MinAvailable) < len(job.Tasks) {
+		return true
+	}
+	need := api.EmptyResource()
+	for _, worksheet := range jobWorksheet.subJobWorksheets {
+		pending := worksheet.tasks.Clone()
+		for !pending.Empty() {
+			need.Add(pending.Pop().(*api.TaskInfo).Resreq)
+		}
+	}
+	have := api.EmptyResource()
+	for _, node := range alloc.nodesInScope(alloc.session.RealNodesList[hyperNode.Name]) {
+		idle := node.FutureIdle()
+		// A node that is over-committed offers nothing; it does not take
+		// capacity away from the other nodes.
+		idle.MilliCPU = max(idle.MilliCPU, 0)
+		idle.Memory = max(idle.Memory, 0)
+		for name, quantity := range idle.ScalarResources {
+			idle.ScalarResources[name] = max(quantity, 0)
+		}
+		have.Add(idle)
+	}
+	return need.LessEqual(have, api.Zero)
+}
+
+// repairLadder orders the retries in one container (round 8).
+type repairLadder struct {
+	rule     string
+	queue    []api.SubJobID // SubJobs in queue order
+	position map[api.SubJobID]int
+	key      map[api.SubJobID][3]float64
+	class    map[api.SubJobID]string
+	promoted sets.Set[api.SubJobID]
+	// stopOnPromoted: the container is finished as soon as a promoted SubJob
+	// is blocked again.
+	stopOnPromoted bool
+	// inner is the order inside the promoted set: "" = by key, "recent" =
+	// the SubJobs blocked last go first, "limit-recent" = narrower tier
+	// limit first, then the SubJobs blocked last.
+	inner string
+	// stamp records when a SubJob joined the promoted set: the number of the
+	// promotion and its place among the SubJobs that joined with it.
+	stamp map[api.SubJobID][2]int
+	batch int
+	// tried maps the class sequence of an order that was dry-run to the
+	// positions of the SubJobs it blocked.
+	tried map[string][]int
+	// Skipped counts orders that were not dry-run because an order with the
+	// same class sequence had been.
+	skipped int
+	// ended says why next returned nil.
+	ended string
+	// reblock: what a promoted SubJob that is blocked again does. "" (the
+	// design) = it moves in front of the promoted SubJobs with its tier
+	// limit, provided one of those ahead of it differs from it in what the
+	// scheduler sees; the container then ends after as many steps as the Job
+	// has SubJobs at the latest. "end" = the container ends.
+	reblock string
+	// shape: tier limit and pending tasks as the scheduler sees them.
+	shape map[api.SubJobID]string
+	// current is the order inside the promoted set of the last step.
+	current []api.SubJobID
+	steps   int
+	// maxSteps: a container ends after as many steps as the promoted set
+	// needs at most to take in every SubJob. Doubling: the sum over the
+	// classes of 1 + ceil(log2(members)).
+	maxSteps int
+}
+
+// growthBound is the number of steps after which the promoted set holds
+// every SubJob, whatever is blocked.
+func (l *repairLadder) growthBound(steps string) int {
+	members := map[string]int{}
+	for _, id := range l.queue {
+		members[l.class[id]]++
+	}
+	bound := 0
+	switch {
+	case steps == "subjobs" || l.rule == "ladder":
+		bound = len(l.queue)
+	case l.rule == "double":
+		for _, m := range members {
+			bound++
+			for n := 1; n < m; n *= 2 {
+				bound++
+			}
+		}
+	case l.rule == "twostep":
+		bound = 2 * len(members)
+	case l.rule == "class":
+		bound = len(members)
+	default:
+		bound = 1
+	}
+	return min(bound, len(l.queue))
+}
+
+// worthMoving reports whether moving a promoted SubJob that was blocked again
+// to the front of the promoted SubJobs with its tier limit changes anything:
+// one of those ahead of it must differ from it.
+func (l *repairLadder) worthMoving(blocked []api.SubJobID) bool {
+	for _, id := range blocked {
+		if !l.promoted.Has(id) {
+			continue
+		}
+		for _, ahead := range l.current {
+			if ahead == id {
+				break
+			}
+			if (ir8Cross() || l.key[ahead][0] == l.key[id][0]) && l.shape[ahead] != l.shape[id] {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// order returns the full order of a retry that handles `first` first.
+func (l *repairLadder) order(first []api.SubJobID) []api.SubJobID {
+	moved := sets.New[api.SubJobID](first...)
+	order := append([]api.SubJobID{}, first...)
+	for _, id := range l.queue {
+		if !moved.Has(id) {
+			order = append(order, id)
+		}
+	}
+	return order
+}
+
+func (l *repairLadder) signature(order []api.SubJobID) string {
+	classes := make([]string, 0, len(order))
+	for _, id := range order {
+		classes = append(classes, l.class[id])
+	}
+	return strings.Join(classes, "|")
+}
+
+// remember records what a dry-run in the order given by `first` blocked.
+func (l *repairLadder) remember(first, blocked []api.SubJobID) {
+	order := l.order(first)
+	isBlocked := sets.New[api.SubJobID](blocked...)
+	var positions []int
+	for i, id := range order {
+		if isBlocked.Has(id) {
+			positions = append(positions, i)
+		}
+	}
+	l.tried[l.signature(order)] = positions
+}
+
+// next promotes the blocked SubJobs and returns the SubJobs that go first in
+// the next retry; nil: stop. With dedup, an order that differs from a tried
+// one only in which of several interchangeable SubJobs comes first is not
+// dry-run again: its outcome is taken from the tried one.
+func (l *repairLadder) next(blocked []api.SubJobID, dedup bool) []api.SubJobID {
+	for {
+		reblocked := false
+		for _, id := range blocked {
+			reblocked = reblocked || l.promoted.Has(id)
+		}
+		move := reblocked && l.reblock != "end" && l.worthMoving(blocked)
+		if l.stopOnPromoted && reblocked && !move {
+			// A SubJob that went first and was blocked all the same: putting
+			// more SubJobs in front of the others will not help it.
+			l.ended = endPromotedBlocked
+			return nil
+		}
+		if l.reblock != "end" && l.steps >= l.maxSteps {
+			l.ended = endAsManyAsSubJobs
+			return nil
+		}
+		l.steps++
+		first := l.promote(blocked, move)
+		if first == nil {
+			l.ended = endNothingNew
+		}
+		l.current = first
+		if first == nil || !dedup {
+			return first
+		}
+		order := l.order(first)
+		positions, known := l.tried[l.signature(order)]
+		if !known {
+			return first
+		}
+		l.skipped++
+		blocked = blocked[:0:0]
+		for _, i := range positions {
+			blocked = append(blocked, order[i])
+		}
+	}
+}
+
+func (alloc *Action) newRepairLadder(job *api.JobInfo, jobWorksheet *JobWorksheet, container *api.HyperNodeInfo) *repairLadder {
+	ssn := alloc.session
+	ladder := &repairLadder{
+		rule:           alloc.repairRule,
+		position:       map[api.SubJobID]int{},
+		key:            map[api.SubJobID][3]float64{},
+		class:          map[api.SubJobID]string{},
+		promoted:       sets.New[api.SubJobID](),
+		tried:          map[string][]int{},
+		inner:          alloc.repairKey,
+		stopOnPromoted: alloc.repairStop,
+		stamp:          map[api.SubJobID][2]int{},
+		reblock:        alloc.repairReblock,
+		shape:          map[api.SubJobID]string{},
+	}
+	worksheet := jobWorksheet.Clone()
+	for !worksheet.subJobs.Empty() {
+		subJob := worksheet.subJobs.Pop().(*api.SubJobInfo)
+		ladder.position[subJob.UID] = len(ladder.queue)
+		ladder.queue = append(ladder.queue, subJob.UID)
+
+		limit := container.Tier()
+		if hard, tier := subJob.IsHardTopologyMode(); hard && tier < limit {
+			limit = tier
+		}
+		hosts := 0
+		if alloc.repairKey == "hosts" {
+			gradients, _ := ssn.HyperNodeGradientForSubJobFn(subJob, container, api.PurposeAllocate)
+			minResource := subJob.GetMinResources()
+			gradients, stats := FilterGradientsByMinResource(ssn, gradients, minResource, subJob.AllocatedHyperNode)
+			gradients, _ = alloc.filterGradientsByUsableResource(gradients, stats, minResource, subJob.AllocatedHyperNode)
+			if len(gradients) > 0 {
+				hosts = len(gradients[len(gradients)-1])
+			}
+		}
+		pending, request := 0, 0.0
+		// SubJobs are interchangeable when they come from the same policy and
+		// their pending tasks look the same to the scheduler. A SubJob with
+		// tasks that are not pending, or with a task the scheduler may treat
+		// in a way of its own, is a class by itself.
+		var shapes []string
+		alone := subJob.AllocatedHyperNode != ""
+		if tasks := worksheet.subJobWorksheets[subJob.UID]; tasks != nil && tasks.tasks != nil {
+			queue := tasks.tasks.Clone()
+			for !queue.Empty() {
+				task := queue.Pop().(*api.TaskInfo)
+				pending++
+				request += task.Resreq.MilliCPU
+				shape, signable := taskShape(task)
+				alone = alone || !signable
+				shapes = append(shapes, shape)
+			}
+		}
+		if pending != len(subJob.Tasks) {
+			alone = true
+		}
+		sort.Strings(shapes)
+		ladder.key[subJob.UID] = [3]float64{float64(limit), float64(hosts), -request}
+		ladder.class[subJob.UID] = fmt.Sprintf("%s/%v/%s", subJob.GID, ladder.key[subJob.UID], strings.Join(shapes, ";"))
+		ladder.shape[subJob.UID] = fmt.Sprintf("%v/%s", ladder.key[subJob.UID][0], strings.Join(shapes, ";"))
+		if alone {
+			ladder.shape[subJob.UID] = "alone/" + string(subJob.UID)
+		}
+		if alone || alloc.repairClass == "uid" {
+			ladder.class[subJob.UID] = "alone/" + string(subJob.UID)
+		} else if alloc.repairClass == "count" {
+			// The class of the first round-8 prototype: policy and number of
+			// pending tasks only. Kept to show what it gets wrong.
+			ladder.class[subJob.UID] = fmt.Sprintf("%s/%d/%v", subJob.GID, pending, ladder.key[subJob.UID])
+		}
+	}
+	ladder.maxSteps = ladder.growthBound(alloc.repairSteps)
+	return ladder
+}
+
+// taskShape lists what the scheduler looks at when it places a task, after the
+// pod signature of kube-scheduler (KEP-5598, SignPod): requests, node selector,
+// node affinity, tolerations, host ports, priority, task role. signable=false:
+// the outcome for this task depends on other pods or on objects of its own
+// (inter-pod affinity, topology spread, volume claims, resource claims,
+// a nominated node), so its SubJob is interchangeable with no other.
+func taskShape(task *api.TaskInfo) (shape string, signable bool) {
+	pod := task.Pod
+	if pod == nil {
+		return "", false
+	}
+	spec := &pod.Spec
+	// Not spec.NodeName: a dry-run writes it and a discarded dry-run leaves it.
+	if pod.Status.NominatedNodeName != "" || len(spec.ResourceClaims) > 0 || len(spec.TopologySpreadConstraints) > 0 {
+		return "", false
+	}
+	if spec.Affinity != nil && (spec.Affinity.PodAffinity != nil || spec.Affinity.PodAntiAffinity != nil) {
+		return "", false
+	}
+	for _, volume := range spec.Volumes {
+		if volume.PersistentVolumeClaim != nil || volume.Ephemeral != nil {
+			return "", false
+		}
+	}
+	var hostPorts []string
+	for _, container := range spec.Containers {
+		for _, port := range container.Ports {
+			if port.HostPort != 0 {
+				hostPorts = append(hostPorts, fmt.Sprintf("%s/%s/%d", port.HostIP, port.Protocol, port.HostPort))
+			}
+		}
+	}
+	sort.Strings(hostPorts)
+	var nodeAffinity *v1.NodeAffinity
+	if spec.Affinity != nil {
+		nodeAffinity = spec.Affinity.NodeAffinity
+	}
+	encoded, err := json.Marshal(struct {
+		Request, InitRequest, Role string
+		Priority                   int32
+		NodeSelector               map[string]string
+		NodeAffinity               *v1.NodeAffinity
+		Tolerations                []v1.Toleration
+		HostPorts                  []string
+	}{task.Resreq.String(), task.InitResreq.String(), task.TaskRole, task.Priority, spec.NodeSelector, nodeAffinity, spec.Tolerations, hostPorts})
+	if err != nil {
+		return "", false
+	}
+	return string(encoded), true
+}
+
+// promote adds the blocked SubJobs to the promoted set and returns the
+// SubJobs that go first in the next retry. nil: nothing new, stop.
+func (l *repairLadder) promote(blocked []api.SubJobID, move bool) []api.SubJobID {
+	before := l.promoted.Len()
+	wasPromoted := sets.New[api.SubJobID]()
+	for _, id := range blocked {
+		if l.promoted.Has(id) {
+			wasPromoted.Insert(id)
+		}
+	}
+	switch l.rule {
+	case "sorted":
+		if before > 0 {
+			return nil
+		}
+		l.promoted.Insert(l.queue...)
+	case "class":
+		classes := sets.New[string]()
+		for _, id := range blocked {
+			classes.Insert(l.class[id])
+		}
+		for _, id := range l.queue {
+			if classes.Has(l.class[id]) {
+				l.promoted.Insert(id)
+			}
+		}
+	case "twostep":
+		// A class is promoted member by member the first time it is blocked,
+		// and as a whole when a member is blocked again later.
+		touched := sets.New[string]()
+		for id := range l.promoted {
+			touched.Insert(l.class[id])
+		}
+		whole := sets.New[string]()
+		for _, id := range blocked {
+			if l.promoted.Has(id) {
+				continue
+			}
+			if touched.Has(l.class[id]) {
+				whole.Insert(l.class[id])
+			}
+			l.promoted.Insert(id)
+		}
+		for _, id := range l.queue {
+			if whole.Has(l.class[id]) {
+				l.promoted.Insert(id)
+			}
+		}
+	case "double":
+		// The blocked SubJobs join. A class that had promoted members before
+		// and is blocked again doubles its promoted members; the extra ones
+		// are taken from the end of the queue.
+		had := map[string]int{}
+		for id := range l.promoted {
+			had[l.class[id]]++
+		}
+		again := sets.New[string]()
+		for _, id := range blocked {
+			if !l.promoted.Has(id) {
+				if had[l.class[id]] > 0 {
+					again.Insert(l.class[id])
+				}
+				l.promoted.Insert(id)
+			}
+		}
+		for class := range again {
+			have := 0
+			for id := range l.promoted {
+				if l.class[id] == class {
+					have++
+				}
+			}
+			for i := len(l.queue) - 1; i >= 0 && have < 2*had[class]; i-- {
+				if id := l.queue[i]; l.class[id] == class && !l.promoted.Has(id) {
+					l.promoted.Insert(id)
+					have++
+				}
+			}
+		}
+	default:
+		l.promoted.Insert(blocked...)
+	}
+	if l.promoted.Len() == before && !move {
+		return nil
+	}
+	// Every SubJob blocked in the last dry-run counts as blocked now, also
+	// one that was promoted before; SubJobs promoted along with their class
+	// follow in queue order.
+	l.batch++
+	met := 0
+	for _, id := range blocked {
+		if l.promoted.Has(id) {
+			l.stamp[id] = [2]int{l.batch, met}
+			met++
+			if ir8Cross() && move && wasPromoted.Has(id) {
+				if ir8Lifted[l] == nil {
+					ir8Lifted[l] = map[api.SubJobID]int{}
+				}
+				ir8Lifted[l][id] = l.batch
+				ir8CrossMoves++
+			}
+		}
+	}
+	for _, id := range l.queue {
+		if _, stamped := l.stamp[id]; !stamped && l.promoted.Has(id) {
+			l.stamp[id] = [2]int{l.batch, met}
+			met++
+		}
+	}
+	recent := func(x, y api.SubJobID) bool {
+		if l.stamp[x][0] != l.stamp[y][0] {
+			return l.stamp[x][0] > l.stamp[y][0]
+		}
+		return l.stamp[x][1] < l.stamp[y][1]
+	}
+	first := l.promoted.UnsortedList()
+	sort.Slice(first, func(i, j int) bool {
+		switch l.inner {
+		case "recent":
+			return recent(first[i], first[j])
+		case "limit-recent":
+			if li, lj := ir8Limit(l, first[i]), ir8Limit(l, first[j]); li != lj {
+				return li < lj
+			}
+			return recent(first[i], first[j])
+		}
+		a, b := l.key[first[i]], l.key[first[j]]
+		for n := range a {
+			if a[n] != b[n] {
+				return a[n] < b[n]
+			}
+		}
+		return l.position[first[i]] < l.position[first[j]]
+	})
+	return first
+}
+
+// containerPassesCounting is a necessary condition for a strict gang, computed
+// from resources only. false proves that the container holds no legal
+// placement; true proves nothing.
+//
+// Domain totals: for every tier limit h used by the SubJobs, every resource
+// and every threshold t, the SubJobs with limit <= h that request at least t
+// number at most the sum over the top-most domains D of tier <= h inside the
+// container of floor(usable idle of D / t).
+//
+// Per node (perNode): the same count for the SubJobs whose tasks all
+// have one request r, with the capacity of D measured in tasks of that
+// request, node by node: sum over the usable nodes of D of floor(idle / r).
+func (alloc *Action) containerPassesCounting(job *api.JobInfo, jobWorksheet *JobWorksheet, container *api.HyperNodeInfo, perNode bool) bool {
+	if int(job.MinAvailable) < len(job.Tasks) {
+		return true
+	}
+	ssn := alloc.session
+	type unit struct {
+		limit int
+		need  *api.Resource
+		task  *api.Resource // request of one task when all pending tasks of the SubJob are alike
+		shape string
+		size  int
+	}
+	var units []unit
+	limits := sets.New[int]()
+	worksheet := jobWorksheet.Clone()
+	for !worksheet.subJobs.Empty() {
+		subJob := worksheet.subJobs.Pop().(*api.SubJobInfo)
+		u := unit{limit: container.Tier(), need: api.EmptyResource()}
+		if hard, tier := subJob.IsHardTopologyMode(); hard && tier < u.limit {
+			u.limit = tier
+		}
+		if tasks := worksheet.subJobWorksheets[subJob.UID]; tasks != nil && tasks.tasks != nil {
+			queue := tasks.tasks.Clone()
+			for !queue.Empty() {
+				task := queue.Pop().(*api.TaskInfo)
+				u.need.Add(task.Resreq)
+				u.size++
+				switch {
+				case u.size == 1:
+					u.task, u.shape = task.Resreq, task.Resreq.String()
+				case u.shape != task.Resreq.String():
+					u.task = nil
+				}
+			}
+		}
+		units = append(units, u)
+		limits.Insert(u.limit)
+	}
+	value := func(r *api.Resource, name string) float64 {
+		switch name {
+		case "cpu":
+			return r.MilliCPU
+		case "memory":
+			return r.Memory
+		}
+		return r.ScalarResources[v1.ResourceName(name)]
+	}
+	names := sets.New[string]("cpu", "memory")
+	for _, u := range units {
+		for name := range u.need.ScalarResources {
+			names.Insert(string(name))
+		}
+	}
+	free := func(node *api.NodeInfo) *api.Resource {
+		idle := node.FutureIdle()
+		idle.MilliCPU = max(idle.MilliCPU, 0)
+		idle.Memory = max(idle.Memory, 0)
+		for scalar, quantity := range idle.ScalarResources {
+			idle.ScalarResources[scalar] = max(quantity, 0)
+		}
+		return idle
+	}
+	// top-most domains of tier <= h inside the container
+	inside := ssn.RealNodesSet[container.Name]
+	tops := map[int][]string{}
+	top := func(h int) []string {
+		if domains, found := tops[h]; found {
+			return domains
+		}
+		var domains []string
+		if h >= container.Tier() {
+			domains = []string{container.Name}
+		} else {
+			var all []string
+			for name, hn := range ssn.HyperNodes {
+				nodes := ssn.RealNodesSet[name]
+				if hn.Tier() <= h && nodes.Len() > 0 && inside.IsSuperset(nodes) {
+					all = append(all, name)
+				}
+			}
+			for _, a := range all {
+				keep := true
+				na := ssn.RealNodesSet[a]
+				for _, b := range all {
+					nb := ssn.RealNodesSet[b]
+					if a == b || !nb.IsSuperset(na) {
+						continue
+					}
+					if nb.Len() > na.Len() || b < a {
+						keep = false
+						break
+					}
+				}
+				if keep {
+					domains = append(domains, a)
+				}
+			}
+		}
+		tops[h] = domains
+		return domains
+	}
+	for _, h := range sets.List(limits) {
+		var idle []*api.Resource
+		for _, name := range top(h) {
+			have := api.EmptyResource()
+			for _, node := range alloc.nodesInScope(ssn.RealNodesList[name]) {
+				have.Add(free(node))
+			}
+			idle = append(idle, have)
+		}
+		for name := range names {
+			thresholds := sets.New[float64]()
+			for _, u := range units {
+				if u.limit <= h && value(u.need, name) > 0 {
+					thresholds.Insert(value(u.need, name))
+				}
+			}
+			for t := range thresholds {
+				need, room := 0, 0.0
+				for _, u := range units {
+					if u.limit <= h && value(u.need, name) >= t {
+						need++
+					}
+				}
+				for _, have := range idle {
+					room += math.Floor(value(have, name)/t + 1e-9)
+				}
+				if float64(need) > room {
+					return false
+				}
+			}
+		}
+	}
+	if !perNode {
+		return true
+	}
+	shapes := map[string][]unit{}
+	for _, u := range units {
+		if u.task != nil && u.size > 0 {
+			shapes[u.shape] = append(shapes[u.shape], u)
+		}
+	}
+	for _, group := range shapes {
+		one := group[0].task
+		fits := func(node *api.NodeInfo) float64 {
+			idle, n := free(node), math.Inf(1)
+			for name := range names {
+				if request := value(one, name); request > 0 {
+					n = math.Min(n, math.Floor(value(idle, name)/request+1e-9))
+				}
+			}
+			return n
+		}
+		groupLimits := sets.New[int]()
+		for _, u := range group {
+			groupLimits.Insert(u.limit)
+		}
+		for _, h := range sets.List(groupLimits) {
+			var room []float64 // per top-most domain: tasks of this request it can still take
+			unbounded := false
+			for _, name := range top(h) {
+				total := 0.0
+				for _, node := range alloc.nodesInScope(ssn.RealNodesList[name]) {
+					total += fits(node)
+				}
+				unbounded = unbounded || math.IsInf(total, 1)
+				room = append(room, total)
+			}
+			if unbounded {
+				continue // the tasks request nothing
+			}
+			sizes := sets.New[int]()
+			for _, u := range group {
+				if u.limit <= h {
+					sizes.Insert(u.size)
+				}
+			}
+			for t := range sizes {
+				need, have := 0, 0.0
+				for _, u := range group {
+					if u.limit <= h && u.size >= t {
+						need++
+					}
+				}
+				for _, tasks := range room {
+					have += math.Floor(tasks / float64(t))
+				}
+				if float64(need) > have {
+					return false
+				}
+			}
+		}
+	}
+	return true
+}
+
+// ---- independent review, second pass: variant switch (overlay only) ----
+
+func ir8Cross() bool { return os.Getenv("IR8_CROSS") == "1" }
+
+// ir8Lifted: per ladder, the promoted SubJobs that were blocked again and moved
+// to the very front, with the promotion in which they moved.
+var ir8Lifted = map[*repairLadder]map[api.SubJobID]int{}
+
+// ir8CrossMoves counts such moves.
+var ir8CrossMoves int
+
+// ir8Limit: the tier limit a promoted SubJob sorts with. A SubJob that moved
+// sorts with the narrowest limit of the promoted set; inside one limit the
+// order stays the design's (blocked last first).
+func ir8Limit(l *repairLadder, id api.SubJobID) float64 {
+	if _, moved := ir8Lifted[l][id]; !moved {
+		return l.key[id][0]
+	}
+	low := l.key[id][0]
+	for other := range l.promoted {
+		if l.key[other][0] < low {
+			low = l.key[other][0]
+		}
+	}
+	return low
+}

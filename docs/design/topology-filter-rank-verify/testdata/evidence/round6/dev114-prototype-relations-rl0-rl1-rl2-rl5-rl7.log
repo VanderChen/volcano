@@ -1,0 +1,75 @@
+# worktree: dev-1.14 7947e8756 + probes/prototype-round6-dev-1.14-7947e8756.patch (round 5 plus the round-6 changes: nomination guard switch, every started retry counts, one retry count for both searches of a Job)
+# command (equivalent): probes/run_probe.sh <worktree> history,nomination,nomination-proto,prototype,prototype2,relations-dev114 -run 'TestRelRL0|TestRelRL1|TestRelRL2|TestRelRL5|TestRelRL7' -v -timeout 120m
+=== RUN   TestRelRL7NominatedNodeAndRequiredSubGroupTerms
+    zz_probe_relations_round6_test.go:85: | scenario | nominated | nomination guard | configuration | pods placed | second searches | violation |
+    zz_probe_relations_round6_test.go:86: |---|---|---|---|---|---|---|
+    zz_probe_relations_round6_test.go:107: | NM4 anti-affinity at tier 1 for a,b; one 4-CPU pod each; two racks of one 8-CPU node | false | false | today | 2/2 job-a-g0-p0=z0-r01-n0 job-b-g1-p0=z0-r00-n0 | 0 |  |
+    zz_probe_relations_round6_test.go:107: | NM4 anti-affinity at tier 1 for a,b; one 4-CPU pod each; two racks of one 8-CPU node | false | false | ranked | 2/2 job-a-g0-p0=z0-r01-n0 job-b-g1-p0=z0-r00-n0 | 0 |  |
+    zz_probe_relations_round6_test.go:107: | NM4 anti-affinity at tier 1 for a,b; one 4-CPU pod each; two racks of one 8-CPU node | false | false | ranked + relations + retry 4 | 2/2 job-a-g0-p0=z0-r01-n0 job-b-g1-p0=z0-r00-n0 | 0 |  |
+    zz_probe_relations_round6_test.go:107: | NM4 anti-affinity at tier 1 for a,b; one 4-CPU pod each; two racks of one 8-CPU node | false | false | ranked, today's reading first, then relations + reuse among ties + retry 4 | 2/2 job-a-g0-p0=z0-r01-n0 job-b-g1-p0=z0-r00-n0 | 0 |  |
+    zz_probe_relations_round6_test.go:107: | NM4 anti-affinity at tier 1 for a,b; one 4-CPU pod each; two racks of one 8-CPU node | false | true | today | 2/2 job-a-g0-p0=z0-r01-n0 job-b-g1-p0=z0-r00-n0 | 0 |  |
+    zz_probe_relations_round6_test.go:107: | NM4 anti-affinity at tier 1 for a,b; one 4-CPU pod each; two racks of one 8-CPU node | false | true | ranked | 2/2 job-a-g0-p0=z0-r01-n0 job-b-g1-p0=z0-r00-n0 | 0 |  |
+    zz_probe_relations_round6_test.go:107: | NM4 anti-affinity at tier 1 for a,b; one 4-CPU pod each; two racks of one 8-CPU node | false | true | ranked + relations + retry 4 | 2/2 job-a-g0-p0=z0-r01-n0 job-b-g1-p0=z0-r00-n0 | 0 |  |
+    zz_probe_relations_round6_test.go:107: | NM4 anti-affinity at tier 1 for a,b; one 4-CPU pod each; two racks of one 8-CPU node | false | true | ranked, today's reading first, then relations + reuse among ties + retry 4 | 2/2 job-a-g0-p0=z0-r01-n0 job-b-g1-p0=z0-r00-n0 | 0 |  |
+    zz_probe_relations_round6_test.go:107: | NM4 anti-affinity at tier 1 for a,b; one 4-CPU pod each; two racks of one 8-CPU node | true | false | today | 2/2 job-a-g0-p0=z0-r00-n0 job-b-g1-p0=z0-r00-n0 | 0 | anti-affinity term [a b]: a-g0 and b-g1 share z0-r00 |
+    zz_probe_relations_round6_test.go:107: | NM4 anti-affinity at tier 1 for a,b; one 4-CPU pod each; two racks of one 8-CPU node | true | false | ranked | 2/2 job-a-g0-p0=z0-r00-n0 job-b-g1-p0=z0-r00-n0 | 0 | anti-affinity term [a b]: a-g0 and b-g1 share z0-r00 |
+    zz_probe_relations_round6_test.go:107: | NM4 anti-affinity at tier 1 for a,b; one 4-CPU pod each; two racks of one 8-CPU node | true | false | ranked + relations + retry 4 | 2/2 job-a-g0-p0=z0-r00-n0 job-b-g1-p0=z0-r00-n0 | 0 | anti-affinity term [a b]: a-g0 and b-g1 share z0-r00 |
+    zz_probe_relations_round6_test.go:107: | NM4 anti-affinity at tier 1 for a,b; one 4-CPU pod each; two racks of one 8-CPU node | true | false | ranked, today's reading first, then relations + reuse among ties + retry 4 | 2/2 job-a-g0-p0=z0-r00-n0 job-b-g1-p0=z0-r00-n0 | 0 | anti-affinity term [a b]: a-g0 and b-g1 share z0-r00 |
+    zz_probe_relations_round6_test.go:107: | NM4 anti-affinity at tier 1 for a,b; one 4-CPU pod each; two racks of one 8-CPU node | true | true | today | 2/2 job-a-g0-p0=z0-r01-n0 job-b-g1-p0=z0-r00-n0 | 0 |  |
+    zz_probe_relations_round6_test.go:107: | NM4 anti-affinity at tier 1 for a,b; one 4-CPU pod each; two racks of one 8-CPU node | true | true | ranked | 2/2 job-a-g0-p0=z0-r01-n0 job-b-g1-p0=z0-r00-n0 | 0 |  |
+    zz_probe_relations_round6_test.go:107: | NM4 anti-affinity at tier 1 for a,b; one 4-CPU pod each; two racks of one 8-CPU node | true | true | ranked + relations + retry 4 | 2/2 job-a-g0-p0=z0-r01-n0 job-b-g1-p0=z0-r00-n0 | 0 |  |
+    zz_probe_relations_round6_test.go:107: | NM4 anti-affinity at tier 1 for a,b; one 4-CPU pod each; two racks of one 8-CPU node | true | true | ranked, today's reading first, then relations + reuse among ties + retry 4 | 2/2 job-a-g0-p0=z0-r01-n0 job-b-g1-p0=z0-r00-n0 | 0 |  |
+    zz_probe_relations_round6_test.go:120:     (the counterexample of the design review: both pods nominated to the same node)
+    zz_probe_relations_round6_test.go:107: | NM7 anti-affinity at tier 1 for a,b; a has two 6-CPU pods and may use the zone; b has one 2-CPU pod; three racks of one 8-CPU node | false | false | today | 0/3  | 0 |  |
+    zz_probe_relations_round6_test.go:107: | NM7 anti-affinity at tier 1 for a,b; a has two 6-CPU pods and may use the zone; b has one 2-CPU pod; three racks of one 8-CPU node | false | false | ranked | 0/3  | 0 |  |
+    zz_probe_relations_round6_test.go:107: | NM7 anti-affinity at tier 1 for a,b; a has two 6-CPU pods and may use the zone; b has one 2-CPU pod; three racks of one 8-CPU node | false | false | ranked + relations + retry 4 | 3/3 job-a-g0-p0=z0-r02-n0 job-a-g0-p1=z0-r01-n0 job-b-g1-p0=z0-r00-n0 | 0 |  |
+    zz_probe_relations_round6_test.go:107: | NM7 anti-affinity at tier 1 for a,b; a has two 6-CPU pods and may use the zone; b has one 2-CPU pod; three racks of one 8-CPU node | false | false | ranked, today's reading first, then relations + reuse among ties + retry 4 | 3/3 job-a-g0-p0=z0-r02-n0 job-a-g0-p1=z0-r01-n0 job-b-g1-p0=z0-r00-n0 | 1 |  |
+    zz_probe_relations_round6_test.go:107: | NM7 anti-affinity at tier 1 for a,b; a has two 6-CPU pods and may use the zone; b has one 2-CPU pod; three racks of one 8-CPU node | false | true | today | 0/3  | 0 |  |
+    zz_probe_relations_round6_test.go:107: | NM7 anti-affinity at tier 1 for a,b; a has two 6-CPU pods and may use the zone; b has one 2-CPU pod; three racks of one 8-CPU node | false | true | ranked | 0/3  | 0 |  |
+    zz_probe_relations_round6_test.go:107: | NM7 anti-affinity at tier 1 for a,b; a has two 6-CPU pods and may use the zone; b has one 2-CPU pod; three racks of one 8-CPU node | false | true | ranked + relations + retry 4 | 3/3 job-a-g0-p0=z0-r02-n0 job-a-g0-p1=z0-r01-n0 job-b-g1-p0=z0-r00-n0 | 0 |  |
+    zz_probe_relations_round6_test.go:107: | NM7 anti-affinity at tier 1 for a,b; a has two 6-CPU pods and may use the zone; b has one 2-CPU pod; three racks of one 8-CPU node | false | true | ranked, today's reading first, then relations + reuse among ties + retry 4 | 3/3 job-a-g0-p0=z0-r02-n0 job-a-g0-p1=z0-r01-n0 job-b-g1-p0=z0-r00-n0 | 1 |  |
+    zz_probe_relations_round6_test.go:107: | NM7 anti-affinity at tier 1 for a,b; a has two 6-CPU pods and may use the zone; b has one 2-CPU pod; three racks of one 8-CPU node | true | false | today | 0/3  | 0 |  |
+    zz_probe_relations_round6_test.go:107: | NM7 anti-affinity at tier 1 for a,b; a has two 6-CPU pods and may use the zone; b has one 2-CPU pod; three racks of one 8-CPU node | true | false | ranked | 0/3  | 0 |  |
+    zz_probe_relations_round6_test.go:107: | NM7 anti-affinity at tier 1 for a,b; a has two 6-CPU pods and may use the zone; b has one 2-CPU pod; three racks of one 8-CPU node | true | false | ranked + relations + retry 4 | 3/3 job-a-g0-p0=z0-r00-n0 job-a-g0-p1=z0-r01-n0 job-b-g1-p0=z0-r00-n0 | 0 | anti-affinity term [a b]: a-g0 and b-g1 share z0-r00 |
+    zz_probe_relations_round6_test.go:107: | NM7 anti-affinity at tier 1 for a,b; a has two 6-CPU pods and may use the zone; b has one 2-CPU pod; three racks of one 8-CPU node | true | false | ranked, today's reading first, then relations + reuse among ties + retry 4 | 3/3 job-a-g0-p0=z0-r00-n0 job-a-g0-p1=z0-r01-n0 job-b-g1-p0=z0-r00-n0 | 1 | anti-affinity term [a b]: a-g0 and b-g1 share z0-r00 |
+    zz_probe_relations_round6_test.go:107: | NM7 anti-affinity at tier 1 for a,b; a has two 6-CPU pods and may use the zone; b has one 2-CPU pod; three racks of one 8-CPU node | true | true | today | 0/3  | 0 |  |
+    zz_probe_relations_round6_test.go:107: | NM7 anti-affinity at tier 1 for a,b; a has two 6-CPU pods and may use the zone; b has one 2-CPU pod; three racks of one 8-CPU node | true | true | ranked | 0/3  | 0 |  |
+    zz_probe_relations_round6_test.go:107: | NM7 anti-affinity at tier 1 for a,b; a has two 6-CPU pods and may use the zone; b has one 2-CPU pod; three racks of one 8-CPU node | true | true | ranked + relations + retry 4 | 3/3 job-a-g0-p0=z0-r00-n0 job-a-g0-p1=z0-r01-n0 job-b-g1-p0=z0-r02-n0 | 0 |  |
+    zz_probe_relations_round6_test.go:107: | NM7 anti-affinity at tier 1 for a,b; a has two 6-CPU pods and may use the zone; b has one 2-CPU pod; three racks of one 8-CPU node | true | true | ranked, today's reading first, then relations + reuse among ties + retry 4 | 3/3 job-a-g0-p0=z0-r00-n0 job-a-g0-p1=z0-r01-n0 job-b-g1-p0=z0-r02-n0 | 1 |  |
+    zz_probe_relations_round6_test.go:120:     (a must span two racks, so only the relaxed reading schedules the Job; b is nominated to a node of a rack a uses, which has room for it)
+--- PASS: TestRelRL7NominatedNodeAndRequiredSubGroupTerms (3.27s)
+=== RUN   TestRelRL1RequiredSubGroupTerms
+    zz_probe_relations_test.go:302: | scenario | legal placement exists | today | ranked | ranked + retry 4 | today + relations | ranked + relations | ranked + relations + retry 4 | ranked, today's reading first, then relations + reuse among ties + retry 4 |
+    zz_probe_relations_test.go:303: |---|---|---|---|---|---|---|---|---|
+    zz_probe_relations_test.go:317: | RA1 anti-affinity at tier 1; SubGroup a must span two racks | true | 0/3 | 0/3 | 0/3 | 3/3 | 3/3 | 3/3 | 3/3 |
+    zz_probe_relations_test.go:319:     (b in one rack, a in the other two)
+    zz_probe_relations_test.go:317: | RA1c control: RA1 without the term | true | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 |
+    zz_probe_relations_test.go:317: | RA2 anti-affinity at tier 1; flexible SubGroup first | true | 0/2 | 0/2 | 2/2 | 0/2 | 0/2 | 2/2 | 2/2 |
+    zz_probe_relations_test.go:319:     (y can only use r00; x takes it first because it is the fullest rack)
+    zz_probe_relations_test.go:317: | RA2c control: RA2 with the pinned SubGroup first | true | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 |
+    zz_probe_relations_test.go:317: | RA3 affinity at tier 1 for p,q; third SubGroup r | true | 0/3 | 0/3 | 0/3 | 3/3 | 3/3 | 3/3 | 3/3 |
+    zz_probe_relations_test.go:319:     (r00 has one free node and is the fullest; p,q fit only in r01)
+    zz_probe_relations_test.go:317: | RA3c control: RA3 with r first | true | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 |
+    zz_probe_relations_test.go:317: | RA4 anti-affinity at tier 1 among three replicas of one policy | true | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 |
+    zz_probe_relations_test.go:317: | RA4n control: three replicas, two racks | false | 0/3 | 0/3 | 0/3 | 0/3 | 0/3 | 0/3 | 0/3 |
+    zz_probe_relations_test.go:317: | RA6 affinity at tier 2 for p,q; anti-affinity at tier 1 for r,p; r first | true | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 |
+    zz_probe_relations_test.go:319:     (p fills one rack; q shares the other rack with r. A group filter that counts only what p may use would drop p's rack)
+    zz_probe_relations_test.go:317: | RA7 control: anti-affinity on a tier that does not exist | false | 0/3 | 0/3 | 0/3 | 0/3 | 0/3 | 0/3 | 0/3 |
+    zz_probe_relations_test.go:319:     (today every candidate is rejected; the relaxed reading must not turn the term off)
+    zz_probe_relations_test.go:317: | RA5 affinity at tier 2 for p,q; each limited to a rack | true | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 |
+    zz_probe_relations_test.go:319:     (zone z0 has one free slot in its fullest rack; both fit only in z1)
+--- PASS: TestRelRL1RequiredSubGroupTerms (7.90s)
+=== RUN   TestRelRL2PreferredTermsDifferential
+    zz_probe_relations_test.go:421: 600 scenarios with preferred SubGroup terms: scheduled today 550, ranked 550; lost 0, gained 0, placed differently 0; task attempts 15201 -> 8187
+--- PASS: TestRelRL2PreferredTermsDifferential (124.17s)
+=== RUN   TestRelRL0GeneratedScenariosAreAdmissible
+    zz_probe_relations_test.go:586: 1200 mixed and 600 spanning scenarios pass the admission checks; 54 mixed scenarios had the anti-affinity tier lowered to the affinity tier to do so
+--- PASS: TestRelRL0GeneratedScenariosAreAdmissible (0.05s)
+=== RUN   TestRelRL5NodeScoringOnRemainingMisses
+    zz_probe_relations_test.go:785: | scenario | ranked + relations + retry 16 | the same with binpack scoring nodes |
+    zz_probe_relations_test.go:786: |---|---|---|
+    zz_probe_relations_test.go:816: | mixed seed 19 | not scheduled | not scheduled |
+    zz_probe_relations_test.go:816: | span seed 151 | not scheduled | scheduled, 5 pods |
+    zz_probe_relations_test.go:816: | span seed 479 | not scheduled | not scheduled |
+--- PASS: TestRelRL5NodeScoringOnRemainingMisses (0.63s)
+PASS

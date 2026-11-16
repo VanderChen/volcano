@@ -1,0 +1,8 @@
+irregular trees: 6000 instances, replica limit <= spread tier; 2336 have nodes outside every tier-t domain; 1092 lost a whole tier; 1595 feasible by the definition
+  Proposition 4S count (g(C) >= m) disagrees with the definition: 0
+  search without retry on usable nodes, rank=bestfit node=bestfit: differs from the definition 0
+  search without retry on usable nodes, rank=emptiest node=emptiest: differs from the definition 0
+  search without retry on usable nodes, rank=name node=bestfit: differs from the definition 0
+  search without retry on usable nodes, rank=random node=random: differs from the definition 0
+  x7's spread_oracle as written (does not drop nodes outside every tier-t domain) differs from the definition: 319
+  x7's spread_greedy as written (same omission) differs from the definition: 386

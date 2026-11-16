@@ -1,0 +1,128 @@
+=== RUN   TestSC7D1SpanningAntiAffinity
+    zz_probe_sc7_dev_test.go:72: D1 replicas: 2 x 3 pods, own tier 2, anti tier 1 among replicas; free nodes per rack [1 2 2 1] | oracle feasible=true | single search: ranked + relations + reuse among ties + retry 4 | 6/6 found | w-g0=z0-r00-n0,z0-r02-n0,z0-r02-n1 w-g1=z0-r01-n0,z0-r01-n1,z0-r03-n0
+    zz_probe_sc7_dev_test.go:75:     job c1/job in z0: retry 1 with [c1/job/w-1] first succeeded
+    zz_probe_sc7_dev_test.go:72: D1 replicas: 2 x 3 pods, own tier 2, anti tier 1 among replicas; free nodes per rack [1 2 2 1] | oracle feasible=true | single search, retry 16 | 6/6 found | w-g0=z0-r00-n0,z0-r02-n0,z0-r02-n1 w-g1=z0-r01-n0,z0-r01-n1,z0-r03-n0
+    zz_probe_sc7_dev_test.go:72: D1 replicas: 2 x 3 pods, own tier 2, anti tier 1 among replicas; free nodes per rack [2 1 1 2] | oracle feasible=true | single search: ranked + relations + reuse among ties + retry 4 | 6/6 found | w-g0=z0-r00-n0,z0-r00-n1,z0-r02-n0 w-g1=z0-r01-n0,z0-r03-n0,z0-r03-n1
+    zz_probe_sc7_dev_test.go:75:     job c1/job in z0: retry 1 with [c1/job/w-1] first succeeded
+    zz_probe_sc7_dev_test.go:72: D1 replicas: 2 x 3 pods, own tier 2, anti tier 1 among replicas; free nodes per rack [2 1 1 2] | oracle feasible=true | single search, retry 16 | 6/6 found | w-g0=z0-r00-n0,z0-r00-n1,z0-r02-n0 w-g1=z0-r01-n0,z0-r03-n0,z0-r03-n1
+    zz_probe_sc7_dev_test.go:72: D1 replicas: 2 x 3 pods, own tier 2, anti tier 1 among replicas; free nodes per rack [2 2 1 1] | oracle feasible=true | single search: ranked + relations + reuse among ties + retry 4 | 6/6 found | w-g0=z0-r01-n0,z0-r01-n1,z0-r02-n0 w-g1=z0-r00-n0,z0-r00-n1,z0-r03-n0
+    zz_probe_sc7_dev_test.go:72: D1 replicas: 2 x 3 pods, own tier 2, anti tier 1 among replicas; free nodes per rack [2 2 1 1] | oracle feasible=true | single search, retry 16 | 6/6 found | w-g0=z0-r01-n0,z0-r01-n1,z0-r02-n0 w-g1=z0-r00-n0,z0-r00-n1,z0-r03-n0
+    zz_probe_sc7_dev_test.go:72: D1 replicas: 2 x 3 pods, own tier 2, anti tier 1 among replicas; free nodes per rack [1 1 2 2] | oracle feasible=true | single search: ranked + relations + reuse among ties + retry 4 | 6/6 found | w-g0=z0-r01-n0,z0-r02-n0,z0-r02-n1 w-g1=z0-r00-n0,z0-r03-n0,z0-r03-n1
+    zz_probe_sc7_dev_test.go:72: D1 replicas: 2 x 3 pods, own tier 2, anti tier 1 among replicas; free nodes per rack [1 1 2 2] | oracle feasible=true | single search, retry 16 | 6/6 found | w-g0=z0-r01-n0,z0-r02-n0,z0-r02-n1 w-g1=z0-r00-n0,z0-r03-n0,z0-r03-n1
+    zz_probe_sc7_dev_test.go:72: D1 replicas: 2 x 3 pods, own tier 2, anti tier 1 among replicas; free nodes per rack [2 1 2 1] | oracle feasible=true | single search: ranked + relations + reuse among ties + retry 4 | 6/6 found | w-g0=z0-r01-n0,z0-r02-n0,z0-r02-n1 w-g1=z0-r00-n0,z0-r00-n1,z0-r03-n0
+    zz_probe_sc7_dev_test.go:72: D1 replicas: 2 x 3 pods, own tier 2, anti tier 1 among replicas; free nodes per rack [2 1 2 1] | oracle feasible=true | single search, retry 16 | 6/6 found | w-g0=z0-r01-n0,z0-r02-n0,z0-r02-n1 w-g1=z0-r00-n0,z0-r00-n1,z0-r03-n0
+    zz_probe_sc7_dev_test.go:72: D1 replicas: 2 x 3 pods, own tier 2, anti tier 1 among replicas; free nodes per rack [1 2 1 2] | oracle feasible=true | single search: ranked + relations + reuse among ties + retry 4 | 6/6 found | w-g0=z0-r01-n0,z0-r01-n1,z0-r02-n0 w-g1=z0-r00-n0,z0-r03-n0,z0-r03-n1
+    zz_probe_sc7_dev_test.go:72: D1 replicas: 2 x 3 pods, own tier 2, anti tier 1 among replicas; free nodes per rack [1 2 1 2] | oracle feasible=true | single search, retry 16 | 6/6 found | w-g0=z0-r01-n0,z0-r01-n1,z0-r02-n0 w-g1=z0-r00-n0,z0-r03-n0,z0-r03-n1
+    zz_probe_sc7_dev_test.go:72: D1b two policies a,b: 3 pods each, own tier 2, anti tier 1; free nodes per rack [1 2 2 1] | oracle feasible=true | single search: ranked + relations + reuse among ties + retry 4 | 0/6 MISSED (a legal placement exists) | 
+    zz_probe_sc7_dev_test.go:75:     job c1/job in z0: retry 1 with [c1/job/b-1] first failed; still blocked: [c1/job/a-0]
+    zz_probe_sc7_dev_test.go:75:     job c1/job in z0: retry 2 with [c1/job/a-0, c1/job/b-1] first failed; still blocked: [c1/job/b-1]
+    zz_probe_sc7_dev_test.go:75:     job c1/job in z0: retry 3 with [c1/job/b-1, c1/job/a-0] first failed; still blocked: [c1/job/a-0]
+    zz_probe_sc7_dev_test.go:79:     subJob c1/job/a-0 within z0 layer 0: #1 z0(tier 2) score=23.93 selected;
+    zz_probe_sc7_dev_test.go:79:     subJob c1/job/b-1 within z0 layer 0: #1 z0(tier 2) score=38.28 prunedByFitBound[resources fit at most 2 of 3 required pods];
+    zz_probe_sc7_dev_test.go:79:     subJob c1/job/a-0 within <cluster-top-hypernode> layer 0: #1 z0(tier 2) score=23.93 selected;
+    zz_probe_sc7_dev_test.go:79:     subJob c1/job/b-1 within <cluster-top-hypernode> layer 0: #1 z0(tier 2) score=38.28 prunedByFitBound[resources fit at most 2 of 3 required pods];
+    zz_probe_sc7_dev_test.go:79:     subJob c1/job/b-1 within z0 layer 0: #1 z0(tier 2) score=23.93 selected;
+    zz_probe_sc7_dev_test.go:79:     subJob c1/job/a-0 within z0 layer 0: #1 z0(tier 2) score=38.28 prunedByFitBound[resources fit at most 2 of 3 required pods];
+    zz_probe_sc7_dev_test.go:79:     subJob c1/job/a-0 within z0 layer 0: #1 z0(tier 2) score=23.93 selected;
+    zz_probe_sc7_dev_test.go:79:     subJob c1/job/b-1 within z0 layer 0: #1 z0(tier 2) score=38.28 prunedByFitBound[resources fit at most 2 of 3 required pods];
+    zz_probe_sc7_dev_test.go:79:     subJob c1/job/b-1 within z0 layer 0: #1 z0(tier 2) score=23.93 selected;
+    zz_probe_sc7_dev_test.go:79:     subJob c1/job/a-0 within z0 layer 0: #1 z0(tier 2) score=38.28 prunedByFitBound[resources fit at most 2 of 3 required pods];
+    zz_probe_sc7_dev_test.go:81:     fit error: pod group is not ready, 6 Pending, 6 minAvailable; Pending: 3 Schedulable, 3 Unschedulable.
+    zz_probe_sc7_dev_test.go:72: D1b two policies a,b: 3 pods each, own tier 2, anti tier 1; free nodes per rack [1 2 2 1] | oracle feasible=true | single search, retry 16 | 0/6 MISSED (a legal placement exists) | 
+    zz_probe_sc7_dev_test.go:72: D1b two policies a,b: 3 pods each, own tier 2, anti tier 1; free nodes per rack [2 1 1 2] | oracle feasible=true | single search: ranked + relations + reuse among ties + retry 4 | 6/6 found | a-g0=z0-r00-n0,z0-r00-n1,z0-r02-n0 b-g1=z0-r01-n0,z0-r03-n0,z0-r03-n1
+    zz_probe_sc7_dev_test.go:75:     job c1/job in z0: retry 1 with [c1/job/b-1] first succeeded
+    zz_probe_sc7_dev_test.go:72: D1b two policies a,b: 3 pods each, own tier 2, anti tier 1; free nodes per rack [2 1 1 2] | oracle feasible=true | single search, retry 16 | 6/6 found | a-g0=z0-r00-n0,z0-r00-n1,z0-r02-n0 b-g1=z0-r01-n0,z0-r03-n0,z0-r03-n1
+    zz_probe_sc7_dev_test.go:72: D1b two policies a,b: 3 pods each, own tier 2, anti tier 1; free nodes per rack [2 2 1 1] | oracle feasible=true | single search: ranked + relations + reuse among ties + retry 4 | 6/6 found | a-g0=z0-r01-n0,z0-r01-n1,z0-r02-n0 b-g1=z0-r00-n0,z0-r00-n1,z0-r03-n0
+    zz_probe_sc7_dev_test.go:72: D1b two policies a,b: 3 pods each, own tier 2, anti tier 1; free nodes per rack [2 2 1 1] | oracle feasible=true | single search, retry 16 | 6/6 found | a-g0=z0-r01-n0,z0-r01-n1,z0-r02-n0 b-g1=z0-r00-n0,z0-r00-n1,z0-r03-n0
+    zz_probe_sc7_dev_test.go:72: D1b two policies a,b: 3 pods each, own tier 2, anti tier 1; free nodes per rack [1 1 2 2] | oracle feasible=true | single search: ranked + relations + reuse among ties + retry 4 | 6/6 found | a-g0=z0-r01-n0,z0-r02-n0,z0-r02-n1 b-g1=z0-r00-n0,z0-r03-n0,z0-r03-n1
+    zz_probe_sc7_dev_test.go:72: D1b two policies a,b: 3 pods each, own tier 2, anti tier 1; free nodes per rack [1 1 2 2] | oracle feasible=true | single search, retry 16 | 6/6 found | a-g0=z0-r01-n0,z0-r02-n0,z0-r02-n1 b-g1=z0-r00-n0,z0-r03-n0,z0-r03-n1
+    zz_probe_sc7_dev_test.go:72: D1b two policies a,b: 3 pods each, own tier 2, anti tier 1; free nodes per rack [2 1 2 1] | oracle feasible=true | single search: ranked + relations + reuse among ties + retry 4 | 6/6 found | a-g0=z0-r01-n0,z0-r02-n0,z0-r02-n1 b-g1=z0-r00-n0,z0-r00-n1,z0-r03-n0
+    zz_probe_sc7_dev_test.go:72: D1b two policies a,b: 3 pods each, own tier 2, anti tier 1; free nodes per rack [2 1 2 1] | oracle feasible=true | single search, retry 16 | 6/6 found | a-g0=z0-r01-n0,z0-r02-n0,z0-r02-n1 b-g1=z0-r00-n0,z0-r00-n1,z0-r03-n0
+    zz_probe_sc7_dev_test.go:72: D1b two policies a,b: 3 pods each, own tier 2, anti tier 1; free nodes per rack [1 2 1 2] | oracle feasible=true | single search: ranked + relations + reuse among ties + retry 4 | 6/6 found | a-g0=z0-r01-n0,z0-r01-n1,z0-r02-n0 b-g1=z0-r00-n0,z0-r03-n0,z0-r03-n1
+    zz_probe_sc7_dev_test.go:72: D1b two policies a,b: 3 pods each, own tier 2, anti tier 1; free nodes per rack [1 2 1 2] | oracle feasible=true | single search, retry 16 | 6/6 found | a-g0=z0-r01-n0,z0-r01-n1,z0-r02-n0 b-g1=z0-r00-n0,z0-r03-n0,z0-r03-n1
+--- PASS: TestSC7D1SpanningAntiAffinity (2.51s)
+=== RUN   TestSC7D2AffinityGroupWrongZone
+    zz_probe_sc7_dev_test.go:72: D2 affinity tier 2 for p (2 replicas) and q; each replica 2 pods in one rack; z0 offers 6 slots but one rack that fits a replica | oracle feasible=true | single search: ranked + relations + reuse among ties + retry 4 | 6/6 found | p-g0=z1-r01-n0,z1-r01-n1 p-g1=z1-r01-n0,z1-r01-n1 q-g2=z1-r00-n0,z1-r00-n1
+    zz_probe_sc7_dev_test.go:72: D2 affinity tier 2 for p (2 replicas) and q; each replica 2 pods in one rack; z0 offers 6 slots but one rack that fits a replica | oracle feasible=true | single search, retry 16 | 6/6 found | p-g0=z1-r01-n0,z1-r01-n1 p-g1=z1-r01-n0,z1-r01-n1 q-g2=z1-r00-n0,z1-r00-n1
+    zz_probe_sc7_dev_test.go:72: D3 chained affinity tier 2: p-q and q-r; z0 fits two SubGroups (and is fuller), z1 fits three | oracle feasible=true | single search: ranked + relations + reuse among ties + retry 4 | 6/6 found | p-g0=z1-r01-n0,z1-r01-n1 q-g1=z1-r01-n0,z1-r01-n1 r-g2=z1-r00-n0,z1-r00-n1
+    zz_probe_sc7_dev_test.go:72: D3 chained affinity tier 2: p-q and q-r; z0 fits two SubGroups (and is fuller), z1 fits three | oracle feasible=true | single search, retry 16 | 6/6 found | p-g0=z1-r01-n0,z1-r01-n1 q-g1=z1-r01-n0,z1-r01-n1 r-g2=z1-r00-n0,z1-r00-n1
+    zz_probe_sc7_dev_test.go:72: D3b affinity tier 2 for p,q; free SubGroup s first takes the only rack p can use (pinned) | oracle feasible=true | single search: ranked + relations + reuse among ties + retry 4 | 3/3 found | p-g1=z0-r00-n0 q-g2=z0-r01-n0 s-g0=z1-r00-n0
+    zz_probe_sc7_dev_test.go:75:     job c1/job in dc: retry 1 with [c1/job/p-1] first failed; still blocked: [c1/job/q-2]
+    zz_probe_sc7_dev_test.go:75:     job c1/job in dc: retry 2 with [c1/job/q-2, c1/job/p-1] first succeeded
+    zz_probe_sc7_dev_test.go:72: D3b affinity tier 2 for p,q; free SubGroup s first takes the only rack p can use (pinned) | oracle feasible=true | single search, retry 16 | 3/3 found | p-g1=z0-r00-n0 q-g2=z0-r01-n0 s-g0=z1-r00-n0
+--- PASS: TestSC7D2AffinityGroupWrongZone (0.64s)
+=== RUN   TestSC7D4PreferredSpreadVersusNarrowTier
+    zz_probe_sc7_dev_test.go:72: D4 job hard tier 2, 2 replicas x 1 pod, preferred anti-affinity tier 1 weight 100: false | oracle feasible=true | single search: ranked + relations + reuse among ties + retry 4 | 2/2 found | w-g0=z0-r00-n0 w-g1=z0-r00-n1
+    zz_probe_sc7_dev_test.go:72: D4 job hard tier 2, 2 replicas x 1 pod, preferred anti-affinity tier 1 weight 100: false | oracle feasible=true | single search, retry 16 | 2/2 found | w-g0=z0-r00-n0 w-g1=z0-r00-n1
+    zz_probe_sc7_dev_test.go:72: D4 job hard tier 2, 2 replicas x 1 pod, preferred anti-affinity tier 1 weight 100: true | oracle feasible=true | single search: ranked + relations + reuse among ties + retry 4 | 2/2 found | w-g0=z0-r01-n1 w-g1=z0-r00-n1
+    zz_probe_sc7_dev_test.go:72: D4 job hard tier 2, 2 replicas x 1 pod, preferred anti-affinity tier 1 weight 100: true | oracle feasible=true | single search, retry 16 | 2/2 found | w-g0=z0-r01-n1 w-g1=z0-r00-n1
+--- PASS: TestSC7D4PreferredSpreadVersusNarrowTier (0.41s)
+=== RUN   TestSC7D5SpanningReplicasSixRacks
+    zz_probe_sc7_dev_test.go:72: D5 replicas: 3 x 3 pods, own tier 2, anti tier 1 among replicas; free nodes per rack [1 2 1 2 1 2] | oracle feasible=true | single search: ranked + relations + reuse among ties + retry 4 | 0/9 MISSED (a legal placement exists) | 
+    zz_probe_sc7_dev_test.go:75:     job c1/job in z0: retry 1 with [c1/job/w-2] first failed; still blocked: [c1/job/w-1]
+    zz_probe_sc7_dev_test.go:75:     job c1/job in z0: retry 2 with [c1/job/w-1, c1/job/w-2] first failed; still blocked: [c1/job/w-0]
+    zz_probe_sc7_dev_test.go:75:     job c1/job in z0: retry 3 with [c1/job/w-0, c1/job/w-1, c1/job/w-2] first failed; still blocked: [c1/job/w-2]
+    zz_probe_sc7_dev_test.go:75:     job c1/job in z0: retry 4 with [c1/job/w-2, c1/job/w-0, c1/job/w-1] first failed; still blocked: [c1/job/w-1]
+    zz_probe_sc7_dev_test.go:79:     subJob c1/job/w-0 within z0 layer 0: #1 z0(tier 2) score=19.14 selected;
+    zz_probe_sc7_dev_test.go:79:     subJob c1/job/w-1 within z0 layer 0: #1 z0(tier 2) score=28.71 selected;
+    zz_probe_sc7_dev_test.go:79:     subJob c1/job/w-2 within z0 layer 0: #1 z0(tier 2) score=38.28 prunedByFitBound[resources fit at most 2 of 3 required pods];
+    zz_probe_sc7_dev_test.go:79:     subJob c1/job/w-0 within <cluster-top-hypernode> layer 0: #1 z0(tier 2) score=19.14 selected;
+    zz_probe_sc7_dev_test.go:79:     subJob c1/job/w-1 within <cluster-top-hypernode> layer 0: #1 z0(tier 2) score=28.71 selected;
+    zz_probe_sc7_dev_test.go:79:     subJob c1/job/w-2 within <cluster-top-hypernode> layer 0: #1 z0(tier 2) score=38.28 prunedByFitBound[resources fit at most 2 of 3 required pods];
+    zz_probe_sc7_dev_test.go:79:     subJob c1/job/w-2 within z0 layer 0: #1 z0(tier 2) score=19.14 selected;
+    zz_probe_sc7_dev_test.go:79:     subJob c1/job/w-0 within z0 layer 0: #1 z0(tier 2) score=28.71 selected;
+    zz_probe_sc7_dev_test.go:79:     subJob c1/job/w-1 within z0 layer 0: #1 z0(tier 2) score=19.14 selected;
+    zz_probe_sc7_dev_test.go:79:     subJob c1/job/w-2 within z0 layer 0: #1 z0(tier 2) score=28.71 selected;
+    zz_probe_sc7_dev_test.go:79:     subJob c1/job/w-0 within z0 layer 0: #1 z0(tier 2) score=19.14 selected;
+    zz_probe_sc7_dev_test.go:79:     subJob c1/job/w-1 within z0 layer 0: #1 z0(tier 2) score=28.71 selected;
+    zz_probe_sc7_dev_test.go:79:     subJob c1/job/w-2 within z0 layer 0: #1 z0(tier 2) score=38.28 prunedByFitBound[resources fit at most 2 of 3 required pods];
+    zz_probe_sc7_dev_test.go:79:     subJob c1/job/w-2 within z0 layer 0: #1 z0(tier 2) score=19.14 selected;
+    zz_probe_sc7_dev_test.go:79:     subJob c1/job/w-0 within z0 layer 0: #1 z0(tier 2) score=28.71 selected;
+    zz_probe_sc7_dev_test.go:81:     fit error: pod group is not ready, 9 Pending, 9 minAvailable; Pending: 3 Unschedulable, 6 Schedulable.
+    zz_probe_sc7_dev_test.go:72: D5 replicas: 3 x 3 pods, own tier 2, anti tier 1 among replicas; free nodes per rack [1 2 1 2 1 2] | oracle feasible=true | single search, retry 16 | 0/9 MISSED (a legal placement exists) | 
+    zz_probe_sc7_dev_test.go:72: D5 replicas: 3 x 3 pods, own tier 2, anti tier 1 among replicas; free nodes per rack [2 2 2 1 1 1] | oracle feasible=true | single search: ranked + relations + reuse among ties + retry 4 | 0/9 MISSED (a legal placement exists) | 
+    zz_probe_sc7_dev_test.go:75:     job c1/job in z0: retry 1 with [c1/job/w-2] first failed; still blocked: [c1/job/w-1]
+    zz_probe_sc7_dev_test.go:75:     job c1/job in z0: retry 2 with [c1/job/w-1, c1/job/w-2] first failed; still blocked: [c1/job/w-0]
+    zz_probe_sc7_dev_test.go:75:     job c1/job in z0: retry 3 with [c1/job/w-0, c1/job/w-1, c1/job/w-2] first failed; still blocked: [c1/job/w-2]
+    zz_probe_sc7_dev_test.go:75:     job c1/job in z0: retry 4 with [c1/job/w-2, c1/job/w-0, c1/job/w-1] first failed; still blocked: [c1/job/w-1]
+    zz_probe_sc7_dev_test.go:79:     subJob c1/job/w-0 within z0 layer 0: #1 z0(tier 2) score=19.14 selected;
+    zz_probe_sc7_dev_test.go:79:     subJob c1/job/w-1 within z0 layer 0: #1 z0(tier 2) score=28.71 selected;
+    zz_probe_sc7_dev_test.go:79:     subJob c1/job/w-0 within <cluster-top-hypernode> layer 0: #1 z0(tier 2) score=19.14 selected;
+    zz_probe_sc7_dev_test.go:79:     subJob c1/job/w-1 within <cluster-top-hypernode> layer 0: #1 z0(tier 2) score=28.71 selected;
+    zz_probe_sc7_dev_test.go:79:     subJob c1/job/w-2 within z0 layer 0: #1 z0(tier 2) score=19.14 selected;
+    zz_probe_sc7_dev_test.go:79:     subJob c1/job/w-0 within z0 layer 0: #1 z0(tier 2) score=28.71 selected;
+    zz_probe_sc7_dev_test.go:79:     subJob c1/job/w-1 within z0 layer 0: #1 z0(tier 2) score=38.28 prunedByFitBound[resources fit at most 2 of 3 required pods];
+    zz_probe_sc7_dev_test.go:79:     subJob c1/job/w-1 within z0 layer 0: #1 z0(tier 2) score=19.14 selected;
+    zz_probe_sc7_dev_test.go:79:     subJob c1/job/w-2 within z0 layer 0: #1 z0(tier 2) score=28.71 selected;
+    zz_probe_sc7_dev_test.go:79:     subJob c1/job/w-0 within z0 layer 0: #1 z0(tier 2) score=19.14 selected;
+    zz_probe_sc7_dev_test.go:79:     subJob c1/job/w-1 within z0 layer 0: #1 z0(tier 2) score=28.71 selected;
+    zz_probe_sc7_dev_test.go:79:     subJob c1/job/w-2 within z0 layer 0: #1 z0(tier 2) score=19.14 selected;
+    zz_probe_sc7_dev_test.go:79:     subJob c1/job/w-0 within z0 layer 0: #1 z0(tier 2) score=28.71 selected;
+    zz_probe_sc7_dev_test.go:79:     subJob c1/job/w-1 within z0 layer 0: #1 z0(tier 2) score=38.28 prunedByFitBound[resources fit at most 2 of 3 required pods];
+    zz_probe_sc7_dev_test.go:81:     fit error: pod group is not ready, 9 Pending, 9 minAvailable; Pending: 3 Unschedulable, 6 Schedulable.
+    zz_probe_sc7_dev_test.go:72: D5 replicas: 3 x 3 pods, own tier 2, anti tier 1 among replicas; free nodes per rack [2 2 2 1 1 1] | oracle feasible=true | single search, retry 16 | 0/9 MISSED (a legal placement exists) | 
+    zz_probe_sc7_dev_test.go:72: D5 replicas: 3 x 3 pods, own tier 2, anti tier 1 among replicas; free nodes per rack [1 1 1 2 2 2] | oracle feasible=true | single search: ranked + relations + reuse among ties + retry 4 | 9/9 found | w-g0=z0-r02-n0,z0-r05-n0,z0-r05-n1 w-g1=z0-r01-n0,z0-r03-n0,z0-r03-n1 w-g2=z0-r00-n0,z0-r04-n0,z0-r04-n1
+    zz_probe_sc7_dev_test.go:72: D5 replicas: 3 x 3 pods, own tier 2, anti tier 1 among replicas; free nodes per rack [1 1 1 2 2 2] | oracle feasible=true | single search, retry 16 | 9/9 found | w-g0=z0-r02-n0,z0-r05-n0,z0-r05-n1 w-g1=z0-r01-n0,z0-r03-n0,z0-r03-n1 w-g2=z0-r00-n0,z0-r04-n0,z0-r04-n1
+    zz_probe_sc7_dev_test.go:72: D5 replicas: 3 x 3 pods, own tier 2, anti tier 1 among replicas; free nodes per rack [2 1 1 2 2 1] | oracle feasible=true | single search: ranked + relations + reuse among ties + retry 4 | 0/9 MISSED (a legal placement exists) | 
+    zz_probe_sc7_dev_test.go:75:     job c1/job in z0: retry 1 with [c1/job/w-2] first failed; still blocked: [c1/job/w-1]
+    zz_probe_sc7_dev_test.go:75:     job c1/job in z0: retry 2 with [c1/job/w-1, c1/job/w-2] first failed; still blocked: [c1/job/w-0]
+    zz_probe_sc7_dev_test.go:75:     job c1/job in z0: retry 3 with [c1/job/w-0, c1/job/w-1, c1/job/w-2] first failed; still blocked: [c1/job/w-2]
+    zz_probe_sc7_dev_test.go:75:     job c1/job in z0: retry 4 with [c1/job/w-2, c1/job/w-0, c1/job/w-1] first failed; still blocked: [c1/job/w-1]
+    zz_probe_sc7_dev_test.go:79:     subJob c1/job/w-0 within z0 layer 0: #1 z0(tier 2) score=19.14 selected;
+    zz_probe_sc7_dev_test.go:79:     subJob c1/job/w-1 within z0 layer 0: #1 z0(tier 2) score=28.71 selected;
+    zz_probe_sc7_dev_test.go:79:     subJob c1/job/w-0 within <cluster-top-hypernode> layer 0: #1 z0(tier 2) score=19.14 selected;
+    zz_probe_sc7_dev_test.go:79:     subJob c1/job/w-1 within <cluster-top-hypernode> layer 0: #1 z0(tier 2) score=28.71 selected;
+    zz_probe_sc7_dev_test.go:79:     subJob c1/job/w-2 within z0 layer 0: #1 z0(tier 2) score=19.14 selected;
+    zz_probe_sc7_dev_test.go:79:     subJob c1/job/w-0 within z0 layer 0: #1 z0(tier 2) score=28.71 selected;
+    zz_probe_sc7_dev_test.go:79:     subJob c1/job/w-1 within z0 layer 0: #1 z0(tier 2) score=19.14 selected;
+    zz_probe_sc7_dev_test.go:79:     subJob c1/job/w-2 within z0 layer 0: #1 z0(tier 2) score=28.71 selected;
+    zz_probe_sc7_dev_test.go:79:     subJob c1/job/w-0 within z0 layer 0: #1 z0(tier 2) score=38.28 prunedByFitBound[resources fit at most 2 of 3 required pods];
+    zz_probe_sc7_dev_test.go:79:     subJob c1/job/w-0 within z0 layer 0: #1 z0(tier 2) score=19.14 selected;
+    zz_probe_sc7_dev_test.go:79:     subJob c1/job/w-1 within z0 layer 0: #1 z0(tier 2) score=28.71 selected;
+    zz_probe_sc7_dev_test.go:79:     subJob c1/job/w-2 within z0 layer 0: #1 z0(tier 2) score=19.14 selected;
+    zz_probe_sc7_dev_test.go:79:     subJob c1/job/w-0 within z0 layer 0: #1 z0(tier 2) score=28.71 selected;
+    zz_probe_sc7_dev_test.go:81:     fit error: pod group is not ready, 9 Pending, 9 minAvailable; Pending: 3 Unschedulable, 6 Schedulable.
+    zz_probe_sc7_dev_test.go:72: D5 replicas: 3 x 3 pods, own tier 2, anti tier 1 among replicas; free nodes per rack [2 1 1 2 2 1] | oracle feasible=true | single search, retry 16 | 0/9 MISSED (a legal placement exists) | 
+--- PASS: TestSC7D5SpanningReplicasSixRacks (0.88s)
+PASS
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	4.477s

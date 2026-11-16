@@ -1,0 +1,6 @@
+=== RUN   TestR8D2LaterTieRounds
+    zz_r8_b_edge_test.go:714: SubGroup contention (R5), none: pending in round 0: 610, of them scheduled in rounds 1-3 with no other change: 3 [seed 309 in round 1 seed 780 in round 1 seed 915 in round 1]; pending after a retry in round 0: 0, of them scheduled later: 0
+    zz_r8_b_edge_test.go:714: SubGroup contention (R5), budget4: pending in round 0: 591, of them scheduled in rounds 1-3 with no other change: 1 [seed 438 in round 1]; pending after a retry in round 0: 308, of them scheduled later: 1
+    zz_r8_b_edge_test.go:714: SubGroup contention (R5), ladder: pending in round 0: 590, of them scheduled in rounds 1-3 with no other change: 0 []; pending after a retry in round 0: 307, of them scheduled later: 0
+--- PASS: TestR8D2LaterTieRounds (48.74s)
+PASS

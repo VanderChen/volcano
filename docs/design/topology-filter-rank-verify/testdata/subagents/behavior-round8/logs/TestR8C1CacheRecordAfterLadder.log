@@ -1,0 +1,41 @@
+=== RUN   TestR8C1CacheRecordAfterLadder
+    feature_gate.go:170: I1115 05:30:33.468037] Updated featureGates={"UnschedulableJobCache":true}
+    zz_r8_b_edge_test.go:556: fit bound false, no retry: placed 0/2; retries=0; cache record: 1 rejection(s)
+    zz_r8_b_edge_test.go:559:     NodeAffinity/predicate tasks=[c1-job-y] keys: no keys (every event of this plugin wakes the Job)
+    zz_r8_b_edge_test.go:561:     fitError: pod group is not ready, 2 Pending, 2 minAvailable; Pending: 1 Schedulable, 1 Unschedulable.
+    zz_r8_b_edge_test.go:556: fit bound false, budget 4: placed 0/2; retries=3; cache record: 2 rejection(s)
+    zz_r8_b_edge_test.go:104:         job c1/job in z0: retry 1 with [c1/job/worker-1] first failed; still blocked: [c1/job/worker-0] (task attempts 2)
+    zz_r8_b_edge_test.go:104:         job c1/job in z0: retry 2 with [c1/job/worker-0, c1/job/worker-1] first failed; still blocked: [c1/job/worker-1] (task attempts 2)
+    zz_r8_b_edge_test.go:104:         job c1/job in z0: retry 3 with [c1/job/worker-1, c1/job/worker-0] first failed; still blocked: [c1/job/worker-0] (task attempts 2)
+    zz_r8_b_edge_test.go:559:     NodeAffinity/predicate tasks=[c1-job-y] keys: no keys (every event of this plugin wakes the Job)
+    zz_r8_b_edge_test.go:559:     predicates-resource-fit/predicate tasks=[c1-job-x] keys: node-growth/z0-r01-n0/cpu node-growth/z0-r01-n1/cpu pod-release/z0-r01-n0/cpu pod-release/z0-r01-n1/cpu rejected-task/c1-job-x
+    zz_r8_b_edge_test.go:561:     fitError: pod group is not ready, 2 Pending, 2 minAvailable; Pending: 1 Schedulable, 1 Unschedulable.
+    zz_r8_b_edge_test.go:556: fit bound false, ladder: placed 0/2; retries=2; cache record: 2 rejection(s)
+    zz_r8_b_edge_test.go:104:         job c1/job in z0: retry 1 with [c1/job/worker-1] first failed; still blocked: [c1/job/worker-0] (task attempts 2)
+    zz_r8_b_edge_test.go:104:         job c1/job in z0: retry 2 with [c1/job/worker-0, c1/job/worker-1] first failed; still blocked: [c1/job/worker-1] (task attempts 2)
+    zz_r8_b_edge_test.go:559:     NodeAffinity/predicate tasks=[c1-job-y] keys: no keys (every event of this plugin wakes the Job)
+    zz_r8_b_edge_test.go:559:     predicates-resource-fit/predicate tasks=[c1-job-x] keys: node-growth/z0-r01-n0/cpu node-growth/z0-r01-n1/cpu pod-release/z0-r01-n0/cpu pod-release/z0-r01-n1/cpu rejected-task/c1-job-x
+    zz_r8_b_edge_test.go:561:     fitError: pod group is not ready, 2 Pending, 2 minAvailable; Pending: 1 Schedulable, 1 Unschedulable.
+    zz_r8_b_edge_test.go:593: fit bound false, budget 4 adds to the record of the run without retry: [node-growth/z0-r01-n0/cpu node-growth/z0-r01-n1/cpu pod-release/z0-r01-n0/cpu pod-release/z0-r01-n1/cpu rejected-task/c1-job-x task:c1-job-x]
+    zz_r8_b_edge_test.go:593: fit bound false, ladder adds to the record of the run without retry: [node-growth/z0-r01-n0/cpu node-growth/z0-r01-n1/cpu pod-release/z0-r01-n0/cpu pod-release/z0-r01-n1/cpu rejected-task/c1-job-x task:c1-job-x]
+    zz_r8_b_edge_test.go:556: fit bound true, no retry: placed 0/2; retries=0; cache record: 1 rejection(s)
+    zz_r8_b_edge_test.go:559:     NodeAffinity/predicate tasks=[c1-job-y] keys: no keys (every event of this plugin wakes the Job)
+    zz_r8_b_edge_test.go:561:     fitError: pod group is not ready, 2 Pending, 2 minAvailable; Pending: 1 Schedulable, 1 Unschedulable.
+    zz_r8_b_edge_test.go:556: fit bound true, budget 4: placed 0/2; retries=3; cache record: 1 rejection(s)
+    zz_r8_b_edge_test.go:104:         job c1/job in z0: retry 1 with [c1/job/worker-1] first failed; still blocked: [c1/job/worker-0] (task attempts 1)
+    zz_r8_b_edge_test.go:104:         job c1/job in z0: retry 2 with [c1/job/worker-0, c1/job/worker-1] first failed; still blocked: [c1/job/worker-1] (task attempts 2)
+    zz_r8_b_edge_test.go:104:         job c1/job in z0: retry 3 with [c1/job/worker-1, c1/job/worker-0] first failed; still blocked: [c1/job/worker-0] (task attempts 1)
+    zz_r8_b_edge_test.go:559:     NodeAffinity/predicate tasks=[c1-job-y] keys: no keys (every event of this plugin wakes the Job)
+    zz_r8_b_edge_test.go:561:     fitError: pod group is not ready, 2 Pending, 2 minAvailable; Pending: 1 Schedulable, 1 Unschedulable.
+    zz_r8_b_edge_test.go:556: fit bound true, ladder: placed 0/2; retries=2; cache record: 1 rejection(s)
+    zz_r8_b_edge_test.go:104:         job c1/job in z0: retry 1 with [c1/job/worker-1] first failed; still blocked: [c1/job/worker-0] (task attempts 1)
+    zz_r8_b_edge_test.go:104:         job c1/job in z0: retry 2 with [c1/job/worker-0, c1/job/worker-1] first failed; still blocked: [c1/job/worker-1] (task attempts 2)
+    zz_r8_b_edge_test.go:559:     NodeAffinity/predicate tasks=[c1-job-y] keys: no keys (every event of this plugin wakes the Job)
+    zz_r8_b_edge_test.go:561:     fitError: pod group is not ready, 2 Pending, 2 minAvailable; Pending: 1 Schedulable, 1 Unschedulable.
+    zz_r8_b_edge_test.go:593: fit bound true, budget 4 adds to the record of the run without retry: []
+    zz_r8_b_edge_test.go:602: fit bound true, budget 4: GAP: no key pod-release/z0-r01-n0/cpu although freeing CPU there makes the retry succeed (C2); the retry skipped the domain by the resource necessary condition and the prototype writes no record for that
+    zz_r8_b_edge_test.go:593: fit bound true, ladder adds to the record of the run without retry: []
+    zz_r8_b_edge_test.go:602: fit bound true, ladder: GAP: no key pod-release/z0-r01-n0/cpu although freeing CPU there makes the retry succeed (C2); the retry skipped the domain by the resource necessary condition and the prototype writes no record for that
+    feature_gate.go:170: I1115 05:30:33.531492] Updated featureGates={"UnschedulableJobCache":false}
+--- PASS: TestR8C1CacheRecordAfterLadder (0.08s)
+PASS

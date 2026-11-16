@@ -1,0 +1,13 @@
+# worktree: upstream master d423e427c + probes/prototype-round8-upstream-master-d423e427c.patch
+# command: env VC_PROBE_RANK_THEN_VERIFY=1 VC_PROBE_FIT_BOUND=1 VC_PROBE_REPAIR_RULE=double VC_PROBE_REPAIR_KEY=limit-recent VC_PROBE_REPAIR_DEDUP=1 VC_PROBE_REPAIR_STOP=1 VC_PROBE_REPAIR_PRECHECK=nodes go test ./pkg/scheduler/actions/allocate/ ./pkg/scheduler/plugins/group-topology-affinity/ ./pkg/scheduler/framework/ ./pkg/scheduler/api/... -count=1
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	33.416s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/group-topology-affinity	0.058s
+ok  	volcano.sh/volcano/pkg/scheduler/framework	0.076s
+ok  	volcano.sh/volcano/pkg/scheduler/api	0.125s
+?   	volcano.sh/volcano/pkg/scheduler/api/devices	[no test files]
+ok  	volcano.sh/volcano/pkg/scheduler/api/devices/ascend/hami	0.019s
+?   	volcano.sh/volcano/pkg/scheduler/api/devices/ascend/mindcluster/ascend310p/vnpu	[no test files]
+ok  	volcano.sh/volcano/pkg/scheduler/api/devices/config	0.013s
+ok  	volcano.sh/volcano/pkg/scheduler/api/devices/nvidia/gpushare	0.014s
+ok  	volcano.sh/volcano/pkg/scheduler/api/devices/nvidia/vgpu	0.022s
+ok  	volcano.sh/volcano/pkg/scheduler/api/helpers	0.026s

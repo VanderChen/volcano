@@ -1,0 +1,13 @@
+# worktree: upstream master d423e427c + probes/prototype-round8-upstream-master-d423e427c.patch
+# command: env  go test ./pkg/scheduler/actions/allocate/ ./pkg/scheduler/plugins/group-topology-affinity/ ./pkg/scheduler/framework/ ./pkg/scheduler/api/... -count=1
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	33.440s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/group-topology-affinity	0.059s
+ok  	volcano.sh/volcano/pkg/scheduler/framework	0.076s
+ok  	volcano.sh/volcano/pkg/scheduler/api	0.117s
+?   	volcano.sh/volcano/pkg/scheduler/api/devices	[no test files]
+ok  	volcano.sh/volcano/pkg/scheduler/api/devices/ascend/hami	0.020s
+?   	volcano.sh/volcano/pkg/scheduler/api/devices/ascend/mindcluster/ascend310p/vnpu	[no test files]
+ok  	volcano.sh/volcano/pkg/scheduler/api/devices/config	0.012s
+ok  	volcano.sh/volcano/pkg/scheduler/api/devices/nvidia/gpushare	0.014s
+ok  	volcano.sh/volcano/pkg/scheduler/api/devices/nvidia/vgpu	0.021s
+ok  	volcano.sh/volcano/pkg/scheduler/api/helpers	0.023s

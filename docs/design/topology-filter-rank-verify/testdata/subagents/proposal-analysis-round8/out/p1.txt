@@ -1,0 +1,13 @@
+p1: random Jobs (2-5 SubJobs of 1-4 tasks, limits rack / zone / container tier / none; 30% with one size) on three-tier topologies; every zone and the root as container; exact answer by exhaustive search. No placeable container fails a pre-check (asserted).
+    containers: 335802
+    not placeable: 234495
+    not placeable, capacity gate passes: 2129
+    not placeable, gate passes, a SubJob alone does not fit: 1474
+    not placeable, gate passes, counting check fails: 2023
+    placeable: 101307
+    same size: not placeable, gate passes: 261
+    same size: not placeable, gate passes, counting check fails: 261
+
+real	0m1.297s
+user	0m27.197s
+sys	0m0.414s

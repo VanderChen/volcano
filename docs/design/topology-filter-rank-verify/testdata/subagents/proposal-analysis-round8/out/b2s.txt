@@ -1,0 +1,108 @@
+b2s: SubJobs of different sizes, each limited to one rack; exhaustive: racks hold 1-6, sizes 1-4, bestfit choices
+  3 SubJobs, 2 racks: 64 feasible instances fail the normal trial (0s)
+    move-to-front until repeat                           missed      0  retries      74  most    2  repeated orders     0
+    move-to-front, budget 4                              missed      0  retries      74  most    2  repeated orders     0
+    ladder, key limit+size (draft)                       missed      0  retries      74  most    2  repeated orders     0
+    ladder, key limit only                               missed      0  retries      74  most    2  repeated orders     0
+    ladder, key limit+hosts                              missed      0  retries      74  most    2  repeated orders     0
+    ladder, draft, rest sorted                           missed      0  retries      84  most    3  repeated orders     0
+    ladder, draft, stop when promoted is blocked         missed      0  retries      74  most    2  repeated orders     0
+    class ladder, key limit+size                         missed      0  retries      74  most    2  repeated orders     0
+    one sorted retry, key limit+size                     missed      0  retries      64  most    1  repeated orders     0
+  4 SubJobs, 2 racks: 180 feasible instances fail the normal trial (0s)
+    move-to-front until repeat                           missed      0  retries     207  most    3  repeated orders     0
+    move-to-front, budget 4                              missed      0  retries     207  most    3  repeated orders     0
+    ladder, key limit+size (draft)                       missed      4  retries     215  most    4  repeated orders     2
+    ladder, key limit only                               missed      0  retries     207  most    3  repeated orders     0
+    ladder, key limit+hosts                              missed      4  retries     215  most    4  repeated orders     2
+    ladder, draft, rest sorted                           missed      4  retries     220  most    4  repeated orders     2
+    ladder, draft, stop when promoted is blocked         missed      4  retries     215  most    4  repeated orders     2
+    class ladder, key limit+size                         missed      4  retries     204  most    3  repeated orders     4
+    one sorted retry, key limit+size                     missed     18  retries     180  most    1  repeated orders     6
+    draft ladder misses, move-to-front until repeat finds: 4 instances; smallest: free r00:4 r01:6; SubJobs in queue order: u1(size 3, limit 1) u2(size 2, limit 1) u3(size 2, limit 1) u4(size 3, limit 1)
+      ladder, key limit+size (draft):
+        normal trial order [u1 u2 u3 u4]  blocked [u4]
+        retry 1      order [u4 u1 u2 u3]  blocked [u3]
+        retry 2      order [u4 u3 u1 u2]  blocked [u2]
+        retry 3      order [u4 u2 u3 u1]  blocked [u1]
+        retry 4      order [u1 u4 u2 u3]  blocked [u3]
+        ended: exhausted
+      move-to-front until repeat:
+        normal trial order [u1 u2 u3 u4]  blocked [u4]
+        retry 1      order [u4 u1 u2 u3]  blocked [u3]
+        retry 2      order [u3 u4 u1 u2]  placed
+        ended: ok
+  3 SubJobs, 3 racks: 135 feasible instances fail the normal trial (0s)
+    move-to-front until repeat                           missed      0  retries     177  most    2  repeated orders     0
+    move-to-front, budget 4                              missed      0  retries     177  most    2  repeated orders     0
+    ladder, key limit+size (draft)                       missed      0  retries     177  most    2  repeated orders     0
+    ladder, key limit only                               missed      0  retries     177  most    2  repeated orders     0
+    ladder, key limit+hosts                              missed      0  retries     177  most    2  repeated orders     0
+    ladder, draft, rest sorted                           missed      0  retries     219  most    3  repeated orders     0
+    ladder, draft, stop when promoted is blocked         missed      0  retries     177  most    2  repeated orders     0
+    class ladder, key limit+size                         missed      0  retries     177  most    2  repeated orders     0
+    one sorted retry, key limit+size                     missed      0  retries     135  most    1  repeated orders     0
+  4 SubJobs, 3 racks: 2229 feasible instances fail the normal trial (0s)
+    move-to-front until repeat                           missed     42  retries    3093  most    5  repeated orders     0
+    move-to-front, budget 4                              missed     48  retries    3087  most    4  repeated orders     0
+    ladder, key limit+size (draft)                       missed     12  retries    3114  most    4  repeated orders     6
+    ladder, key limit only                               missed     54  retries    3117  most    4  repeated orders    42
+    ladder, key limit+hosts                              missed     12  retries    3114  most    4  repeated orders     6
+    ladder, draft, rest sorted                           missed     12  retries    2964  most    4  repeated orders     6
+    ladder, draft, stop when promoted is blocked         missed     12  retries    3114  most    4  repeated orders     6
+    class ladder, key limit+size                         missed     12  retries    2808  most    3  repeated orders    12
+    one sorted retry, key limit+size                     missed     54  retries    2229  most    1  repeated orders    18
+    draft ladder misses, move-to-front until repeat finds: 12 instances; smallest: free r00:1 r01:4 r02:6; SubJobs in queue order: u1(size 3, limit 1) u2(size 2, limit 1) u3(size 2, limit 1) u4(size 3, limit 1)
+      ladder, key limit+size (draft):
+        normal trial order [u1 u2 u3 u4]  blocked [u4]
+        retry 1      order [u4 u1 u2 u3]  blocked [u3]
+        retry 2      order [u4 u3 u1 u2]  blocked [u2]
+        retry 3      order [u4 u2 u3 u1]  blocked [u1]
+        retry 4      order [u1 u4 u2 u3]  blocked [u3]
+        ended: exhausted
+      move-to-front until repeat:
+        normal trial order [u1 u2 u3 u4]  blocked [u4]
+        retry 1      order [u4 u1 u2 u3]  blocked [u3]
+        retry 2      order [u3 u4 u1 u2]  placed
+        ended: ok
+    move-to-front until repeat misses, draft ladder finds: 42 instances; smallest: free r00:3 r01:3 r02:4; SubJobs in queue order: u1(size 2, limit 1) u2(size 3, limit 1) u3(size 2, limit 1) u4(size 3, limit 1)
+      ladder, key limit+size (draft):
+        normal trial order [u1 u2 u3 u4]  blocked [u4]
+        retry 1      order [u4 u1 u2 u3]  blocked [u3]
+        retry 2      order [u4 u3 u1 u2]  blocked [u2]
+        retry 3      order [u2 u4 u3 u1]  placed
+        ended: ok
+      move-to-front until repeat:
+        normal trial order [u1 u2 u3 u4]  blocked [u4]
+        retry 1      order [u4 u1 u2 u3]  blocked [u3]
+        retry 2      order [u3 u4 u1 u2]  blocked [u2]
+        retry 3      order [u2 u3 u4 u1]  blocked [u1]
+        ended: exhausted
+  5 SubJobs, 3 racks: 9236 feasible instances fail the normal trial (1s)
+    move-to-front until repeat                           missed    105  retries   13496  most    7  repeated orders     0
+    move-to-front, budget 4                              missed    159  retries   13325  most    4  repeated orders     0
+    ladder, key limit+size (draft)                       missed    168  retries   13433  most    5  repeated orders    51
+    ladder, key limit only                               missed    195  retries   13316  most    5  repeated orders    42
+    ladder, key limit+hosts                              missed    168  retries   13433  most    5  repeated orders    51
+    ladder, draft, rest sorted                           missed    138  retries   12686  most    5  repeated orders    66
+    ladder, draft, stop when promoted is blocked         missed    168  retries   13433  most    5  repeated orders    51
+    class ladder, key limit+size                         missed    408  retries   11958  most    3  repeated orders   258
+    one sorted retry, key limit+size                     missed    894  retries    9236  most    1  repeated orders    75
+    draft ladder misses, move-to-front until repeat finds: 168 instances; smallest: free r00:1 r01:4 r02:6; SubJobs in queue order: u1(size 1, limit 1) u2(size 3, limit 1) u3(size 2, limit 1) u4(size 2, limit 1) u5(size 3, limit 1)
+    move-to-front until repeat misses, draft ladder finds: 105 instances; smallest: free r00:3 r01:3 r02:6; SubJobs in queue order: u1(size 2, limit 1) u2(size 2, limit 1) u3(size 3, limit 1) u4(size 2, limit 1) u5(size 3, limit 1)
+  4 SubJobs, 4 racks: 5808 feasible instances fail the normal trial (1s)
+    move-to-front until repeat                           missed    264  retries    8874  most    5  repeated orders     0
+    move-to-front, budget 4                              missed    276  retries    8862  most    4  repeated orders     0
+    ladder, key limit+size (draft)                       missed     24  retries    9006  most    4  repeated orders    12
+    ladder, key limit only                               missed    288  retries    9102  most    4  repeated orders   264
+    ladder, key limit+hosts                              missed     24  retries    9006  most    4  repeated orders    12
+    ladder, draft, rest sorted                           missed     24  retries    8820  most    4  repeated orders    12
+    ladder, draft, stop when promoted is blocked         missed     24  retries    9006  most    4  repeated orders    12
+    class ladder, key limit+size                         missed     24  retries    7896  most    3  repeated orders    24
+    one sorted retry, key limit+size                     missed    108  retries    5808  most    1  repeated orders    36
+    draft ladder misses, move-to-front until repeat finds: 24 instances; smallest: free r00:1 r01:1 r02:4 r03:6; SubJobs in queue order: u1(size 3, limit 1) u2(size 2, limit 1) u3(size 2, limit 1) u4(size 3, limit 1)
+    move-to-front until repeat misses, draft ladder finds: 264 instances; smallest: free r00:1 r01:3 r02:3 r03:4; SubJobs in queue order: u1(size 2, limit 1) u2(size 3, limit 1) u3(size 2, limit 1) u4(size 3, limit 1)
+
+real	0m2.483s
+user	0m46.533s
+sys	0m1.525s

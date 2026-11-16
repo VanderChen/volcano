@@ -1,0 +1,152 @@
+b2u: one task per SubJob, one slot per rack, every SubJob has its own rack set (unit class); exhaustive over the rack sets, preference by rack name
+  2 SubJobs, 2 racks: 7 feasible, 1 of them fail the normal trial (0s)
+    move-to-front until repeat                           missed      0  retries       1  most    1  repeated orders     0
+    move-to-front, budget 4                              missed      0  retries       1  most    1  repeated orders     0
+    ladder, key limit+size (draft)                       missed      0  retries       1  most    1  repeated orders     0
+    ladder, key limit+hosts                              missed      0  retries       1  most    1  repeated orders     0
+    ladder, key limit+hosts, rest sorted                 missed      0  retries       1  most    1  repeated orders     0
+    class ladder, key limit+hosts                        missed      0  retries       1  most    1  repeated orders     0
+    one sorted retry, key limit+hosts                    missed      0  retries       1  most    1  repeated orders     0
+    promote once, newest first                           missed      0  retries       1  most    1  repeated orders     0
+  2 SubJobs, 3 racks: 46 feasible, 4 of them fail the normal trial (0s)
+    move-to-front until repeat                           missed      0  retries       4  most    1  repeated orders     0
+    move-to-front, budget 4                              missed      0  retries       4  most    1  repeated orders     0
+    ladder, key limit+size (draft)                       missed      0  retries       4  most    1  repeated orders     0
+    ladder, key limit+hosts                              missed      0  retries       4  most    1  repeated orders     0
+    ladder, key limit+hosts, rest sorted                 missed      0  retries       4  most    1  repeated orders     0
+    class ladder, key limit+hosts                        missed      0  retries       4  most    1  repeated orders     0
+    one sorted retry, key limit+hosts                    missed      0  retries       4  most    1  repeated orders     0
+    promote once, newest first                           missed      0  retries       4  most    1  repeated orders     0
+  3 SubJobs, 3 racks: 247 feasible, 79 of them fail the normal trial (0s)
+    move-to-front until repeat                           missed      0  retries      97  most    3  repeated orders     0
+    move-to-front, budget 4                              missed      0  retries      97  most    3  repeated orders     0
+    ladder, key limit+size (draft)                       missed      2  retries      94  most    2  repeated orders     0
+    ladder, key limit+hosts                              missed      0  retries      94  most    2  repeated orders     0
+    ladder, key limit+hosts, rest sorted                 missed      0  retries      86  most    2  repeated orders     0
+    class ladder, key limit+hosts                        missed      0  retries      92  most    2  repeated orders     0
+    one sorted retry, key limit+hosts                    missed     15  retries      79  most    1  repeated orders     9
+    promote once, newest first                           missed      3  retries      94  most    2  repeated orders     0
+    smallest instance missed by 'ladder, key limit+size (draft)': free r00:1 r01:1 r02:1; SubJobs in queue order: u1(size 1, limit 1, nodes 1,2) u2(size 1, limit 1, nodes 0,1) u3(size 1, limit 1, nodes 0)
+        normal trial order [u1 u2 u3]  blocked [u3]
+        retry 1      order [u3 u1 u2]  blocked [u2]
+        retry 2      order [u2 u3 u1]  blocked [u3]
+        ended: exhausted
+      move-to-front until repeat on the same instance:
+        normal trial order [u1 u2 u3]  blocked [u3]
+        retry 1      order [u3 u1 u2]  blocked [u2]
+        retry 2      order [u2 u3 u1]  blocked [u3]
+        retry 3      order [u3 u2 u1]  placed
+        ended: ok
+    smallest instance missed by 'one sorted retry, key limit+hosts': free r00:1 r01:1 r02:1; SubJobs in queue order: u1(size 1, limit 1, nodes 0) u2(size 1, limit 1, nodes 1,2) u3(size 1, limit 1, nodes 0,1)
+    smallest instance missed by 'promote once, newest first': free r00:1 r01:1 r02:1; SubJobs in queue order: u1(size 1, limit 1, nodes 1,2) u2(size 1, limit 1, nodes 0,1) u3(size 1, limit 1, nodes 0)
+  3 SubJobs, 4 racks: 3125 feasible, 605 of them fail the normal trial (0s)
+    move-to-front until repeat                           missed      0  retries     697  most    3  repeated orders     0
+    move-to-front, budget 4                              missed      0  retries     697  most    3  repeated orders     0
+    ladder, key limit+size (draft)                       missed     10  retries     682  most    2  repeated orders     0
+    ladder, key limit+hosts                              missed      0  retries     682  most    2  repeated orders     0
+    ladder, key limit+hosts, rest sorted                 missed      0  retries     636  most    2  repeated orders     0
+    class ladder, key limit+hosts                        missed      0  retries     672  most    2  repeated orders     0
+    one sorted retry, key limit+hosts                    missed     66  retries     605  most    1  repeated orders    42
+    promote once, newest first                           missed     15  retries     682  most    2  repeated orders     0
+    smallest instance missed by 'ladder, key limit+size (draft)': free r00:1 r01:1 r02:1 r03:1; SubJobs in queue order: u1(size 1, limit 1, nodes 1,2) u2(size 1, limit 1, nodes 0,1) u3(size 1, limit 1, nodes 0)
+        normal trial order [u1 u2 u3]  blocked [u3]
+        retry 1      order [u3 u1 u2]  blocked [u2]
+        retry 2      order [u2 u3 u1]  blocked [u3]
+        ended: exhausted
+      move-to-front until repeat on the same instance:
+        normal trial order [u1 u2 u3]  blocked [u3]
+        retry 1      order [u3 u1 u2]  blocked [u2]
+        retry 2      order [u2 u3 u1]  blocked [u3]
+        retry 3      order [u3 u2 u1]  placed
+        ended: ok
+    smallest instance missed by 'one sorted retry, key limit+hosts': free r00:1 r01:1 r02:1 r03:1; SubJobs in queue order: u1(size 1, limit 1, nodes 0) u2(size 1, limit 1, nodes 1,2) u3(size 1, limit 1, nodes 0,1)
+    smallest instance missed by 'promote once, newest first': free r00:1 r01:1 r02:1 r03:1; SubJobs in queue order: u1(size 1, limit 1, nodes 1,2) u2(size 1, limit 1, nodes 0,1) u3(size 1, limit 1, nodes 0)
+  4 SubJobs, 4 racks: 37823 feasible, 17663 of them fail the normal trial (1s)
+    move-to-front until repeat                           missed      0  retries   26035  most    7  repeated orders     0
+    move-to-front, budget 4                              missed    167  retries   25835  most    4  repeated orders     0
+    ladder, key limit+size (draft)                       missed    810  retries   24483  most    3  repeated orders     0
+    ladder, key limit+hosts                              missed     96  retries   24551  most    3  repeated orders     0
+    ladder, key limit+hosts, rest sorted                 missed     24  retries   21010  most    3  repeated orders     0
+    class ladder, key limit+hosts                        missed     98  retries   23977  most    3  repeated orders     2
+    one sorted retry, key limit+hosts                    missed   4752  retries   17663  most    1  repeated orders  1324
+    promote once, newest first                           missed   1223  retries   24412  most    3  repeated orders     0
+    smallest instance missed by 'class ladder, key limit+hosts': free r00:1 r01:1 r02:1 r03:1; SubJobs in queue order: u1(size 1, limit 1, nodes 0) u2(size 1, limit 1, nodes 2,3) u3(size 1, limit 1, nodes 1,2) u4(size 1, limit 1, nodes 0,1)
+    smallest instance missed by 'ladder, key limit+hosts': free r00:1 r01:1 r02:1 r03:1; SubJobs in queue order: u1(size 1, limit 1, nodes 0) u2(size 1, limit 1, nodes 2,3) u3(size 1, limit 1, nodes 1,2) u4(size 1, limit 1, nodes 0,1)
+        normal trial order [u1 u2 u3 u4]  blocked [u4]
+        retry 1      order [u4 u1 u2 u3]  blocked [u1]
+        retry 2      order [u1 u4 u2 u3]  blocked [u3]
+        retry 3      order [u1 u3 u4 u2]  blocked [u4]
+        ended: exhausted
+      move-to-front until repeat on the same instance:
+        normal trial order [u1 u2 u3 u4]  blocked [u4]
+        retry 1      order [u4 u1 u2 u3]  blocked [u1]
+        retry 2      order [u1 u4 u2 u3]  blocked [u3]
+        retry 3      order [u3 u1 u4 u2]  blocked [u4]
+        retry 4      order [u4 u3 u1 u2]  blocked [u1]
+        retry 5      order [u1 u4 u3 u2]  placed
+        ended: ok
+    smallest instance missed by 'ladder, key limit+hosts, rest sorted': free r00:1 r01:1 r02:1 r03:1; SubJobs in queue order: u1(size 1, limit 1, nodes 0) u2(size 1, limit 1, nodes 2,3) u3(size 1, limit 1, nodes 1,2) u4(size 1, limit 1, nodes 0,1)
+    smallest instance missed by 'ladder, key limit+size (draft)': free r00:1 r01:1 r02:1 r03:1; SubJobs in queue order: u1(size 1, limit 1, nodes 0) u2(size 1, limit 1, nodes 2,3) u3(size 1, limit 1, nodes 1,2) u4(size 1, limit 1, nodes 1)
+        normal trial order [u1 u2 u3 u4]  blocked [u4]
+        retry 1      order [u4 u1 u2 u3]  blocked [u3]
+        retry 2      order [u3 u4 u1 u2]  blocked [u4]
+        ended: exhausted
+      move-to-front until repeat on the same instance:
+        normal trial order [u1 u2 u3 u4]  blocked [u4]
+        retry 1      order [u4 u1 u2 u3]  blocked [u3]
+        retry 2      order [u3 u4 u1 u2]  blocked [u4]
+        retry 3      order [u4 u3 u1 u2]  placed
+        ended: ok
+    smallest instance missed by 'move-to-front, budget 4': free r00:1 r01:1 r02:1 r03:1; SubJobs in queue order: u1(size 1, limit 1, nodes 0) u2(size 1, limit 1, nodes 2,3) u3(size 1, limit 1, nodes 1,2) u4(size 1, limit 1, nodes 0,1)
+        normal trial order [u1 u2 u3 u4]  blocked [u4]
+        retry 1      order [u4 u1 u2 u3]  blocked [u1]
+        retry 2      order [u1 u4 u2 u3]  blocked [u3]
+        retry 3      order [u3 u1 u4 u2]  blocked [u4]
+        retry 4      order [u4 u3 u1 u2]  blocked [u1]
+        ended: cap
+      move-to-front until repeat on the same instance:
+        normal trial order [u1 u2 u3 u4]  blocked [u4]
+        retry 1      order [u4 u1 u2 u3]  blocked [u1]
+        retry 2      order [u1 u4 u2 u3]  blocked [u3]
+        retry 3      order [u3 u1 u4 u2]  blocked [u4]
+        retry 4      order [u4 u3 u1 u2]  blocked [u1]
+        retry 5      order [u1 u4 u3 u2]  placed
+        ended: ok
+    smallest instance missed by 'one sorted retry, key limit+hosts': free r00:1 r01:1 r02:1 r03:1; SubJobs in queue order: u1(size 1, limit 1, nodes 0) u2(size 1, limit 1, nodes 1) u3(size 1, limit 1, nodes 2,3) u4(size 1, limit 1, nodes 0,2)
+    smallest instance missed by 'promote once, newest first': free r00:1 r01:1 r02:1 r03:1; SubJobs in queue order: u1(size 1, limit 1, nodes 0) u2(size 1, limit 1, nodes 2,3) u3(size 1, limit 1, nodes 1,2) u4(size 1, limit 1, nodes 1)
+  4 SubJobs, 5 racks: 871116 feasible, 246156 of them fail the normal trial (8s)
+    move-to-front until repeat                           missed      0  retries  315480  most    7  repeated orders     0
+    move-to-front, budget 4                              missed   1028  retries  314254  most    4  repeated orders     0
+    ladder, key limit+size (draft)                       missed   6384  retries  303724  most    3  repeated orders     0
+    ladder, key limit+hosts                              missed    596  retries  304140  most    3  repeated orders     0
+    ladder, key limit+hosts, rest sorted                 missed    120  retries  269130  most    3  repeated orders     0
+    class ladder, key limit+hosts                        missed    606  retries  299396  most    3  repeated orders    10
+    one sorted retry, key limit+hosts                    missed  36342  retries  246156  most    1  repeated orders 10580
+    promote once, newest first                           missed   9724  retries  303276  most    3  repeated orders     0
+    smallest instance missed by 'class ladder, key limit+hosts': free r00:1 r01:1 r02:1 r03:1 r04:1; SubJobs in queue order: u1(size 1, limit 1, nodes 0) u2(size 1, limit 1, nodes 2,3) u3(size 1, limit 1, nodes 1,2) u4(size 1, limit 1, nodes 0,1)
+    smallest instance missed by 'ladder, key limit+hosts': free r00:1 r01:1 r02:1 r03:1 r04:1; SubJobs in queue order: u1(size 1, limit 1, nodes 0) u2(size 1, limit 1, nodes 2,3) u3(size 1, limit 1, nodes 1,2) u4(size 1, limit 1, nodes 0,1)
+    smallest instance missed by 'ladder, key limit+hosts, rest sorted': free r00:1 r01:1 r02:1 r03:1 r04:1; SubJobs in queue order: u1(size 1, limit 1, nodes 0) u2(size 1, limit 1, nodes 2,3) u3(size 1, limit 1, nodes 1,2) u4(size 1, limit 1, nodes 0,1)
+    smallest instance missed by 'ladder, key limit+size (draft)': free r00:1 r01:1 r02:1 r03:1 r04:1; SubJobs in queue order: u1(size 1, limit 1, nodes 0) u2(size 1, limit 1, nodes 2,3) u3(size 1, limit 1, nodes 1,2) u4(size 1, limit 1, nodes 1)
+    smallest instance missed by 'move-to-front, budget 4': free r00:1 r01:1 r02:1 r03:1 r04:1; SubJobs in queue order: u1(size 1, limit 1, nodes 0) u2(size 1, limit 1, nodes 2,3) u3(size 1, limit 1, nodes 1,2) u4(size 1, limit 1, nodes 0,1)
+    smallest instance missed by 'one sorted retry, key limit+hosts': free r00:1 r01:1 r02:1 r03:1 r04:1; SubJobs in queue order: u1(size 1, limit 1, nodes 0) u2(size 1, limit 1, nodes 1) u3(size 1, limit 1, nodes 2,3) u4(size 1, limit 1, nodes 0,2)
+    smallest instance missed by 'promote once, newest first': free r00:1 r01:1 r02:1 r03:1 r04:1; SubJobs in queue order: u1(size 1, limit 1, nodes 0) u2(size 1, limit 1, nodes 2,3) u3(size 1, limit 1, nodes 1,2) u4(size 1, limit 1, nodes 1)
+  5 SubJobs, 5 racks: 23191071 feasible, 13191711 of them fail the normal trial (604s)
+    move-to-front until repeat                           missed      0  retries 22560863  most   15  repeated orders     0
+    move-to-front, budget 4                              missed 422124  retries 21857764  most    4  repeated orders     0
+    ladder, key limit+size (draft)                       missed 763930  retries 20739736  most    4  repeated orders     0
+    ladder, key limit+hosts                              missed 148496  retries 20864884  most    4  repeated orders  7528
+    ladder, key limit+hosts, rest sorted                 missed  52182  retries 17146427  most    4  repeated orders  1932
+    class ladder, key limit+hosts                        missed 151355  retries 20440435  most    4  repeated orders  8376
+    one sorted retry, key limit+hosts                    missed 4234116  retries 13191711  most    1  repeated orders 426925
+    promote once, newest first                           missed 1168345  retries 20596876  most    4  repeated orders     0
+    smallest instance missed by 'class ladder, key limit+hosts': free r00:1 r01:1 r02:1 r03:1 r04:1; SubJobs in queue order: u1(size 1, limit 1, nodes 0) u2(size 1, limit 1, nodes 1) u3(size 1, limit 1, nodes 3,4) u4(size 1, limit 1, nodes 2,3) u5(size 1, limit 1, nodes 0,2)
+    smallest instance missed by 'ladder, key limit+hosts': free r00:1 r01:1 r02:1 r03:1 r04:1; SubJobs in queue order: u1(size 1, limit 1, nodes 0) u2(size 1, limit 1, nodes 1) u3(size 1, limit 1, nodes 3,4) u4(size 1, limit 1, nodes 2,3) u5(size 1, limit 1, nodes 0,2)
+    smallest instance missed by 'ladder, key limit+hosts, rest sorted': free r00:1 r01:1 r02:1 r03:1 r04:1; SubJobs in queue order: u1(size 1, limit 1, nodes 0) u2(size 1, limit 1, nodes 1) u3(size 1, limit 1, nodes 3,4) u4(size 1, limit 1, nodes 2,3) u5(size 1, limit 1, nodes 0,2)
+    smallest instance missed by 'ladder, key limit+size (draft)': free r00:1 r01:1 r02:1 r03:1 r04:1; SubJobs in queue order: u1(size 1, limit 1, nodes 0) u2(size 1, limit 1, nodes 1) u3(size 1, limit 1, nodes 3,4) u4(size 1, limit 1, nodes 2,3) u5(size 1, limit 1, nodes 2)
+    smallest instance missed by 'move-to-front, budget 4': free r00:1 r01:1 r02:1 r03:1 r04:1; SubJobs in queue order: u1(size 1, limit 1, nodes 0) u2(size 1, limit 1, nodes 1) u3(size 1, limit 1, nodes 3,4) u4(size 1, limit 1, nodes 2,3) u5(size 1, limit 1, nodes 0,2)
+    smallest instance missed by 'one sorted retry, key limit+hosts': free r00:1 r01:1 r02:1 r03:1 r04:1; SubJobs in queue order: u1(size 1, limit 1, nodes 0) u2(size 1, limit 1, nodes 1) u3(size 1, limit 1, nodes 2) u4(size 1, limit 1, nodes 3,4) u5(size 1, limit 1, nodes 0,3)
+    smallest instance missed by 'promote once, newest first': free r00:1 r01:1 r02:1 r03:1 r04:1; SubJobs in queue order: u1(size 1, limit 1, nodes 0) u2(size 1, limit 1, nodes 1) u3(size 1, limit 1, nodes 3,4) u4(size 1, limit 1, nodes 2,3) u5(size 1, limit 1, nodes 2)
+
+real	10m13.280s
+user	174m35.102s
+sys	0m3.329s

@@ -1,0 +1,4 @@
+TestR8AnalystOracleMixed exit 0
+TestR8AnalystScalePlanted exit 0
+TestR8AnalystOracleContention exit 0
+TestR8AnalystScalePerturbed exit 0

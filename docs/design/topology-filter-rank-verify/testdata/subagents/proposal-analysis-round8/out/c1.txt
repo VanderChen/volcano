@@ -1,0 +1,40 @@
+c1: class H at scale, placeable container, queue order widest first, capacity 1.0-1.3 times the request; only containers whose normal trial fails
+  k=8: 640 containers (0s); bound k - m_q, sum: 3383; mtf stopped at 2000: 0; placeable containers generated: 3706
+    move-to-front, budget 4                        missed   58  retries per container    1.83  most     4  task attempts per container       70.7
+    move-to-front until repeat (stopped at 2000)   missed    0  retries per container    2.14  most    13  task attempts per container       78.5
+    ladder (draft)                                 missed    0  retries per container    1.93  most     7  task attempts per container       73.4
+    ladder, rest sorted                            missed    0  retries per container    1.00  most     1  task attempts per container       50.9
+    class ladder                                   missed    0  retries per container    1.08  most     2  task attempts per container       52.9
+    one sorted retry                               missed    0  retries per container    1.00  most     1  task attempts per container       50.9
+  k=16: 640 containers (1s); bound k - m_q, sum: 6980; mtf stopped at 2000: 0; placeable containers generated: 2068
+    move-to-front, budget 4                        missed   95  retries per container    2.20  most     4  task attempts per container      160.5
+    move-to-front until repeat (stopped at 2000)   missed    0  retries per container    2.90  most    31  task attempts per container      197.9
+    ladder (draft)                                 missed    0  retries per container    2.62  most    14  task attempts per container      182.1
+    ladder, rest sorted                            missed    0  retries per container    1.00  most     1  task attempts per container      101.3
+    class ladder                                   missed    0  retries per container    1.10  most     2  task attempts per container      106.6
+    one sorted retry                               missed    0  retries per container    1.00  most     1  task attempts per container      101.3
+  k=32: 320 containers (1s); bound k - m_q, sum: 6997; mtf stopped at 2000: 0; placeable containers generated: 827
+    move-to-front, budget 4                        missed   66  retries per container    2.35  most     4  task attempts per container      331.3
+    move-to-front until repeat (stopped at 2000)   missed    0  retries per container    3.39  most    51  task attempts per container      440.4
+    ladder (draft)                                 missed    0  retries per container    3.11  most    21  task attempts per container      408.0
+    ladder, rest sorted                            missed    0  retries per container    1.00  most     1  task attempts per container      198.4
+    class ladder                                   missed    0  retries per container    1.05  most     2  task attempts per container      203.4
+    one sorted retry                               missed    0  retries per container    1.00  most     1  task attempts per container      198.4
+  k=64: 160 containers (2s); bound k - m_q, sum: 7243; mtf stopped at 2000: 0; placeable containers generated: 374
+    move-to-front, budget 4                        missed   51  retries per container    2.66  most     4  task attempts per container      742.9
+    move-to-front until repeat (stopped at 2000)   missed    0  retries per container    4.19  most    41  task attempts per container     1085.5
+    ladder (draft)                                 missed    0  retries per container    4.09  most    40  task attempts per container     1060.6
+    ladder, rest sorted                            missed    0  retries per container    1.00  most     1  task attempts per container      403.4
+    class ladder                                   missed    0  retries per container    1.02  most     2  task attempts per container      408.0
+    one sorted retry                               missed    0  retries per container    1.00  most     1  task attempts per container      403.4
+  k=128: 48 containers (2s); bound k - m_q, sum: 4205; mtf stopped at 2000: 0; placeable containers generated: 123
+    move-to-front, budget 4                        missed   18  retries per container    2.81  most     4  task attempts per container     1527.8
+    move-to-front until repeat (stopped at 2000)   missed    0  retries per container    4.42  most    15  task attempts per container     2176.5
+    ladder (draft)                                 missed    0  retries per container    4.42  most    15  task attempts per container     2176.5
+    ladder, rest sorted                            missed    0  retries per container    1.00  most     1  task attempts per container      801.5
+    class ladder                                   missed    0  retries per container    1.00  most     1  task attempts per container      801.5
+    one sorted retry                               missed    0  retries per container    1.00  most     1  task attempts per container      801.5
+
+real	0m5.178s
+user	0m59.850s
+sys	0m0.493s

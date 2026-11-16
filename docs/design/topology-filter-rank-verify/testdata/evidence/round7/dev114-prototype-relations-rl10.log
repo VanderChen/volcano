@@ -1,0 +1,6 @@
+# worktree: dev-1.14 7947e8756 + probes/prototype-round6-dev-1.14-7947e8756.patch. dev-1.14 is used only because it has the SubGroup affinity/anti-affinity API; upstream main is the base of the design.
+# command (equivalent): probes/run_probe.sh <worktree> history,nomination,nomination-proto,prototype,prototype2,relations-dev114 -run 'TestRelRL10NoTermsNoChange' -v
+=== RUN   TestRelRL10NoTermsNoChange
+    zz_probe_relations_round7_test.go:187: 600 scenarios with their relation terms removed: 379 scheduled; placement differs with the relation mechanisms on: 0
+--- PASS: TestRelRL10NoTermsNoChange (124.55s)
+PASS

@@ -1,0 +1,21 @@
+# worktree: dev-1.14 7947e8756 + probes/prototype-round6-dev-1.14-7947e8756.patch (round 5 plus the round-6 changes: nomination guard switch, every started retry counts, one retry count for both searches of a Job)
+# command (equivalent): probes/run_probe.sh <worktree> history,nomination,nomination-proto,prototype,prototype2,relations-dev114 -run 'TestRelRL6FollowUpMixed' -v -timeout 120m; the groups ran in parallel from one test binary built with 'go test -c' from the same files
+=== RUN   TestRelRL6FollowUpMixed
+    zz_probe_relations_test.go:881: mixed required terms, 1200 scenarios. Jobs that the relaxed reading, applied directly, places differently from today:
+    zz_probe_relations_test.go:911:   seed 24: zones used 1 -> 1; SubGroups on more than one rack 0 -> 0; affinity [tier1[p0 p1]] anti [tier1[p2 p0]]; today map[job-p0-g0-p0:z1-r00-n0 job-p0-g0-p1:z1-r00-n1 job-p1-g1-p0:z1-r00-n1 job-p2-g2-p0:z1-r02-n0]; now map[job-p0-g0-p0:z0-r02-n1 job-p0-g0-p1:z0-r02-n0 job-p1-g1-p0:z0-r02-n1 job-p2-g2-p0:z0-r00-n1]
+    zz_probe_relations_test.go:916: | reference | configuration | scheduled by reference | scheduled by configuration | lost | placed differently | gained |
+    zz_probe_relations_test.go:917: |---|---|---|---|---|---|---|
+    zz_probe_relations_test.go:933: | today | ranked + relations | 348 | 350 | 0 | 1 | 2 |
+    zz_probe_relations_test.go:933: | ranked + relations + reuse among ties + retry 16 | ranked + relations + reuse first + retry 16 | 399 | 399 | 0 | 2 | 0 |
+    zz_probe_relations_test.go:933: | today | today's reading first without retry, then relations + reuse among ties + retry 4 | 348 | 396 | 0 | 0 | 48 |
+    zz_probe_relations_test.go:933: | today | today's reading first with retry 4, then relations + reuse among ties + retry 4 | 348 | 395 | 0 | 0 | 47 |
+    zz_probe_relations_test.go:933: | ranked + retry 4 | today's reading first without retry, then relations + reuse among ties + retry 4 | 391 | 396 | 0 | 6 | 5 |
+    zz_probe_relations_test.go:933: | ranked + retry 4 | today's reading first with retry 4, then relations + reuse among ties + retry 4 | 391 | 395 | 0 | 0 | 4 |
+    zz_probe_relations_test.go:944: | configuration | task attempts where today schedules | task attempts where today does not |
+    zz_probe_relations_test.go:945: |---|---|---|
+    zz_probe_relations_test.go:947: | today | 8907 | 18804 |
+    zz_probe_relations_test.go:947: | ranked + retry 4 | 5484 | 15689 |
+    zz_probe_relations_test.go:947: | today's reading first without retry, then relations + reuse among ties + retry 4 | 5484 | 23319 |
+    zz_probe_relations_test.go:947: | today's reading first with retry 4, then relations + reuse among ties + retry 4 | 5484 | 24136 |
+--- PASS: TestRelRL6FollowUpMixed (895.38s)
+PASS

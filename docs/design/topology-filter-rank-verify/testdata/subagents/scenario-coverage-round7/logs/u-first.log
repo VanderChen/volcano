@@ -1,0 +1,55 @@
+=== RUN   TestSC7U1ReleasingResources
+    zz_probe_sc7_up_test.go:105: U1a identical tasks, cpu only; rack r00 releasing, r01 full | today (exhaustive, det ties) | placed-or-pipelined 2/2 | job-p00@z0-r00-n0 job-p01@z0-r00-n0
+    zz_probe_sc7_up_test.go:105: U1a identical tasks, cpu only; rack r00 releasing, r01 full | ranked, no fit bound | placed-or-pipelined 2/2 | job-p00@z0-r00-n0 job-p01@z0-r00-n0
+    zz_probe_sc7_up_test.go:108:     subJob c1/job within z0-r00 layer 0: #1 z0-r00(tier 1) score=0.00 selected;
+    zz_probe_sc7_up_test.go:108:     job c1/job within  layer 0: #1 z0-r00(tier 1) score=0.00 selected; #2 z0-r01(tier 1) score=0.00 notEvaluated;
+    zz_probe_sc7_up_test.go:105: U1a identical tasks, cpu only; rack r00 releasing, r01 full | design (ranked + fit bound + usable region + retry 4) | placed-or-pipelined 2/2 | job-p00@z0-r00-n0 job-p01@z0-r00-n0
+    zz_probe_sc7_up_test.go:108:     subJob c1/job within z0-r00 layer 0: #1 z0-r00(tier 1) score=0.00 selected;
+    zz_probe_sc7_up_test.go:108:     job c1/job within  layer 0: #1 z0-r00(tier 1) score=0.00 selected; #2 z0-r01(tier 1) score=0.00 notEvaluated;
+    zz_probe_sc7_up_test.go:105: U1b two task sizes + scalar resource; half idle, half releasing | today (exhaustive, det ties) | placed-or-pipelined 3/3 | job-p00@z0-r00-n0 job-p01@z0-r00-n1 job-p02@z0-r00-n1
+    zz_probe_sc7_up_test.go:105: U1b two task sizes + scalar resource; half idle, half releasing | ranked, no fit bound | placed-or-pipelined 3/3 | job-p00@z0-r00-n0 job-p01@z0-r00-n1 job-p02@z0-r00-n1
+    zz_probe_sc7_up_test.go:108:     subJob c1/job within z0-r00 layer 0: #1 z0-r00(tier 1) score=0.00 selected;
+    zz_probe_sc7_up_test.go:108:     job c1/job within  layer 0: #1 z0-r00(tier 1) score=0.00 selected; #2 z0-r01(tier 1) score=0.00 notEvaluated;
+    zz_probe_sc7_up_test.go:105: U1b two task sizes + scalar resource; half idle, half releasing | design (ranked + fit bound + usable region + retry 4) | placed-or-pipelined 3/3 | job-p00@z0-r00-n0 job-p01@z0-r00-n1 job-p02@z0-r00-n1
+    zz_probe_sc7_up_test.go:108:     subJob c1/job within z0-r00 layer 0: #1 z0-r00(tier 1) score=0.00 selected;
+    zz_probe_sc7_up_test.go:108:     job c1/job within  layer 0: #1 z0-r00(tier 1) score=0.00 selected; #2 z0-r01(tier 1) score=0.00 notEvaluated;
+--- PASS: TestSC7U1ReleasingResources (0.02s)
+=== RUN   TestSC7U2UnusableWellScoredDomains
+    zz_probe_sc7_up_test.go:145: U2 racks=4 | today (exhaustive, det ties) | placed 2/2 job-p00@z0-r03-n1 job-p01@z0-r03-n0 | task attempts 5, predicate calls 4, candidates failed in verification 0
+    zz_probe_sc7_up_test.go:145: U2 racks=4 | ranked, no fit bound | placed 2/2 job-p00@z0-r03-n1 job-p01@z0-r03-n0 | task attempts 5, predicate calls 4, candidates failed in verification 6
+    zz_probe_sc7_up_test.go:145: U2 racks=4 | design (ranked + fit bound + usable region + retry 4) | placed 2/2 job-p00@z0-r03-n1 job-p01@z0-r03-n0 | task attempts 5, predicate calls 4, candidates failed in verification 6
+    zz_probe_sc7_up_test.go:145: U2 racks=8 | today (exhaustive, det ties) | placed 2/2 job-p00@z0-r07-n1 job-p01@z0-r07-n0 | task attempts 9, predicate calls 4, candidates failed in verification 0
+    zz_probe_sc7_up_test.go:145: U2 racks=8 | ranked, no fit bound | placed 2/2 job-p00@z0-r07-n1 job-p01@z0-r07-n0 | task attempts 9, predicate calls 4, candidates failed in verification 14
+    zz_probe_sc7_up_test.go:145: U2 racks=8 | design (ranked + fit bound + usable region + retry 4) | placed 2/2 job-p00@z0-r07-n1 job-p01@z0-r07-n0 | task attempts 9, predicate calls 4, candidates failed in verification 14
+    zz_probe_sc7_up_test.go:145: U2 racks=16 | today (exhaustive, det ties) | placed 2/2 job-p00@z0-r15-n0 job-p01@z0-r15-n1 | task attempts 17, predicate calls 4, candidates failed in verification 0
+    zz_probe_sc7_up_test.go:145: U2 racks=16 | ranked, no fit bound | placed 2/2 job-p00@z0-r15-n0 job-p01@z0-r15-n1 | task attempts 17, predicate calls 4, candidates failed in verification 30
+    zz_probe_sc7_up_test.go:145: U2 racks=16 | design (ranked + fit bound + usable region + retry 4) | placed 2/2 job-p00@z0-r15-n0 job-p01@z0-r15-n1 | task attempts 17, predicate calls 4, candidates failed in verification 30
+--- PASS: TestSC7U2UnusableWellScoredDomains (0.03s)
+=== RUN   TestSC7U4MutualAntiAffinityTwoPendingJobs
+    zz_probe_sc7_up_test.go:198: U4 smallCreatedFirst=true | today (exhaustive, det ties) | small 2/2 [jsmall-p0@z0-r00-n0 jsmall-p1@z0-r00-n1] | large 0/3 []
+    zz_probe_sc7_up_test.go:198: U4 smallCreatedFirst=true | ranked, no fit bound | small 2/2 [jsmall-p0@z0-r00-n0 jsmall-p1@z0-r00-n1] | large 0/3 []
+    zz_probe_sc7_up_test.go:198: U4 smallCreatedFirst=true | design (ranked + fit bound + usable region + retry 4) | small 2/2 [jsmall-p0@z0-r00-n0 jsmall-p1@z0-r00-n1] | large 0/3 []
+    zz_probe_sc7_up_test.go:202:     subJob c1/jsmall within z0-r00 layer 0: #1 z0-r00(tier 1) score=42.19 selected;
+    zz_probe_sc7_up_test.go:202:     job c1/jsmall within  layer 0: #1 z0-r00(tier 1) score=42.19 selected; #2 z1-r00(tier 1) score=28.12 notEvaluated; #3 z0-r01(tier 1) score=28.12 notEvaluated; #4 z1-r01(tier 1) score=0.00 notEvaluated;
+    zz_probe_sc7_up_test.go:202:     job c1/jlarge within  layer 0: #1 z1-r01(tier 1) score=0.00 failedVerify[gang minimum not reached]; #2 z1-r00(tier 1) score=0.00 failedVerify[gang minimum not reached];
+    zz_probe_sc7_up_test.go:202:     job c1/jlarge within  layer 1: #1 z1(tier 2) score=0.00 failedVerify[gang minimum not reached];
+    zz_probe_sc7_up_test.go:202:     job c1/jlarge within  layer 2: #1 dc(tier 3) score=43.75 failedVerify[gang minimum not reached];
+    zz_probe_sc7_up_test.go:202:     job c1/jlarge within  layer 3: #1 <cluster-top-hypernode>(tier 4) score=43.75 failedVerify[gang minimum not reached];
+    zz_probe_sc7_up_test.go:204:     large fit error: pod group is not ready, 3 Pending, 3 minAvailable; Pending: 3 Unschedulable.
+    zz_probe_sc7_up_test.go:198: U4 smallCreatedFirst=false | today (exhaustive, det ties) | small 2/2 [jsmall-p0@z1-r00-n1 jsmall-p1@z1-r00-n0] | large 3/3 [jlarge-p0@z0-r00-n1 jlarge-p1@z0-r01-n0 jlarge-p2@z0-r01-n1]
+    zz_probe_sc7_up_test.go:198: U4 smallCreatedFirst=false | ranked, no fit bound | small 2/2 [jsmall-p0@z1-r00-n1 jsmall-p1@z1-r00-n0] | large 3/3 [jlarge-p0@z0-r00-n1 jlarge-p1@z0-r01-n0 jlarge-p2@z0-r01-n1]
+    zz_probe_sc7_up_test.go:198: U4 smallCreatedFirst=false | design (ranked + fit bound + usable region + retry 4) | small 2/2 [jsmall-p0@z1-r00-n1 jsmall-p1@z1-r00-n0] | large 3/3 [jlarge-p0@z0-r00-n1 jlarge-p1@z0-r01-n0 jlarge-p2@z0-r01-n1]
+    zz_probe_sc7_up_test.go:202:     job c1/jlarge within  layer 0: #1 z1-r01(tier 1) score=0.00 failedVerify[gang minimum not reached]; #2 z1-r00(tier 1) score=0.00 failedVerify[gang minimum not reached]; #3 z0-r00(tier 1) score=0.00 failedVerify[gang minimum not reached]; #4 z0-r01(tier 1) score=0.00 failedVerify[gang minimum not reached];
+    zz_probe_sc7_up_test.go:202:     subJob c1/jlarge within z0 layer 0: #1 z0(tier 2) score=46.88 selected;
+    zz_probe_sc7_up_test.go:202:     job c1/jlarge within  layer 1: #1 z0(tier 2) score=46.88 selected; #2 z1(tier 2) score=0.00 notEvaluated;
+    zz_probe_sc7_up_test.go:202:     subJob c1/jsmall within z1-r00 layer 0: #1 z1-r00(tier 1) score=28.12 selected;
+    zz_probe_sc7_up_test.go:202:     job c1/jsmall within  layer 0: #1 z1-r00(tier 1) score=28.12 selected; #2 z1-r01(tier 1) score=0.00 notEvaluated;
+    zz_probe_sc7_up_test.go:204:     large fit error: pod group is ready, 3 Binding, 3 minAvailable.
+--- PASS: TestSC7U4MutualAntiAffinityTwoPendingJobs (0.02s)
+=== RUN   TestSC7U5AntiAffineToTwoRunningGroups
+    zz_probe_sc7_up_test.go:245: U5 | today (exhaustive, det ties) | placed 2/2 [jt-p0@z2-r01-n0 jt-p1@z2-r00-n0]
+    zz_probe_sc7_up_test.go:245: U5 | ranked, no fit bound | placed 2/2 [jt-p0@z2-r01-n0 jt-p1@z2-r00-n0]
+    zz_probe_sc7_up_test.go:245: U5 | design (ranked + fit bound + usable region + retry 4) | placed 2/2 [jt-p0@z2-r01-n0 jt-p1@z2-r00-n0]
+--- PASS: TestSC7U5AntiAffineToTwoRunningGroups (0.01s)
+PASS
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	0.117s

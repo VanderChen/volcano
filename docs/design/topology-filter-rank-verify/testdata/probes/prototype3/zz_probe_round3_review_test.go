@@ -28,6 +28,9 @@ import (
 // rtRun is runProbe plus a hook that sees the session after the action ran.
 func rtRun(tb testing.TB, tc *uthelper.TestCommonStruct, action *Action, inspect func(ssn *framework.Session)) *probeResult {
 	tb.Helper()
+	if probePodHook != nil {
+		probePodHook(tc)
+	}
 	res := &probeResult{
 		counters:       &probeCounters{},
 		placed:         map[string]string{},

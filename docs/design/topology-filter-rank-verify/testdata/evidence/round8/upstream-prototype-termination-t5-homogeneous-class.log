@@ -1,0 +1,19 @@
+# worktree: upstream master d423e427c + probes/prototype-round8-upstream-master-d423e427c.patch
+# command: probes/run_probe.sh <worktree> history,prototype,prototype2,prototype2-ext,theory,termination-common,termination-theory -run '^TestProto8T5HomogeneousClass$' -v
+=== RUN   TestProto8T5HomogeneousClass
+    zz_probe_termination_theory_test.go:131: 2000 scenarios of the homogeneous class (hard family: false); oracle: 1749 have a legal placement
+    zz_probe_termination_theory_test.go:132: | configuration | scheduled | missed | retries started | most by one Job | most by one Job in one container | Jobs scheduled by a retry |
+    zz_probe_termination_theory_test.go:133: |---|---|---|---|---|---|---|
+    zz_probe_termination_theory_test.go:136: | wide order, no retry | 1740 | 9 | 0 | 0 | 0 | 0 |
+    zz_probe_termination_theory_test.go:136: | wide order, round 6: move to front, budget 4 | 1747 | 2 | 270 | 4 | 4 | 0 |
+    zz_probe_termination_theory_test.go:136: | wide order, the design (Thm 5') | 1749 | 0 | 13 | 2 | 2 | 9 |
+    zz_probe_termination_theory_test.go:136: | wide order, ladder, one SubJob at a time (Thm 5') | 1749 | 0 | 13 | 2 | 2 | 9 |
+    zz_probe_termination_theory_test.go:136: | wide order, ladder, whole policy at once (Thm 5') | 1749 | 0 | 9 | 1 | 1 | 9 |
+    zz_probe_termination_theory_test.go:136: | random order, no retry | 1743 | 6 | 0 | 0 | 0 | 0 |
+    zz_probe_termination_theory_test.go:136: | random order, round 6: move to front, budget 4 | 1747 | 2 | 267 | 4 | 4 | 0 |
+    zz_probe_termination_theory_test.go:136: | random order, the design (Thm 5') | 1749 | 0 | 10 | 2 | 2 | 6 |
+    zz_probe_termination_theory_test.go:136: | random order, ladder, one SubJob at a time (Thm 5') | 1749 | 0 | 10 | 2 | 2 | 6 |
+    zz_probe_termination_theory_test.go:136: | random order, ladder, whole policy at once (Thm 5') | 1749 | 0 | 6 | 1 | 1 | 6 |
+--- PASS: TestProto8T5HomogeneousClass (71.38s)
+PASS
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	72.864s

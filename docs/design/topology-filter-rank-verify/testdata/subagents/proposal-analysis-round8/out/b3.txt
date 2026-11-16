@@ -1,0 +1,67 @@
+b3 t2: SubJobs of different sizes, one rack each, tight: 5203 feasible instances, 956 fail the normal trial (3s)
+    move-to-front, budget 4                              missed     10  retries    1304  most    4  repeated orders     0  Job-level trials    2260  task attempts     25111
+    move-to-front until repeat                           missed      5  retries    1311  most    6  repeated orders     0  Job-level trials    2267  task attempts     25217
+    ladder, key queue                                    missed      6  retries    1314  most    6  repeated orders     4  Job-level trials    2270  task attempts     25252
+    ladder, key limit                                    missed      6  retries    1314  most    6  repeated orders     4  Job-level trials    2270  task attempts     25252
+    ladder, key limit_size                               missed     14  retries    1337  most    6  repeated orders     1  Job-level trials    2293  task attempts     25550
+    ladder, key limit_hosts                              missed     14  retries    1337  most    6  repeated orders     1  Job-level trials    2293  task attempts     25550
+    ladder, key limit_size_hosts                         missed     14  retries    1337  most    6  repeated orders     1  Job-level trials    2293  task attempts     25550
+    ladder, key size                                     missed     14  retries    1337  most    6  repeated orders     1  Job-level trials    2293  task attempts     25550
+    ladder, key hosts                                    missed     14  retries    1337  most    6  repeated orders     1  Job-level trials    2293  task attempts     25550
+    ladder, key limit_size, rest sorted                  missed     11  retries    1279  most    6  repeated orders     4  Job-level trials    2235  task attempts     24967
+    ladder, key limit_size, stop when promoted is blocked missed     14  retries    1337  most    6  repeated orders     1  Job-level trials    2293  task attempts     25550
+    ladder, key limit_size, no repeated order            missed     14  retries    1336  most    6  repeated orders     1  Job-level trials    2292  task attempts     25534
+    class ladder (interchangeable), key limit_size       missed     47  retries    1195  most    3  repeated orders    28  Job-level trials    2151  task attempts     23832
+    one sorted retry, key limit_size                     missed    100  retries     956  most    1  repeated orders    12  Job-level trials    1912  task attempts     21126
+    ladder, key limit_hosts, rest sorted                 missed     11  retries    1279  most    6  repeated orders     4  Job-level trials    2235  task attempts     24967
+    ladder, key limit_hosts, stop when promoted is blocked missed     14  retries    1337  most    6  repeated orders     1  Job-level trials    2293  task attempts     25550
+    ladder, key limit_hosts, no repeated order           missed     14  retries    1336  most    6  repeated orders     1  Job-level trials    2292  task attempts     25534
+    class ladder (interchangeable), key limit_hosts      missed     47  retries    1195  most    3  repeated orders    28  Job-level trials    2151  task attempts     23832
+    one sorted retry, key limit_hosts                    missed    100  retries     956  most    1  repeated orders    12  Job-level trials    1912  task attempts     21126
+    promote once, newest first                           missed      6  retries    1313  most    6  repeated orders     4  Job-level trials    2269  task attempts     25239
+b3 t3: same-size SubJobs with their own node sets: 27326 feasible instances, 8989 fail the normal trial (15s)
+    move-to-front, budget 4                              missed    136  retries   12517  most    4  repeated orders     0  Job-level trials   21506  task attempts     88128
+    move-to-front until repeat                           missed      0  retries   12743  most   11  repeated orders     0  Job-level trials   21732  task attempts     89314
+    ladder, key queue                                    missed    450  retries   11882  most    5  repeated orders     0  Job-level trials   20871  task attempts     85181
+    ladder, key limit                                    missed    450  retries   11882  most    5  repeated orders     0  Job-level trials   20871  task attempts     85181
+    ladder, key limit_size                               missed    450  retries   11882  most    5  repeated orders     0  Job-level trials   20871  task attempts     85181
+    ladder, key limit_hosts                              missed     55  retries   11989  most    5  repeated orders     1  Job-level trials   20978  task attempts     86070
+    ladder, key limit_size_hosts                         missed     55  retries   11989  most    5  repeated orders     1  Job-level trials   20978  task attempts     86070
+    ladder, key size                                     missed    450  retries   11882  most    5  repeated orders     0  Job-level trials   20871  task attempts     85181
+    ladder, key hosts                                    missed     55  retries   11989  most    5  repeated orders     1  Job-level trials   20978  task attempts     86070
+    ladder, key limit_size, rest sorted                  missed    450  retries   11882  most    5  repeated orders     0  Job-level trials   20871  task attempts     85181
+    ladder, key limit_size, stop when promoted is blocked missed    450  retries   11877  most    5  repeated orders     0  Job-level trials   20866  task attempts     85157
+    ladder, key limit_size, no repeated order            missed    450  retries   11882  most    5  repeated orders     0  Job-level trials   20871  task attempts     85181
+    class ladder (interchangeable), key limit_size       missed    507  retries   11540  most    5  repeated orders     0  Job-level trials   20529  task attempts     83738
+    one sorted retry, key limit_size                     missed   8989  retries    8989  most    1  repeated orders  8989  Job-level trials   17978  task attempts     63970
+    ladder, key limit_hosts, rest sorted                 missed     29  retries   10711  most    5  repeated orders     0  Job-level trials   19700  task attempts     81022
+    ladder, key limit_hosts, stop when promoted is blocked missed     55  retries   11989  most    5  repeated orders     1  Job-level trials   20978  task attempts     86070
+    ladder, key limit_hosts, no repeated order           missed     55  retries   11988  most    5  repeated orders     1  Job-level trials   20977  task attempts     86065
+    class ladder (interchangeable), key limit_hosts      missed     58  retries   11620  most    5  repeated orders     1  Job-level trials   20609  task attempts     84558
+    one sorted retry, key limit_hosts                    missed   1910  retries    8989  most    1  repeated orders   289  Job-level trials   17978  task attempts     71716
+    promote once, newest first                           missed    605  retries   11838  most    5  repeated orders     0  Job-level trials   20827  task attempts     84835
+b3 mixed: sizes, limits and node pools all differ, tight: 2803 feasible instances, 890 fail the normal trial (6s)
+    move-to-front, budget 4                              missed     41  retries    1345  most    4  repeated orders     0  Job-level trials    2235  task attempts     23480
+    move-to-front until repeat                           missed     21  retries    1475  most   23  repeated orders     0  Job-level trials    2365  task attempts     25051
+    ladder, key queue                                    missed     51  retries    1326  most    6  repeated orders     6  Job-level trials    2216  task attempts     23286
+    ladder, key limit                                    missed     46  retries    1318  most    6  repeated orders     8  Job-level trials    2208  task attempts     23225
+    ladder, key limit_size                               missed     52  retries    1315  most    6  repeated orders     9  Job-level trials    2205  task attempts     23170
+    ladder, key limit_hosts                              missed     45  retries    1318  most    6  repeated orders    10  Job-level trials    2208  task attempts     23221
+    ladder, key limit_size_hosts                         missed     50  retries    1316  most    6  repeated orders    10  Job-level trials    2206  task attempts     23190
+    ladder, key size                                     missed     49  retries    1319  most    6  repeated orders     8  Job-level trials    2209  task attempts     23243
+    ladder, key hosts                                    missed     45  retries    1336  most    6  repeated orders    10  Job-level trials    2226  task attempts     23408
+    ladder, key limit_size, rest sorted                  missed     40  retries    1296  most    6  repeated orders     2  Job-level trials    2186  task attempts     22965
+    ladder, key limit_size, stop when promoted is blocked missed     52  retries    1314  most    6  repeated orders     9  Job-level trials    2204  task attempts     23157
+    ladder, key limit_size, no repeated order            missed     52  retries    1306  most    6  repeated orders     9  Job-level trials    2196  task attempts     23090
+    class ladder (interchangeable), key limit_size       missed     58  retries    1242  most    5  repeated orders    12  Job-level trials    2132  task attempts     22377
+    one sorted retry, key limit_size                     missed    511  retries     890  most    1  repeated orders    16  Job-level trials    1780  task attempts     17610
+    ladder, key limit_hosts, rest sorted                 missed     33  retries    1263  most    6  repeated orders     0  Job-level trials    2153  task attempts     22662
+    ladder, key limit_hosts, stop when promoted is blocked missed     45  retries    1317  most    6  repeated orders    10  Job-level trials    2207  task attempts     23208
+    ladder, key limit_hosts, no repeated order           missed     45  retries    1308  most    6  repeated orders    10  Job-level trials    2198  task attempts     23123
+    class ladder (interchangeable), key limit_hosts      missed     46  retries    1244  most    5  repeated orders    13  Job-level trials    2134  task attempts     22424
+    one sorted retry, key limit_hosts                    missed    411  retries     890  most    1  repeated orders     9  Job-level trials    1780  task attempts     17917
+    promote once, newest first                           missed     65  retries    1313  most    6  repeated orders     2  Job-level trials    2203  task attempts     23103
+
+real	0m24.534s
+user	0m24.508s
+sys	0m0.026s

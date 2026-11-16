@@ -1,0 +1,5 @@
+{
+ "Replace": {
+  "/tmp/vc-r8-up2/pkg/scheduler/actions/allocate/scope_repair.go": "<task-dir>/subagents/review-independent-round8/overlay/scope_repair_ir8_cross.go.txt"
+ }
+}

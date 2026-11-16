@@ -1,0 +1,15 @@
+# worktree: dev-1.14 7947e8756 + probes/prototype-round6-dev-1.14-7947e8756.patch
+# command: env VC_PROBE_RANK_THEN_VERIFY=1 VC_PROBE_FIT_BOUND=1 VC_PROBE_SCOPE_UNION=1 VC_PROBE_SCOPE_FALLBACK=1 VC_PROBE_REPAIR_BUDGET=4 VC_PROBE_REPAIR_ORDER=reserve VC_PROBE_SUBJOB_RELATIONS=1 VC_PROBE_NOMINATION_GUARD=1 go test ./pkg/scheduler/actions/allocate/ ./pkg/scheduler/plugins/group-topology-affinity/ ./pkg/scheduler/framework/ ./pkg/scheduler/api/... -count=1
+--- FAIL: TestAllocateWithPVC (0.91s)
+        allocate_test.go:2655: case 1(static pv matched and node with enough resources) check podgroup <c1/pg1> task status Binding: want 2, got 0
+FAIL
+FAIL	volcano.sh/volcano/pkg/scheduler/actions/allocate	91.896s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/group-topology-affinity	0.028s
+ok  	volcano.sh/volcano/pkg/scheduler/framework	0.032s
+ok  	volcano.sh/volcano/pkg/scheduler/api	0.094s
+ok  	volcano.sh/volcano/pkg/scheduler/api/devices/ascend/hami	0.015s
+ok  	volcano.sh/volcano/pkg/scheduler/api/devices/config	0.014s
+ok  	volcano.sh/volcano/pkg/scheduler/api/devices/nvidia/gpushare	0.011s
+ok  	volcano.sh/volcano/pkg/scheduler/api/devices/nvidia/vgpu	0.015s
+ok  	volcano.sh/volcano/pkg/scheduler/api/helpers	0.025s
+FAIL

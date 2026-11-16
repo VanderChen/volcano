@@ -3,6 +3,11 @@ Round-5 probes for issue 004, dev-1.14 only: constraints that relate the
 SubGroups of one PodGroup (required and preferred SubGroup affinity and
 anti-affinity). Needs probes/common, probes/history, probes/prototype,
 probes/prototype2.
+
+Round 6 (design review): a run counts as "scheduled" only when every pod of
+the strict gang was placed; a partial result fails the test. Every returned
+node mapping is checked for capacity, node selectors, each SubGroup's tier
+limit and the required terms (relCheck), not for the terms alone.
 */
 
 package allocate
@@ -178,6 +183,36 @@ func relationViolation(spec relSpec, placement map[string]string, strict bool) s
 	return ""
 }
 
+// relPods is the number of pods of the target Job.
+func relPods(spec relSpec) int {
+	total := 0
+	for _, p := range spec.policies {
+		total += p.size * p.groups
+	}
+	return total
+}
+
+// relCheck validates what one run returned for the target Job, without
+// scheduler code. The Job is a strict gang, so the result must be all of its
+// pods or none; a partial result is reported as an error. Whatever is
+// returned must respect node capacity, node selectors and each SubGroup's
+// own tier limit (illegalPlacement) and the required SubGroup terms
+// (relationViolation). It returns whether the whole Job was placed.
+func relCheck(t testing.TB, context string, spec relSpec, tc *uthelper.TestCommonStruct, placement map[string]string) bool {
+	t.Helper()
+	total := relPods(spec)
+	if n := len(placement); n != 0 && n != total {
+		t.Errorf("%s: partial result for a strict gang: %d of %d pods %v", context, n, total, placement)
+	}
+	if msg := illegalPlacement(tc, placement); msg != "" {
+		t.Errorf("%s: illegal placement: %s %v", context, msg, placement)
+	}
+	if msg := relationViolation(spec, placement, false); msg != "" {
+		t.Errorf("%s: illegal placement: %s %v", context, msg, placement)
+	}
+	return len(placement) == total
+}
+
 func relScenarios() []relSpec {
 	one := func(name string, cpu, size, tier int) sgPolicy {
 		return sgPolicy{name: name, cpu: cpu, size: size, groups: 1, tier: tier}
@@ -270,15 +305,10 @@ func TestRelRL1RequiredSubGroupTerms(t *testing.T) {
 		row := fmt.Sprintf("| %s | %t |", spec.name, spec.feasible)
 		total := 0
 		for _, cfg := range configs {
-			res := runRel(t, buildRelScenario(spec), cfg)
-			placement := jobPlacement(res)
-			total = 0
-			for _, p := range spec.policies {
-				total += p.size * p.groups
-			}
-			if msg := relationViolation(spec, placement, false); msg != "" {
-				t.Errorf("%s / %s: illegal placement: %s %v", spec.name, cfg.name, msg, placement)
-			}
+			tc := buildRelScenario(spec)
+			placement := jobPlacement(runRel(t, tc, cfg))
+			total = relPods(spec)
+			relCheck(t, spec.name+" / "+cfg.name, spec, tc, placement)
 			if !spec.feasible && len(placement) > 0 {
 				t.Errorf("%s / %s: placed %d pods although no legal placement exists", spec.name, cfg.name, len(placement))
 			}
@@ -345,31 +375,54 @@ func TestRelRL2PreferredTermsDifferential(t *testing.T) {
 	const scenarios = 600
 	scheduledToday, scheduledRanked, lost, gained, moved := 0, 0, 0, 0, 0
 	var attemptsToday, attemptsRanked int64
+	// whole: the strict gang was placed completely. A partial result or a
+	// mapping that breaks capacity, a node selector or a tier limit is an error.
+	whole := func(seed int64, flow string, tc *uthelper.TestCommonStruct, placement map[string]string) bool {
+		total := 0
+		for _, pod := range tc.Pods {
+			if strings.HasPrefix(pod.Name, "job-") {
+				total++
+			}
+		}
+		if n := len(placement); n != 0 && n != total {
+			t.Errorf("seed %d %s: partial result for a strict gang: %d of %d pods %v", seed, flow, n, total, placement)
+		}
+		if msg := illegalPlacement(tc, placement); msg != "" {
+			t.Errorf("seed %d %s: illegal placement: %s %v", seed, flow, msg, placement)
+		}
+		return len(placement) == total
+	}
 	for seed := int64(1); seed <= scenarios; seed++ {
-		today, _ := runRound2(t, genPreferredScenario(seed), modeExhaustiveDet, round2{}, nil, nil)
-		ranked, _ := runRound2(t, genPreferredScenario(seed), modeRankedFit, round2{}, nil, nil)
+		tcToday, tcRanked := genPreferredScenario(seed), genPreferredScenario(seed)
+		today, _ := runRound2(t, tcToday, modeExhaustiveDet, round2{}, nil, nil)
+		ranked, _ := runRound2(t, tcRanked, modeRankedFit, round2{}, nil, nil)
 		a, b := jobPlacement(today), jobPlacement(ranked)
+		okA, okB := whole(seed, "today", tcToday, a), whole(seed, "ranked", tcRanked, b)
 		attemptsToday += today.counters.prePredicate.Load()
 		attemptsRanked += ranked.counters.prePredicate.Load()
-		if len(a) > 0 {
+		if okA {
 			scheduledToday++
 		}
-		if len(b) > 0 {
+		if okB {
 			scheduledRanked++
 		}
 		switch {
-		case len(a) > 0 && len(b) == 0:
+		case okA && !okB:
 			lost++
-		case len(a) == 0 && len(b) > 0:
+		case !okA && okB:
 			gained++
-		case len(a) > 0 && fmt.Sprint(a) != fmt.Sprint(b):
+		case okA && fmt.Sprint(a) != fmt.Sprint(b):
 			moved++
+			if moved <= 3 {
+				t.Logf("seed %d placed differently: today %v; ranked %v", seed, a, b)
+			}
 		}
 	}
 	t.Logf("%d scenarios with preferred SubGroup terms: scheduled today %d, ranked %d; lost %d, gained %d, placed differently %d; task attempts %d -> %d",
 		scenarios, scheduledToday, scheduledRanked, lost, gained, moved, attemptsToday, attemptsRanked)
-	if lost > 0 {
-		t.Errorf("ranked search lost %d Jobs the current search schedules", lost)
+	// The design promises the same Jobs and the same pod-to-node mapping.
+	if lost != 0 || gained != 0 || moved != 0 {
+		t.Errorf("ranking before the dry-run changed the outcome: lost %d, gained %d, placed differently %d", lost, gained, moved)
 	}
 }
 
@@ -656,17 +709,18 @@ func relOracleGap(t *testing.T, family string, scenarios int64, gen func(int64) 
 				withAnti++
 			}
 		}
+		// today: the placement of the first configuration when it schedules
+		// the whole Job, otherwise empty.
 		var today map[string]string
 		for i, cfg := range configs {
-			res := runRel(t, buildRelScenario(spec), cfg)
+			tc := buildRelScenario(spec)
+			res := runRel(t, tc, cfg)
 			placement := jobPlacement(res)
-			if msg := relationViolation(spec, placement, false); msg != "" {
-				t.Errorf("seed %d %s: illegal placement: %s", seed, cfg.name, msg)
-			}
+			scheduled := relCheck(t, fmt.Sprintf("seed %d %s", seed, cfg.name), spec, tc, placement)
 			if len(placement) > 0 && !ok {
-				t.Errorf("seed %d %s: scheduled although the oracle finds no legal placement %v", seed, cfg.name, placement)
+				t.Errorf("seed %d %s: placed pods although the oracle finds no legal placement %v", seed, cfg.name, placement)
 			}
-			if i == 0 {
+			if i == 0 && scheduled {
 				today = placement
 			}
 			tl := &tallies[i]
@@ -676,7 +730,7 @@ func relOracleGap(t *testing.T, family string, scenarios int64, gen func(int64) 
 				tl.attemptsMiss += res.counters.prePredicate.Load()
 			}
 			switch {
-			case len(placement) > 0:
+			case scheduled:
 				tl.scheduled++
 				if len(today) > 0 && fmt.Sprint(today) != fmt.Sprint(placement) {
 					tl.moved++
@@ -692,7 +746,7 @@ func relOracleGap(t *testing.T, family string, scenarios int64, gen func(int64) 
 						spec.zones, spec.racks, spec.perRack, spec.fillers, spec.policies, termNames(spec.affinity), termNames(spec.anti)))
 				}
 			}
-			if len(today) > 0 && len(placement) == 0 {
+			if len(today) > 0 && !scheduled {
 				tl.lost++
 				t.Errorf("seed %d %s: scheduled today, not scheduled now", seed, cfg.name)
 			}
@@ -750,13 +804,11 @@ func TestRelRL5NodeScoringOnRemainingMisses(t *testing.T) {
 				tiers[0].Plugins = append(tiers[0].Plugins, conf.PluginOption{Name: binpack.PluginName, EnabledNodeOrder: &enabled})
 				extra[binpack.PluginName] = binpack.New
 			}
-			placement := jobPlacement(runProbe(t, buildRelScenario(spec), tiers, extra, action, nil))
+			tc := buildRelScenario(spec)
+			placement := jobPlacement(runProbe(t, tc, tiers, extra, action, nil))
 			framework.ProbeSubJobRelations = previous
-			if msg := relationViolation(spec, placement, false); msg != "" {
-				t.Errorf("%s seed %d binpack=%t: illegal placement: %s", c.family, c.seed, withBinpack, msg)
-			}
 			cell := "not scheduled"
-			if len(placement) > 0 {
+			if relCheck(t, fmt.Sprintf("%s seed %d binpack=%t", c.family, c.seed, withBinpack), spec, tc, placement) {
 				cell = fmt.Sprintf("scheduled, %d pods", len(placement))
 			}
 			cells = append(cells, cell)
@@ -833,16 +885,15 @@ func relFollowUp(t *testing.T, family string, scenarios int64, gen func(int64) r
 		var today map[string]string
 		for i, r := range runs {
 			relationFallbackRetry = r.firstRetry
-			res := runRel(t, buildRelScenario(spec), r.cfg)
+			tc := buildRelScenario(spec)
+			res := runRel(t, tc, r.cfg)
 			relationFallbackRetry = false
 			placement := jobPlacement(res)
-			if msg := relationViolation(spec, placement, false); msg != "" {
-				t.Errorf("seed %d %s: illegal placement: %s", seed, r.cfg.name, msg)
-			}
+			scheduled := relCheck(t, fmt.Sprintf("seed %d %s", seed, r.cfg.name), spec, tc, placement)
 			if len(placement) > 0 && !ok {
-				t.Errorf("seed %d %s: scheduled although the oracle finds no legal placement", seed, r.cfg.name)
+				t.Errorf("seed %d %s: placed pods although the oracle finds no legal placement", seed, r.cfg.name)
 			}
-			if i == iToday {
+			if i == iToday && scheduled {
 				today = placement
 			}
 			if len(today) > 0 {
@@ -850,7 +901,7 @@ func relFollowUp(t *testing.T, family string, scenarios int64, gen func(int64) r
 			} else {
 				attempts[i][1] += res.counters.prePredicate.Load()
 			}
-			if len(placement) == 0 {
+			if !scheduled {
 				continue
 			}
 			placed[i][seed] = fmt.Sprint(placement)

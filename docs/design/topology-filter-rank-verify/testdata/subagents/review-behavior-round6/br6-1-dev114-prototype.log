@@ -1,0 +1,19 @@
+# worktree: /tmp/r6-behavior-dev = dev-1.14 7947e8756 + probes/prototype-round6-dev-1.14-7947e8756.patch (own worktree of the behavior analyst, removed afterwards)
+# files copied into pkg/scheduler/actions/allocate/: probes/{common,history,nomination,nomination-proto,prototype,prototype2,relations-dev114}/*_test.go + subagents/review-behavior-round6/zz_probe_behavior_round6_test.go
+# command: go test ./pkg/scheduler/actions/allocate/ -count=1 -run 'TestBehaviorR6' -v
+=== RUN   TestBehaviorR6NominationEscapesImplicitContainer
+    zz_probe_behavior_round6_test.go:55: | configuration | pods placed | nodes | second searches | violation |
+    zz_probe_behavior_round6_test.go:56: |---|---|---|---|---|
+    zz_probe_behavior_round6_test.go:72: | today, no nomination | 0/3 |  | 0 |  |
+    zz_probe_behavior_round6_test.go:72: | today, nominated, no guard | 3/3 | job-a-g0-p0=z0-r00-n0 job-a-g0-p1=z0-r01-n0 job-b-g1-p0=z0-r02-n1 | 0 |  |
+    zz_probe_behavior_round6_test.go:72: | today, nominated, guard only | 0/3 |  | 0 |  |
+    zz_probe_behavior_round6_test.go:72: | ranked + fit bound, nominated, no guard | 0/3 |  | 0 |  |
+    zz_probe_behavior_round6_test.go:72: | today's reading first, then relations + retry 4, nominated, guard | 3/3 | job-a-g0-p0=z0-r00-n0 job-a-g0-p1=z0-r01-n0 job-b-g1-p0=z0-r02-n1 | 1 |  |
+--- PASS: TestBehaviorR6NominationEscapesImplicitContainer (0.52s)
+PASS
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	0.545s
+
+real	0m10.282s
+user	0m44.875s
+sys	0m14.410s
+exit=0

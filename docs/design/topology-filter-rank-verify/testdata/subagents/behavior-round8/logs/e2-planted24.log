@@ -1,0 +1,11 @@
+=== RUN   TestR8E2MemoryContended
+    zz_r8_e_variant_test.go:108: 24 SubJobs (3 policies x 8), planted, memory contended: 120 scenarios
+    zz_r8_e_variant_test.go:109: | rule | scheduled | missed (legal placement known) | Jobs that retried | of them still pending | retries started | of them with an order already tried in the container (task attempts) | most by one Job | most by one Job in one container | task attempts of the Jobs that retried and stayed pending | scheduled with budget 4, not by this rule | scheduled by this rule, not with budget 4 |
+    zz_r8_e_variant_test.go:110: |---|---|---|---|---|---|---|---|---|---|---|---|
+    zz_r8_e_variant_test.go:112: | budget4 | 106 | 14 | 45 | 14 | 118 | 0 (0) | 4 | 4 | 6816 | 0 [] | 0 [] |
+    zz_r8_e_variant_test.go:112: | ladder | 114 | 6 | 45 | 6 | 189 | 0 (0) | 16 | 16 | 4926 | 0 [] | 8 [21 32 50 52 76 89 96 110] |
+    zz_r8_e_variant_test.go:112: | ladder, dominant-share key | 113 | 7 | 45 | 7 | 188 | 0 (0) | 16 | 16 | 6582 | 0 [] | 7 [21 32 52 62 76 89 96] |
+    zz_r8_e_variant_test.go:112: | recent: last blocked first, ends like the ladder | 110 | 10 | 45 | 10 | 182 | 0 (0) | 19 | 19 | 8873 | 0 [] | 4 [32 52 89 96] |
+    zz_r8_e_variant_test.go:112: | mtf256 | 113 | 7 | 45 | 7 | 1093 | 22 (1204) | 241 | 241 | 64379 | 0 [] | 7 [32 50 52 62 76 89 96] |
+--- PASS: TestR8E2MemoryContended (42.10s)
+PASS

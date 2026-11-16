@@ -1,0 +1,86 @@
+b5 class H, no placement in the container although capacity suffices
+  k=8: 640 containers (0s); counting pre-check fails: 640; limit classes, mean x100: 153700; retry candidates: 634; some SubJob alone does not fit: 13
+    move-to-front, budget 4                  retries per container   3.71  most    4  task attempts per container     108.4  repeated orders     0
+    ladder (draft)                           retries per container   4.11  most    8  task attempts per container     119.1  repeated orders    79
+    ladder, no repeated order                retries per container   3.99  most    8  task attempts per container     116.2  repeated orders    79
+    ladder, stop when promoted is blocked    retries per container   3.85  most    8  task attempts per container     113.8  repeated orders    65
+    ladder, both                             retries per container   3.75  most    8  task attempts per container     111.3  repeated orders    65
+    class ladder                             retries per container   1.20  most    2  task attempts per container      49.6  repeated orders   132
+    one sorted retry                         retries per container   0.99  most    1  task attempts per container      44.6  repeated orders    59
+  k=16: 640 containers (1s); counting pre-check fails: 640; limit classes, mean x100: 183200; retry candidates: 640; some SubJob alone does not fit: 1
+    move-to-front, budget 4                  retries per container   3.95  most    4  task attempts per container     242.6  repeated orders     0
+    ladder (draft)                           retries per container   5.25  most   16  task attempts per container     312.1  repeated orders     4
+    ladder, no repeated order                retries per container   5.24  most   16  task attempts per container     311.8  repeated orders     4
+    ladder, stop when promoted is blocked    retries per container   4.85  most   16  task attempts per container     293.6  repeated orders     2
+    ladder, both                             retries per container   4.85  most   16  task attempts per container     293.4  repeated orders     2
+    class ladder                             retries per container   1.12  most    2  task attempts per container     101.5  repeated orders    24
+    one sorted retry                         retries per container   1.00  most    1  task attempts per container      95.7  repeated orders     1
+  k=32: 320 containers (2s); counting pre-check fails: 320; limit classes, mean x100: 95800; retry candidates: 320; some SubJob alone does not fit: 0
+    move-to-front, budget 4                  retries per container   3.99  most    4  task attempts per container     506.1  repeated orders     0
+    ladder (draft)                           retries per container   4.97  most   31  task attempts per container     618.3  repeated orders     0
+    ladder, no repeated order                retries per container   4.97  most   31  task attempts per container     618.3  repeated orders     0
+    ladder, stop when promoted is blocked    retries per container   4.39  most   31  task attempts per container     558.9  repeated orders     0
+    ladder, both                             retries per container   4.39  most   31  task attempts per container     558.9  repeated orders     0
+    class ladder                             retries per container   1.01  most    2  task attempts per container     199.1  repeated orders     2
+    one sorted retry                         retries per container   1.00  most    1  task attempts per container     198.3  repeated orders     0
+  k=64: 160 containers (4s); counting pre-check fails: 160; limit classes, mean x100: 48000; retry candidates: 160; some SubJob alone does not fit: 0
+    move-to-front, budget 4                  retries per container   3.98  most    4  task attempts per container    1018.9  repeated orders     0
+    ladder (draft)                           retries per container   4.94  most   18  task attempts per container    1240.1  repeated orders     0
+    ladder, no repeated order                retries per container   4.94  most   18  task attempts per container    1240.1  repeated orders     0
+    ladder, stop when promoted is blocked    retries per container   4.24  most   18  task attempts per container    1093.5  repeated orders     0
+    ladder, both                             retries per container   4.24  most   18  task attempts per container    1093.5  repeated orders     0
+    class ladder                             retries per container   1.00  most    1  task attempts per container     400.6  repeated orders     0
+    one sorted retry                         retries per container   1.00  most    1  task attempts per container     400.6  repeated orders     0
+  k=128: 64 containers (7s); counting pre-check fails: 64; limit classes, mean x100: 19200; retry candidates: 64; some SubJob alone does not fit: 0
+    move-to-front, budget 4                  retries per container   4.00  most    4  task attempts per container    2058.7  repeated orders     0
+    ladder (draft)                           retries per container   5.91  most   18  task attempts per container    2933.0  repeated orders     0
+    ladder, no repeated order                retries per container   5.91  most   18  task attempts per container    2933.0  repeated orders     0
+    ladder, stop when promoted is blocked    retries per container   5.19  most   18  task attempts per container    2625.4  repeated orders     0
+    ladder, both                             retries per container   5.19  most   18  task attempts per container    2625.4  repeated orders     0
+    class ladder                             retries per container   1.00  most    1  task attempts per container     810.1  repeated orders     0
+    one sorted retry                         retries per container   1.00  most    1  task attempts per container     810.1  repeated orders     0
+b5 SubJobs of different sizes and limits, tight capacity; containers where the draft ladder ends without a placement (whether one exists is not known)
+  k=8: 640 containers (1s); containers generated: 31286; counting pre-check fails (proved not placeable): 558; entered the retry: 3790; entered the retry and the draft ladder placed it: 3150; most retries of the draft ladder when it placed the Job: 7; retries of the draft ladder when it placed the Job: 4793; some SubJob alone does not fit: 148
+    move-to-front, budget 4                  retries per container   2.91  most    4  task attempts per container      63.0  repeated orders     0  placed 4
+    ladder (draft)                           retries per container   2.73  most    8  task attempts per container      61.6  repeated orders    21
+    ladder, no repeated order                retries per container   2.70  most    8  task attempts per container      61.0  repeated orders    21
+    ladder, stop when promoted is blocked    retries per container   2.64  most    8  task attempts per container      60.4  repeated orders    18
+    ladder, both                             retries per container   2.62  most    8  task attempts per container      59.9  repeated orders    18
+    class ladder                             retries per container   1.39  most    5  task attempts per container      37.1  repeated orders    37  placed 1
+    one sorted retry                         retries per container   1.00  most    1  task attempts per container      29.4  repeated orders     1
+  k=16: 640 containers (4s); containers generated: 84242; counting pre-check fails (proved not placeable): 630; entered the retry: 7528; entered the retry and the draft ladder placed it: 6888; most retries of the draft ladder when it placed the Job: 14; retries of the draft ladder when it placed the Job: 11129; some SubJob alone does not fit: 29
+    move-to-front, budget 4                  retries per container   3.63  most    4  task attempts per container     162.6  repeated orders     0  placed 1
+    ladder (draft)                           retries per container   3.15  most   16  task attempts per container     147.9  repeated orders     0
+    ladder, no repeated order                retries per container   3.15  most   16  task attempts per container     147.9  repeated orders     0
+    ladder, stop when promoted is blocked    retries per container   2.94  most   16  task attempts per container     140.9  repeated orders     0
+    ladder, both                             retries per container   2.94  most   16  task attempts per container     140.9  repeated orders     0
+    class ladder                             retries per container   1.12  most    5  task attempts per container      72.6  repeated orders     1
+    one sorted retry                         retries per container   1.00  most    1  task attempts per container      68.1  repeated orders     0
+  k=32: 320 containers (11s); containers generated: 101931; counting pre-check fails (proved not placeable): 320; entered the retry: 6543; entered the retry and the draft ladder placed it: 6223; most retries of the draft ladder when it placed the Job: 14; retries of the draft ladder when it placed the Job: 10181; some SubJob alone does not fit: 1
+    move-to-front, budget 4                  retries per container   3.93  most    4  task attempts per container     364.5  repeated orders     0
+    ladder (draft)                           retries per container   3.88  most   11  task attempts per container     364.0  repeated orders     0
+    ladder, no repeated order                retries per container   3.88  most   11  task attempts per container     364.0  repeated orders     0
+    ladder, stop when promoted is blocked    retries per container   3.59  most   11  task attempts per container     343.3  repeated orders     0
+    ladder, both                             retries per container   3.59  most   11  task attempts per container     343.3  repeated orders     0
+    class ladder                             retries per container   1.09  most    2  task attempts per container     152.2  repeated orders     0
+    one sorted retry                         retries per container   1.00  most    1  task attempts per container     145.4  repeated orders     0
+  k=64: 160 containers (75s); containers generated: 149231; counting pre-check fails (proved not placeable): 160; entered the retry: 7278; entered the retry and the draft ladder placed it: 7118; most retries of the draft ladder when it placed the Job: 17; retries of the draft ladder when it placed the Job: 12919; some SubJob alone does not fit: 0
+    move-to-front, budget 4                  retries per container   4.00  most    4  task attempts per container     760.3  repeated orders     0
+    ladder (draft)                           retries per container   5.93  most   16  task attempts per container    1067.6  repeated orders     0
+    ladder, no repeated order                retries per container   5.93  most   16  task attempts per container    1067.6  repeated orders     0
+    ladder, stop when promoted is blocked    retries per container   5.59  most   16  task attempts per container    1015.3  repeated orders     0
+    ladder, both                             retries per container   5.59  most   16  task attempts per container    1015.3  repeated orders     0
+    class ladder                             retries per container   1.14  most    2  task attempts per container     322.1  repeated orders     0
+    one sorted retry                         retries per container   1.00  most    1  task attempts per container     301.4  repeated orders     0
+  k=128: 64 containers (396s); containers generated: 233137; counting pre-check fails (proved not placeable): 64; entered the retry: 10170; entered the retry and the draft ladder placed it: 10106; most retries of the draft ladder when it placed the Job: 25; retries of the draft ladder when it placed the Job: 20685; some SubJob alone does not fit: 0
+    move-to-front, budget 4                  retries per container   4.00  most    4  task attempts per container    1541.7  repeated orders     0
+    ladder (draft)                           retries per container   8.39  most   21  task attempts per container    2955.4  repeated orders     0
+    ladder, no repeated order                retries per container   8.39  most   21  task attempts per container    2955.4  repeated orders     0
+    ladder, stop when promoted is blocked    retries per container   7.84  most   21  task attempts per container    2782.6  repeated orders     0
+    ladder, both                             retries per container   7.84  most   21  task attempts per container    2782.6  repeated orders     0
+    class ladder                             retries per container   1.11  most    2  task attempts per container     646.5  repeated orders     0
+    one sorted retry                         retries per container   1.00  most    1  task attempts per container     613.3  repeated orders     0
+
+real	8m21.960s
+user	69m48.176s
+sys	0m1.287s

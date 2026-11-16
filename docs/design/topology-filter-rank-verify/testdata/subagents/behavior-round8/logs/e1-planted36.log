@@ -1,0 +1,11 @@
+=== RUN   TestR8E1Rules
+    zz_r8_e_variant_test.go:108: 36 SubJobs (3 policies x 12), planted: 120 scenarios
+    zz_r8_e_variant_test.go:109: | rule | scheduled | missed (legal placement known) | Jobs that retried | of them still pending | retries started | of them with an order already tried in the container (task attempts) | most by one Job | most by one Job in one container | task attempts of the Jobs that retried and stayed pending | scheduled with budget 4, not by this rule | scheduled by this rule, not with budget 4 |
+    zz_r8_e_variant_test.go:110: |---|---|---|---|---|---|---|---|---|---|---|---|
+    zz_r8_e_variant_test.go:112: | budget4 | 101 | 19 | 37 | 19 | 114 | 0 (0) | 4 | 4 | 13807 | 0 [] | 0 [] |
+    zz_r8_e_variant_test.go:112: | ladder | 111 | 9 | 37 | 9 | 290 | 0 (0) | 25 | 25 | 17055 | 1 [83] | 11 [16 40 53 54 68 71 96 105 109 119 120] |
+    zz_r8_e_variant_test.go:112: | recent: last blocked first, ends like the ladder | 112 | 8 | 37 | 8 | 273 | 0 (0) | 32 | 32 | 14998 | 0 [] | 11 [15 16 45 53 54 71 96 103 105 109 120] |
+    zz_r8_e_variant_test.go:112: | class | 101 | 19 | 37 | 19 | 63 | 3 (295) | 3 | 3 | 9867 | 7 [1 4 29 50 75 83 90] | 7 [16 53 54 71 96 103 105] |
+    zz_r8_e_variant_test.go:112: | mtf256 | 113 | 7 | 37 | 7 | 1121 | 2 (222) | 256 | 256 | 88334 | 0 [] | 12 [15 16 35 45 53 54 71 96 103 105 109 120] |
+--- PASS: TestR8E1Rules (51.11s)
+PASS

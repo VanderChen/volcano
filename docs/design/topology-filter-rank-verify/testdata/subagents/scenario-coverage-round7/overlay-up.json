@@ -1,0 +1,16 @@
+{"Replace":{
+"/tmp/vc-r7-sc-up/pkg/scheduler/actions/allocate/zz_probe_baseline_test.go":"<task-dir>/probes/common/zz_probe_baseline_test.go",
+"/tmp/vc-r7-sc-up/pkg/scheduler/actions/allocate/zz_probe_harness_test.go":"<task-dir>/probes/common/zz_probe_harness_test.go",
+"/tmp/vc-r7-sc-up/pkg/scheduler/actions/allocate/zz_probe_history_test.go":"<task-dir>/probes/history/zz_probe_history_test.go",
+"/tmp/vc-r7-sc-up/pkg/scheduler/actions/allocate/zz_probe_prototype_test.go":"<task-dir>/probes/prototype/zz_probe_prototype_test.go",
+"/tmp/vc-r7-sc-up/pkg/scheduler/actions/allocate/zz_probe_baseline_dra_test.go":"<task-dir>/probes/baseline-dra/zz_probe_baseline_dra_test.go",
+"/tmp/vc-r7-sc-up/pkg/scheduler/actions/allocate/zz_probe_prototype_dra_test.go":"<task-dir>/probes/prototype-dra/zz_probe_prototype_dra_test.go",
+"/tmp/vc-r7-sc-up/pkg/scheduler/actions/allocate/zz_probe_prototype_ext_test.go":"<task-dir>/probes/prototype-ext/zz_probe_prototype_ext_test.go",
+"/tmp/vc-r7-sc-up/pkg/scheduler/actions/allocate/zz_probe_round2_test.go":"<task-dir>/probes/prototype2/zz_probe_round2_test.go",
+"/tmp/vc-r7-sc-up/pkg/scheduler/actions/allocate/zz_probe_round2_oracle_test.go":"<task-dir>/probes/prototype2-ext/zz_probe_round2_oracle_test.go",
+"/tmp/vc-r7-sc-up/pkg/scheduler/actions/allocate/zz_probe_round3_review_test.go":"<task-dir>/probes/prototype3/zz_probe_round3_review_test.go",
+"/tmp/vc-r7-sc-up/pkg/scheduler/actions/allocate/zz_probe_round3_rank_test.go":"<task-dir>/probes/prototype3-ext/zz_probe_round3_rank_test.go",
+"/tmp/vc-r7-sc-up/pkg/scheduler/actions/allocate/zz_probe_nomination_test.go":"<task-dir>/probes/nomination/zz_probe_nomination_test.go",
+"/tmp/vc-r7-sc-up/pkg/scheduler/actions/allocate/zz_probe_nomination_proto_test.go":"<task-dir>/probes/nomination-proto/zz_probe_nomination_proto_test.go",
+"/tmp/vc-r7-sc-up/pkg/scheduler/actions/allocate/zz_probe_budget_test.go":"<task-dir>/probes/budget/zz_probe_budget_test.go",
+"/tmp/vc-r7-sc-up/pkg/scheduler/actions/allocate/zz_probe_sc7_up_test.go":"<task-dir>/subagents/scenario-coverage-round7/up/zz_probe_sc7_up_test.go"}}

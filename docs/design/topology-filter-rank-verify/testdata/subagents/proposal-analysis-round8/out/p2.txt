@@ -1,0 +1,11 @@
+p2: tasks of 1-3 units on nodes holding 0-5 (node fragmentation matters), 2-4 SubJobs of 1-3 equal tasks, limits rack / zone / none; every zone and the root as container; exact answer by exhaustive search. No placeable container fails a pre-check (asserted).
+    ... counting check on domain totals fails: 4446
+    ... counting check per node fails: 10089
+    ... either fails: 10218
+    containers: 336000
+    not placeable, capacity gate passes: 15894
+    placeable: 86306
+
+real	0m0.878s
+user	0m20.311s
+sys	0m0.388s

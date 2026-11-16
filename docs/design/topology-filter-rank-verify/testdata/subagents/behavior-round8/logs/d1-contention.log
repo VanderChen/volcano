@@ -1,0 +1,6 @@
+=== RUN   TestR8D1EarlyStopAmongLadderFailures
+    zz_r8_b_edge_test.go:671: SubGroup contention (R5), none: pending Jobs 610, of them with an early stop 556; pending Jobs that retried 0, of them with an early stop 0; stopped by the budget 0
+    zz_r8_b_edge_test.go:671: SubGroup contention (R5), budget4: pending Jobs 591, of them with an early stop 537; pending Jobs that retried 308, of them with an early stop 304; stopped by the budget 78
+    zz_r8_b_edge_test.go:671: SubGroup contention (R5), ladder: pending Jobs 590, of them with an early stop 536; pending Jobs that retried 307, of them with an early stop 303; stopped by the budget 0
+--- PASS: TestR8D1EarlyStopAmongLadderFailures (22.85s)
+PASS

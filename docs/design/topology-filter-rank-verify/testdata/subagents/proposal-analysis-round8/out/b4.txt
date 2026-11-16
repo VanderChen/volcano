@@ -1,0 +1,45 @@
+b4: ladder with the repeated-order check, random instances with SubJobs of different sizes and limits that pass the capacity gate (393236 instances): retries started (k: retries -> runs)
+    k=2: 0 -> 131611, 1 -> 6380
+    k=3: 0 -> 105906, 1 -> 5212, 2 -> 3327, 3 -> 364
+    k=4: 0 -> 76397, 1 -> 4328, 2 -> 2526, 3 -> 1248, 4 -> 252
+    k=5: 0 -> 49488, 1 -> 3478, 2 -> 1490, 3 -> 803, 4 -> 345, 5 -> 81
+  k=3: smallest instance found with k retries, all orders different, not placed (a legal placement does not exist): free r00:1 r01:6; SubJobs in queue order: u1(size 2, limit 1) u2(size 3, limit 1) u3(size 2, limit 1)
+        normal trial order [u1 u2 u3]  blocked [u3]
+        retry 1      order [u3 u1 u2]  blocked [u2]
+        retry 2      order [u2 u3 u1]  blocked [u1]
+        retry 3      order [u2 u1 u3]  blocked [u3]
+        ended: exhausted
+  k=4: smallest instance found with k retries, all orders different, not placed (a legal placement does not exist): free r00:1 r01:5 r02:3; SubJobs in queue order: u1(size 2, limit 1) u2(size 3, limit 1) u3(size 2, limit 1) u4(size 2, limit 1)
+        normal trial order [u1 u2 u3 u4]  blocked [u4]
+        retry 1      order [u4 u1 u2 u3]  blocked [u3]
+        retry 2      order [u3 u4 u1 u2]  blocked [u2]
+        retry 3      order [u2 u3 u4 u1]  blocked [u1]
+        retry 4      order [u2 u1 u3 u4]  blocked [u4]
+        ended: exhausted
+  k=4: smallest instance found with k retries, all orders different, placed by the last retry (a legal placement exists): free r00:4 r01:3 r02:3; SubJobs in queue order: u1(size 3, limit 1) u2(size 2, limit 1) u3(size 3, limit 1) u4(size 2, limit 1)
+        normal trial order [u1 u2 u3 u4]  blocked [u4]
+        retry 1      order [u4 u1 u2 u3]  blocked [u3]
+        retry 2      order [u3 u4 u1 u2]  blocked [u2]
+        retry 3      order [u3 u2 u4 u1]  blocked [u1]
+        retry 4      order [u1 u3 u2 u4]  placed
+        ended: ok
+  k=5: smallest instance found with k retries, all orders different, not placed (a legal placement does not exist): free r00:2 r01:1 r02:4 r03:4; SubJobs in queue order: u1(size 2, limit 1) u2(size 2, limit 1) u3(size 3, limit 1) u4(size 2, limit 1) u5(size 2, limit 1)
+        normal trial order [u1 u2 u3 u4 u5]  blocked [u5]
+        retry 1      order [u5 u1 u2 u3 u4]  blocked [u4]
+        retry 2      order [u4 u5 u1 u2 u3]  blocked [u3]
+        retry 3      order [u3 u4 u5 u1 u2]  blocked [u2]
+        retry 4      order [u3 u2 u4 u5 u1]  blocked [u1]
+        retry 5      order [u3 u1 u2 u4 u5]  blocked [u5]
+        ended: exhausted
+  k=5: smallest instance found with k retries, all orders different, placed by the last retry (a legal placement exists): free r00:5 r01:4 r02:5 r03:6; SubJobs in queue order: u1(size 4, limit 1) u2(size 4, limit 1) u3(size 3, limit 1) u4(size 4, limit 1) u5(size 3, limit 1)
+        normal trial order [u1 u2 u3 u4 u5]  blocked [u5]
+        retry 1      order [u5 u1 u2 u3 u4]  blocked [u4]
+        retry 2      order [u4 u5 u1 u2 u3]  blocked [u3]
+        retry 3      order [u4 u3 u5 u1 u2]  blocked [u2]
+        retry 4      order [u2 u4 u3 u5 u1]  blocked [u1]
+        retry 5      order [u1 u2 u4 u3 u5]  placed
+        ended: ok
+
+real	0m17.032s
+user	0m16.829s
+sys	0m0.028s

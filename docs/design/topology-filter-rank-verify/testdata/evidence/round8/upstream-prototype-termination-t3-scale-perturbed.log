@@ -1,0 +1,206 @@
+# worktree: upstream master d423e427c + probes/prototype-round8-upstream-master-d423e427c.patch
+# command: probes/run_probe.sh <worktree> history,prototype,prototype2,prototype2-ext,termination-common,termination -run '^TestProto8T3ScalePerturbed$' -v
+=== RUN   TestProto8T3ScalePerturbed
+    zz_probe_termination_test.go:312: 6 SubJobs (3 policies x 2), planted placement removed, total capacity unchanged: 120 scenarios, 0 with a known legal placement
+    zz_probe_termination_test.go:313: | rule | scheduled | missed | Jobs that retried | of them still pending | retries started | most by one Job | most by one Job in one container | Jobs stopped by the budget | containers the counting condition rules out | task attempts, all scenarios | task attempts of the Jobs that retried and stayed pending | node predicate calls | placed differently from the run without retry | seconds |
+    zz_probe_termination_test.go:314: |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+    zz_probe_termination_test.go:316: | no retry | 35 | 0 | 0 | 0 | 0 | 0 () | 0 | 0 | 0 | 7378 | 0 | 9044 | 0 | 1.5 |
+    zz_probe_termination_test.go:316: | round 6: move to front, budget 4 | 47 | 0 | 83 | 71 | 248 | 4 (seed 4) | 4 | 24 | 0 | 10082 | 6945 | 12486 | 0 | 1.7 |
+    zz_probe_termination_test.go:316: | move to front, budget 256 | 47 | 0 | 83 | 71 | 346 | 14 (seed 5) | 14 | 0 | 0 | 11159 | 7973 | 13896 | 0 | 1.8 |
+    zz_probe_termination_test.go:316: | the design | 47 | 0 | 37 | 25 | 123 | 8 (seed 96) | 6 | 0 | 47 | 8804 | 2676 | 10900 | 0 | 1.5 |
+    zz_probe_termination_test.go:316: | the design without the counting condition | 47 | 0 | 82 | 70 | 207 | 8 (seed 96) | 6 | 0 | 0 | 9614 | 6385 | 11924 | 0 | 1.6 |
+    zz_probe_termination_test.go:316: | the design, a promoted SubJob that is blocked again and cannot move does not end the container | 47 | 0 | 37 | 25 | 123 | 8 (seed 96) | 6 | 0 | 47 | 8804 | 2676 | 10900 | 0 | 1.6 |
+    zz_probe_termination_test.go:316: | the design, every order tried | 47 | 0 | 37 | 25 | 169 | 12 (seed 5) | 6 | 0 | 47 | 9375 | 3219 | 11613 | 0 | 1.6 |
+    zz_probe_termination_test.go:316: | ladder, one SubJob at a time | 47 | 0 | 37 | 25 | 123 | 8 (seed 96) | 6 | 0 | 47 | 8804 | 2676 | 10900 | 0 | 1.5 |
+    zz_probe_termination_test.go:316: | ladder, two steps per policy | 47 | 0 | 37 | 25 | 123 | 8 (seed 96) | 6 | 0 | 47 | 8804 | 2676 | 10900 | 0 | 1.5 |
+    zz_probe_termination_test.go:316: | ladder, whole policy at once | 46 | 0 | 37 | 26 | 82 | 6 (seed 5) | 3 | 0 | 47 | 8357 | 2383 | 10319 | 0 | 1.6 |
+    zz_probe_termination_test.go:316: | one sorted retry | 42 | 0 | 35 | 28 | 38 | 2 (seed 5) | 1 | 0 | 47 | 7819 | 1988 | 9641 | 0 | 1.2 |
+    zz_probe_termination_test.go:316: | the design, larger request first inside the promoted set | 46 | 0 | 37 | 26 | 96 | 8 (seed 5) | 4 | 0 | 47 | 8508 | 2479 | 10532 | 0 | 1.8 |
+    zz_probe_termination_test.go:316: | the design, blocked last goes first whatever the tier limit | 47 | 0 | 37 | 25 | 114 | 9 (seed 96) | 6 | 0 | 47 | 8705 | 2577 | 10770 | 0 | 1.3 |
+    zz_probe_termination_test.go:316: | the design, a container ends as soon as a promoted SubJob is blocked again | 46 | 0 | 37 | 26 | 94 | 6 (seed 5) | 4 | 0 | 47 | 8483 | 2445 | 10503 | 0 | 1.7 |
+    zz_probe_termination_test.go:316: | the design, a promoted SubJob blocked again moves only inside its tier limit | 46 | 0 | 37 | 26 | 101 | 6 (seed 5) | 6 | 0 | 47 | 8563 | 2505 | 10565 | 0 | 1.3 |
+    zz_probe_termination_test.go:316: | the design, a container ends after as many steps as the Job has SubJobs | 47 | 0 | 37 | 25 | 123 | 8 (seed 96) | 6 | 0 | 47 | 8804 | 2676 | 10900 | 0 | 1.4 |
+    zz_probe_termination_test.go:342: round 6: move to front, budget 4: schedules 0 Jobs the design does not []; the design schedules 0 Jobs it does not []
+    zz_probe_termination_test.go:342: move to front, budget 256: schedules 0 Jobs the design does not []; the design schedules 0 Jobs it does not []
+    zz_probe_termination_test.go:342: the design without the counting condition: schedules 0 Jobs the design does not []; the design schedules 0 Jobs it does not []
+    zz_probe_termination_test.go:342: the design, a promoted SubJob that is blocked again and cannot move does not end the container: schedules 0 Jobs the design does not []; the design schedules 0 Jobs it does not []
+    zz_probe_termination_test.go:342: the design, every order tried: schedules 0 Jobs the design does not []; the design schedules 0 Jobs it does not []
+    zz_probe_termination_test.go:342: ladder, one SubJob at a time: schedules 0 Jobs the design does not []; the design schedules 0 Jobs it does not []
+    zz_probe_termination_test.go:342: ladder, two steps per policy: schedules 0 Jobs the design does not []; the design schedules 0 Jobs it does not []
+    zz_probe_termination_test.go:342: ladder, whole policy at once: schedules 0 Jobs the design does not []; the design schedules 1 Jobs it does not [12]
+    zz_probe_termination_test.go:342: one sorted retry: schedules 0 Jobs the design does not []; the design schedules 5 Jobs it does not [1 11 12 13 41]
+    zz_probe_termination_test.go:342: the design, larger request first inside the promoted set: schedules 0 Jobs the design does not []; the design schedules 1 Jobs it does not [12]
+    zz_probe_termination_test.go:342: the design, blocked last goes first whatever the tier limit: schedules 0 Jobs the design does not []; the design schedules 0 Jobs it does not []
+    zz_probe_termination_test.go:342: the design, a container ends as soon as a promoted SubJob is blocked again: schedules 0 Jobs the design does not []; the design schedules 1 Jobs it does not [12]
+    zz_probe_termination_test.go:342: the design, a promoted SubJob blocked again moves only inside its tier limit: schedules 0 Jobs the design does not []; the design schedules 1 Jobs it does not [12]
+    zz_probe_termination_test.go:342: the design, a container ends after as many steps as the Job has SubJobs: schedules 0 Jobs the design does not []; the design schedules 0 Jobs it does not []
+    zz_probe_termination_test.go:346: 6 SubJobs (3 policies x 2), planted placement removed, total capacity unchanged: how the retry ended, containers
+    zz_probe_termination_test.go:347: | rule | the retry succeeded | a promoted SubJob was blocked again | the front SubJob does not fit into the empty container | the retry failed and no new SubJob was blocked | as many steps as the growth of the promoted set can take | counting condition | capacity gate | same usable nodes as a narrower container | largest limit on the steps in one container |
+    zz_probe_termination_test.go:348: |---|---|---|---|---|---|---|---|---|---|
+    zz_probe_termination_test.go:357: | the design | 12 | 5 | 0 | 0 | 23 | 47 | 883 | 83 | 6 |
+    zz_probe_termination_test.go:357: | the design without the counting condition | 12 | 36 | 6 | 0 | 33 | 0 | 883 | 83 | 6 |
+    zz_probe_termination_test.go:357: | the design, a promoted SubJob that is blocked again and cannot move does not end the container | 12 | 0 | 0 | 5 | 23 | 47 | 883 | 83 | 6 |
+    zz_probe_termination_test.go:357: | the design, every order tried | 12 | 5 | 0 | 0 | 23 | 47 | 883 | 83 | 6 |
+    zz_probe_termination_test.go:357: | ladder, one SubJob at a time | 12 | 5 | 0 | 0 | 23 | 47 | 883 | 83 | 6 |
+    zz_probe_termination_test.go:357: | ladder, two steps per policy | 12 | 5 | 0 | 0 | 23 | 47 | 883 | 83 | 6 |
+    zz_probe_termination_test.go:357: | ladder, whole policy at once | 11 | 5 | 0 | 0 | 24 | 47 | 883 | 83 | 3 |
+    zz_probe_termination_test.go:357: | one sorted retry | 7 | 2 | 0 | 0 | 31 | 47 | 883 | 83 | 1 |
+    zz_probe_termination_test.go:357: | the design, larger request first inside the promoted set | 11 | 5 | 0 | 0 | 24 | 47 | 883 | 83 | 6 |
+    zz_probe_termination_test.go:357: | the design, blocked last goes first whatever the tier limit | 12 | 5 | 0 | 0 | 23 | 47 | 883 | 83 | 6 |
+    zz_probe_termination_test.go:357: | the design, a container ends as soon as a promoted SubJob is blocked again | 11 | 29 | 0 | 0 | 0 | 47 | 883 | 83 | 6 |
+    zz_probe_termination_test.go:357: | the design, a promoted SubJob blocked again moves only inside its tier limit | 11 | 18 | 0 | 0 | 11 | 47 | 883 | 83 | 6 |
+    zz_probe_termination_test.go:357: | the design, a container ends after as many steps as the Job has SubJobs | 12 | 5 | 0 | 0 | 23 | 47 | 883 | 83 | 6 |
+    zz_probe_termination_test.go:383: 6 SubJobs (3 policies x 2), planted placement removed, total capacity unchanged: Jobs pending under both the design and budget 4: 73; their task attempts: no retry 4615, budget 4 7048, the design 5750; the design / budget 4 = 0.82, the design / no retry = 1.25; worst Job: 1.43 and 2.45
+    zz_probe_termination_test.go:312: 12 SubJobs (3 policies x 4), planted placement removed, total capacity unchanged: 120 scenarios, 0 with a known legal placement
+    zz_probe_termination_test.go:313: | rule | scheduled | missed | Jobs that retried | of them still pending | retries started | most by one Job | most by one Job in one container | Jobs stopped by the budget | containers the counting condition rules out | task attempts, all scenarios | task attempts of the Jobs that retried and stayed pending | node predicate calls | placed differently from the run without retry | seconds |
+    zz_probe_termination_test.go:314: |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+    zz_probe_termination_test.go:316: | no retry | 37 | 0 | 0 | 0 | 0 | 0 () | 0 | 0 | 0 | 14283 | 0 | 18448 | 0 | 2.6 |
+    zz_probe_termination_test.go:316: | round 6: move to front, budget 4 | 53 | 0 | 83 | 67 | 298 | 4 (seed 1) | 4 | 62 | 0 | 22008 | 15315 | 28852 | 0 | 2.8 |
+    zz_probe_termination_test.go:316: | move to front, budget 256 | 55 | 0 | 83 | 65 | 1844 | 256 (seed 21) | 256 | 2 | 0 | 61855 | 54501 | 83540 | 0 | 7.8 |
+    zz_probe_termination_test.go:316: | the design | 55 | 0 | 54 | 36 | 338 | 9 (seed 1) | 9 | 0 | 29 | 23111 | 12045 | 30832 | 0 | 2.9 |
+    zz_probe_termination_test.go:316: | the design without the counting condition | 55 | 0 | 83 | 65 | 463 | 9 (seed 1) | 9 | 0 | 0 | 26408 | 19183 | 35180 | 0 | 3.6 |
+    zz_probe_termination_test.go:316: | the design, a promoted SubJob that is blocked again and cannot move does not end the container | 55 | 0 | 54 | 36 | 338 | 9 (seed 1) | 9 | 0 | 29 | 23111 | 12045 | 30832 | 0 | 2.9 |
+    zz_probe_termination_test.go:316: | the design, every order tried | 55 | 0 | 54 | 36 | 342 | 9 (seed 1) | 9 | 0 | 29 | 23222 | 12156 | 31005 | 0 | 3.4 |
+    zz_probe_termination_test.go:316: | ladder, one SubJob at a time | 55 | 0 | 54 | 36 | 420 | 12 (seed 6) | 12 | 0 | 29 | 25256 | 14061 | 33885 | 0 | 3.5 |
+    zz_probe_termination_test.go:316: | ladder, two steps per policy | 54 | 0 | 54 | 37 | 241 | 6 (seed 1) | 6 | 0 | 29 | 20589 | 9704 | 27176 | 0 | 2.8 |
+    zz_probe_termination_test.go:316: | ladder, whole policy at once | 52 | 0 | 54 | 39 | 127 | 3 (seed 1) | 3 | 0 | 29 | 17601 | 7513 | 23021 | 0 | 2.9 |
+    zz_probe_termination_test.go:316: | one sorted retry | 44 | 0 | 54 | 47 | 54 | 1 (seed 1) | 1 | 0 | 29 | 15747 | 7240 | 20372 | 0 | 2.1 |
+    zz_probe_termination_test.go:316: | the design, larger request first inside the promoted set | 55 | 0 | 54 | 36 | 244 | 9 (seed 54) | 9 | 0 | 29 | 20627 | 9559 | 27290 | 0 | 2.7 |
+    zz_probe_termination_test.go:316: | the design, blocked last goes first whatever the tier limit | 55 | 0 | 54 | 36 | 342 | 9 (seed 1) | 9 | 0 | 29 | 23146 | 12080 | 30911 | 0 | 3.6 |
+    zz_probe_termination_test.go:316: | the design, a container ends as soon as a promoted SubJob is blocked again | 55 | 0 | 54 | 36 | 243 | 9 (seed 54) | 9 | 0 | 29 | 20590 | 9524 | 27334 | 0 | 2.6 |
+    zz_probe_termination_test.go:316: | the design, a promoted SubJob blocked again moves only inside its tier limit | 55 | 0 | 54 | 36 | 305 | 9 (seed 1) | 9 | 0 | 29 | 22195 | 11129 | 29530 | 0 | 3.0 |
+    zz_probe_termination_test.go:316: | the design, a container ends after as many steps as the Job has SubJobs | 55 | 0 | 54 | 36 | 423 | 12 (seed 6) | 12 | 0 | 29 | 25318 | 14252 | 34019 | 0 | 3.7 |
+    zz_probe_termination_test.go:342: round 6: move to front, budget 4: schedules 0 Jobs the design does not []; the design schedules 2 Jobs it does not [40 91]
+    zz_probe_termination_test.go:342: move to front, budget 256: schedules 0 Jobs the design does not []; the design schedules 0 Jobs it does not []
+    zz_probe_termination_test.go:342: the design without the counting condition: schedules 0 Jobs the design does not []; the design schedules 0 Jobs it does not []
+    zz_probe_termination_test.go:342: the design, a promoted SubJob that is blocked again and cannot move does not end the container: schedules 0 Jobs the design does not []; the design schedules 0 Jobs it does not []
+    zz_probe_termination_test.go:342: the design, every order tried: schedules 0 Jobs the design does not []; the design schedules 0 Jobs it does not []
+    zz_probe_termination_test.go:342: ladder, one SubJob at a time: schedules 0 Jobs the design does not []; the design schedules 0 Jobs it does not []
+    zz_probe_termination_test.go:342: ladder, two steps per policy: schedules 0 Jobs the design does not []; the design schedules 1 Jobs it does not [78]
+    zz_probe_termination_test.go:342: ladder, whole policy at once: schedules 0 Jobs the design does not []; the design schedules 3 Jobs it does not [40 41 48]
+    zz_probe_termination_test.go:342: one sorted retry: schedules 0 Jobs the design does not []; the design schedules 11 Jobs it does not [7 40 41 43 48 73 78 91 103 107 123]
+    zz_probe_termination_test.go:342: the design, larger request first inside the promoted set: schedules 0 Jobs the design does not []; the design schedules 0 Jobs it does not []
+    zz_probe_termination_test.go:342: the design, blocked last goes first whatever the tier limit: schedules 0 Jobs the design does not []; the design schedules 0 Jobs it does not []
+    zz_probe_termination_test.go:342: the design, a container ends as soon as a promoted SubJob is blocked again: schedules 0 Jobs the design does not []; the design schedules 0 Jobs it does not []
+    zz_probe_termination_test.go:342: the design, a promoted SubJob blocked again moves only inside its tier limit: schedules 0 Jobs the design does not []; the design schedules 0 Jobs it does not []
+    zz_probe_termination_test.go:342: the design, a container ends after as many steps as the Job has SubJobs: schedules 0 Jobs the design does not []; the design schedules 0 Jobs it does not []
+    zz_probe_termination_test.go:346: 12 SubJobs (3 policies x 4), planted placement removed, total capacity unchanged: how the retry ended, containers
+    zz_probe_termination_test.go:347: | rule | the retry succeeded | a promoted SubJob was blocked again | the front SubJob does not fit into the empty container | the retry failed and no new SubJob was blocked | as many steps as the growth of the promoted set can take | counting condition | capacity gate | same usable nodes as a narrower container | largest limit on the steps in one container |
+    zz_probe_termination_test.go:348: |---|---|---|---|---|---|---|---|---|---|
+    zz_probe_termination_test.go:357: | the design | 18 | 4 | 0 | 0 | 32 | 29 | 1171 | 83 | 9 |
+    zz_probe_termination_test.go:357: | the design without the counting condition | 18 | 25 | 0 | 0 | 40 | 0 | 1171 | 83 | 9 |
+    zz_probe_termination_test.go:357: | the design, a promoted SubJob that is blocked again and cannot move does not end the container | 18 | 0 | 0 | 4 | 32 | 29 | 1171 | 83 | 9 |
+    zz_probe_termination_test.go:357: | the design, every order tried | 18 | 4 | 0 | 0 | 32 | 29 | 1171 | 83 | 9 |
+    zz_probe_termination_test.go:357: | ladder, one SubJob at a time | 18 | 4 | 0 | 0 | 32 | 29 | 1171 | 83 | 12 |
+    zz_probe_termination_test.go:357: | ladder, two steps per policy | 17 | 4 | 0 | 0 | 33 | 29 | 1171 | 83 | 6 |
+    zz_probe_termination_test.go:357: | ladder, whole policy at once | 15 | 4 | 0 | 0 | 35 | 29 | 1171 | 83 | 3 |
+    zz_probe_termination_test.go:357: | one sorted retry | 7 | 1 | 0 | 0 | 46 | 29 | 1171 | 83 | 1 |
+    zz_probe_termination_test.go:357: | the design, larger request first inside the promoted set | 18 | 4 | 0 | 0 | 32 | 29 | 1171 | 83 | 9 |
+    zz_probe_termination_test.go:357: | the design, blocked last goes first whatever the tier limit | 18 | 4 | 0 | 0 | 32 | 29 | 1171 | 83 | 9 |
+    zz_probe_termination_test.go:357: | the design, a container ends as soon as a promoted SubJob is blocked again | 18 | 36 | 0 | 0 | 0 | 29 | 1171 | 83 | 9 |
+    zz_probe_termination_test.go:357: | the design, a promoted SubJob blocked again moves only inside its tier limit | 18 | 14 | 0 | 0 | 22 | 29 | 1171 | 83 | 9 |
+    zz_probe_termination_test.go:357: | the design, a container ends after as many steps as the Job has SubJobs | 18 | 4 | 0 | 0 | 32 | 29 | 1171 | 83 | 12 |
+    zz_probe_termination_test.go:383: 12 SubJobs (3 policies x 4), planted placement removed, total capacity unchanged: Jobs pending under both the design and budget 4: 65; their task attempts: no retry 8274, budget 4 14820, the design 15886; the design / budget 4 = 1.07, the design / no retry = 1.92; worst Job: 1.68 and 3.54
+    zz_probe_termination_test.go:312: 24 SubJobs (3 policies x 8), planted placement removed, total capacity unchanged: 120 scenarios, 0 with a known legal placement
+    zz_probe_termination_test.go:313: | rule | scheduled | missed | Jobs that retried | of them still pending | retries started | most by one Job | most by one Job in one container | Jobs stopped by the budget | containers the counting condition rules out | task attempts, all scenarios | task attempts of the Jobs that retried and stayed pending | node predicate calls | placed differently from the run without retry | seconds |
+    zz_probe_termination_test.go:314: |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+    zz_probe_termination_test.go:316: | no retry | 53 | 0 | 0 | 0 | 0 | 0 () | 0 | 0 | 0 | 32391 | 0 | 37450 | 0 | 4.8 |
+    zz_probe_termination_test.go:316: | round 6: move to front, budget 4 | 70 | 0 | 67 | 50 | 238 | 4 (seed 3) | 4 | 50 | 0 | 45908 | 26236 | 54597 | 0 | 7.8 |
+    zz_probe_termination_test.go:316: | move to front, budget 256 | 77 | 0 | 67 | 43 | 2495 | 256 (seed 32) | 256 | 2 | 0 | 201344 | 173869 | 231227 | 0 | 24.8 |
+    zz_probe_termination_test.go:316: | the design | 74 | 0 | 44 | 23 | 332 | 12 (seed 14) | 12 | 0 | 23 | 52409 | 23185 | 62786 | 0 | 8.2 |
+    zz_probe_termination_test.go:316: | the design without the counting condition | 74 | 0 | 67 | 46 | 461 | 12 (seed 7) | 12 | 0 | 0 | 59778 | 37603 | 71677 | 0 | 8.6 |
+    zz_probe_termination_test.go:316: | the design, a promoted SubJob that is blocked again and cannot move does not end the container | 74 | 0 | 44 | 23 | 332 | 12 (seed 14) | 12 | 0 | 23 | 52409 | 23185 | 62786 | 0 | 8.0 |
+    zz_probe_termination_test.go:316: | the design, every order tried | 74 | 0 | 44 | 23 | 333 | 12 (seed 6) | 12 | 0 | 23 | 52465 | 23241 | 62903 | 0 | 8.3 |
+    zz_probe_termination_test.go:316: | ladder, one SubJob at a time | 76 | 0 | 44 | 21 | 568 | 24 (seed 14) | 24 | 0 | 23 | 67146 | 34975 | 81385 | 0 | 9.5 |
+    zz_probe_termination_test.go:316: | ladder, two steps per policy | 72 | 0 | 44 | 25 | 193 | 6 (seed 6) | 6 | 0 | 23 | 44010 | 16034 | 52141 | 0 | 7.4 |
+    zz_probe_termination_test.go:316: | ladder, whole policy at once | 71 | 0 | 44 | 26 | 102 | 3 (seed 6) | 3 | 0 | 23 | 38550 | 11674 | 45203 | 0 | 5.7 |
+    zz_probe_termination_test.go:316: | one sorted retry | 65 | 0 | 44 | 32 | 44 | 1 (seed 3) | 1 | 0 | 23 | 35041 | 10510 | 40948 | 0 | 6.3 |
+    zz_probe_termination_test.go:316: | the design, larger request first inside the promoted set | 75 | 0 | 44 | 22 | 214 | 12 (seed 30) | 12 | 0 | 23 | 45358 | 15627 | 53640 | 0 | 6.0 |
+    zz_probe_termination_test.go:316: | the design, blocked last goes first whatever the tier limit | 74 | 0 | 44 | 23 | 332 | 12 (seed 6) | 12 | 0 | 23 | 52324 | 23140 | 62651 | 0 | 8.4 |
+    zz_probe_termination_test.go:316: | the design, a container ends as soon as a promoted SubJob is blocked again | 74 | 0 | 44 | 23 | 216 | 12 (seed 30) | 12 | 0 | 23 | 45347 | 16123 | 53652 | 0 | 6.0 |
+    zz_probe_termination_test.go:316: | the design, a promoted SubJob blocked again moves only inside its tier limit | 74 | 0 | 44 | 23 | 287 | 12 (seed 21) | 12 | 0 | 23 | 49595 | 20371 | 58980 | 0 | 8.1 |
+    zz_probe_termination_test.go:316: | the design, a container ends after as many steps as the Job has SubJobs | 76 | 0 | 44 | 21 | 548 | 24 (seed 14) | 24 | 0 | 23 | 66013 | 34396 | 79000 | 0 | 8.5 |
+    zz_probe_termination_test.go:342: round 6: move to front, budget 4: schedules 0 Jobs the design does not []; the design schedules 4 Jobs it does not [76 80 84 89]
+    zz_probe_termination_test.go:342: move to front, budget 256: schedules 3 Jobs the design does not [66 69 70]; the design schedules 0 Jobs it does not []
+    zz_probe_termination_test.go:342: the design without the counting condition: schedules 0 Jobs the design does not []; the design schedules 0 Jobs it does not []
+    zz_probe_termination_test.go:342: the design, a promoted SubJob that is blocked again and cannot move does not end the container: schedules 0 Jobs the design does not []; the design schedules 0 Jobs it does not []
+    zz_probe_termination_test.go:342: the design, every order tried: schedules 0 Jobs the design does not []; the design schedules 0 Jobs it does not []
+    zz_probe_termination_test.go:342: ladder, one SubJob at a time: schedules 2 Jobs the design does not [69 70]; the design schedules 0 Jobs it does not []
+    zz_probe_termination_test.go:342: ladder, two steps per policy: schedules 1 Jobs the design does not [107]; the design schedules 3 Jobs it does not [10 60 80]
+    zz_probe_termination_test.go:342: ladder, whole policy at once: schedules 0 Jobs the design does not []; the design schedules 3 Jobs it does not [10 56 60]
+    zz_probe_termination_test.go:342: one sorted retry: schedules 0 Jobs the design does not []; the design schedules 9 Jobs it does not [9 10 22 37 54 56 60 76 80]
+    zz_probe_termination_test.go:342: the design, larger request first inside the promoted set: schedules 1 Jobs the design does not [52]; the design schedules 0 Jobs it does not []
+    zz_probe_termination_test.go:342: the design, blocked last goes first whatever the tier limit: schedules 0 Jobs the design does not []; the design schedules 0 Jobs it does not []
+    zz_probe_termination_test.go:342: the design, a container ends as soon as a promoted SubJob is blocked again: schedules 0 Jobs the design does not []; the design schedules 0 Jobs it does not []
+    zz_probe_termination_test.go:342: the design, a promoted SubJob blocked again moves only inside its tier limit: schedules 0 Jobs the design does not []; the design schedules 0 Jobs it does not []
+    zz_probe_termination_test.go:342: the design, a container ends after as many steps as the Job has SubJobs: schedules 2 Jobs the design does not [52 69]; the design schedules 0 Jobs it does not []
+    zz_probe_termination_test.go:346: 24 SubJobs (3 policies x 8), planted placement removed, total capacity unchanged: how the retry ended, containers
+    zz_probe_termination_test.go:347: | rule | the retry succeeded | a promoted SubJob was blocked again | the front SubJob does not fit into the empty container | the retry failed and no new SubJob was blocked | as many steps as the growth of the promoted set can take | counting condition | capacity gate | same usable nodes as a narrower container | largest limit on the steps in one container |
+    zz_probe_termination_test.go:348: |---|---|---|---|---|---|---|---|---|---|
+    zz_probe_termination_test.go:357: | the design | 21 | 0 | 0 | 0 | 23 | 23 | 1664 | 67 | 12 |
+    zz_probe_termination_test.go:357: | the design without the counting condition | 21 | 18 | 0 | 0 | 28 | 0 | 1664 | 67 | 12 |
+    zz_probe_termination_test.go:357: | the design, a promoted SubJob that is blocked again and cannot move does not end the container | 21 | 0 | 0 | 0 | 23 | 23 | 1664 | 67 | 12 |
+    zz_probe_termination_test.go:357: | the design, every order tried | 21 | 0 | 0 | 0 | 23 | 23 | 1664 | 67 | 12 |
+    zz_probe_termination_test.go:357: | ladder, one SubJob at a time | 23 | 0 | 0 | 0 | 21 | 23 | 1664 | 67 | 24 |
+    zz_probe_termination_test.go:357: | ladder, two steps per policy | 19 | 0 | 0 | 0 | 25 | 23 | 1664 | 67 | 6 |
+    zz_probe_termination_test.go:357: | ladder, whole policy at once | 18 | 0 | 0 | 0 | 26 | 23 | 1664 | 67 | 3 |
+    zz_probe_termination_test.go:357: | one sorted retry | 12 | 0 | 0 | 0 | 32 | 23 | 1664 | 67 | 1 |
+    zz_probe_termination_test.go:357: | the design, larger request first inside the promoted set | 22 | 0 | 0 | 0 | 22 | 23 | 1664 | 67 | 12 |
+    zz_probe_termination_test.go:357: | the design, blocked last goes first whatever the tier limit | 21 | 0 | 0 | 0 | 23 | 23 | 1664 | 67 | 12 |
+    zz_probe_termination_test.go:357: | the design, a container ends as soon as a promoted SubJob is blocked again | 21 | 23 | 0 | 0 | 0 | 23 | 1664 | 67 | 12 |
+    zz_probe_termination_test.go:357: | the design, a promoted SubJob blocked again moves only inside its tier limit | 21 | 9 | 0 | 0 | 14 | 23 | 1664 | 67 | 12 |
+    zz_probe_termination_test.go:357: | the design, a container ends after as many steps as the Job has SubJobs | 23 | 0 | 0 | 0 | 21 | 23 | 1664 | 67 | 24 |
+    zz_probe_termination_test.go:383: 24 SubJobs (3 policies x 8), planted placement removed, total capacity unchanged: Jobs pending under both the design and budget 4: 46; their task attempts: no retry 13360, budget 4 23885, the design 30234; the design / budget 4 = 1.27, the design / no retry = 2.26; worst Job: 2.40 and 5.81
+    zz_probe_termination_test.go:312: 36 SubJobs (3 policies x 12), planted placement removed, total capacity unchanged: 120 scenarios, 0 with a known legal placement
+    zz_probe_termination_test.go:313: | rule | scheduled | missed | Jobs that retried | of them still pending | retries started | most by one Job | most by one Job in one container | Jobs stopped by the budget | containers the counting condition rules out | task attempts, all scenarios | task attempts of the Jobs that retried and stayed pending | node predicate calls | placed differently from the run without retry | seconds |
+    zz_probe_termination_test.go:314: |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+    zz_probe_termination_test.go:316: | no retry | 65 | 0 | 0 | 0 | 0 | 0 () | 0 | 0 | 0 | 40261 | 0 | 39708 | 0 | 7.9 |
+    zz_probe_termination_test.go:316: | round 6: move to front, budget 4 | 81 | 0 | 55 | 39 | 191 | 4 (seed 1) | 4 | 39 | 0 | 56590 | 26787 | 55752 | 0 | 8.0 |
+    zz_probe_termination_test.go:316: | move to front, budget 256 | 93 | 0 | 55 | 27 | 3656 | 256 (seed 1) | 256 | 6 | 0 | 350171 | 297826 | 366894 | 0 | 43.6 |
+    zz_probe_termination_test.go:316: | the design | 90 | 0 | 48 | 23 | 435 | 15 (seed 1) | 15 | 0 | 7 | 78668 | 35525 | 76002 | 0 | 10.9 |
+    zz_probe_termination_test.go:316: | the design without the counting condition | 90 | 0 | 55 | 30 | 507 | 15 (seed 1) | 15 | 0 | 0 | 83553 | 42540 | 82331 | 0 | 12.2 |
+    zz_probe_termination_test.go:316: | the design, a promoted SubJob that is blocked again and cannot move does not end the container | 90 | 0 | 48 | 23 | 435 | 15 (seed 1) | 15 | 0 | 7 | 78668 | 35525 | 76002 | 0 | 10.3 |
+    zz_probe_termination_test.go:316: | the design, every order tried | 90 | 0 | 48 | 23 | 435 | 15 (seed 1) | 15 | 0 | 7 | 78668 | 35525 | 76002 | 0 | 11.6 |
+    zz_probe_termination_test.go:316: | ladder, one SubJob at a time | 93 | 0 | 48 | 20 | 870 | 36 (seed 1) | 36 | 0 | 7 | 116104 | 61622 | 112062 | 0 | 15.5 |
+    zz_probe_termination_test.go:316: | ladder, two steps per policy | 83 | 0 | 48 | 30 | 211 | 6 (seed 1) | 6 | 0 | 7 | 59587 | 25793 | 57526 | 0 | 8.3 |
+    zz_probe_termination_test.go:316: | ladder, whole policy at once | 84 | 0 | 48 | 29 | 104 | 3 (seed 1) | 3 | 0 | 7 | 50198 | 18589 | 48434 | 0 | 6.9 |
+    zz_probe_termination_test.go:316: | one sorted retry | 77 | 0 | 48 | 36 | 48 | 1 (seed 1) | 1 | 0 | 7 | 44818 | 17809 | 43777 | 0 | 9.0 |
+    zz_probe_termination_test.go:316: | the design, larger request first inside the promoted set | 88 | 0 | 48 | 25 | 301 | 15 (seed 28) | 15 | 0 | 7 | 67664 | 30673 | 64360 | 0 | 9.1 |
+    zz_probe_termination_test.go:316: | the design, blocked last goes first whatever the tier limit | 89 | 0 | 48 | 24 | 449 | 15 (seed 1) | 15 | 0 | 7 | 79426 | 36532 | 77027 | 0 | 12.0 |
+    zz_probe_termination_test.go:316: | the design, a container ends as soon as a promoted SubJob is blocked again | 89 | 0 | 48 | 24 | 296 | 15 (seed 28) | 15 | 0 | 7 | 66200 | 24475 | 64190 | 0 | 9.0 |
+    zz_probe_termination_test.go:316: | the design, a promoted SubJob blocked again moves only inside its tier limit | 90 | 0 | 48 | 23 | 383 | 15 (seed 20) | 15 | 0 | 7 | 73782 | 30639 | 71518 | 0 | 11.8 |
+    zz_probe_termination_test.go:316: | the design, a container ends after as many steps as the Job has SubJobs | 93 | 0 | 48 | 20 | 810 | 36 (seed 1) | 36 | 0 | 7 | 109871 | 59399 | 107587 | 0 | 13.7 |
+    zz_probe_termination_test.go:342: round 6: move to front, budget 4: schedules 0 Jobs the design does not []; the design schedules 9 Jobs it does not [15 33 40 45 54 64 68 93 105]
+    zz_probe_termination_test.go:342: move to front, budget 256: schedules 4 Jobs the design does not [4 84 108 115]; the design schedules 1 Jobs it does not [68]
+    zz_probe_termination_test.go:342: the design without the counting condition: schedules 0 Jobs the design does not []; the design schedules 0 Jobs it does not []
+    zz_probe_termination_test.go:342: the design, a promoted SubJob that is blocked again and cannot move does not end the container: schedules 0 Jobs the design does not []; the design schedules 0 Jobs it does not []
+    zz_probe_termination_test.go:342: the design, every order tried: schedules 0 Jobs the design does not []; the design schedules 0 Jobs it does not []
+    zz_probe_termination_test.go:342: ladder, one SubJob at a time: schedules 4 Jobs the design does not [35 84 108 115]; the design schedules 1 Jobs it does not [68]
+    zz_probe_termination_test.go:342: ladder, two steps per policy: schedules 0 Jobs the design does not []; the design schedules 7 Jobs it does not [15 33 40 53 64 68 90]
+    zz_probe_termination_test.go:342: ladder, whole policy at once: schedules 0 Jobs the design does not []; the design schedules 6 Jobs it does not [15 40 53 54 68 90]
+    zz_probe_termination_test.go:340: one sorted retry: schedules 0 Jobs the design does not []; the design schedules 13 Jobs it does not
+    zz_probe_termination_test.go:342: the design, larger request first inside the promoted set: schedules 0 Jobs the design does not []; the design schedules 2 Jobs it does not [33 54]
+    zz_probe_termination_test.go:342: the design, blocked last goes first whatever the tier limit: schedules 0 Jobs the design does not []; the design schedules 1 Jobs it does not [68]
+    zz_probe_termination_test.go:342: the design, a container ends as soon as a promoted SubJob is blocked again: schedules 0 Jobs the design does not []; the design schedules 1 Jobs it does not [40]
+    zz_probe_termination_test.go:342: the design, a promoted SubJob blocked again moves only inside its tier limit: schedules 0 Jobs the design does not []; the design schedules 0 Jobs it does not []
+    zz_probe_termination_test.go:342: the design, a container ends after as many steps as the Job has SubJobs: schedules 3 Jobs the design does not [84 108 115]; the design schedules 0 Jobs it does not []
+    zz_probe_termination_test.go:346: 36 SubJobs (3 policies x 12), planted placement removed, total capacity unchanged: how the retry ended, containers
+    zz_probe_termination_test.go:347: | rule | the retry succeeded | a promoted SubJob was blocked again | the front SubJob does not fit into the empty container | the retry failed and no new SubJob was blocked | as many steps as the growth of the promoted set can take | counting condition | capacity gate | same usable nodes as a narrower container | largest limit on the steps in one container |
+    zz_probe_termination_test.go:348: |---|---|---|---|---|---|---|---|---|---|
+    zz_probe_termination_test.go:357: | the design | 25 | 2 | 0 | 0 | 21 | 7 | 1445 | 55 | 15 |
+    zz_probe_termination_test.go:357: | the design without the counting condition | 25 | 5 | 0 | 0 | 25 | 0 | 1445 | 55 | 15 |
+    zz_probe_termination_test.go:357: | the design, a promoted SubJob that is blocked again and cannot move does not end the container | 25 | 0 | 0 | 2 | 21 | 7 | 1445 | 55 | 15 |
+    zz_probe_termination_test.go:357: | the design, every order tried | 25 | 2 | 0 | 0 | 21 | 7 | 1445 | 55 | 15 |
+    zz_probe_termination_test.go:357: | ladder, one SubJob at a time | 28 | 2 | 0 | 0 | 18 | 7 | 1445 | 55 | 36 |
+    zz_probe_termination_test.go:357: | ladder, two steps per policy | 18 | 2 | 0 | 0 | 28 | 7 | 1445 | 55 | 6 |
+    zz_probe_termination_test.go:357: | ladder, whole policy at once | 19 | 2 | 0 | 0 | 27 | 7 | 1445 | 55 | 3 |
+    zz_probe_termination_test.go:357: | one sorted retry | 12 | 1 | 0 | 0 | 35 | 7 | 1445 | 55 | 1 |
+    zz_probe_termination_test.go:357: | the design, larger request first inside the promoted set | 23 | 2 | 0 | 0 | 23 | 7 | 1445 | 55 | 15 |
+    zz_probe_termination_test.go:357: | the design, blocked last goes first whatever the tier limit | 24 | 2 | 0 | 0 | 22 | 7 | 1445 | 55 | 15 |
+    zz_probe_termination_test.go:357: | the design, a container ends as soon as a promoted SubJob is blocked again | 24 | 24 | 0 | 0 | 0 | 7 | 1445 | 55 | 15 |
+    zz_probe_termination_test.go:357: | the design, a promoted SubJob blocked again moves only inside its tier limit | 25 | 9 | 0 | 0 | 14 | 7 | 1445 | 55 | 15 |
+    zz_probe_termination_test.go:357: | the design, a container ends after as many steps as the Job has SubJobs | 28 | 2 | 0 | 0 | 18 | 7 | 1445 | 55 | 36 |
+    zz_probe_termination_test.go:383: 36 SubJobs (3 policies x 12), planted placement removed, total capacity unchanged: Jobs pending under both the design and budget 4: 30; their task attempts: no retry 10100, budget 4 19656, the design 37655; the design / budget 4 = 1.92, the design / no retry = 3.73; worst Job: 2.66 and 6.87
+--- PASS: TestProto8T3ScalePerturbed (413.93s)
+PASS
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	415.891s

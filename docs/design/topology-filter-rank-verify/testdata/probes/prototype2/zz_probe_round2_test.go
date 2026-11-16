@@ -58,7 +58,11 @@ func TestProto2R1ScopeUnion(t *testing.T) {
 		var nodes []string
 		var attempts int64
 		for _, mode := range []protoMode{modeExhaustiveDet, modeRankedFit} {
-			res, action := runRound2(t, buildBCScenario(v), mode, round2{scope: true}, nil, nil)
+			tc := buildBCScenario(v)
+			res, action := runRound2(t, tc, mode, round2{scope: true}, nil, nil)
+			if msg := bcOverCommitted(tc, res.placed); msg != "" {
+				t.Errorf("%s/%s: %s", v.name, mode.name, msg)
+			}
 			placed := 0
 			nodes = nodes[:0]
 			for pod, node := range res.placed {

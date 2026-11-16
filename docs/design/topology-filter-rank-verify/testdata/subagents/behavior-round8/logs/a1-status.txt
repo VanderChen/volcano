@@ -1,0 +1,10 @@
+planted6 exit 0
+perturbed6 exit 0
+planted12 exit 0
+mixed exit 0
+perturbed12 exit 0
+contention exit 0
+planted24 exit 0
+planted36 exit 0
+perturbed24 exit 0
+perturbed36 exit 0

@@ -1,0 +1,11 @@
+# worktree: dev-1.14 7947e8756 + probes/prototype-round6-dev-1.14-7947e8756.patch
+# command: env VC_R6=off go test ./pkg/scheduler/actions/allocate/ ./pkg/scheduler/plugins/group-topology-affinity/ ./pkg/scheduler/framework/ ./pkg/scheduler/api/... -count=1
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	91.984s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/group-topology-affinity	0.028s
+ok  	volcano.sh/volcano/pkg/scheduler/framework	0.033s
+ok  	volcano.sh/volcano/pkg/scheduler/api	0.090s
+ok  	volcano.sh/volcano/pkg/scheduler/api/devices/ascend/hami	0.017s
+ok  	volcano.sh/volcano/pkg/scheduler/api/devices/config	0.013s
+ok  	volcano.sh/volcano/pkg/scheduler/api/devices/nvidia/gpushare	0.011s
+ok  	volcano.sh/volcano/pkg/scheduler/api/devices/nvidia/vgpu	0.018s
+ok  	volcano.sh/volcano/pkg/scheduler/api/helpers	0.022s

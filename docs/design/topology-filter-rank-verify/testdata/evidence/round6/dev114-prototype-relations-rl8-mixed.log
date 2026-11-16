@@ -1,0 +1,16 @@
+# worktree: dev-1.14 7947e8756 + probes/prototype-round6-dev-1.14-7947e8756.patch (round 5 plus the round-6 changes: nomination guard switch, every started retry counts, one retry count for both searches of a Job)
+# command (equivalent): probes/run_probe.sh <worktree> history,nomination,nomination-proto,prototype,prototype2,relations-dev114 -run 'TestRelRL8RetryBudgetAcrossSearchesMixed' -v -timeout 120m; the groups ran in parallel from one test binary built with 'go test -c' from the same files
+=== RUN   TestRelRL8RetryBudgetAcrossSearchesMixed
+    zz_probe_relations_round6_test.go:225: mixed required terms: 1200 scenarios, 400 with a legal placement
+    zz_probe_relations_round6_test.go:226: | configuration | retries one Job may start per cycle | scheduled | missed | lost vs reference | placed differently vs reference | second searches | Jobs whose two searches both failed | retries they started | most by one of them | most retries started by any Job | task attempts where today schedules | task attempts where today does not | task attempts of the Jobs whose two searches both failed |
+    zz_probe_relations_round6_test.go:227: |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+    zz_probe_relations_round6_test.go:249: | today (every candidate dry-run, no retry) | not stated | 348 | 52 | — | — | 0 | 0 | 0 | 0 | 0 () | 8907 | 18804 | 0 |
+    zz_probe_relations_round6_test.go:249: | ranked + retry 4, round-3 charging (reference of the next row) | not stated | 391 | 9 | — | — | 0 | 0 | 0 | 0 | 8 (seed 543) | 5484 | 15729 | 0 |
+    zz_probe_relations_round6_test.go:249: | round 5: two searches, 4 retries each, count reset in between, round-3 charging | not stated | 396 | 4 | 0 | 0 | 809 | 804 | 2249 | 16 | 16 (seed 543) | 5484 | 26409 | 24908 |
+    zz_probe_relations_round6_test.go:249: | ranked + retry 4, every started retry counts (the flow without step 9) | 4 | 391 | 9 | — | — | 0 | 0 | 0 | 0 | 4 (seed 4) | 5484 | 15689 | 0 |
+    zz_probe_relations_round6_test.go:249: | two searches, separate budgets 4 + 4, every started retry counts | 8 | 396 | 4 | 0 | 0 | 809 | 804 | 2231 | 8 | 8 (seed 6) | 5484 | 26342 | 24841 |
+    zz_probe_relations_round6_test.go:249: | two searches, one budget of 4, every started retry counts | 4 | 395 | 5 | 0 | 0 | 809 | 805 | 1525 | 4 | 4 (seed 4) | 5484 | 24136 | 22679 |
+    zz_probe_relations_round6_test.go:249: | ranked + retry 8, every started retry counts (the flow without step 9) | 8 | 393 | 7 | — | — | 0 | 0 | 0 | 0 | 8 (seed 22) | 5484 | 17231 | 0 |
+    zz_probe_relations_round6_test.go:249: | two searches, one budget of 8, every started retry counts | 8 | 398 | 2 | 0 | 0 | 807 | 802 | 2390 | 8 | 8 (seed 6) | 5484 | 26881 | 25199 |
+--- PASS: TestRelRL8RetryBudgetAcrossSearchesMixed (1022.86s)
+PASS

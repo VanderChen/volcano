@@ -1,0 +1,12 @@
+TestR8C2ReleaseMakesRetrySucceed exit 0
+TestR8B2ElasticNoStaleDecision exit 0
+M1(main) exit 0
+TestR8B5SurplusSubGroupReenters exit 0
+TestR8B6JobWithRunningPods exit 0
+TestR8B4StrictByMinSubGroups exit 0
+TestR8C1CacheRecordAfterLadder exit 0
+TestR8B1FailureReportAfterLadder exit 0
+TestR8B7PipelineOnly exit 0
+TestR8B3TieRoundWithLadder exit 0
+D1 mixed exit 0
+D1 contention exit 0

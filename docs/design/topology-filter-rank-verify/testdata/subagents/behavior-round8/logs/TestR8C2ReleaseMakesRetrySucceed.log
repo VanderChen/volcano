@@ -1,0 +1,11 @@
+=== RUN   TestR8C2ReleaseMakesRetrySucceed
+    zz_r8_b_edge_test.go:619: fit bound false, no retry after 1 CPU was freed on z0-r01-n0: placed 0/2 map[]; retries=0
+    zz_r8_b_edge_test.go:619: fit bound false, ladder after 1 CPU was freed on z0-r01-n0: placed 2/2 map[job-x:z0-r01-n0(Binding) job-y:z0-r00-n0(Binding)]; retries=2
+    zz_r8_b_edge_test.go:104:         job c1/job in z0-r01: retry 1 with [c1/job/worker-1] first failed (task attempts 1)
+    zz_r8_b_edge_test.go:104:         job c1/job in z0: retry 2 with [c1/job/worker-1] first succeeded (task attempts 2)
+    zz_r8_b_edge_test.go:619: fit bound true, no retry after 1 CPU was freed on z0-r01-n0: placed 0/2 map[]; retries=0
+    zz_r8_b_edge_test.go:619: fit bound true, ladder after 1 CPU was freed on z0-r01-n0: placed 2/2 map[job-x:z0-r01-n0(Binding) job-y:z0-r00-n0(Binding)]; retries=2
+    zz_r8_b_edge_test.go:104:         job c1/job in z0-r01: retry 1 with [c1/job/worker-1] first failed (task attempts 1)
+    zz_r8_b_edge_test.go:104:         job c1/job in z0: retry 2 with [c1/job/worker-1] first succeeded (task attempts 2)
+--- PASS: TestR8C2ReleaseMakesRetrySucceed (0.03s)
+PASS

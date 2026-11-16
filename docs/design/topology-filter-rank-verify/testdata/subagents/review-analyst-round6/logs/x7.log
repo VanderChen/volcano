@@ -1,0 +1,17 @@
+x7: review counterexample (2 tier-2 domains x 2 one-slot nodes, 3 one-task replicas limited to tier 1, spread at tier 2): counting condition of Thm 4a holds: True; legal placement with the spread constraint: False; tier-2 domains that can host a replica (Prop 4S): 2
+x7: 4000 instances, replica limit <= spread tier: 517 feasible (exhaustive, with the spread constraint)
+  counting condition of Thm 4a (no spread constraint) disagrees with the oracle: 1539
+  counting condition of Prop 4S disagrees with the oracle: 0
+  search without retry, rank=bestfit node=bestfit: feasible but not placed 0
+  search without retry, rank=emptiest node=emptiest: feasible but not placed 0
+  search without retry, rank=name node=bestfit: feasible but not placed 0
+  search without retry, rank=random node=random: feasible but not placed 0
+x7: 4000 instances, replica limit > spread tier: 953 feasible (exhaustive, with the spread constraint)
+  counting condition of Thm 4a (no spread constraint) disagrees with the oracle: 1241
+  search without retry, rank=bestfit node=bestfit: feasible but not placed 2
+  search without retry, rank=emptiest node=emptiest: feasible but not placed 2
+  search without retry, rank=name node=bestfit: feasible but not placed 2
+  search without retry, rank=random node=random: feasible but not placed 1
+  smallest instance the search without retry misses (rank=bestfit node=bestfit), spread tier 1: free [3, 3, 3, 2, 3, 3]; domains t1.3(tier 1: nodes [0]), t1.5(tier 1: nodes [1, 2]), t1.6(tier 1: nodes [3, 4]), t1.7(tier 1: nodes [5]), t2.2(tier 2: nodes [0]), t2.4(tier 2: nodes [1, 2, 3, 4, 5]), t3.1(tier 3: nodes [0, 1, 2, 3, 4, 5]); SubJobs u0: tasks [2, 2, 2], limit 3; u1: tasks [2, 2, 2], limit 3; job limit None
+  [x7 took 1.1s]
+

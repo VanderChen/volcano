@@ -1,0 +1,193 @@
+--- allocate.go	2026-11-15 11:24:39.751631440 +0000
++++ /tmp/vc-r8-up2/pkg/scheduler/actions/allocate/allocate.go	2026-11-15 11:24:39.782631845 +0000
+@@ -204,6 +204,18 @@
+ 	// set needs at most to take in every SubJob; "subjobs" = after as many
+ 	// steps as the Job has SubJobs.
+ 	repairSteps string
++	// repairLabels: which pod labels are compared when SubJobs are sorted
++	// into classes. "" (the design) = the keys that a label selector of any
++	// pod in the session reads (inter-pod affinity and anti-affinity terms,
++	// topology spread constraints): a label nobody selects on cannot change
++	// where a pod goes. "all" = every label but the keys that tell the
++	// SubGroups of a policy apart; kept to show that it puts every SubJob of
++	// a Job whose pods carry a per-pod label (volcano.sh/task-index) in a
++	// class of its own.
++	repairLabels string
++	// readLabelKeys: the label keys read by selectors, computed on the first
++	// retry of a session.
++	readLabelKeys sets.Set[string]
+ 	// taskTrials counts task-level dry-runs (one per PrePredicate call).
+ 	taskTrials int
+ }
+@@ -227,6 +239,7 @@
+ 		repairClass:       os.Getenv("VC_PROBE_REPAIR_CLASS"),
+ 		repairReblock:     os.Getenv("VC_PROBE_REPAIR_REBLOCK"),
+ 		repairSteps:       os.Getenv("VC_PROBE_REPAIR_STEPS"),
++		repairLabels:      os.Getenv("VC_PROBE_REPAIR_LABELS"),
+ 	}
+ }
+ 
+@@ -258,6 +271,7 @@
+ 	// 5. use ssn.NodeOrderFn to judge the best node and assign it to T
+ 
+ 	alloc.session = ssn
++	alloc.readLabelKeys = nil
+ 	alloc.queueNodes = make(map[queueNodeCacheKey][]*api.NodeInfo)
+ 	defer func() { alloc.queueNodes = nil }()
+ 	logHyperNodeTiers(ssn)
+--- scope_repair.go	2026-11-15 11:24:39.751631440 +0000
++++ /tmp/vc-r8-up2/pkg/scheduler/actions/allocate/scope_repair.go	2026-11-15 11:24:39.783631858 +0000
+@@ -36,6 +36,7 @@
+ 	"strings"
+ 
+ 	v1 "k8s.io/api/core/v1"
++	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
+ 	"k8s.io/apimachinery/pkg/util/sets"
+ 
+ 	"volcano.sh/volcano/pkg/scheduler/api"
+@@ -678,6 +679,13 @@
+ 			l.ended = endPromotedBlocked
+ 			return nil
+ 		}
++		if len(blocked) == 0 {
++			// Elastic Jobs only: the retry failed and no SubJob was blocked,
++			// so there is nothing to put first. Checked before the step
++			// limit: this is the reason recorded when both hold.
++			l.ended = endNothingNew
++			return nil
++		}
+ 		if l.reblock != "end" && l.steps >= l.maxSteps {
+ 			l.ended = endAsManyAsSubJobs
+ 			return nil
+@@ -720,6 +728,7 @@
+ 		lifted:         sets.New[api.SubJobID](),
+ 		shape:          map[api.SubJobID]string{},
+ 	}
++	readKeys := alloc.selectorLabelKeys()
+ 	worksheet := jobWorksheet.Clone()
+ 	for !worksheet.subJobs.Empty() {
+ 		subJob := worksheet.subJobs.Pop().(*api.SubJobInfo)
+@@ -747,8 +756,8 @@
+ 		// in a way of its own, is a class by itself.
+ 		var shapes []string
+ 		alone := subJob.AllocatedHyperNode != ""
+-		// The labels that tell the SubGroups of the policy apart are not
+-		// part of what is compared.
++		// repairLabels "all" only: the labels that tell the SubGroups of the
++		// policy apart are not part of what is compared.
+ 		matchKeys := sets.New[string]()
+ 		if owner := alloc.session.Jobs[subJob.Job]; owner != nil && owner.PodGroup != nil {
+ 			for _, policy := range owner.PodGroup.Spec.SubGroupPolicy {
+@@ -763,7 +772,7 @@
+ 				task := queue.Pop().(*api.TaskInfo)
+ 				pending++
+ 				request += task.Resreq.MilliCPU
+-				shape, signable := taskShape(task, matchKeys)
++				shape, signable := taskShape(task, matchKeys, readKeys, alloc.repairLabels == "all")
+ 				alone = alone || !signable
+ 				shapes = append(shapes, shape)
+ 			}
+@@ -790,15 +799,84 @@
+ 	return ladder
+ }
+ 
++// selectorLabelKeys returns the label keys that a label selector of any pod in
++// the session reads: inter-pod affinity and anti-affinity terms (required and
++// preferred, with matchLabelKeys and mismatchLabelKeys) and topology spread
++// constraints, of the pods on the nodes and of the tasks of the Jobs. Two pods
++// that agree on these keys are matched by the same selectors. Computed on the
++// first retry of a session.
++func (alloc *Action) selectorLabelKeys() sets.Set[string] {
++	if alloc.readLabelKeys != nil {
++		return alloc.readLabelKeys
++	}
++	keys := sets.New[string]()
++	selector := func(s *metav1.LabelSelector) {
++		if s == nil {
++			return
++		}
++		for key := range s.MatchLabels {
++			keys.Insert(key)
++		}
++		for _, expression := range s.MatchExpressions {
++			keys.Insert(expression.Key)
++		}
++	}
++	term := func(t *v1.PodAffinityTerm) {
++		selector(t.LabelSelector)
++		keys.Insert(t.MatchLabelKeys...)
++		keys.Insert(t.MismatchLabelKeys...)
++	}
++	terms := func(required []v1.PodAffinityTerm, preferred []v1.WeightedPodAffinityTerm) {
++		for i := range required {
++			term(&required[i])
++		}
++		for i := range preferred {
++			term(&preferred[i].PodAffinityTerm)
++		}
++	}
++	pod := func(p *v1.Pod) {
++		if p == nil {
++			return
++		}
++		if affinity := p.Spec.Affinity; affinity != nil {
++			if a := affinity.PodAffinity; a != nil {
++				terms(a.RequiredDuringSchedulingIgnoredDuringExecution, a.PreferredDuringSchedulingIgnoredDuringExecution)
++			}
++			if a := affinity.PodAntiAffinity; a != nil {
++				terms(a.RequiredDuringSchedulingIgnoredDuringExecution, a.PreferredDuringSchedulingIgnoredDuringExecution)
++			}
++		}
++		for i := range p.Spec.TopologySpreadConstraints {
++			selector(p.Spec.TopologySpreadConstraints[i].LabelSelector)
++			keys.Insert(p.Spec.TopologySpreadConstraints[i].MatchLabelKeys...)
++		}
++	}
++	for _, job := range alloc.session.Jobs {
++		for _, task := range job.Tasks {
++			pod(task.Pod)
++		}
++	}
++	for _, node := range alloc.session.Nodes {
++		for _, task := range node.Tasks {
++			pod(task.Pod)
++		}
++	}
++	alloc.readLabelKeys = keys
++	return keys
++}
++
+ // taskShape lists what the scheduler looks at when it places a task, after the
+ // pod signature of kube-scheduler (KEP-5598, SignPod): requests, node selector,
+-// node affinity, tolerations, host ports, image names, labels (without the
+-// keys that tell the SubGroups of a policy apart), and in addition priority
+-// and task role. signable=false:
++// node affinity, tolerations, host ports, image names, and in addition
++// priority and task role. Labels: only the keys in readKeys, that is, the
++// keys a label selector of some pod in the session reads; the signature of
++// kube-scheduler takes all labels, which would tell apart any two pods that
++// carry an index label. allLabels: the earlier rule, every label but
++// matchKeys. signable=false:
+ // the outcome for this task depends on other pods or on objects of its own
+ // (inter-pod affinity, topology spread, volume claims, resource claims,
+ // a nominated node), so its SubJob is interchangeable with no other.
+-func taskShape(task *api.TaskInfo, matchKeys sets.Set[string]) (shape string, signable bool) {
++func taskShape(task *api.TaskInfo, matchKeys, readKeys sets.Set[string], allLabels bool) (shape string, signable bool) {
+ 	pod := task.Pod
+ 	if pod == nil {
+ 		return "", false
+@@ -829,11 +907,11 @@
+ 	if spec.Affinity != nil {
+ 		nodeAffinity = spec.Affinity.NodeAffinity
+ 	}
+-	// Pods already in the cluster may have affinity terms that select these
+-	// labels; image names decide the image-locality score.
++	// Other pods may have affinity terms or spread constraints that select
++	// these labels; image names decide the image-locality score.
+ 	labels := map[string]string{}
+ 	for key, value := range pod.Labels {
+-		if !matchKeys.Has(key) {
++		if (allLabels && !matchKeys.Has(key)) || (!allLabels && readKeys.Has(key)) {
+ 			labels[key] = value
+ 		}
+ 	}

@@ -1,0 +1,11 @@
+=== RUN   TestR8M1MainCacheRecordSkipsFilteredDomain
+    feature_gate.go:170: I1115 05:30:33.478039] Updated featureGates={"UnschedulableJobCache":true}
+    zz_r8_main_cache_test.go:64: unmodified main, a1 has 0 CPU free: placed 0/2 map[]; task attempts=2
+    zz_r8_main_cache_test.go:65:     job fit errors: 2/4 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 2/2
+    zz_r8_main_cache_test.go:73:     cache record: predicates-resource-fit/predicate tasks=[c1-job-p01] keys: node-growth/z0-r01-n0/cpu node-growth/z0-r01-n1/cpu pod-release/z0-r01-n0/cpu pod-release/z0-r01-n1/cpu rejected-task/c1-job-p01
+    zz_r8_main_cache_test.go:96:     GAP on unmodified main: the Job is recorded with keys, none of them for rack a (z0-r00-n0, z0-r00-n1). Freeing 2 CPU on z0-r00-n1 makes the Job schedulable (second run) but matches no key.
+    zz_r8_main_cache_test.go:64: unmodified main, a1 has 2 CPU free: placed 2/2 map[job-p00:z0-r00-n1 job-p01:z0-r00-n0]; task attempts=4
+    zz_r8_main_cache_test.go:65:     job fit errors: 2/4 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 2/2
+    feature_gate.go:170: I1115 05:30:33.494761] Updated featureGates={"UnschedulableJobCache":false}
+--- PASS: TestR8M1MainCacheRecordSkipsFilteredDomain (0.02s)
+PASS

@@ -1,0 +1,28 @@
+=== RUN   TestR8B1FailureReportAfterLadder
+    zz_r8_b_edge_test.go:149: no retry: placed 0/3; retries=0; flagged search-incomplete=[]
+    zz_r8_b_edge_test.go:150:     fitError: pod group is not ready, 3 Pending, 3 minAvailable; Pending: 1 Schedulable, 2 Unschedulable.
+    zz_r8_b_edge_test.go:157:     task fit error: job-pinned1: In hyperNode z0-r01: 0/1 nodes are unavailable: 1 node(s) didn't match Pod's node affinity/selector.
+    zz_r8_b_edge_test.go:157:     task fit error: job-pinned2: In hyperNode z0-r01: 0/1 nodes are unavailable: 1 node(s) didn't match Pod's node affinity/selector.
+    zz_r8_b_edge_test.go:149: budget 4: placed 0/3; retries=2; flagged search-incomplete=[]
+    zz_r8_b_edge_test.go:150:     fitError: pod group is not ready, 3 Pending, 3 minAvailable; Pending: 1 Schedulable, 2 Unschedulable.
+    zz_r8_b_edge_test.go:157:     task fit error: job-pinned1: In hyperNode z0-r01: 0/1 nodes are unavailable: 1 node(s) didn't match Pod's node affinity/selector.
+    zz_r8_b_edge_test.go:157:     task fit error: job-pinned2: In hyperNode z0-r01: 0/1 nodes are unavailable: 1 node(s) didn't match Pod's node affinity/selector.
+    zz_r8_b_edge_test.go:104:         job c1/job in z0: retry 1 with [c1/job/worker-1, c1/job/worker-2] first failed; still blocked: [c1/job/worker-2] (task attempts 3)
+    zz_r8_b_edge_test.go:104:         job c1/job in z0: retry 2 with [c1/job/worker-2, c1/job/worker-1] first failed; still blocked: [c1/job/worker-1] (task attempts 3)
+    zz_r8_b_edge_test.go:149: ladder: placed 0/3; retries=1; flagged search-incomplete=[]
+    zz_r8_b_edge_test.go:150:     fitError: pod group is not ready, 3 Pending, 3 minAvailable; Pending: 1 Schedulable, 2 Unschedulable.
+    zz_r8_b_edge_test.go:157:     task fit error: job-pinned1: In hyperNode z0-r01: 0/1 nodes are unavailable: 1 node(s) didn't match Pod's node affinity/selector.
+    zz_r8_b_edge_test.go:157:     task fit error: job-pinned2: In hyperNode z0-r01: 0/1 nodes are unavailable: 1 node(s) didn't match Pod's node affinity/selector.
+    zz_r8_b_edge_test.go:104:         job c1/job in z0: retry 1 with [c1/job/worker-1, c1/job/worker-2] first failed; still blocked: [c1/job/worker-2] (task attempts 3)
+    zz_r8_b_edge_test.go:149: class: placed 0/3; retries=1; flagged search-incomplete=[]
+    zz_r8_b_edge_test.go:150:     fitError: pod group is not ready, 3 Pending, 3 minAvailable; Pending: 1 Schedulable, 2 Unschedulable.
+    zz_r8_b_edge_test.go:157:     task fit error: job-pinned1: In hyperNode z0-r01: 0/1 nodes are unavailable: 1 node(s) didn't match Pod's node affinity/selector.
+    zz_r8_b_edge_test.go:157:     task fit error: job-pinned2: In hyperNode z0-r01: 0/1 nodes are unavailable: 1 node(s) didn't match Pod's node affinity/selector.
+    zz_r8_b_edge_test.go:104:         job c1/job in z0: retry 1 with [c1/job/worker-0, c1/job/worker-1, c1/job/worker-2] first failed; still blocked: [c1/job/worker-1, c1/job/worker-2] (task attempts 3)
+    zz_r8_b_edge_test.go:149: sorted: placed 0/3; retries=1; flagged search-incomplete=[]
+    zz_r8_b_edge_test.go:150:     fitError: pod group is not ready, 3 Pending, 3 minAvailable; Pending: 1 Schedulable, 2 Unschedulable.
+    zz_r8_b_edge_test.go:157:     task fit error: job-pinned1: In hyperNode z0-r01: 0/1 nodes are unavailable: 1 node(s) didn't match Pod's node affinity/selector.
+    zz_r8_b_edge_test.go:157:     task fit error: job-pinned2: In hyperNode z0-r01: 0/1 nodes are unavailable: 1 node(s) didn't match Pod's node affinity/selector.
+    zz_r8_b_edge_test.go:104:         job c1/job in z0: retry 1 with [c1/job/worker-0, c1/job/worker-1, c1/job/worker-2] first failed; still blocked: [c1/job/worker-1, c1/job/worker-2] (task attempts 3)
+--- PASS: TestR8B1FailureReportAfterLadder (0.05s)
+PASS

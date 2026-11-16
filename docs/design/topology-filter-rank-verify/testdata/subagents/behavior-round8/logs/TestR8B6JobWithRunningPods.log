@@ -1,0 +1,34 @@
+=== RUN   TestR8B6JobWithRunningPods
+    zz_r8_b_edge_test.go:407: infeasible=false, no retry: placed 0/2 pending pods map[]; retries=0
+    zz_r8_b_edge_test.go:408:     AllocatedHyperNode before: job="z0-r02" worker-0="z0-r02" worker-1="" worker-2=""
+    zz_r8_b_edge_test.go:409:     AllocatedHyperNode after:  job="z0-r02" worker-0="z0-r02" worker-1="" worker-2=""
+    zz_r8_b_edge_test.go:407: infeasible=false, budget 4: placed 2/2 pending pods map[job-flexible:z0-r02-n0(Binding) job-pinned:z0-r00-n0(Binding)]; retries=3
+    zz_r8_b_edge_test.go:408:     AllocatedHyperNode before: job="z0-r02" worker-0="z0-r02" worker-1="" worker-2=""
+    zz_r8_b_edge_test.go:409:     AllocatedHyperNode after:  job="z0" worker-0="z0-r02" worker-1="z0-r02" worker-2="z0-r00"
+    zz_r8_b_edge_test.go:104:         job c1/job in z0-r01: retry 1 with [c1/job/worker-2] first failed (task attempts 1)
+    zz_r8_b_edge_test.go:104:         job c1/job in z0-r02: retry 2 with [c1/job/worker-2] first failed (task attempts 1)
+    zz_r8_b_edge_test.go:104:         job c1/job in z0: retry 3 with [c1/job/worker-2] first succeeded (task attempts 2)
+    zz_r8_b_edge_test.go:407: infeasible=false, ladder: placed 2/2 pending pods map[job-flexible:z0-r02-n0(Binding) job-pinned:z0-r00-n0(Binding)]; retries=3
+    zz_r8_b_edge_test.go:408:     AllocatedHyperNode before: job="z0-r02" worker-0="z0-r02" worker-1="" worker-2=""
+    zz_r8_b_edge_test.go:409:     AllocatedHyperNode after:  job="z0" worker-0="z0-r02" worker-1="z0-r02" worker-2="z0-r00"
+    zz_r8_b_edge_test.go:104:         job c1/job in z0-r01: retry 1 with [c1/job/worker-2] first failed (task attempts 1)
+    zz_r8_b_edge_test.go:104:         job c1/job in z0-r02: retry 2 with [c1/job/worker-2] first failed (task attempts 1)
+    zz_r8_b_edge_test.go:104:         job c1/job in z0: retry 3 with [c1/job/worker-2] first succeeded (task attempts 2)
+    zz_r8_b_edge_test.go:407: infeasible=true, no retry: placed 0/3 pending pods map[]; retries=0
+    zz_r8_b_edge_test.go:408:     AllocatedHyperNode before: job="z0-r02" worker-0="z0-r02" worker-1="" worker-2="" worker-3=""
+    zz_r8_b_edge_test.go:409:     AllocatedHyperNode after:  job="z0-r02" worker-0="z0-r02" worker-1="" worker-2="" worker-3=""
+    zz_r8_b_edge_test.go:407: infeasible=true, budget 4: placed 0/3 pending pods map[]; retries=4
+    zz_r8_b_edge_test.go:408:     AllocatedHyperNode before: job="z0-r02" worker-0="z0-r02" worker-1="" worker-2="" worker-3=""
+    zz_r8_b_edge_test.go:409:     AllocatedHyperNode after:  job="z0-r02" worker-0="z0-r02" worker-1="" worker-2="" worker-3=""
+    zz_r8_b_edge_test.go:104:         job c1/job in z0-r01: retry 1 with [c1/job/worker-2, c1/job/worker-3] first failed (task attempts 1)
+    zz_r8_b_edge_test.go:104:         job c1/job in z0-r02: retry 2 with [c1/job/worker-2, c1/job/worker-3] first failed (task attempts 1)
+    zz_r8_b_edge_test.go:104:         job c1/job in z0: retry 3 with [c1/job/worker-2, c1/job/worker-3] first failed; still blocked: [c1/job/worker-3] (task attempts 4)
+    zz_r8_b_edge_test.go:104:         job c1/job in z0: retry 4 with [c1/job/worker-3, c1/job/worker-2] first failed; still blocked: [c1/job/worker-2] (task attempts 4)
+    zz_r8_b_edge_test.go:407: infeasible=true, ladder: placed 0/3 pending pods map[]; retries=3
+    zz_r8_b_edge_test.go:408:     AllocatedHyperNode before: job="z0-r02" worker-0="z0-r02" worker-1="" worker-2="" worker-3=""
+    zz_r8_b_edge_test.go:409:     AllocatedHyperNode after:  job="z0-r02" worker-0="z0-r02" worker-1="" worker-2="" worker-3=""
+    zz_r8_b_edge_test.go:104:         job c1/job in z0-r01: retry 1 with [c1/job/worker-2, c1/job/worker-3] first failed (task attempts 1)
+    zz_r8_b_edge_test.go:104:         job c1/job in z0-r02: retry 2 with [c1/job/worker-2, c1/job/worker-3] first failed (task attempts 1)
+    zz_r8_b_edge_test.go:104:         job c1/job in z0: retry 3 with [c1/job/worker-2, c1/job/worker-3] first failed; still blocked: [c1/job/worker-3] (task attempts 4)
+--- PASS: TestR8B6JobWithRunningPods (0.06s)
+PASS

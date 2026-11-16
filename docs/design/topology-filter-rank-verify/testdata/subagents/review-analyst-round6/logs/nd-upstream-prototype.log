@@ -1,0 +1,27 @@
+=== RUN   TestAnalystNDDomainCheckOfTheFastPath
+    zz_probe_analyst_nomination_domain_check_test.go:29: | job | pinned HyperNode | what it is | root | accepted, name intersection (today) | accepted, usable region on |
+    zz_probe_analyst_nomination_domain_check_test.go:30: |---|---|---|---|---|---|
+    zz_probe_analyst_nomination_domain_check_test.go:50: | HB4 job hard tier 3 + PAA tier 2, no SubGroup policy | dc | partly excluded container (contains A) | dc | false | false |
+    zz_probe_analyst_nomination_domain_check_test.go:50: | HB4 job hard tier 3 + PAA tier 2, no SubGroup policy | dc | partly excluded container (contains A) | z1 | false | false |
+    zz_probe_analyst_nomination_domain_check_test.go:50: | HB4 job hard tier 3 + PAA tier 2, no SubGroup policy | z0 | excluded tier-2 domain A | dc | false | false |
+    zz_probe_analyst_nomination_domain_check_test.go:50: | HB4 job hard tier 3 + PAA tier 2, no SubGroup policy | z0 | excluded tier-2 domain A | z1 | false | false |
+    zz_probe_analyst_nomination_domain_check_test.go:50: | HB4 job hard tier 3 + PAA tier 2, no SubGroup policy | z0-r01 | idle rack inside A | dc | false | false |
+    zz_probe_analyst_nomination_domain_check_test.go:50: | HB4 job hard tier 3 + PAA tier 2, no SubGroup policy | z0-r01 | idle rack inside A | z1 | false | false |
+    zz_probe_analyst_nomination_domain_check_test.go:50: | HB4 job hard tier 3 + PAA tier 2, no SubGroup policy | z1 | usable tier-2 domain B | dc | true | true |
+    zz_probe_analyst_nomination_domain_check_test.go:50: | HB4 job hard tier 3 + PAA tier 2, no SubGroup policy | z1 | usable tier-2 domain B | z1 | true | true |
+    zz_probe_analyst_nomination_domain_check_test.go:50: | HB4 job hard tier 3 + PAA tier 2, no SubGroup policy | z1-r00 | usable rack inside B | dc | true | true |
+    zz_probe_analyst_nomination_domain_check_test.go:50: | HB4 job hard tier 3 + PAA tier 2, no SubGroup policy | z1-r00 | usable rack inside B | z1 | true | true |
+    zz_probe_analyst_nomination_domain_check_test.go:50: | HB2 PAA tier 2, no SubGroup policy | dc | partly excluded container (contains A) | dc | false | false |
+    zz_probe_analyst_nomination_domain_check_test.go:50: | HB2 PAA tier 2, no SubGroup policy | dc | partly excluded container (contains A) | z1 | false | false |
+    zz_probe_analyst_nomination_domain_check_test.go:50: | HB2 PAA tier 2, no SubGroup policy | z0 | excluded tier-2 domain A | dc | false | false |
+    zz_probe_analyst_nomination_domain_check_test.go:50: | HB2 PAA tier 2, no SubGroup policy | z0 | excluded tier-2 domain A | z1 | false | false |
+    zz_probe_analyst_nomination_domain_check_test.go:50: | HB2 PAA tier 2, no SubGroup policy | z0-r01 | idle rack inside A | dc | false | false |
+    zz_probe_analyst_nomination_domain_check_test.go:50: | HB2 PAA tier 2, no SubGroup policy | z0-r01 | idle rack inside A | z1 | false | false |
+    zz_probe_analyst_nomination_domain_check_test.go:50: | HB2 PAA tier 2, no SubGroup policy | z1 | usable tier-2 domain B | dc | false | false |
+    zz_probe_analyst_nomination_domain_check_test.go:50: | HB2 PAA tier 2, no SubGroup policy | z1 | usable tier-2 domain B | z1 | true | true |
+    zz_probe_analyst_nomination_domain_check_test.go:50: | HB2 PAA tier 2, no SubGroup policy | z1-r00 | usable rack inside B | dc | false | false |
+    zz_probe_analyst_nomination_domain_check_test.go:50: | HB2 PAA tier 2, no SubGroup policy | z1-r00 | usable rack inside B | z1 | true | true |
+--- PASS: TestAnalystNDDomainCheckOfTheFastPath (0.11s)
+PASS
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	0.139s
+exit=0

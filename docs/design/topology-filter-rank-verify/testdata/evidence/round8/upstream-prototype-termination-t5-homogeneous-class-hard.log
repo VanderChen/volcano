@@ -1,0 +1,19 @@
+# worktree: upstream master d423e427c + probes/prototype-round8-upstream-master-d423e427c.patch
+# command: probes/run_probe.sh <worktree> history,prototype,prototype2,prototype2-ext,theory,termination-common,termination-theory -run '^TestProto8T5HomogeneousClassHard$' -v
+=== RUN   TestProto8T5HomogeneousClassHard
+    zz_probe_termination_theory_test.go:131: 2000 scenarios of the homogeneous class (hard family: true); oracle: 1451 have a legal placement
+    zz_probe_termination_theory_test.go:132: | configuration | scheduled | missed | retries started | most by one Job | most by one Job in one container | Jobs scheduled by a retry |
+    zz_probe_termination_theory_test.go:133: |---|---|---|---|---|---|---|
+    zz_probe_termination_theory_test.go:136: | wide order, no retry | 1398 | 53 | 0 | 0 | 0 | 0 |
+    zz_probe_termination_theory_test.go:136: | wide order, round 6: move to front, budget 4 | 1449 | 2 | 616 | 4 | 4 | 0 |
+    zz_probe_termination_theory_test.go:136: | wide order, the design (Thm 5') | 1451 | 0 | 95 | 4 | 4 | 53 |
+    zz_probe_termination_theory_test.go:136: | wide order, ladder, one SubJob at a time (Thm 5') | 1451 | 0 | 95 | 4 | 4 | 53 |
+    zz_probe_termination_theory_test.go:136: | wide order, ladder, whole policy at once (Thm 5') | 1451 | 0 | 66 | 2 | 2 | 53 |
+    zz_probe_termination_theory_test.go:136: | random order, no retry | 1427 | 24 | 0 | 0 | 0 | 0 |
+    zz_probe_termination_theory_test.go:136: | random order, round 6: move to front, budget 4 | 1451 | 0 | 536 | 4 | 4 | 0 |
+    zz_probe_termination_theory_test.go:136: | random order, the design (Thm 5') | 1451 | 0 | 34 | 4 | 4 | 24 |
+    zz_probe_termination_theory_test.go:136: | random order, ladder, one SubJob at a time (Thm 5') | 1451 | 0 | 34 | 4 | 4 | 24 |
+    zz_probe_termination_theory_test.go:136: | random order, ladder, whole policy at once (Thm 5') | 1451 | 0 | 29 | 2 | 2 | 24 |
+--- PASS: TestProto8T5HomogeneousClassHard (82.27s)
+PASS
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	83.793s

@@ -1,0 +1,13 @@
+# worktree: upstream master d423e427c + probes/prototype-round8-upstream-master-d423e427c.patch
+# command: probes/run_probe.sh <worktree> history,prototype,prototype2,prototype2-ext,termination-common,termination -run '^TestProto8T7MultiJobSession$' -v
+=== RUN   TestProto8T7MultiJobSession
+    zz_probe_termination_test.go:859: 600 sessions with 1496 pending Jobs in total
+    zz_probe_termination_test.go:860: | configuration | Jobs scheduled | pods scheduled | Jobs gained vs current | Jobs displaced vs current | sessions with more Jobs | sessions with fewer Jobs | sessions with a swap | retries started |
+    zz_probe_termination_test.go:861: |---|---|---|---|---|---|---|---|---|
+    zz_probe_termination_test.go:864: | current search | 1049 | 4066 | 0 | 0 | 0 | 0 | 0 | 0 |
+    zz_probe_termination_test.go:864: | ranked + region | 1068 | 4156 | 19 | 0 | 19 | 0 | 0 | 0 |
+    zz_probe_termination_test.go:864: | + round 6: move to front, budget 4 | 1077 | 4200 | 34 | 6 | 28 | 0 | 6 | 447 |
+    zz_probe_termination_test.go:864: | + the retry of the design | 1078 | 4209 | 36 | 7 | 29 | 0 | 7 | 270 |
+--- PASS: TestProto8T7MultiJobSession (14.60s)
+PASS
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	14.926s

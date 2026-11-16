@@ -11,8 +11,8 @@ import random
 import sys
 import time
 
-from model import (Job, Policy, SubJob, containers, gen_topology, hall, hall_tier, mtf, mtf_batch, oracle,
-                   ranked, region, search, try_job)
+from model import (Domain, Job, Policy, SubJob, Topology, containers, gen_topology, hall, hall_tier, mtf, mtf_batch,
+                   oracle, ranked, region, search, try_job, verify)
 
 POLICIES = [("bestfit", "bestfit"), ("emptiest", "emptiest"), ("name", "bestfit"), ("random", "random")]
 
@@ -520,8 +520,172 @@ def x6(seed=6):
               f"P(more than 9 cycles) {tail:.4f} ((1-p)^9 = {(1 - p) ** 9:.4f})")
 
 
+# --- x7: replicas that must use different tier-t domains (round 6) -------------------------
+#
+# Theorem 4 has a fixed usable region R. A required anti-affinity between the SubJobs of one
+# Job is different: what a SubJob may use depends on where its peers were placed in the same
+# trial. x7 checks that the counting condition of Theorem 4 must not be applied to it, and
+# checks Proposition 4S, the statement that does hold for identical replicas.
+
+def spread_usable(topo, t, reg):
+    """Part of the definition: a node that lies in no tier-t domain is unusable for replicas."""
+    covered = set()
+    for d in topo.domains:
+        if d.tier == t:
+            covered |= d.nodes
+    return reg & frozenset(covered)
+
+
+def prune_tree(rng, topo):
+    """Drop inner domains at random: their children then hang off the grandparent, so that
+    branches skip tiers and some nodes have no ancestor at some tier."""
+    keep = [d for d in topo.domains if d.tier == topo.top or rng.random() > 0.3]
+    return Topology(cap=topo.cap, free=topo.free, domains=keep, top=topo.top)
+
+
+def spread_oracle(topo, m, size, demand, h, t, reg):
+    """By definition: m identical replicas, each inside one domain of tier <= h, capacity
+    respected, no two replicas use a common tier-t domain, and no replica uses a node that
+    lies in no tier-t domain."""
+    reg = spread_usable(topo, t, reg)
+    inside = [d.nodes for d in topo.domains if d.tier <= h]
+    tier_t = [d for d in topo.domains if d.tier == t]
+    shapes = [ms for ms in itertools.combinations_with_replacement(sorted(reg), size)
+              if any(set(ms) <= nodes for nodes in inside)]
+    touched = {ms: frozenset(d.name for d in tier_t if d.nodes & set(ms)) for ms in shapes}
+    free = list(topo.free)
+
+    def rec(i, start, used):
+        if i == m:
+            return True
+        for j in range(start, len(shapes)):
+            ms = shapes[j]
+            if touched[ms] & used:
+                continue
+            if any(free[n] < demand * ms.count(n) for n in set(ms)):
+                continue
+            for n in ms:
+                free[n] -= demand
+            ok = rec(i + 1, j + 1, used | touched[ms])
+            for n in ms:
+                free[n] += demand
+            if ok:
+                return True
+        return False
+
+    return rec(0, 0, frozenset())
+
+
+def spread_count(topo, size, demand, h, t, reg):
+    """Proposition 4S: tier-t domains in which one replica fits on its own."""
+    good = 0
+    for big in (d for d in topo.domains if d.tier == t):
+        for d in topo.domains:
+            if d.tier <= h and d.nodes <= big.nodes and sum(topo.free[n] // demand for n in d.nodes & reg) >= size:
+                good += 1
+                break
+    return good
+
+
+def spread_greedy(topo, m, size, demand, h, t, reg, pol):
+    """The search of the design inside one container (the root), no retry: replicas one
+    after another; a replica may not use the nodes of a tier-t domain an earlier replica
+    uses, nor a node that lies in no tier-t domain; candidates narrow tier first."""
+    reg = spread_usable(topo, t, reg)
+    free, blocked = list(topo.free), set()
+    tier_t = [d for d in topo.domains if d.tier == t]
+    cands = [d for d in topo.domains if d.tier <= h]
+    for _ in range(m):
+        node_sets = {d.name: (d.nodes & reg) - blocked for d in cands}
+        placed = None
+        for d in ranked(topo, free, [d for d in cands if node_sets[d.name]], node_sets, demand * size, pol):
+            new_free, nodes = verify(free, (demand,) * size, node_sets[d.name], pol)
+            if new_free is not None:
+                free, placed = new_free, nodes
+                break
+        if placed is None:
+            return False
+        for d in tier_t:
+            if d.nodes & set(placed):
+                blocked |= d.nodes
+    return True
+
+
+def x7(n=4000, seed=7):
+    """Replica spread is not an instance of Theorem 4; Proposition 4S."""
+    # The counterexample of the design review: two tier-2 domains with two empty one-slot
+    # nodes each, three single-task replicas, each limited to tier 1, spread at tier 2.
+    doms = [Domain("r0", 1, frozenset({0})), Domain("r1", 1, frozenset({1})), Domain("z0", 2, frozenset({0, 1})),
+            Domain("r2", 1, frozenset({2})), Domain("r3", 1, frozenset({3})), Domain("z1", 2, frozenset({2, 3})),
+            Domain("dc", 3, frozenset({0, 1, 2, 3}))]
+    topo = Topology(cap=[1] * 4, free=[1] * 4, domains=doms, top=3)
+    job = Job([SubJob(f"u{i}", (1,), 1) for i in range(3)])
+    reg = region(topo, job)
+    counting = hall(topo, job, topo.by_name("dc"))
+    exact = spread_oracle(topo, 3, 1, 1, 1, 2, reg)
+    print(f"x7: review counterexample (2 tier-2 domains x 2 one-slot nodes, 3 one-task replicas limited to tier 1, spread at tier 2): "
+          f"counting condition of Thm 4a holds: {counting}; legal placement with the spread constraint: {exact}; "
+          f"tier-2 domains that can host a replica (Prop 4S): {spread_count(topo, 1, 1, 1, 2, reg)}")
+    assert counting and not exact and spread_count(topo, 1, 1, 1, 2, reg) == 2
+    assert oracle(topo, job) is not None  # without the spread constraint the Job is feasible
+
+    rng = random.Random(seed)
+    # Regular trees first (every node has an ancestor at every tier), then trees with
+    # skipped tiers. The container is always the root.
+    for family in ("replica limit <= spread tier", "replica limit > spread tier",
+                   "replica limit <= spread tier, irregular trees"):
+        feasible = thm4_wrong = prop_bad = uncovered = 0
+        greedy_bad = {p: 0 for p in POLICIES}
+        done, smallest = 0, None
+        irregular = family.endswith("irregular trees")
+        while done < n:
+            if irregular:
+                topo = prune_tree(rng, gen_topology(rng, tiers=3, fan=(1, 3), per_rack=(1, 2), caps=(1, 2, 3, 4)))
+            else:
+                topo = gen_topology(rng, tiers=rng.choice((2, 3, 3)), fan=(1, 3), per_rack=(1, 2), caps=(1, 2, 3, 4))
+            fill(rng, topo)
+            demand, size, m = rng.choice((1, 1, 2)), rng.choice((1, 1, 2, 3)), rng.randint(1 if irregular else 2, 4)
+            t = rng.randint(1, topo.top)
+            if family.startswith("replica limit <="):
+                h = rng.randint(1, t)
+            else:
+                if t == topo.top:
+                    continue
+                h = rng.randint(t + 1, topo.top)
+            job = Job([SubJob(f"u{i}", (demand,) * size, h) for i in range(m)])
+            add_exclusion(rng, topo, job)
+            reg = region(topo, job)
+            root = next(d for d in topo.domains if d.tier == topo.top)
+            done += 1
+            uncovered += spread_usable(topo, t, reg) != reg
+            want = spread_oracle(topo, m, size, demand, h, t, reg)
+            feasible += want
+            thm4_wrong += hall(topo, job, root) != want
+            if h <= t:
+                prop_bad += (spread_count(topo, size, demand, h, t, reg) >= m) != want
+            for rank, node in POLICIES:
+                got = spread_greedy(topo, m, size, demand, h, t, reg, policy(rank, node, seed))
+                assert not (got and not want), "greedy returned a placement the oracle rules out"
+                greedy_bad[(rank, node)] += got != want
+                if got != want and (rank, node) == POLICIES[0] and (smallest is None or len(topo.cap) < len(smallest[0].cap)):
+                    smallest = (topo, job, t)
+        print(f"x7: {n} instances, {family}: {feasible} feasible (exhaustive, with the spread constraint); "
+              f"{uncovered} instances have usable nodes outside every domain of the spread tier")
+        print(f"  counting condition of Thm 4a (no spread constraint) disagrees with the oracle: {thm4_wrong}")
+        if family.startswith("replica limit <="):
+            print(f"  counting condition of Prop 4S disagrees with the oracle: {prop_bad}")
+            assert prop_bad == 0
+        for (rank, node), bad in greedy_bad.items():
+            print(f"  search without retry, rank={rank} node={node}: feasible but not placed {bad}")
+            if family.startswith("replica limit <="):
+                assert bad == 0
+        if smallest is not None:
+            print(f"  smallest instance the search without retry misses (rank=bestfit node=bestfit), spread tier {smallest[2]}: "
+                  f"{describe(smallest[0], smallest[1])}")
+
+
 if __name__ == "__main__":
-    todo = sys.argv[1:] or ["x1", "x2", "x3", "x4", "x5", "x6"]
+    todo = sys.argv[1:] or ["x1", "x2", "x3", "x4", "x5", "x6", "x7"]
     for name in todo:
         start = time.time()
         globals()[name]()

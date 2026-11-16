@@ -1,0 +1,148 @@
+t1: class H, 1500 placeable containers with at least two limit classes, every initial order (69606 runs)
+  move to front, cap 4                                       missed      0  retries total     3495  most in one run      4
+  move to front until an order repeats                       missed      0  retries total     3495  most in one run      4
+  ladder, doubling per class (the design)                    missed      0  retries total     3467  most in one run      4
+  the design, ends as soon as a promoted SubJob is blocked again missed      0  retries total     3467  most in one run      4
+  the design, a blocked promoted SubJob moves only inside its tier limit missed      0  retries total     3467  most in one run      4
+  the design, as many steps as SubJobs                       missed      0  retries total     3467  most in one run      4
+  the design, a blocked promoted SubJob that cannot move does not end missed      0  retries total     3467  most in one run      4
+  ladder, one SubJob at a time                               missed      0  retries total     3491  most in one run      4
+  ladder, two steps per class                                missed      0  retries total     3203  most in one run      4
+  ladder, whole class at once                                missed      0  retries total     2321  most in one run      2
+  one sorted retry                                           missed      0  retries total     2169  most in one run      1
+  the design, larger request first inside the promoted set   missed      0  retries total     3467  most in one run      4
+  the design, given order inside the promoted set            missed      0  retries total     3467  most in one run      4
+  the design, candidate count then size inside the set       missed      0  retries total     3467  most in one run      4
+  blocked last goes first whatever the tier limit            missed      4  retries total     3491  most in one run      4
+t2: SubJobs of different sizes, limit tier 1, tight capacity: 5203 feasible instances, given order
+  move to front, cap 4                                       missed     10  retries total     1304  most in one run      4  stopped by cap 6
+  move to front until an order repeats                       missed      5  retries total     1311  most in one run      6
+  ladder, doubling per class (the design)                    missed      6  retries total     1315  most in one run      6
+  the design, ends as soon as a promoted SubJob is blocked again missed      6  retries total     1313  most in one run      6
+  the design, a blocked promoted SubJob moves only inside its tier limit missed      6  retries total     1315  most in one run      6
+  the design, as many steps as SubJobs                       missed      6  retries total     1315  most in one run      6
+  the design, a blocked promoted SubJob that cannot move does not end missed      6  retries total     1315  most in one run      6
+  ladder, one SubJob at a time                               missed      6  retries total     1315  most in one run      6
+  ladder, two steps per class                                missed      9  retries total     1312  most in one run      6
+  ladder, whole class at once                                missed     36  retries total     1204  most in one run      4
+  one sorted retry                                           missed    100  retries total      956  most in one run      1
+  the design, larger request first inside the promoted set   missed     14  retries total     1334  most in one run      6
+  the design, given order inside the promoted set            missed      7  retries total     1314  most in one run      6
+  the design, candidate count then size inside the set       missed     14  retries total     1334  most in one run      6
+  blocked last goes first whatever the tier limit            missed      6  retries total     1313  most in one run      6
+t3: same-size SubJobs with their own admissible node sets: 27326 feasible instances, given order
+  move to front, cap 4                                       missed    136  retries total    12517  most in one run      4  stopped by cap 136
+  move to front until an order repeats                       missed      0  retries total    12743  most in one run     11
+  ladder, doubling per class (the design)                    missed     37  retries total    12678  most in one run      6
+  the design, ends as soon as a promoted SubJob is blocked again missed    605  retries total    11833  most in one run      5
+  the design, a blocked promoted SubJob moves only inside its tier limit missed     37  retries total    12678  most in one run      6
+  the design, as many steps as SubJobs                       missed     37  retries total    12678  most in one run      6
+  the design, a blocked promoted SubJob that cannot move does not end missed     37  retries total    12678  most in one run      6
+  ladder, one SubJob at a time                               missed     37  retries total    12678  most in one run      6
+  ladder, two steps per class                                missed     37  retries total    12675  most in one run      6
+  ladder, whole class at once                                missed     45  retries total    12349  most in one run      6
+  one sorted retry                                           missed   8989  retries total     8989  most in one run      1
+  the design, larger request first inside the promoted set   missed    450  retries total    11877  most in one run      5
+  the design, given order inside the promoted set            missed    450  retries total    11877  most in one run      5
+  the design, candidate count then size inside the set       missed     55  retries total    11989  most in one run      5
+  blocked last goes first whatever the tier limit            missed    601  retries total    11839  most in one run      5
+t4: class H, 8 SubJobs, 300 placeable root containers, random initial order (1s)
+  move to front, cap 4                                       missed      2  retries total       13  most in one run      4  stopped by cap 2
+  move to front until an order repeats                       missed      0  retries total       18  most in one run      8
+  ladder, doubling per class (the design)                    missed      0  retries total       13  most in one run      4
+  the design, ends as soon as a promoted SubJob is blocked again missed      0  retries total       13  most in one run      4
+  the design, a blocked promoted SubJob moves only inside its tier limit missed      0  retries total       13  most in one run      4
+  the design, as many steps as SubJobs                       missed      0  retries total       13  most in one run      4
+  the design, a blocked promoted SubJob that cannot move does not end missed      0  retries total       13  most in one run      4
+  ladder, one SubJob at a time                               missed      0  retries total       16  most in one run      6
+  ladder, two steps per class                                missed      0  retries total        9  most in one run      3
+  ladder, whole class at once                                missed      0  retries total        6  most in one run      2
+  one sorted retry                                           missed      0  retries total        5  most in one run      1
+  the design, larger request first inside the promoted set   missed      0  retries total       13  most in one run      4
+  the design, given order inside the promoted set            missed      0  retries total       13  most in one run      4
+  the design, candidate count then size inside the set       missed      0  retries total       13  most in one run      4
+  blocked last goes first whatever the tier limit            missed      1  retries total       16  most in one run      6
+t4: class H, 16 SubJobs, 300 placeable root containers, random initial order (2s)
+  move to front, cap 4                                       missed      0  retries total        7  most in one run      2
+  move to front until an order repeats                       missed      0  retries total        7  most in one run      2
+  ladder, doubling per class (the design)                    missed      0  retries total        7  most in one run      2
+  the design, ends as soon as a promoted SubJob is blocked again missed      0  retries total        7  most in one run      2
+  the design, a blocked promoted SubJob moves only inside its tier limit missed      0  retries total        7  most in one run      2
+  the design, as many steps as SubJobs                       missed      0  retries total        7  most in one run      2
+  the design, a blocked promoted SubJob that cannot move does not end missed      0  retries total        7  most in one run      2
+  ladder, one SubJob at a time                               missed      0  retries total        7  most in one run      2
+  ladder, two steps per class                                missed      0  retries total        7  most in one run      2
+  ladder, whole class at once                                missed      0  retries total        5  most in one run      1
+  one sorted retry                                           missed      0  retries total        5  most in one run      1
+  the design, larger request first inside the promoted set   missed      0  retries total        7  most in one run      2
+  the design, given order inside the promoted set            missed      0  retries total        7  most in one run      2
+  the design, candidate count then size inside the set       missed      0  retries total        7  most in one run      2
+  blocked last goes first whatever the tier limit            missed      0  retries total        7  most in one run      2
+t4: class H, 32 SubJobs, 300 placeable root containers, random initial order (5s)
+  move to front, cap 4                                       missed      2  retries total       43  most in one run      4  stopped by cap 2
+  move to front until an order repeats                       missed      0  retries total       50  most in one run     10
+  ladder, doubling per class (the design)                    missed      0  retries total       41  most in one run      6
+  the design, ends as soon as a promoted SubJob is blocked again missed      0  retries total       41  most in one run      6
+  the design, a blocked promoted SubJob moves only inside its tier limit missed      0  retries total       41  most in one run      6
+  the design, as many steps as SubJobs                       missed      0  retries total       41  most in one run      6
+  the design, a blocked promoted SubJob that cannot move does not end missed      0  retries total       41  most in one run      6
+  ladder, one SubJob at a time                               missed      0  retries total       50  most in one run     10
+  ladder, two steps per class                                missed      0  retries total       37  most in one run      4
+  ladder, whole class at once                                missed      0  retries total       25  most in one run      2
+  one sorted retry                                           missed      0  retries total       23  most in one run      1
+  the design, larger request first inside the promoted set   missed      0  retries total       41  most in one run      6
+  the design, given order inside the promoted set            missed      0  retries total       41  most in one run      6
+  the design, candidate count then size inside the set       missed      0  retries total       41  most in one run      6
+  blocked last goes first whatever the tier limit            missed      0  retries total       50  most in one run     10
+t5: class H, 8 SubJobs, 300 root containers without a placement (capacity alone suffices), random initial order (12s)
+  move to front, cap 4                                       found       0  retries total     1126  most in one run      4  stopped by cap 223
+  move to front until an order repeats                       found       0  retries total     2135  most in one run     48
+  ladder, doubling per class (the design)                    found       0  retries total      786  most in one run      7
+  the design, ends as soon as a promoted SubJob is blocked again found       0  retries total      774  most in one run      7
+  the design, a blocked promoted SubJob moves only inside its tier limit found       0  retries total      774  most in one run      7
+  the design, as many steps as SubJobs                       found       0  retries total      838  most in one run      8
+  the design, a blocked promoted SubJob that cannot move does not end found       0  retries total      862  most in one run      7
+  ladder, one SubJob at a time                               found       0  retries total     1039  most in one run      8
+  ladder, two steps per class                                found       0  retries total      587  most in one run      6
+  ladder, whole class at once                                found       0  retries total      327  most in one run      3
+  one sorted retry                                           found       0  retries total      300  most in one run      1
+  the design, larger request first inside the promoted set   found       0  retries total      774  most in one run      7
+  the design, given order inside the promoted set            found       0  retries total      774  most in one run      7
+  the design, candidate count then size inside the set       found       0  retries total      774  most in one run      7
+  blocked last goes first whatever the tier limit            found       0  retries total     1078  most in one run      8
+t5: class H, 16 SubJobs, 300 root containers without a placement (capacity alone suffices), random initial order (23s)
+  move to front, cap 4                                       found       0  retries total     1180  most in one run      4  stopped by cap 265
+  move to front until an order repeats                       found       0  retries total     4945  most in one run    181
+  ladder, doubling per class (the design)                    found       0  retries total      838  most in one run     10
+  the design, ends as soon as a promoted SubJob is blocked again found       0  retries total      798  most in one run      9
+  the design, a blocked promoted SubJob moves only inside its tier limit found       0  retries total      798  most in one run      9
+  the design, as many steps as SubJobs                       found       0  retries total     1015  most in one run     16
+  the design, a blocked promoted SubJob that cannot move does not end found       0  retries total      928  most in one run     10
+  ladder, one SubJob at a time                               found       0  retries total     1273  most in one run     16
+  ladder, two steps per class                                found       0  retries total      604  most in one run      6
+  ladder, whole class at once                                found       0  retries total      331  most in one run      3
+  one sorted retry                                           found       0  retries total      300  most in one run      1
+  the design, larger request first inside the promoted set   found       0  retries total      798  most in one run      9
+  the design, given order inside the promoted set            found       0  retries total      798  most in one run      9
+  the design, candidate count then size inside the set       found       0  retries total      798  most in one run      9
+  blocked last goes first whatever the tier limit            found       0  retries total     1259  most in one run     16
+t5: class H, 32 SubJobs, 300 root containers without a placement (capacity alone suffices), random initial order (81s)
+  move to front, cap 4                                       found       0  retries total     1200  most in one run      4  stopped by cap 300
+  move to front until an order repeats                       found       0  retries total    10595  most in one run    624
+  ladder, doubling per class (the design)                    found       0  retries total     1070  most in one run     14
+  the design, ends as soon as a promoted SubJob is blocked again found       0  retries total     1029  most in one run     11
+  the design, a blocked promoted SubJob moves only inside its tier limit found       0  retries total     1029  most in one run     11
+  the design, as many steps as SubJobs                       found       0  retries total     1275  most in one run     32
+  the design, a blocked promoted SubJob that cannot move does not end found       0  retries total     1099  most in one run     14
+  ladder, one SubJob at a time                               found       0  retries total     2494  most in one run     32
+  ladder, two steps per class                                found       0  retries total      638  most in one run      6
+  ladder, whole class at once                                found       0  retries total      319  most in one run      3
+  one sorted retry                                           found       0  retries total      300  most in one run      1
+  the design, larger request first inside the promoted set   found       0  retries total     1029  most in one run     11
+  the design, given order inside the promoted set            found       0  retries total     1029  most in one run     11
+  the design, candidate count then size inside the set       found       0  retries total     1029  most in one run     11
+  blocked last goes first whatever the tier limit            found       0  retries total     2441  most in one run     31
+t6: nested chain, 4 SubJobs, widest first: move to front, cap 4: cap after 4; move to front until an order repeats: ok after 6; ladder, doubling per class (the design): steps after 4; the design, ends as soon as a promoted SubJob is blocked again: exhausted after 1; the design, a blocked promoted SubJob moves only inside its tier limit: steps after 4; the design, as many steps as SubJobs: steps after 4; the design, a blocked promoted SubJob that cannot move does not end: steps after 4; ladder, one SubJob at a time: steps after 4; ladder, two steps per class: steps after 4; ladder, whole class at once: steps after 4; one sorted retry: exhausted after 1; the design, larger request first inside the promoted set: exhausted after 1; the design, given order inside the promoted set: exhausted after 1; the design, candidate count then size inside the set: ok after 2; blocked last goes first whatever the tier limit: exhausted after 1
+t6: nested chain, 8 SubJobs, widest first: move to front, cap 4: cap after 4; move to front until an order repeats: ok after 87; ladder, doubling per class (the design): steps after 8; the design, ends as soon as a promoted SubJob is blocked again: exhausted after 1; the design, a blocked promoted SubJob moves only inside its tier limit: steps after 8; the design, as many steps as SubJobs: steps after 8; the design, a blocked promoted SubJob that cannot move does not end: steps after 8; ladder, one SubJob at a time: steps after 8; ladder, two steps per class: steps after 8; ladder, whole class at once: steps after 8; one sorted retry: exhausted after 1; the design, larger request first inside the promoted set: exhausted after 1; the design, given order inside the promoted set: exhausted after 1; the design, candidate count then size inside the set: ok after 3; blocked last goes first whatever the tier limit: exhausted after 2
+t6: nested chain, 12 SubJobs, widest first: move to front, cap 4: cap after 4; move to front until an order repeats: ok after 1313; ladder, doubling per class (the design): steps after 12; the design, ends as soon as a promoted SubJob is blocked again: exhausted after 1; the design, a blocked promoted SubJob moves only inside its tier limit: steps after 12; the design, as many steps as SubJobs: steps after 12; the design, a blocked promoted SubJob that cannot move does not end: steps after 12; ladder, one SubJob at a time: steps after 12; ladder, two steps per class: steps after 12; ladder, whole class at once: steps after 12; one sorted retry: exhausted after 1; the design, larger request first inside the promoted set: exhausted after 1; the design, given order inside the promoted set: exhausted after 1; the design, candidate count then size inside the set: ok after 4; blocked last goes first whatever the tier limit: exhausted after 3
+t6: nested chain, 16 SubJobs, widest first: move to front, cap 4: cap after 4; move to front until an order repeats: ok after 20702; ladder, doubling per class (the design): steps after 16; the design, ends as soon as a promoted SubJob is blocked again: exhausted after 1; the design, a blocked promoted SubJob moves only inside its tier limit: steps after 16; the design, as many steps as SubJobs: steps after 16; the design, a blocked promoted SubJob that cannot move does not end: steps after 16; ladder, one SubJob at a time: steps after 16; ladder, two steps per class: steps after 16; ladder, whole class at once: steps after 16; one sorted retry: exhausted after 1; the design, larger request first inside the promoted set: exhausted after 1; the design, given order inside the promoted set: exhausted after 1; the design, candidate count then size inside the set: ok after 4; blocked last goes first whatever the tier limit: exhausted after 3

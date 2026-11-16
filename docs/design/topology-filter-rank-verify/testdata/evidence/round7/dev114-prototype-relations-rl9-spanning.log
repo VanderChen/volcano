@@ -1,0 +1,20 @@
+# worktree: dev-1.14 7947e8756 + probes/prototype-round6-dev-1.14-7947e8756.patch. dev-1.14 is used only because it has the SubGroup affinity/anti-affinity API; upstream main is the base of the design.
+# command (equivalent): probes/run_probe.sh <worktree> history,nomination,nomination-proto,prototype,prototype2,relations-dev114 -run 'TestRelRL9SingleSearchSpanning' -v -timeout 120m
+=== RUN   TestRelRL9SingleSearchSpanning
+    zz_probe_relations_round7_test.go:128: anti-affinity with a SubGroup that may span racks: 600 scenarios; oracle: 463 have a legal placement, 137 have none
+    zz_probe_relations_round7_test.go:129: | configuration | retry budget | scheduled | missed | of the missed: scheduled with budget 16 | Jobs that started a retry | of them scheduled | retries started | most by one Job | task attempts, scenarios with a legal placement | task attempts, scenarios without |
+    zz_probe_relations_round7_test.go:130: |---|---|---|---|---|---|---|---|---|---|---|
+    zz_probe_relations_round7_test.go:139: | each SubGroup kept inside one domain of the term's tier, members of an affinity group choose one by one | 0 | 317 | 146 | 144 | 0 | 0 | 0 | 0 () | 6139 | 701 |
+    zz_probe_relations_round7_test.go:139: | the same + retry 4 | 4 | 317 | 146 | 144 | 90 | 0 | 162 | 3 (seed 59) | 6169 | 717 |
+    zz_probe_relations_round7_test.go:139: | peer exclusion set + affinity group as one unit | 0 | 449 | 14 | 12 | 0 | 0 | 0 | 0 () | 6459 | 962 |
+    zz_probe_relations_round7_test.go:139: | + reuse among ties | 0 | 449 | 14 | 12 | 0 | 0 | 0 | 0 () | 6459 | 962 |
+    zz_probe_relations_round7_test.go:139: | + reuse among ties + retry 2 | 2 | 461 | 2 | 0 | 69 | 12 | 123 | 2 (seed 7) | 6533 | 1224 |
+    zz_probe_relations_round7_test.go:139: | + reuse among ties + retry 4 (the design) | 4 | 461 | 2 | 0 | 69 | 12 | 196 | 4 (seed 105) | 6547 | 1426 |
+    zz_probe_relations_round7_test.go:139: | + reuse among ties + retry 8 | 8 | 461 | 2 | 0 | 69 | 12 | 238 | 8 (seed 148) | 6553 | 1568 |
+    zz_probe_relations_round7_test.go:139: | + reuse among ties + retry 16 | 16 | 461 | 2 | 0 | 69 | 12 | 245 | 12 (seed 394) | 6553 | 1594 |
+    zz_probe_relations_round7_test.go:139: | peer exclusion set + affinity group as one unit + retry 4, no reuse key | 4 | 461 | 2 | 0 | 69 | 12 | 196 | 4 (seed 105) | 6547 | 1426 |
+    zz_probe_relations_round7_test.go:152: missed by the design (budget 4), still missed with budget 16: seed 151: topo 1x3x1 fillers map[z0-r00-n0:4] policies [{name:b cpu:4 size:1 groups:2 tier:1 pinned:false} {name:a cpu:4 size:3 groups:1 tier:2 pinned:false}] affinity [] anti [tier1[a b]]
+    zz_probe_relations_round7_test.go:152: missed by the design (budget 4), still missed with budget 16: seed 479: topo 1x3x2 fillers map[z0-r00-n1:4] policies [{name:a cpu:6 size:3 groups:1 tier:2 pinned:false} {name:b cpu:6 size:1 groups:2 tier:1 pinned:false}] affinity [] anti [tier1[a b]]
+--- PASS: TestRelRL9SingleSearchSpanning (560.46s)
+PASS
+# peak RSS 3251992 kB, wall 560.81 s

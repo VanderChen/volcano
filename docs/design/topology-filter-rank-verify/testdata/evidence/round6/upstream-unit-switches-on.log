@@ -1,0 +1,28 @@
+# worktree: upstream master d423e427c + probes/prototype-round6-upstream-master-d423e427c.patch
+# command: env VC_PROBE_RANK_THEN_VERIFY=1 VC_PROBE_FIT_BOUND=1 VC_PROBE_SCOPE_UNION=1 VC_PROBE_REPAIR_BUDGET=4 VC_PROBE_REPAIR_ORDER=reserve go test ./pkg/scheduler/actions/allocate/ ./pkg/scheduler/plugins/group-topology-affinity/ ./pkg/scheduler/framework/ ./pkg/scheduler/api/... -count=1
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	33.372s
+--- FAIL: TestNominationFastPathMatchesPluginGradients (0.01s)
+        constraints_test.go:357: root root pinned root sub=false: fast=false full=true
+        constraints_test.go:357: root root pinned root sub=false: fast=false full=true
+        constraints_test.go:357: root root pinned root sub=false: fast=false full=true
+        constraints_test.go:357: root root pinned root sub=false: fast=false full=true
+        constraints_test.go:357: root root pinned root sub=false: fast=false full=true
+        constraints_test.go:357: root root pinned root sub=false: fast=false full=true
+        constraints_test.go:357: root root pinned root sub=false: fast=false full=true
+        constraints_test.go:357: root root pinned root sub=false: fast=false full=true
+        constraints_test.go:357: root root pinned root sub=false: fast=false full=true
+        constraints_test.go:357: root root pinned root sub=false: fast=false full=true
+        constraints_test.go:357: root root pinned root sub=false: fast=false full=true
+        constraints_test.go:357: root root pinned root sub=false: fast=false full=true
+        constraints_test.go:357: root root pinned sn-b sub=true: fast=false full=true
+        constraints_test.go:357: root root pinned root sub=true: fast=false full=true
+FAIL
+FAIL	volcano.sh/volcano/pkg/scheduler/plugins/group-topology-affinity	0.048s
+ok  	volcano.sh/volcano/pkg/scheduler/framework	0.067s
+ok  	volcano.sh/volcano/pkg/scheduler/api	0.111s
+ok  	volcano.sh/volcano/pkg/scheduler/api/devices/ascend/hami	0.015s
+ok  	volcano.sh/volcano/pkg/scheduler/api/devices/config	0.010s
+ok  	volcano.sh/volcano/pkg/scheduler/api/devices/nvidia/gpushare	0.012s
+ok  	volcano.sh/volcano/pkg/scheduler/api/devices/nvidia/vgpu	0.019s
+ok  	volcano.sh/volcano/pkg/scheduler/api/helpers	0.023s
+FAIL

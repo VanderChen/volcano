@@ -1,0 +1,22 @@
+== /tmp/vc-r7-sc-up
+ M pkg/scheduler/actions/allocate/allocate.go
+ M pkg/scheduler/actions/allocate/recorder.go
+ M pkg/scheduler/api/types.go
+ M pkg/scheduler/api/unschedule_info.go
+ M pkg/scheduler/framework/session_plugins.go
+ M pkg/scheduler/plugins/group-topology-affinity/group_topology_affinity.go
+?? pkg/scheduler/actions/allocate/rank_verify.go
+?? pkg/scheduler/actions/allocate/scope_repair.go
+?? pkg/scheduler/framework/probe_scope.go
+== /tmp/vc-r7-sc-dev
+ M pkg/scheduler/actions/allocate/allocate.go
+ M pkg/scheduler/actions/allocate/recorder.go
+ M pkg/scheduler/api/types.go
+ M pkg/scheduler/api/unschedule_info.go
+ M pkg/scheduler/framework/session_plugins.go
+ M pkg/scheduler/framework/statement.go
+ M pkg/scheduler/plugins/group-topology-affinity/group_topology_affinity.go
+?? pkg/scheduler/actions/allocate/rank_verify.go
+?? pkg/scheduler/actions/allocate/relation_scope.go
+?? pkg/scheduler/actions/allocate/scope_repair.go
+?? pkg/scheduler/framework/probe_scope.go

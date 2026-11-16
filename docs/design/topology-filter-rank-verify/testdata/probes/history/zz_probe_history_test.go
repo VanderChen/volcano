@@ -64,6 +64,54 @@ type bcVariant struct {
 	// "" = no SubGroup policy.
 	subGroups string
 	noPAA     bool
+	// noRoot removes the tier-3 HyperNode: A, B and C have no common parent.
+	noRoot bool
+}
+
+// stripProbeTopoRoot turns the tier-2 zones into top-level HyperNodes.
+func stripProbeTopoRoot(topo *probeTopo) {
+	delete(topo.hyperMap, "dc")
+	delete(topo.setByTier, 3)
+	delete(topo.realNodes, "dc")
+	for zone := range topo.setByTier[2] {
+		topo.hyperMap[zone] = api.NewHyperNodeInfo(topo.hyperMap[zone].HyperNode)
+	}
+}
+
+// bcOverCommitted checks every resource the placed pods request (CPU, memory,
+// extended resources) against what the nodes have left after the running
+// pods. It uses no scheduler code and returns "" when nothing is exceeded.
+func bcOverCommitted(tc *uthelper.TestCommonStruct, placed map[string]string) string {
+	free := map[string]v1.ResourceList{}
+	for _, node := range tc.Nodes {
+		free[node.Name] = node.Status.Allocatable.DeepCopy()
+	}
+	for _, pod := range tc.Pods {
+		node, isPlaced := placed[pod.Name]
+		if !isPlaced {
+			// The scheduler writes the chosen node back into the pod object,
+			// so only pods that were running before the session count here.
+			if pod.Status.Phase != v1.PodRunning || pod.Spec.NodeName == "" {
+				continue
+			}
+			node = pod.Spec.NodeName
+		}
+		left, known := free[node]
+		if !known {
+			return fmt.Sprintf("%s on unknown node %s", pod.Name, node)
+		}
+		for _, container := range pod.Spec.Containers {
+			for name, request := range container.Resources.Requests {
+				have := left[name]
+				have.Sub(request)
+				left[name] = have
+				if have.Sign() < 0 {
+					return fmt.Sprintf("node %s over-committed on %s after %s", node, name, pod.Name)
+				}
+			}
+		}
+	}
+	return ""
 }
 
 // buildBCScenario: tier-2 domains A, B, C (z0, z1, z2); each has two tier-1
@@ -73,6 +121,9 @@ func buildBCScenario(v bcVariant) *uthelper.TestCommonStruct {
 		alloc := api.BuildResourceList("32", "64Gi", []api.ScalarResource{{Name: ascend, Value: "8"}, {Name: "pods", Value: "110"}}...)
 		n.Status.Allocatable, n.Status.Capacity = alloc, alloc
 	})
+	if v.noRoot {
+		stripProbeTopoRoot(topo)
+	}
 
 	anchor := util.BuildPodGroup("pg-myq-2", "c1", "q1", 1, nil, schedulingv1.PodGroupRunning)
 	anchor.Labels = map[string]string{groupLabel: groupValue}
@@ -150,13 +201,20 @@ var bcVariants = []bcVariant{
 	{name: "control: no PAA, 4 pods", feasible: true, pods: 4, subGroups: "prefill-decode", noPAA: true},
 	{name: "control: job hard tier 2 + PAA, 4 pods need two tier-2 domains", feasible: false, pods: 4, jobMode: "hard", jobTier: 2, subGroups: "prefill-decode"},
 	{name: "control: PAA, 5 pods but only 4 nodes outside A", feasible: false, pods: 5},
+	// Round 6: the same Jobs when A, B and C have no common parent.
+	{name: "HB1n reported bug, no common parent of A, B, C", feasible: true, pods: 4, subGroups: "prefill-decode", noRoot: true},
+	{name: "HB2n PAA tier 2, no SubGroup policy, no common parent of A, B, C", feasible: true, pods: 4, noRoot: true},
 }
 
 // bcOutcome runs one variant and reports how many target pods were placed.
 func bcOutcome(t *testing.T, v bcVariant, action *Action) (placed int, nodes []string, res *probeResult) {
 	t.Helper()
 	tiers, extra := historyTiers()
-	res = runProbe(t, buildBCScenario(v), tiers, extra, action, nil)
+	tc := buildBCScenario(v)
+	res = runProbe(t, tc, tiers, extra, action, nil)
+	if msg := bcOverCommitted(tc, res.placed); msg != "" {
+		t.Errorf("%s: %s", v.name, msg)
+	}
 	for pod, node := range res.placed {
 		if !strings.HasPrefix(pod, "myq-") {
 			continue

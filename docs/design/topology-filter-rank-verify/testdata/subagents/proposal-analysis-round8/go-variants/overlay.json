@@ -1,0 +1,13 @@
+{
+ "Replace": {
+  "/tmp/vc-r8-an/pkg/scheduler/actions/allocate/scope_repair.go": "<task-dir>/subagents/proposal-analysis-round8/go-variants/scope_repair.go",
+  "/tmp/vc-r8-an/pkg/scheduler/actions/allocate/zz_probe_baseline_test.go": "<task-dir>/probes/common/zz_probe_baseline_test.go",
+  "/tmp/vc-r8-an/pkg/scheduler/actions/allocate/zz_probe_harness_test.go": "<task-dir>/probes/common/zz_probe_harness_test.go",
+  "/tmp/vc-r8-an/pkg/scheduler/actions/allocate/zz_probe_history_test.go": "<task-dir>/probes/history/zz_probe_history_test.go",
+  "/tmp/vc-r8-an/pkg/scheduler/actions/allocate/zz_probe_prototype_test.go": "<task-dir>/probes/prototype/zz_probe_prototype_test.go",
+  "/tmp/vc-r8-an/pkg/scheduler/actions/allocate/zz_probe_round2_test.go": "<task-dir>/probes/prototype2/zz_probe_round2_test.go",
+  "/tmp/vc-r8-an/pkg/scheduler/actions/allocate/zz_probe_round2_oracle_test.go": "<task-dir>/probes/prototype2-ext/zz_probe_round2_oracle_test.go",
+  "/tmp/vc-r8-an/pkg/scheduler/actions/allocate/zz_probe_termination_test.go": "<task-dir>/probes/termination/zz_probe_termination_test.go",
+  "/tmp/vc-r8-an/pkg/scheduler/actions/allocate/zz_probe_r8_analyst_test.go": "<task-dir>/subagents/proposal-analysis-round8/go-variants/zz_probe_r8_analyst_test.go"
+ }
+}

@@ -1,0 +1,12 @@
+{"Replace":{
+"/tmp/vc-r7-sc-dev/pkg/scheduler/actions/allocate/zz_probe_baseline_test.go":"<task-dir>/probes/common/zz_probe_baseline_test.go",
+"/tmp/vc-r7-sc-dev/pkg/scheduler/actions/allocate/zz_probe_harness_test.go":"<task-dir>/probes/common/zz_probe_harness_test.go",
+"/tmp/vc-r7-sc-dev/pkg/scheduler/actions/allocate/zz_probe_history_test.go":"<task-dir>/probes/history/zz_probe_history_test.go",
+"/tmp/vc-r7-sc-dev/pkg/scheduler/actions/allocate/zz_probe_nomination_test.go":"<task-dir>/probes/nomination/zz_probe_nomination_test.go",
+"/tmp/vc-r7-sc-dev/pkg/scheduler/actions/allocate/zz_probe_nomination_proto_test.go":"<task-dir>/probes/nomination-proto/zz_probe_nomination_proto_test.go",
+"/tmp/vc-r7-sc-dev/pkg/scheduler/actions/allocate/zz_probe_prototype_test.go":"<task-dir>/probes/prototype/zz_probe_prototype_test.go",
+"/tmp/vc-r7-sc-dev/pkg/scheduler/actions/allocate/zz_probe_round2_test.go":"<task-dir>/probes/prototype2/zz_probe_round2_test.go",
+"/tmp/vc-r7-sc-dev/pkg/scheduler/actions/allocate/zz_probe_relations_round6_test.go":"<task-dir>/probes/relations-dev114/zz_probe_relations_round6_test.go",
+"/tmp/vc-r7-sc-dev/pkg/scheduler/actions/allocate/zz_probe_relations_round7_test.go":"<task-dir>/probes/relations-dev114/zz_probe_relations_round7_test.go",
+"/tmp/vc-r7-sc-dev/pkg/scheduler/actions/allocate/zz_probe_relations_test.go":"<task-dir>/probes/relations-dev114/zz_probe_relations_test.go",
+"/tmp/vc-r7-sc-dev/pkg/scheduler/actions/allocate/zz_probe_sc7_dev_test.go":"<task-dir>/subagents/scenario-coverage-round7/dev/zz_probe_sc7_dev_test.go"}}

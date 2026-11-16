@@ -1,0 +1,6 @@
+=== RUN   TestR8D1EarlyStopAmongLadderFailures
+    zz_r8_b_edge_test.go:671: mixed (R4), usable region on, none: pending Jobs 243, of them with an early stop 175; pending Jobs that retried 0, of them with an early stop 0; stopped by the budget 0
+    zz_r8_b_edge_test.go:671: mixed (R4), usable region on, budget4: pending Jobs 223, of them with an early stop 158; pending Jobs that retried 99, of them with an early stop 91; stopped by the budget 42
+    zz_r8_b_edge_test.go:671: mixed (R4), usable region on, ladder: pending Jobs 222, of them with an early stop 157; pending Jobs that retried 98, of them with an early stop 90; stopped by the budget 0
+--- PASS: TestR8D1EarlyStopAmongLadderFailures (18.73s)
+PASS

@@ -1,0 +1,16 @@
+=== RUN   TestSC7U6SoftOnlyJob
+    zz_probe_sc7_up_test.go:281:     first run: job-p00@z0-r02-n1 job-p01@z0-r02-n1 job-p02@z0-r02-n0 job-p03@z0-r02-n0; decision records: 0
+    zz_probe_sc7_up_test.go:287: U6 soft tier 1, 4 pods, rack r02 holds all 4 | today (unmodified flow, random ties) | racks used -> runs: map[1:20]
+    zz_probe_sc7_up_test.go:281:     first run: job-p00@z0-r02-n0 job-p01@z0-r02-n1 job-p02@z0-r02-n0 job-p03@z0-r02-n1; decision records: 0
+    zz_probe_sc7_up_test.go:287: U6 soft tier 1, 4 pods, rack r02 holds all 4 | today (exhaustive, det ties) | racks used -> runs: map[1:20]
+    zz_probe_sc7_up_test.go:281:     first run: job-p00@z0-r02-n0 job-p01@z0-r02-n1 job-p02@z0-r02-n0 job-p03@z0-r02-n1; decision records: 2
+    zz_probe_sc7_up_test.go:283:         subJob c1/job within z0-r02 layer 0: #1 z0-r02(tier 1) score=56.25 selected;
+    zz_probe_sc7_up_test.go:283:         job c1/job within  layer 0: #1 z0-r02(tier 1) score=56.25 selected; #2 z0-r00(tier 1) score=0.00 notEvaluated; #3 z0-r01(tier 1) score=0.00 notEvaluated;
+    zz_probe_sc7_up_test.go:287: U6 soft tier 1, 4 pods, rack r02 holds all 4 | ranked, no fit bound | racks used -> runs: map[1:20]
+    zz_probe_sc7_up_test.go:281:     first run: job-p00@z0-r02-n0 job-p01@z0-r02-n1 job-p02@z0-r02-n0 job-p03@z0-r02-n1; decision records: 2
+    zz_probe_sc7_up_test.go:283:         subJob c1/job within z0-r02 layer 0: #1 z0-r02(tier 1) score=56.25 selected;
+    zz_probe_sc7_up_test.go:283:         job c1/job within  layer 0: #1 z0-r02(tier 1) score=56.25 selected; #2 z0-r00(tier 1) score=0.00 notEvaluated; #3 z0-r01(tier 1) score=0.00 notEvaluated;
+    zz_probe_sc7_up_test.go:287: U6 soft tier 1, 4 pods, rack r02 holds all 4 | design (ranked + fit bound + usable region + retry 4) | racks used -> runs: map[1:20]
+--- PASS: TestSC7U6SoftOnlyJob (0.21s)
+PASS
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	0.254s

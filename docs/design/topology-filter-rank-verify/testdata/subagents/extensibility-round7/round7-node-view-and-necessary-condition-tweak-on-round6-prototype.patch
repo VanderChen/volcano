@@ -1,0 +1,218 @@
+--- a/pkg/scheduler/actions/allocate/allocate.go
++++ b/pkg/scheduler/actions/allocate/allocate.go
+@@ -162,6 +162,13 @@
+ 	repairCharge string
+ 	// taskTrials counts task-level dry-runs (one per PrePredicate call).
+ 	taskTrials int
++	// PROTOTYPE (issue 004, round 7): filter and rank use the node list that
++	// verification uses (HyperNode nodes, queue node filter, usable region).
++	unifiedView bool
++	// necessaryConditions stands in for a Session extension point: every
++	// provider may prove, without a dry-run, that a candidate cannot host the
++	// unit. A non-empty reason skips the candidate and goes into the record.
++	necessaryConditions []NecessaryCondition
+ }
+ 
+ func New() *Action {
+@@ -175,6 +182,7 @@
+ 		repairBudget:      probeRepairBudget(),
+ 		repairOrder:       os.Getenv("VC_PROBE_REPAIR_ORDER"),
+ 		repairCharge:      os.Getenv("VC_PROBE_REPAIR_CHARGE"),
++		unifiedView:       os.Getenv("VC_PROBE_UNIFIED_NODE_VIEW") == "1",
+ 	}
+ }
+ 
+@@ -1076,14 +1084,7 @@
+ 
+ 	// Cache static queue constraints separately for each HyperNode scope.
+ 	// All dynamic predicates still run for each task.
+-	cacheKey := queueNodeCacheKey{queueID: queue.UID, hyperNode: hyperNode}
+-	if cached, found := alloc.queueNodes[cacheKey]; found {
+-		nodes = cached
+-	} else {
+-		nodes = ssn.QueueNodeFilterFn(queue, nodes)
+-		alloc.queueNodes[cacheKey] = nodes
+-	}
+-	nodes = alloc.nodesInScope(nodes)
++	nodes = alloc.candidateNodes(queue, hyperNode)
+ 
+ 	nodeNameSet := make(map[string]struct{}, len(nodes))
+ 	for _, n := range nodes {
+--- a/pkg/scheduler/actions/allocate/rank_verify.go
++++ b/pkg/scheduler/actions/allocate/rank_verify.go
+@@ -207,6 +207,10 @@
+ func (alloc *Action) rankHyperNodes(scope string, subJob *api.SubJobInfo, candidates []*api.HyperNodeInfo, singleton bool, pending *util.PriorityQueue) ([]CandidateRecord, error) {
+ 	ssn := alloc.session
+ 	records := make([]CandidateRecord, 0, len(candidates))
++	var viewJob *api.JobInfo
++	if subJob != nil {
++		viewJob = ssn.Jobs[subJob.Job]
++	}
+ 	nodePreference := alloc.nodePreferenceTerm(pending, candidates)
+ 	addTerms := func(rec *CandidateRecord, perPlugin map[string]map[string]float64) {
+ 		plugins := make([]string, 0, len(perPlugin))
+@@ -229,7 +233,7 @@
+ 
+ 	if singleton {
+ 		for _, hn := range candidates {
+-			perPlugin, err := ssn.HyperNodeOrderMapFn(subJob, map[string][]*api.NodeInfo{hn.Name: ssn.RealNodesList[hn.Name]})
++			perPlugin, err := ssn.HyperNodeOrderMapFn(subJob, map[string][]*api.NodeInfo{hn.Name: alloc.viewNodes(viewJob, hn.Name)})
+ 			if err != nil {
+ 				return nil, err
+ 			}
+@@ -240,7 +244,7 @@
+ 	} else {
+ 		groups := make(map[string][]*api.NodeInfo, len(candidates))
+ 		for _, hn := range candidates {
+-			groups[hn.Name] = ssn.RealNodesList[hn.Name]
++			groups[hn.Name] = alloc.viewNodes(viewJob, hn.Name)
+ 		}
+ 		perPlugin, err := ssn.HyperNodeOrderMapFn(subJob, groups)
+ 		if err != nil {
+@@ -356,6 +360,69 @@
+ 	return terms
+ }
+ 
++// candidateNodes is the node list of one candidate for one queue: the nodes of
++// the HyperNode that pass the session-stable queue node filter and lie in the
++// usable region of the Job being allocated. Verification always uses it; with
++// unifiedView the filter and rank stages use it too.
++func (alloc *Action) candidateNodes(queue *api.QueueInfo, hyperNode string) []*api.NodeInfo {
++	ssn := alloc.session
++	nodes := ssn.RealNodesList[hyperNode]
++	if queue != nil {
++		cacheKey := queueNodeCacheKey{queueID: queue.UID, hyperNode: hyperNode}
++		if cached, found := alloc.queueNodes[cacheKey]; found {
++			nodes = cached
++		} else {
++			nodes = ssn.QueueNodeFilterFn(queue, nodes)
++			alloc.queueNodes[cacheKey] = nodes
++		}
++	}
++	return alloc.nodesInScope(nodes)
++}
++
++// NecessaryCondition returns "" when the candidate may still host the pending
++// tasks of the unit, and the reason when it provably cannot. It must only
++// exclude: it sees the unit, the candidate and the node list verification
++// would use, and must not depend on other candidates or on a dry-run.
++type NecessaryCondition func(job *api.JobInfo, subJob *api.SubJobInfo, pending *util.PriorityQueue, hyperNode string, nodes []*api.NodeInfo) string
++
++// viewNodes returns the node list the filter and rank stages use.
++func (alloc *Action) viewNodes(job *api.JobInfo, hyperNode string) []*api.NodeInfo {
++	if !alloc.unifiedView || job == nil {
++		return alloc.session.RealNodesList[hyperNode]
++	}
++	return alloc.candidateNodes(alloc.session.Queues[job.Queue], hyperNode)
++}
++
++// viewShortfall is the aggregate necessary condition on the unified node
++// view. It returns a reason when the usable nodes of the candidate cannot hold
++// minResource, and "" otherwise (or when the view is not unified).
++func (alloc *Action) viewShortfall(job *api.JobInfo, hyperNode string, minResource *api.Resource, allocatedHyperNode string) string {
++	if !alloc.unifiedView || job == nil {
++		return ""
++	}
++	all := alloc.session.RealNodesList[hyperNode]
++	if len(all) == 0 {
++		return ""
++	}
++	usable := alloc.candidateNodes(alloc.session.Queues[job.Queue], hyperNode)
++	if len(usable) == 0 {
++		return fmt.Sprintf("0 of %d nodes usable (queue %s node filter / usable region)", len(all), job.Queue)
++	}
++	if allocatedHyperNode != "" || minResource == nil {
++		return ""
++	}
++	idle, futureIdle := api.EmptyResource(), api.EmptyResource()
++	for _, node := range usable {
++		idle.Add(node.Idle)
++		futureIdle.Add(node.FutureIdle())
++	}
++	if minResource.LessEqual(idle, api.Zero) || minResource.LessEqual(futureIdle, api.Zero) {
++		return ""
++	}
++	return fmt.Sprintf("minResource (%s) exceeds idle (%s) of the %d of %d nodes usable (queue %s node filter / usable region)",
++		minResource.String(), futureIdle.String(), len(usable), len(all), job.Queue)
++}
++
+ // fitUpperBound returns an upper bound on how many pending tasks of the
+ // worksheet can be placed in the HyperNode by resources alone, and how many
+ // must be placed for the SubJob to become ready or pipelined. placeable <
+@@ -391,6 +458,9 @@
+ 	}
+ 
+ 	nodes := alloc.nodesInScope(ssn.RealNodesList[hyperNode])
++	if alloc.unifiedView {
++		nodes = alloc.candidateNodes(ssn.Queues[job.Queue], hyperNode)
++	}
+ 	for _, key := range order {
+ 		g := groups[key]
+ 		fit := 0
+@@ -484,10 +554,47 @@
+ 	for i := range records {
+ 		rec := &records[i]
+ 		hyperNode := byName[rec.HyperNode]
++		if reason := alloc.viewShortfall(job, hyperNode.Name, subJob.GetMinResources(), subJob.AllocatedHyperNode); reason != "" {
++			rec.Verdict = VerdictPruned
++			rec.Reason = reason
++			if !subJobWorksheet.tasks.Empty() {
++				first := subJobWorksheet.tasks.Clone().Pop().(*api.TaskInfo)
++				fitErrors := api.NewFitErrors()
++				fitErrors.SetError(rec.Reason)
++				fitErrors.SetHyperNode(hyperNode.Name)
++				job.ResetSubJobFitErr(subJob.UID)
++				job.NodesFitErrors[first.UID] = fitErrors
++			}
++			continue
++		}
++		skipped := false
++		for _, condition := range alloc.necessaryConditions {
++			if reason := condition(job, subJob, subJobWorksheet.tasks, hyperNode.Name, alloc.viewNodes(job, hyperNode.Name)); reason != "" {
++				rec.Verdict = VerdictPruned
++				rec.Reason = reason
++				if !subJobWorksheet.tasks.Empty() {
++					first := subJobWorksheet.tasks.Clone().Pop().(*api.TaskInfo)
++					fitErrors := api.NewFitErrors()
++					fitErrors.SetError(rec.Reason)
++					fitErrors.SetHyperNode(hyperNode.Name)
++					job.ResetSubJobFitErr(subJob.UID)
++					job.NodesFitErrors[first.UID] = fitErrors
++				}
++				skipped = true
++				break
++			}
++		}
++		if skipped {
++			continue
++		}
+ 		if alloc.fitBound {
+ 			if placeable, needed := alloc.fitUpperBound(job, subJob, subJobWorksheet, hyperNode.Name); placeable < needed {
+ 				rec.Verdict = VerdictPruned
+ 				rec.Reason = fmt.Sprintf("resources fit at most %d of %d required pods", placeable, needed)
++				if alloc.unifiedView {
++					rec.Reason += fmt.Sprintf(" on the %d of %d nodes usable (queue %s node filter / usable region)",
++						len(alloc.candidateNodes(ssn.Queues[job.Queue], hyperNode.Name)), len(ssn.RealNodesList[hyperNode.Name]), job.Queue)
++				}
+ 				// Keep the reason visible in the Job's fit errors: a pruned
+ 				// candidate runs no predicate and would otherwise leave none.
+ 				if !subJobWorksheet.tasks.Empty() {
+@@ -588,6 +695,18 @@
+ 	for i := range records {
+ 		rec := &records[i]
+ 		hyperNode := byName[rec.HyperNode]
++		if reason := alloc.viewShortfall(job, hyperNode.Name, job.GetMinResources(), job.AllocatedHyperNode); reason != "" {
++			rec.Verdict = VerdictPruned
++			rec.Reason = reason
++			if pending != nil && !pending.Empty() {
++				first := pending.Clone().Pop().(*api.TaskInfo)
++				fitErrors := api.NewFitErrors()
++				fitErrors.SetError(rec.Reason)
++				fitErrors.SetHyperNode(hyperNode.Name)
++				job.NodesFitErrors[first.UID] = fitErrors
++			}
++			continue
++		}
+ 		var stmtList []*framework.Statement
+ 		var jobWorksheetCopy *JobWorksheet
+ 		operations := 0

@@ -1,0 +1,9 @@
+=== RUN   TestR7A4PipelinedRackScoresHigher
+    zz_probe_r7_behavior_test.go:454: [RANK="1" FIT="1" DET="" SCOPE="" BUDGET=""] A4 pipelining rack r00 has the higher score: jobReady 0/16, taskAttempts/run 2.0, placements: 16x[Allocated@z0-r00,Pipelined@z0-r00]
+--- PASS: TestR7A4PipelinedRackScoresHigher (0.05s)
+=== RUN   TestR7HNoGangPlugin
+    zz_probe_r7_behavior_test.go:472: [RANK="1" FIT="1" DET="" SCOPE="" BUDGET=""] H no gang plugin, each rack holds 1 of 2 pods: "jh-p00=Pending@ jh-p01=Pending@" taskAttempts=0 predicate=0 nodeOrder=0 allocate=0 deallocate=0 hyperNodeOrderCalls=4 | FitError: pod group is not ready, 2 Pending, 2 minAvailable; Pending: 2 Unschedulable. HyperNode: 2/4 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 2/2; Node: jh-p00: resources fit at most 1 of 2 required pods
+--- PASS: TestR7HNoGangPlugin (0.00s)
+PASS
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	0.083s
+exit=0

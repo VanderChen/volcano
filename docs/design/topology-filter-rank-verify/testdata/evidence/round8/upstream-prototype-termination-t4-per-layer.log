@@ -1,0 +1,15 @@
+# worktree: upstream master d423e427c + probes/prototype-round8-upstream-master-d423e427c.patch
+# command: probes/run_probe.sh <worktree> history,prototype,prototype2,prototype2-ext,termination-common,termination -run '^TestProto8T4PerLayer$' -v
+=== RUN   TestProto8T4PerLayer
+    zz_probe_termination_test.go:777: 1200 single-job scenarios; oracle: 982 have a legal placement (479 of them with Job-level hard topology)
+    zz_probe_termination_test.go:778: | configuration | scheduled | missed | wider tier than needed | lost vs current | placed differently vs current | retries started | task attempts, current schedules | task attempts, current fails |
+    zz_probe_termination_test.go:779: |---|---|---|---|---|---|---|---|---|
+    zz_probe_termination_test.go:782: | current search | 943 | 39 | 12 | 0 | 0 | 0 | 17900 | 6287 |
+    zz_probe_termination_test.go:782: | ranked + region | 957 | 25 | 12 | 0 | 0 | 0 | 13966 | 5296 |
+    zz_probe_termination_test.go:782: | + retry after the last layer (the design) | 978 | 4 | 12 | 0 | 0 | 224 | 13966 | 6239 |
+    zz_probe_termination_test.go:782: | + retry before moving to a wider layer | 978 | 4 | 2 | 0 | 18 | 380 | 14234 | 6473 |
+    zz_probe_termination_test.go:782: | round 6: + move to front, budget 4, after the last layer | 977 | 5 | 12 | 0 | 0 | 339 | 13966 | 6861 |
+    zz_probe_termination_test.go:782: | round 6: + move to front, budget 8, before moving to a wider layer | 978 | 4 | 2 | 0 | 17 | 719 | 14492 | 8180 |
+--- PASS: TestProto8T4PerLayer (28.15s)
+PASS
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	28.873s

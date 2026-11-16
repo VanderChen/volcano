@@ -1,0 +1,106 @@
+# uv run --no-project python check_tables.py <task folder>
+==== T1 (upstream-prototype-termination-t1-oracle-families.log)
+  不重试          957/25/0/19262/0/0/st0/sk0/ret0/pend0  |  390/20/0/30403/0/0/st0/sk0/ret0/pend0
+  预算 4         977/5/339/20827/4/4/st42/sk0/ret119/pend99  |  409/1/790/34453/4/4/st78/sk0/ret327/pend308
+  预算 256       978/4/457/21553/11/11/st0/sk0/ret119/pend98  |  410/0/1104/37373/34/17/st0/sk0/ret327/pend307
+  本设计          978/4/220/20180/7/2/st0/sk32/ret91/pend70  |  410/0/356/33291/9/6/st0/sk295/ret132/pend112
+  去掉计数条件       978/4/267/20324/7/2/st0/sk0/ret109/pend88  |  410/0/718/34072/10/6/st0/sk0/ret323/pend303
+  不前移          978/4/216/20161/7/2/st0/sk32/ret91/pend70  |  410/0/306/32746/6/4/st0/sk295/ret132/pend112
+  步数=k         978/4/220/20180/7/2/st0/sk32/ret91/pend70  |  410/0/356/33291/9/6/st0/sk295/ret132/pend112
+  逐个           978/4/220/20180/7/2/st0/sk32/ret91/pend70  |  410/0/356/33291/9/6/st0/sk295/ret132/pend112
+  两步           978/4/220/20180/7/2/st0/sk32/ret91/pend70  |  410/0/356/33291/9/6/st0/sk295/ret132/pend112
+  整类           978/4/198/20004/7/2/st0/sk32/ret90/pend69  |  410/0/293/32687/6/3/st0/sk295/ret131/pend111
+  逐个试放         978/4/286/20657/8/4/st0/sk32/ret100/pend79  |  410/0/430/34043/12/6/st0/sk295/ret133/pend113
+  排一次          967/15/123/19803/6/1/st0/sk32/ret68/pend58  |  400/10/194/31923/3/1/st0/sk295/ret123/pend113
+  请求量大在前       978/4/214/20148/7/2/st0/sk32/ret91/pend70  |  410/0/306/32774/6/4/st0/sk295/ret132/pend112
+  只按最近         978/4/222/20187/7/3/st0/sk32/ret90/pend69  |  410/0/354/33261/9/6/st0/sk295/ret132/pend112
+  不能前移不结束      978/4/221/20186/7/2/st0/sk32/ret91/pend70  |  410/0/376/33522/9/6/st0/sk295/ret132/pend112
+  [mixed (R4), usable region on] N4-only 0 [], design-only 1; cost: 222; their task attempts: no retry 4487, budget 4 5886, the design 5243; the design / budget 4 = 0.89, the design / no retry = 1.17; worst Job: 1.37 and 2.25
+     ends(design): ok,promotedBlocked,front,nothing,steps,counting,capacity,sameNodes,maxD = ['21', '48', '117', '0', '17', '32', '710', '117', '4']
+  [SubGroup contention (R5)] N4-only 0 [], design-only 1; cost: 590; their task attempts: no retry 16004, budget 4 19736, the design 18599; the design / budget 4 = 0.94, the design / no retry = 1.16; worst Job: 1.55 and 3.09
+     ends(design): ok,promotedBlocked,front,nothing,steps,counting,capacity,sameNodes,maxD = ['20', '67', '84', '0', '38', '295', '3707', '249', '6']
+==== T2 (upstream-prototype-termination-t2-scale-planted.log)
+  不重试          99/21/0/6895/0/0/st0/sk0/ret0/pend0  |  65/55/0/13536/0/0/st0/sk0/ret0/pend0  |  75/45/0/30809/0/0/st0/sk0/ret0/pend0  |  83/37/0/37812/0/0/st0/sk0/ret0/pend0
+  预算 4         114/6/52/7564/4/4/st6/sk0/ret21/pend6  |  108/12/132/17134/4/4/st12/sk0/ret55/pend12  |  106/14/118/37801/4/4/st14/sk0/ret45/pend14  |  101/19/114/47399/4/4/st19/sk0/ret37/pend19
+  预算 256       117/3/73/7835/11/11/st0/sk0/ret21/pend3  |  115/5/316/22012/51/51/st0/sk0/ret55/pend5  |  113/7/1093/100404/241/241/st0/sk0/ret45/pend7  |  113/7/1121/138289/256/256/st1/sk0/ret37/pend7
+  本设计          115/5/59/7670/6/6/st0/sk0/ret21/pend5  |  113/7/158/17845/9/9/st0/sk0/ret55/pend7  |  114/6/155/40238/12/12/st0/sk0/ret45/pend6  |  109/11/216/57823/15/15/st0/sk0/ret37/pend11
+  去掉计数条件       115/5/59/7670/6/6/st0/sk0/ret21/pend5  |  113/7/158/17845/9/9/st0/sk0/ret55/pend7  |  114/6/155/40238/12/12/st0/sk0/ret45/pend6  |  109/11/216/57823/15/15/st0/sk0/ret37/pend11
+  不前移          114/6/51/7550/5/5/st0/sk0/ret21/pend6  |  113/7/156/17785/9/9/st0/sk0/ret55/pend7  |  113/7/141/39339/11/11/st0/sk0/ret45/pend7  |  108/12/179/54398/13/13/st0/sk0/ret37/pend12
+  步数=k         115/5/59/7670/6/6/st0/sk0/ret21/pend5  |  113/7/158/17845/9/9/st0/sk0/ret55/pend7  |  114/6/185/42043/24/24/st0/sk0/ret45/pend6  |  110/10/311/66390/36/36/st0/sk0/ret37/pend10
+  逐个           115/5/59/7670/6/6/st0/sk0/ret21/pend5  |  113/7/173/18255/11/11/st0/sk0/ret55/pend7  |  114/6/216/43992/24/24/st0/sk0/ret45/pend6  |  111/9/374/71568/36/36/st0/sk0/ret37/pend9
+  两步           115/5/59/7670/6/6/st0/sk0/ret21/pend5  |  111/9/140/17329/6/6/st0/sk0/ret55/pend9  |  113/7/111/37570/6/6/st0/sk0/ret45/pend7  |  105/15/121/48700/6/6/st0/sk0/ret37/pend15
+  整类           113/7/37/7375/3/3/st0/sk0/ret21/pend7  |  108/12/86/15861/3/3/st0/sk0/ret55/pend12  |  109/11/68/34933/3/3/st0/sk0/ret45/pend11  |  99/21/73/44417/3/3/st0/sk0/ret37/pend21
+  逐个试放         115/5/59/7670/6/6/st0/sk0/ret21/pend5  |  113/7/160/17904/9/9/st0/sk0/ret55/pend7  |  114/6/155/40238/12/12/st0/sk0/ret45/pend6  |  109/11/216/57823/15/15/st0/sk0/ret37/pend11
+  排一次          109/11/20/7138/1/1/st0/sk0/ret20/pend10  |  92/28/55/15068/1/1/st0/sk0/ret55/pend28  |  97/23/45/33477/1/1/st0/sk0/ret45/pend23  |  95/25/37/41104/1/1/st0/sk0/ret37/pend25
+  请求量大在前       115/5/51/7557/5/5/st0/sk0/ret21/pend5  |  113/7/153/17700/9/9/st0/sk0/ret55/pend7  |  112/8/143/39481/12/12/st0/sk0/ret45/pend8  |  109/11/173/53416/13/13/st0/sk0/ret37/pend11
+  只按最近         116/4/60/7677/6/6/st0/sk0/ret21/pend4  |  112/8/159/17867/9/9/st0/sk0/ret55/pend8  |  113/7/154/40342/12/12/st0/sk0/ret45/pend7  |  110/10/229/59174/15/15/st0/sk0/ret37/pend10
+  不能前移不结束      115/5/59/7670/6/6/st0/sk0/ret21/pend5  |  113/7/158/17845/9/9/st0/sk0/ret55/pend7  |  114/6/155/40238/12/12/st0/sk0/ret45/pend6  |  109/11/216/57823/15/15/st0/sk0/ret37/pend11
+  [6 SubJobs (3 policies x 2), planted lega] N4-only 1 [53], design-only 2; cost: 4; their task attempts: no retry 175, budget 4 373, the design 428; the design / budget 4 = 1.15, the design / no retry = 2.45; worst Job: 1.29 and 2.86
+     ends(design): ok,promotedBlocked,front,nothing,steps,counting,capacity,sameNodes,maxD = ['16', '3', '0', '0', '2', '0', '215', '21', '6']
+  [12 SubJobs (3 policies x 4), planted leg] N4-only 0 [], design-only 5; cost: 7; their task attempts: no retry 770, budget 4 1515, the design 2033; the design / budget 4 = 1.34, the design / no retry = 2.64; worst Job: 1.62 and 3.28
+     ends(design): ok,promotedBlocked,front,nothing,steps,counting,capacity,sameNodes,maxD = ['48', '6', '0', '0', '1', '0', '777', '55', '9']
+  [24 SubJobs (3 policies x 8), planted leg] N4-only 0 [], design-only 8; cost: 6; their task attempts: no retry 1712, budget 4 3246, the design 5417; the design / budget 4 = 1.67, the design / no retry = 3.16; worst Job: 2.16 and 4.58
+     ends(design): ok,promotedBlocked,front,nothing,steps,counting,capacity,sameNodes,maxD = ['39', '3', '0', '0', '3', '0', '1106', '45', '12']
+  [36 SubJobs (3 policies x 12), planted le] N4-only 1 [1], design-only 9; cost: 10; their task attempts: no retry 3362, budget 4 6833, the design 13743; the design / budget 4 = 2.01, the design / no retry = 4.09; worst Job: 2.62 and 6.07
+     ends(design): ok,promotedBlocked,front,nothing,steps,counting,capacity,sameNodes,maxD = ['26', '6', '0', '0', '5', '0', '967', '37', '15']
+==== T3 (upstream-prototype-termination-t3-scale-perturbed.log)
+  不重试          35/0/0/7378/0/0/st0/sk0/ret0/pend0  |  37/0/0/14283/0/0/st0/sk0/ret0/pend0  |  53/0/0/32391/0/0/st0/sk0/ret0/pend0  |  65/0/0/40261/0/0/st0/sk0/ret0/pend0
+  预算 4         47/0/248/10082/4/4/st24/sk0/ret83/pend71  |  53/0/298/22008/4/4/st62/sk0/ret83/pend67  |  70/0/238/45908/4/4/st50/sk0/ret67/pend50  |  81/0/191/56590/4/4/st39/sk0/ret55/pend39
+  预算 256       47/0/346/11159/14/14/st0/sk0/ret83/pend71  |  55/0/1844/61855/256/256/st2/sk0/ret83/pend65  |  77/0/2495/201344/256/256/st2/sk0/ret67/pend43  |  93/0/3656/350171/256/256/st6/sk0/ret55/pend27
+  本设计          46/0/101/8563/6/6/st0/sk47/ret37/pend26  |  55/0/305/22195/9/9/st0/sk29/ret54/pend36  |  74/0/287/49595/12/12/st0/sk23/ret44/pend23  |  90/0/383/73782/15/15/st0/sk7/ret48/pend23
+  去掉计数条件       46/0/182/9339/6/6/st0/sk0/ret82/pend71  |  55/0/427/25426/9/9/st0/sk0/ret83/pend65  |  74/0/407/56055/12/12/st0/sk0/ret67/pend46  |  90/0/435/77571/15/15/st0/sk0/ret55/pend30
+  不前移          46/0/94/8483/6/4/st0/sk47/ret37/pend26  |  55/0/243/20590/9/9/st0/sk29/ret54/pend36  |  74/0/216/45347/12/12/st0/sk23/ret44/pend23  |  89/0/296/66200/15/15/st0/sk7/ret48/pend24
+  步数=k         46/0/101/8563/6/6/st0/sk47/ret37/pend26  |  55/0/360/23565/12/12/st0/sk29/ret54/pend36  |  75/0/429/58323/24/24/st0/sk23/ret44/pend22  |  93/0/602/91447/36/36/st0/sk7/ret48/pend20
+  逐个           46/0/101/8563/6/6/st0/sk47/ret37/pend26  |  55/0/369/23823/12/12/st0/sk29/ret54/pend36  |  75/0/480/61910/24/24/st0/sk23/ret44/pend22  |  92/0/702/100579/36/36/st0/sk7/ret48/pend21
+  两步           46/0/101/8563/6/6/st0/sk47/ret37/pend26  |  54/0/225/20138/6/6/st0/sk29/ret54/pend37  |  72/0/174/42773/6/6/st0/sk23/ret44/pend25  |  83/0/190/57579/6/6/st0/sk7/ret48/pend30
+  整类           46/0/70/8221/6/3/st0/sk47/ret37/pend26  |  52/0/119/17385/3/3/st0/sk29/ret54/pend39  |  70/0/93/37965/3/3/st0/sk23/ret44/pend27  |  84/0/94/49225/3/3/st0/sk7/ret48/pend29
+  逐个试放         46/0/137/9011/12/6/st0/sk47/ret37/pend26  |  55/0/309/22306/9/9/st0/sk29/ret54/pend36  |  74/0/288/49651/12/12/st0/sk23/ret44/pend23  |  90/0/383/73782/15/15/st0/sk7/ret48/pend23
+  排一次          42/0/38/7819/2/1/st0/sk47/ret35/pend28  |  44/0/54/15747/1/1/st0/sk29/ret54/pend47  |  65/0/44/35041/1/1/st0/sk23/ret44/pend32  |  77/0/48/44818/1/1/st0/sk7/ret48/pend36
+  请求量大在前       46/0/96/8508/8/4/st0/sk47/ret37/pend26  |  55/0/242/20569/9/9/st0/sk29/ret54/pend36  |  75/0/212/45195/12/12/st0/sk23/ret44/pend22  |  88/0/299/67503/15/15/st0/sk7/ret48/pend25
+  只按最近         47/0/99/8537/6/6/st0/sk47/ret37/pend25  |  54/0/310/22277/9/9/st0/sk29/ret54/pend37  |  74/0/284/49477/12/12/st0/sk23/ret44/pend23  |  88/0/410/76209/15/15/st0/sk7/ret48/pend25
+  不能前移不结束      46/0/101/8563/6/6/st0/sk47/ret37/pend26  |  55/0/307/22253/9/9/st0/sk29/ret54/pend36  |  74/0/295/50208/12/12/st0/sk23/ret44/pend23  |  90/0/385/73940/15/15/st0/sk7/ret48/pend23
+  [6 SubJobs (3 policies x 2), planted plac] N4-only 1 [12], design-only 0; cost: 73; their task attempts: no retry 4615, budget 4 7048, the design 5519; the design / budget 4 = 0.78, the design / no retry = 1.20; worst Job: 1.25 and 2.42
+     ends(design): ok,promotedBlocked,front,nothing,steps,counting,capacity,sameNodes,maxD = ['11', '18', '0', '0', '11', '47', '883', '83', '6']
+  [12 SubJobs (3 policies x 4), planted pla] N4-only 0 [], design-only 2; cost: 65; their task attempts: no retry 8274, budget 4 14820, the design 14970; the design / budget 4 = 1.01, the design / no retry = 1.81; worst Job: 1.68 and 3.54
+     ends(design): ok,promotedBlocked,front,nothing,steps,counting,capacity,sameNodes,maxD = ['18', '14', '0', '0', '22', '29', '1171', '83', '9']
+  [24 SubJobs (3 policies x 8), planted pla] N4-only 0 [], design-only 4; cost: 46; their task attempts: no retry 13360, budget 4 23885, the design 27420; the design / budget 4 = 1.15, the design / no retry = 2.05; worst Job: 2.40 and 5.68
+     ends(design): ok,promotedBlocked,front,nothing,steps,counting,capacity,sameNodes,maxD = ['21', '9', '0', '0', '14', '23', '1664', '67', '12']
+  [36 SubJobs (3 policies x 12), planted pl] N4-only 0 [], design-only 9; cost: 30; their task attempts: no retry 10100, budget 4 19656, the design 32769; the design / budget 4 = 1.67, the design / no retry = 3.24; worst Job: 2.66 and 6.87
+     ends(design): ok,promotedBlocked,front,nothing,steps,counting,capacity,sameNodes,maxD = ['25', '9', '0', '0', '14', '7', '1445', '55', '15']
+==== T8 (upstream-prototype-termination-t8-node-pools.log)
+  不重试          247/355/0/50526/0/0/st0/sk0/ret0/pend0
+  预算 4         579/23/2058/90166/4/4/st242/sk0/ret753/pend421
+  预算 256       602/0/3236/114851/27/27/st0/sk0/ret753/pend398
+  本设计          594/8/2462/100052/8/8/st0/sk0/ret753/pend406
+  去掉计数条件       594/8/2462/100052/8/8/st0/sk0/ret753/pend406
+  不前移          553/49/1510/78045/7/7/st0/sk0/ret753/pend447
+  步数=k         594/8/2462/100052/8/8/st0/sk0/ret753/pend406
+  逐个           594/8/2462/100052/8/8/st0/sk0/ret753/pend406
+  两步           594/8/2462/100052/8/8/st0/sk0/ret753/pend406
+  整类           594/8/2462/100052/8/8/st0/sk0/ret753/pend406
+  逐个试放         594/8/3233/118426/8/8/st0/sk0/ret753/pend406
+  排一次          247/355/0/50526/0/0/st0/sk0/ret0/pend0
+  请求量大在前       556/46/1593/80200/7/7/st0/sk0/ret753/pend444
+  只按最近         594/8/2462/100052/8/8/st0/sk0/ret753/pend406
+  不能前移不结束      594/8/2462/100052/8/8/st0/sk0/ret753/pend406
+  [SubGroups with node pools of their own (] N4-only 0 [], design-only 15; cost: 406; their task attempts: no retry 25698, budget 4 56236, the design 65728; the design / budget 4 = 1.17, the design / no retry = 2.56; worst Job: 1.67 and 4.39
+     ends(design): ok,promotedBlocked,front,nothing,steps,counting,capacity,sameNodes,maxD = ['347', '0', '0', '0', '406', '0', '4306', '753', '8']
+==== derived
+T1 retries design/N4: [0.649, 0.451]
+T2 N256/design attempts: [1.02, 1.23, 2.5, 2.39]
+T2 one/design attempts: [1.0, 1.023, 1.093, 1.238] sched one-design [0, 0, 0, 2]
+T2 k/design attempts: [1.0, 1.0, 1.045, 1.148] sched k-design [0, 0, 0, 1]
+T2 design/end attempts: [1.016, 1.003, 1.023, 1.063] sched design-end [1, 0, 1, 1]
+T2 design-N4 sched: [1, 5, 8, 8] design-class sched: [2, 5, 5, 10]
+T2 design/none attempts: [1.11, 1.32, 1.31, 1.53] design/N4 attempts: [1.01, 1.04, 1.06, 1.22]
+T3 N256/design attempts: [1.3, 2.79, 4.06, 4.75]
+T3 one/design attempts: [1.0, 1.073, 1.248, 1.363] sched one-design [0, 0, 1, 2]
+T3 k/design attempts: [1.0, 1.062, 1.176, 1.239] sched k-design [0, 0, 1, 3]
+T3 design/end attempts: [1.009, 1.078, 1.094, 1.115] sched design-end [0, 0, 0, 1]
+T3 design-N4 sched: [-1, 2, 4, 9] design-class sched: [0, 3, 4, 6]
+T3 design/none attempts: [1.16, 1.55, 1.53, 1.83] design/N4 attempts: [0.85, 1.01, 1.08, 1.3]
+T1 design/N4 attempts: [0.97, 0.97]
+ten groups: N4-only 3 design-only 41
+T8 design/end attempts [1.282] design/N4 [1.11]
+design - larger request first inside  [0, 0, 0, 0, 2, 0, 0, 0, -1, 2]
+design - blocked last goes first what [0, 0, -1, 1, 1, -1, -1, 1, 0, 2]

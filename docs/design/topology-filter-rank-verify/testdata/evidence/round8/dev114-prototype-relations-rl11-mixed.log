@@ -1,0 +1,31 @@
+# worktree: dev-1.14 7947e8756 + probes/prototype-round8-dev-1.14-7947e8756.patch (test bed for the SubGroup relation API only)
+# command: probes/run_probe.sh <worktree> history,nomination,nomination-proto,prototype,prototype2,relations-dev114 -run ^TestRelRL11TerminationMixed$ -v
+=== RUN   TestRelRL11TerminationMixed
+    zz_probe_relations_round8_test.go:212: mixed required terms: 1200 scenarios; oracle: 400 have a legal placement, 800 have none
+    zz_probe_relations_round8_test.go:213: | configuration | scheduled | missed | of the missed: scheduled with budget 16 | Jobs that started a retry | of them scheduled | retries started | most by one Job | most by one Job in one container | containers the counting condition rules out | task attempts, scenarios with a legal placement | task attempts, scenarios without |
+    zz_probe_relations_round8_test.go:214: |---|---|---|---|---|---|---|---|---|---|---|---|
+    zz_probe_relations_round8_test.go:223: | peer exclusion set + affinity group as one unit + reuse among ties, no retry | 357 | 43 | 42 | 0 | 0 | 0 | 0 () | 0 | 0 | 6542 | 7817 |
+    zz_probe_relations_round8_test.go:223: | + move to front, budget 4 (round 7) | 396 | 4 | 3 | 351 | 39 | 972 | 4 (seed 6) | 4 | 0 | 6966 | 10415 |
+    zz_probe_relations_round8_test.go:223: | + move to front, budget 16 | 399 | 1 | 0 | 351 | 42 | 1415 | 16 (seed 71) | 14 | 0 | 7087 | 11829 |
+    zz_probe_relations_round8_test.go:223: | + the retry of round 8 (the design) | 398 | 2 | 1 | 281 | 41 | 637 | 10 (seed 992) | 5 | 76 | 6980 | 9445 |
+    zz_probe_relations_round8_test.go:223: | the design without the counting condition | 398 | 2 | 1 | 337 | 41 | 739 | 10 (seed 992) | 5 | 0 | 6987 | 9650 |
+    zz_probe_relations_round8_test.go:223: | the design, a container ends as soon as a promoted SubJob is blocked again | 397 | 3 | 2 | 281 | 40 | 546 | 9 (seed 528) | 4 | 76 | 6920 | 9169 |
+    zz_probe_relations_round8_test.go:223: | the design, a container ends after as many steps as the Job has SubJobs | 398 | 2 | 1 | 281 | 41 | 637 | 10 (seed 992) | 5 | 76 | 6980 | 9445 |
+    zz_probe_relations_round8_test.go:223: | the design, a promoted SubJob blocked again moves only inside its tier limit | 398 | 2 | 1 | 281 | 41 | 597 | 9 (seed 528) | 5 | 76 | 6970 | 9299 |
+    zz_probe_relations_round8_test.go:223: | the design, a promoted SubJob that is blocked again and cannot move does not end the container | 398 | 2 | 1 | 281 | 41 | 646 | 10 (seed 992) | 5 | 76 | 6980 | 9492 |
+    zz_probe_relations_round8_test.go:223: | the design, every order tried | 398 | 2 | 1 | 293 | 41 | 1059 | 18 (seed 71) | 5 | 76 | 7060 | 10702 |
+    zz_probe_relations_round8_test.go:223: | ladder, one SubJob at a time | 398 | 2 | 1 | 281 | 41 | 637 | 10 (seed 992) | 5 | 76 | 6980 | 9445 |
+    zz_probe_relations_round8_test.go:223: | ladder, whole policy at once | 398 | 2 | 1 | 281 | 41 | 582 | 9 (seed 528) | 3 | 76 | 6936 | 9229 |
+    zz_probe_relations_round8_test.go:223: | one sorted retry | 386 | 14 | 13 | 241 | 29 | 373 | 7 (seed 354) | 1 | 76 | 6815 | 8571 |
+    zz_probe_relations_round8_test.go:223: | the design, larger request first inside the promoted set | 397 | 3 | 2 | 281 | 40 | 554 | 9 (seed 528) | 4 | 76 | 6930 | 9190 |
+    zz_probe_relations_round8_test.go:223: | the design without the reuse key | 396 | 4 | 3 | 288 | 46 | 648 | 10 (seed 992) | 5 | 78 | 7034 | 9420 |
+    zz_probe_relations_round8_test.go:223: | each SubGroup kept inside one domain of the term's tier, one by one + the retry of round 8 | 393 | 7 | 6 | 369 | 45 | 919 | 11 (seed 535) | 5 | 102 | 7082 | 12668 |
+    zz_probe_relations_round8_test.go:229: missed by the design, scheduled with budget 4: seed 207: topo 2x3x1 fillers map[z0-r00-n0:6 z0-r01-n0:6 z0-r02-n0:2 z1-r00-n0:6 z1-r02-n0:2] policies [{name:p2 cpu:4 size:1 groups:1 tier:2 pinned:false} {name:p0 cpu:6 size:1 groups:2 tier:2 pinned:false} {name:p1 cpu:4 size:1 groups:1 tier:1 pinned:false}] affinity [] anti [tier1[p2 p0]]
+    zz_probe_relations_round8_test.go:231: scheduled by the design, missed with budget 4: seed 267: topo 2x3x1 fillers map[z0-r00-n0:2 z1-r00-n0:2 z1-r02-n0:2] policies [{name:p1 cpu:4 size:1 groups:2 tier:1 pinned:true} {name:p0 cpu:6 size:1 groups:2 tier:1 pinned:true}] affinity [] anti [tier1[p0 p1]]
+    zz_probe_relations_round8_test.go:231: scheduled by the design, missed with budget 4: seed 827: topo 2x2x1 fillers map[] policies [{name:p2 cpu:6 size:1 groups:2 tier:1 pinned:false} {name:p0 cpu:4 size:1 groups:1 tier:1 pinned:true} {name:p1 cpu:4 size:1 groups:2 tier:1 pinned:false}] affinity [tier2[p0 p1]] anti []
+    zz_probe_relations_round8_test.go:231: scheduled by the design, missed with budget 4: seed 872: topo 2x2x2 fillers map[z0-r00-n1:6 z0-r01-n1:4 z1-r00-n0:2 z1-r00-n1:4] policies [{name:p2 cpu:4 size:1 groups:1 tier:1 pinned:false} {name:p0 cpu:4 size:2 groups:1 tier:1 pinned:false} {name:p1 cpu:6 size:2 groups:1 tier:2 pinned:false}] affinity [tier2[p0 p1]] anti [tier2[p2 p0]]
+    zz_probe_relations_round8_test.go:242: missed by the design, still missed with budget 16: seed 19: topo 1x2x2 fillers map[z0-r00-n1:2 z0-r01-n1:2] policies [{name:p1 cpu:6 size:1 groups:2 tier:2 pinned:false} {name:p2 cpu:6 size:1 groups:1 tier:1 pinned:false} {name:p0 cpu:4 size:2 groups:1 tier:1 pinned:false}] affinity [] anti [tier1[p2 p0]]
+    zz_probe_relations_round8_test.go:242: missed by the design, scheduled with budget 16: seed 207: topo 2x3x1 fillers map[z0-r00-n0:6 z0-r01-n0:6 z0-r02-n0:2 z1-r00-n0:6 z1-r02-n0:2] policies [{name:p2 cpu:4 size:1 groups:1 tier:2 pinned:false} {name:p0 cpu:6 size:1 groups:2 tier:2 pinned:false} {name:p1 cpu:4 size:1 groups:1 tier:1 pinned:false}] affinity [] anti [tier1[p2 p0]]
+--- PASS: TestRelRL11TerminationMixed (1998.89s)
+PASS
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	1999.866s

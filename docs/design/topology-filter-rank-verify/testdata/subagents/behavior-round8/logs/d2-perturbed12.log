@@ -1,0 +1,6 @@
+=== RUN   TestR8D2LaterTieRounds
+    zz_r8_b_edge_test.go:714: 12 SubJobs (3 policies x 4), perturbed, none: pending in round 0: 83, of them scheduled in rounds 1-3 with no other change: 5 [seed 17 in round 1 seed 64 in round 2 seed 78 in round 1 seed 106 in round 1 seed 107 in round 1]; pending after a retry in round 0: 0, of them scheduled later: 0
+    zz_r8_b_edge_test.go:714: 12 SubJobs (3 policies x 4), perturbed, budget4: pending in round 0: 67, of them scheduled in rounds 1-3 with no other change: 2 [seed 69 in round 2 seed 91 in round 1]; pending after a retry in round 0: 67, of them scheduled later: 2
+    zz_r8_b_edge_test.go:714: 12 SubJobs (3 policies x 4), perturbed, ladder: pending in round 0: 65, of them scheduled in rounds 1-3 with no other change: 1 [seed 69 in round 2]; pending after a retry in round 0: 65, of them scheduled later: 1
+--- PASS: TestR8D2LaterTieRounds (28.03s)
+PASS

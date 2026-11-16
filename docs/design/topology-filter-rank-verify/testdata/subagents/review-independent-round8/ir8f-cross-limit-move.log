@@ -1,0 +1,98 @@
+# worktree: /tmp/vc-r8-up2 (final prototype); scope_repair.go replaced at compile time by overlay/scope_repair_ir8_cross.go.txt (go test -overlay), worktree not written
+# command: probes/run_probe.sh /tmp/vc-r8-up2 history,prototype,prototype2,prototype2-ext,theory,termination-common,termination,../subagents/review-independent-round8/probe3 -overlay <overlay.json> -run '^TestIR8FCrossPools$' -v -timeout 14m
+=== RUN   TestIR8FCrossPools
+    zz_probe_ir8_cross_test.go:174: | family | rule | scheduled | retries started | task attempts, all scenarios | most retries in one container | containers ended by the limit on the steps |
+    zz_probe_ir8_cross_test.go:175: |---|---|---|---|---|---|---|
+    zz_probe_ir8_cross_test.go:120: | node pools (T8) | move to front, budget 4 | 579 | 2058 | 90166 | 4 | 0 |
+    zz_probe_ir8_cross_test.go:120: | node pools (T8) | the design | 594 | 2462 | 100052 | 8 | 406 |
+    zz_probe_ir8_cross_test.go:120: | node pools (T8) | the design + moves across tier limits | 594 | 2462 | 100052 | 8 | 406 |
+    zz_probe_ir8_cross_test.go:126:     node pools (T8): moves made by the variant (inside one tier limit or across limits): 1920. Scheduled only with them [], only without them []. Budget 4 schedules [] that the variant does not; the variant schedules 15 that budget 4 does not. Jobs pending under both: 406, task attempts variant / design = 1.00
+--- PASS: TestIR8FCrossPools (19.32s)
+PASS
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	19.753s
+# exit: 0
+# worktree: /tmp/vc-r8-up2 (final prototype); scope_repair.go replaced at compile time by overlay/scope_repair_ir8_cross.go.txt (go test -overlay), worktree not written
+# command: probes/run_probe.sh /tmp/vc-r8-up2 history,prototype,prototype2,prototype2-ext,theory,termination-common,termination,../subagents/review-independent-round8/probe3 -overlay <overlay.json> -run '^TestIR8FCrossOracle$' -v -timeout 14m
+=== RUN   TestIR8FCrossOracle
+    zz_probe_ir8_cross_test.go:152: | family | rule | scheduled | retries started | task attempts, all scenarios | most retries in one container | containers ended by the limit on the steps |
+    zz_probe_ir8_cross_test.go:153: |---|---|---|---|---|---|---|
+    zz_probe_ir8_cross_test.go:120: | mixed (R4) | move to front, budget 4 | 977 | 339 | 20827 | 4 | 0 |
+    zz_probe_ir8_cross_test.go:120: | mixed (R4) | the design | 978 | 220 | 20180 | 2 | 17 |
+    zz_probe_ir8_cross_test.go:120: | mixed (R4) | the design + moves across tier limits | 978 | 224 | 20205 | 2 | 27 |
+    zz_probe_ir8_cross_test.go:126:     mixed (R4): moves made by the variant (inside one tier limit or across limits): 54. Scheduled only with them [], only without them []. Budget 4 schedules [] that the variant does not; the variant schedules 1 that budget 4 does not. Jobs pending under both: 222, task attempts variant / design = 1.00
+    zz_probe_ir8_cross_test.go:120: | SubGroup contention (R5) | move to front, budget 4 | 409 | 790 | 34453 | 4 | 0 |
+    zz_probe_ir8_cross_test.go:120: | SubGroup contention (R5) | the design | 410 | 356 | 33291 | 6 | 38 |
+    zz_probe_ir8_cross_test.go:120: | SubGroup contention (R5) | the design + moves across tier limits | 410 | 398 | 33683 | 6 | 63 |
+    zz_probe_ir8_cross_test.go:126:     SubGroup contention (R5): moves made by the variant (inside one tier limit or across limits): 271. Scheduled only with them [], only without them []. Budget 4 schedules [] that the variant does not; the variant schedules 1 that budget 4 does not. Jobs pending under both: 590, task attempts variant / design = 1.02
+--- PASS: TestIR8FCrossOracle (30.45s)
+PASS
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	31.185s
+# exit: 0
+# worktree: /tmp/vc-r8-up2 (final prototype); scope_repair.go replaced at compile time by overlay/scope_repair_ir8_cross.go.txt (go test -overlay), worktree not written
+# command: probes/run_probe.sh /tmp/vc-r8-up2 history,prototype,prototype2,prototype2-ext,theory,termination-common,termination,../subagents/review-independent-round8/probe3 -overlay <overlay.json> -run '^TestIR8FCrossHomogeneous$' -v -timeout 14m
+=== RUN   TestIR8FCrossHomogeneous
+    zz_probe_ir8_cross_test.go:205: class H, hard=false, wide order: 1749 Jobs with a legal placement, 1749 scheduled, 9 of them by a retry, 13 retries; moves made by the variant in all Jobs 0, in Jobs with a legal placement 0
+    zz_probe_ir8_cross_test.go:205: class H, hard=false, random order: 1749 Jobs with a legal placement, 1749 scheduled, 6 of them by a retry, 10 retries; moves made by the variant in all Jobs 0, in Jobs with a legal placement 0
+--- PASS: TestIR8FCrossHomogeneous (14.32s)
+PASS
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	14.765s
+# exit: 0
+# worktree: /tmp/vc-r8-up2 (final prototype); scope_repair.go replaced at compile time by overlay/scope_repair_ir8_cross.go.txt (go test -overlay), worktree not written
+# command: probes/run_probe.sh /tmp/vc-r8-up2 history,prototype,prototype2,prototype2-ext,theory,termination-common,termination,../subagents/review-independent-round8/probe3 -overlay <overlay.json> -run '^TestIR8FCrossHomogeneousHard$' -v -timeout 14m
+=== RUN   TestIR8FCrossHomogeneousHard
+    zz_probe_ir8_cross_test.go:205: class H, hard=true, wide order: 1451 Jobs with a legal placement, 1451 scheduled, 53 of them by a retry, 95 retries; moves made by the variant in all Jobs 0, in Jobs with a legal placement 0
+    zz_probe_ir8_cross_test.go:205: class H, hard=true, random order: 1451 Jobs with a legal placement, 1451 scheduled, 24 of them by a retry, 34 retries; moves made by the variant in all Jobs 0, in Jobs with a legal placement 0
+--- PASS: TestIR8FCrossHomogeneousHard (16.17s)
+PASS
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	16.649s
+# exit: 0
+# worktree: /tmp/vc-r8-up2 (final prototype); scope_repair.go replaced at compile time by overlay/scope_repair_ir8_cross.go.txt (go test -overlay), worktree not written
+# command: probes/run_probe.sh /tmp/vc-r8-up2 history,prototype,prototype2,prototype2-ext,theory,termination-common,termination,../subagents/review-independent-round8/probe3 -overlay <overlay.json> -run '^TestIR8FCrossScalePlanted$' -v -timeout 14m
+=== RUN   TestIR8FCrossScalePlanted
+    zz_probe_ir8_cross_test.go:133: | family | rule | scheduled | retries started | task attempts, all scenarios | most retries in one container | containers ended by the limit on the steps |
+    zz_probe_ir8_cross_test.go:134: |---|---|---|---|---|---|---|
+    zz_probe_ir8_cross_test.go:120: | 6 SubJobs, planted | move to front, budget 4 | 114 | 52 | 7564 | 4 | 0 |
+    zz_probe_ir8_cross_test.go:120: | 6 SubJobs, planted | the design | 115 | 59 | 7670 | 6 | 2 |
+    zz_probe_ir8_cross_test.go:120: | 6 SubJobs, planted | the design + moves across tier limits | 116 | 65 | 7741 | 6 | 4 |
+    zz_probe_ir8_cross_test.go:126:     6 SubJobs, planted: moves made by the variant (inside one tier limit or across limits): 12. Scheduled only with them [53], only without them []. Budget 4 schedules [] that the variant does not; the variant schedules 2 that budget 4 does not. Jobs pending under both: 4, task attempts variant / design = 1.11
+    zz_probe_ir8_cross_test.go:120: | 12 SubJobs, planted | move to front, budget 4 | 108 | 132 | 17134 | 4 | 0 |
+    zz_probe_ir8_cross_test.go:120: | 12 SubJobs, planted | the design | 113 | 158 | 17845 | 9 | 1 |
+    zz_probe_ir8_cross_test.go:120: | 12 SubJobs, planted | the design + moves across tier limits | 113 | 172 | 18226 | 9 | 7 |
+    zz_probe_ir8_cross_test.go:126:     12 SubJobs, planted: moves made by the variant (inside one tier limit or across limits): 17. Scheduled only with them [], only without them []. Budget 4 schedules [] that the variant does not; the variant schedules 5 that budget 4 does not. Jobs pending under both: 7, task attempts variant / design = 1.19
+    zz_probe_ir8_cross_test.go:120: | 24 SubJobs, planted | move to front, budget 4 | 106 | 118 | 37801 | 4 | 0 |
+    zz_probe_ir8_cross_test.go:120: | 24 SubJobs, planted | the design | 114 | 155 | 40238 | 12 | 3 |
+    zz_probe_ir8_cross_test.go:120: | 24 SubJobs, planted | the design + moves across tier limits | 115 | 168 | 41110 | 12 | 5 |
+    zz_probe_ir8_cross_test.go:126:     24 SubJobs, planted: moves made by the variant (inside one tier limit or across limits): 34. Scheduled only with them [44], only without them []. Budget 4 schedules [] that the variant does not; the variant schedules 9 that budget 4 does not. Jobs pending under both: 5, task attempts variant / design = 1.15
+    zz_probe_ir8_cross_test.go:120: | 36 SubJobs, planted | move to front, budget 4 | 101 | 114 | 47399 | 4 | 0 |
+    zz_probe_ir8_cross_test.go:120: | 36 SubJobs, planted | the design | 109 | 216 | 57823 | 15 | 5 |
+    zz_probe_ir8_cross_test.go:120: | 36 SubJobs, planted | the design + moves across tier limits | 112 | 236 | 59508 | 15 | 8 |
+    zz_probe_ir8_cross_test.go:126:     36 SubJobs, planted: moves made by the variant (inside one tier limit or across limits): 120. Scheduled only with them [1 45 119], only without them []. Budget 4 schedules [] that the variant does not; the variant schedules 11 that budget 4 does not. Jobs pending under both: 8, task attempts variant / design = 1.11
+--- PASS: TestIR8FCrossScalePlanted (53.48s)
+PASS
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	53.955s
+# exit: 0
+# worktree: /tmp/vc-r8-up2 (final prototype); scope_repair.go replaced at compile time by overlay/scope_repair_ir8_cross.go.txt (go test -overlay), worktree not written
+# command: probes/run_probe.sh /tmp/vc-r8-up2 history,prototype,prototype2,prototype2-ext,theory,termination-common,termination,../subagents/review-independent-round8/probe3 -overlay <overlay.json> -run '^TestIR8FCrossScalePerturbed$' -v -timeout 14m
+=== RUN   TestIR8FCrossScalePerturbed
+    zz_probe_ir8_cross_test.go:133: | family | rule | scheduled | retries started | task attempts, all scenarios | most retries in one container | containers ended by the limit on the steps |
+    zz_probe_ir8_cross_test.go:134: |---|---|---|---|---|---|---|
+    zz_probe_ir8_cross_test.go:120: | 6 SubJobs, planted removed | move to front, budget 4 | 47 | 248 | 10082 | 4 | 0 |
+    zz_probe_ir8_cross_test.go:120: | 6 SubJobs, planted removed | the design | 46 | 101 | 8563 | 6 | 11 |
+    zz_probe_ir8_cross_test.go:120: | 6 SubJobs, planted removed | the design + moves across tier limits | 47 | 123 | 8804 | 6 | 23 |
+    zz_probe_ir8_cross_test.go:126:     6 SubJobs, planted removed: moves made by the variant (inside one tier limit or across limits): 66. Scheduled only with them [12], only without them []. Budget 4 schedules [] that the variant does not; the variant schedules 0 that budget 4 does not. Jobs pending under both: 73, task attempts variant / design = 1.04
+    zz_probe_ir8_cross_test.go:120: | 12 SubJobs, planted removed | move to front, budget 4 | 53 | 298 | 22008 | 4 | 0 |
+    zz_probe_ir8_cross_test.go:120: | 12 SubJobs, planted removed | the design | 55 | 305 | 22195 | 9 | 22 |
+    zz_probe_ir8_cross_test.go:120: | 12 SubJobs, planted removed | the design + moves across tier limits | 55 | 338 | 23111 | 9 | 32 |
+    zz_probe_ir8_cross_test.go:126:     12 SubJobs, planted removed: moves made by the variant (inside one tier limit or across limits): 125. Scheduled only with them [], only without them []. Budget 4 schedules [] that the variant does not; the variant schedules 2 that budget 4 does not. Jobs pending under both: 65, task attempts variant / design = 1.06
+    zz_probe_ir8_cross_test.go:120: | 24 SubJobs, planted removed | move to front, budget 4 | 70 | 238 | 45908 | 4 | 0 |
+    zz_probe_ir8_cross_test.go:120: | 24 SubJobs, planted removed | the design | 74 | 287 | 49595 | 12 | 14 |
+    zz_probe_ir8_cross_test.go:120: | 24 SubJobs, planted removed | the design + moves across tier limits | 74 | 332 | 52409 | 12 | 23 |
+    zz_probe_ir8_cross_test.go:126:     24 SubJobs, planted removed: moves made by the variant (inside one tier limit or across limits): 175. Scheduled only with them [], only without them []. Budget 4 schedules [] that the variant does not; the variant schedules 4 that budget 4 does not. Jobs pending under both: 46, task attempts variant / design = 1.10
+    zz_probe_ir8_cross_test.go:120: | 36 SubJobs, planted removed | move to front, budget 4 | 81 | 191 | 56590 | 4 | 0 |
+    zz_probe_ir8_cross_test.go:120: | 36 SubJobs, planted removed | the design | 90 | 383 | 73782 | 15 | 14 |
+    zz_probe_ir8_cross_test.go:120: | 36 SubJobs, planted removed | the design + moves across tier limits | 90 | 435 | 78668 | 15 | 21 |
+    zz_probe_ir8_cross_test.go:126:     36 SubJobs, planted removed: moves made by the variant (inside one tier limit or across limits): 313. Scheduled only with them [], only without them []. Budget 4 schedules [] that the variant does not; the variant schedules 9 that budget 4 does not. Jobs pending under both: 30, task attempts variant / design = 1.15
+--- PASS: TestIR8FCrossScalePerturbed (62.96s)
+PASS
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	63.432s
+# exit: 0

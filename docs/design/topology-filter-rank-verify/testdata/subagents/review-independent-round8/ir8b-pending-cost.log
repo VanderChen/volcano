@@ -1,0 +1,16 @@
+# worktree: /tmp/vc-r8-up2 (upstream d423e427c + probes/prototype-round8-upstream-master-d423e427c.patch)
+# command: probes/run_probe.sh /tmp/vc-r8-up2 history,prototype,prototype2,prototype2-ext,prototype3,termination,../subagents/review-independent-round8/probe -run '^TestIR8BPendingCost$' -v -timeout 20m
+=== RUN   TestIR8BPendingCost
+    zz_probe_ir8_test.go:99: | family | SubJobs | Jobs pending under both rules | task attempts: no retry | budget 4 | the design | design / budget 4 | design / no retry | worst Job, design / budget 4 | worst Job, design / no retry |
+    zz_probe_ir8_test.go:100: |---|---|---|---|---|---|---|---|---|---|
+    zz_probe_ir8_test.go:142: | planted placement | 6 | 5 | 259 | 525 | 497 | 0.95 | 1.92 | 1.19 | 2.74 |
+    zz_probe_ir8_test.go:142: | planted placement | 12 | 7 | 770 | 1515 | 1973 | 1.30 | 2.56 | 1.62 | 3.28 |
+    zz_probe_ir8_test.go:142: | planted placement | 24 | 7 | 1919 | 3718 | 5135 | 1.38 | 2.68 | 1.84 | 3.66 |
+    zz_probe_ir8_test.go:142: | planted placement | 36 | 11 | 3754 | 7503 | 11544 | 1.54 | 3.08 | 2.05 | 4.61 |
+    zz_probe_ir8_test.go:142: | planted placement removed | 6 | 73 | 4615 | 7048 | 5459 | 0.77 | 1.18 | 1.25 | 2.42 |
+    zz_probe_ir8_test.go:142: | planted placement removed | 12 | 65 | 8274 | 14820 | 13365 | 0.90 | 1.62 | 1.63 | 3.36 |
+    zz_probe_ir8_test.go:142: | planted placement removed | 24 | 46 | 13360 | 23885 | 23172 | 0.97 | 1.73 | 1.96 | 3.83 |
+    zz_probe_ir8_test.go:142: | planted placement removed | 36 | 31 | 10476 | 20312 | 26605 | 1.31 | 2.54 | 2.40 | 5.11 |
+--- PASS: TestIR8BPendingCost (103.20s)
+PASS
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	104.028s

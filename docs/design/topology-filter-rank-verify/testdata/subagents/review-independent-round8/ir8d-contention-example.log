@@ -1,0 +1,17 @@
+# worktree: /tmp/vc-r8-up2 (upstream d423e427c + probes/prototype-round8-upstream-master-d423e427c.patch)
+# command: probes/run_probe.sh /tmp/vc-r8-up2 history,prototype,prototype2,prototype2-ext,prototype3,termination,../subagents/review-independent-round8/probe -run '^TestIR8DContentionExampleWithTheDesign$' -v
+=== RUN   TestIR8DContentionExampleWithTheDesign
+    zz_probe_ir8_test.go:200: | rule | pods placed of 2 | retries started | containers the counting condition rules out |
+    zz_probe_ir8_test.go:201: |---|---|---|---|
+    zz_probe_ir8_test.go:209: | no retry | 0 | 0 | 0 |
+    zz_probe_ir8_test.go:209: | move to front, budget 4 | 2 | 2 | 0 |
+    zz_probe_ir8_test.go:211:     job c1/job in z0-r01: retry 1 with [c1/job/worker-1] first failed
+    zz_probe_ir8_test.go:211:     job c1/job in z0: retry 2 with [c1/job/worker-1] first succeeded
+    zz_probe_ir8_test.go:209: | the design (double, limit-recent, dedup, stop, counting) | 0 | 0 | 0 |
+    zz_probe_ir8_test.go:209: | the design, every order tried (no dedup) | 2 | 2 | 0 |
+    zz_probe_ir8_test.go:211:     job c1/job in z0-r01: retry 1 with [c1/job/worker-1] first failed
+    zz_probe_ir8_test.go:211:     job c1/job in z0: retry 2 with [c1/job/worker-1] first succeeded
+    zz_probe_ir8_test.go:209: | the design without the counting condition | 0 | 0 | 0 |
+--- PASS: TestIR8DContentionExampleWithTheDesign (0.02s)
+PASS
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	0.054s

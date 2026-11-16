@@ -1,0 +1,10 @@
+# worktree: /tmp/vc-r8-up2 (upstream d423e427c + probes/prototype-round8-upstream-master-d423e427c.patch)
+# command: probes/run_probe.sh /tmp/vc-r8-up2 history,prototype,prototype2,prototype2-ext,prototype3,termination,../subagents/review-independent-round8/probe -run '^TestIR8CElasticRetryEndsWithNothingBlocked$' -v
+=== RUN   TestIR8CElasticRetryEndsWithNothingBlocked
+    zz_probe_ir8_test.go:175: pods placed: 0 of 3; retries started: 3
+    zz_probe_ir8_test.go:177:     job c1/job in z0-r00: retry 1 with [c1/job/worker-2] first failed (blocked in this retry: 0)
+    zz_probe_ir8_test.go:177:     job c1/job in z0-r01: retry 2 with [c1/job/worker-2] first failed (blocked in this retry: 0)
+    zz_probe_ir8_test.go:177:     job c1/job in z0: retry 3 with [c1/job/worker-2] first failed (blocked in this retry: 0)
+--- PASS: TestIR8CElasticRetryEndsWithNothingBlocked (0.01s)
+PASS
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	0.042s

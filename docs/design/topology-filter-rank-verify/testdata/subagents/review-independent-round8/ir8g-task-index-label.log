@@ -1,0 +1,23 @@
+# worktree: /tmp/vc-r8-up2 (main d423e427c + final round-8 prototype, rule F)
+# command: probes/run_probe.sh /tmp/vc-r8-up2 history,prototype,prototype2,prototype2-ext,prototype3,termination-common,termination-cases,../subagents/review-independent-round8/probe4 -run '^TestIR8G' -v
+=== RUN   TestIR8GTaskIndexLabel
+    zz_probe_ir8_third_test.go:44: | narrow SubGroups | SubJobs | pods labelled like a vcjob | pods placed | retries started | promoted SubJobs at each retry | limit on the steps (D) |
+    zz_probe_ir8_third_test.go:45: |---|---|---|---|---|---|---|
+    zz_probe_ir8_third_test.go:62: | 4 | 5 | false | 10 of 10 | 3 | [1 2 4] | 4 |
+    zz_probe_ir8_third_test.go:62: | 4 | 5 | true | 10 of 10 | 4 | [1 2 3 4] | 5 |
+    zz_probe_ir8_third_test.go:62: | 8 | 9 | false | 18 of 18 | 4 | [1 2 4 8] | 5 |
+    zz_probe_ir8_third_test.go:62: | 8 | 9 | true | 18 of 18 | 8 | [1 2 3 4 5 6 7 8] | 9 |
+--- PASS: TestIR8GTaskIndexLabel (0.06s)
+=== RUN   TestIR8GSinglePolicyJob
+    zz_probe_ir8_third_test.go:93: | SubJobs (one policy, identical pods) | pods labelled like a vcjob | pods placed | retries started (Job-level dry-runs) | task attempts | limit on the steps (D) | how the containers ended |
+    zz_probe_ir8_third_test.go:94: |---|---|---|---|---|---|---|
+    zz_probe_ir8_third_test.go:109: | 3 | false | 0 of 3 | 0 | 13 | 3 | map[a promoted SubJob was blocked again:1 capacity gate:2 same usable nodes as a narrower container:1] |
+    zz_probe_ir8_third_test.go:109: | 3 | true | 0 of 3 | 2 | 22 | 3 | map[as many steps as the growth of the promoted set can take:1 capacity gate:2 same usable nodes as a narrower container:1] |
+    zz_probe_ir8_third_test.go:109: | 12 | false | 0 of 12 | 0 | 57 | 5 | map[a promoted SubJob was blocked again:1 capacity gate:11 same usable nodes as a narrower container:1] |
+    zz_probe_ir8_third_test.go:109: | 12 | true | 0 of 12 | 11 | 238 | 12 | map[as many steps as the growth of the promoted set can take:1 capacity gate:11 same usable nodes as a narrower container:1] |
+    zz_probe_ir8_third_test.go:109: | 36 | false | 0 of 36 | 0 | 151 | 7 | map[a promoted SubJob was blocked again:1 capacity gate:35 same usable nodes as a narrower container:1] |
+    zz_probe_ir8_third_test.go:109: | 36 | true | 0 of 36 | 35 | 1570 | 36 | map[as many steps as the growth of the promoted set can take:1 capacity gate:35 same usable nodes as a narrower container:1] |
+--- PASS: TestIR8GSinglePolicyJob (0.35s)
+PASS
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	0.444s
+# exit: 0

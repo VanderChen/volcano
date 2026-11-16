@@ -1,0 +1,20 @@
+=== RUN   TestR8B4StrictByMinSubGroups
+    zz_r8_b_edge_test.go:289: minMember 3 of 3 tasks, MinSubGroups 3, no retry: placed 0/3; retries=0; task attempts=10
+    zz_r8_b_edge_test.go:289: minMember 3 of 3 tasks, MinSubGroups 3, budget 4: placed 0/3; retries=2; task attempts=16
+    zz_r8_b_edge_test.go:104:         job c1/job in z0: retry 1 with [c1/job/worker-1, c1/job/worker-2] first failed; still blocked: [c1/job/worker-2] (task attempts 3)
+    zz_r8_b_edge_test.go:104:         job c1/job in z0: retry 2 with [c1/job/worker-2, c1/job/worker-1] first failed; still blocked: [c1/job/worker-1] (task attempts 3)
+    zz_r8_b_edge_test.go:289: minMember 3 of 3 tasks, MinSubGroups 3, ladder: placed 0/3; retries=1; task attempts=13
+    zz_r8_b_edge_test.go:104:         job c1/job in z0: retry 1 with [c1/job/worker-1, c1/job/worker-2] first failed; still blocked: [c1/job/worker-2] (task attempts 3)
+    zz_r8_b_edge_test.go:289: minMember 2 of 3 tasks, MinSubGroups 3, no retry: placed 0/3; retries=0; task attempts=10
+    zz_r8_b_edge_test.go:289: minMember 2 of 3 tasks, MinSubGroups 3, budget 4: placed 0/3; retries=4; task attempts=16
+    zz_r8_b_edge_test.go:104:         job c1/job in z0-r00: retry 1 with [c1/job/worker-1, c1/job/worker-2] first failed; still blocked: [c1/job/worker-2, c1/job/worker-0] (task attempts 1)
+    zz_r8_b_edge_test.go:104:         job c1/job in z0-r00: retry 2 with [c1/job/worker-2, c1/job/worker-0, c1/job/worker-1] first failed; still blocked: [c1/job/worker-0, c1/job/worker-1] (task attempts 1)
+    zz_r8_b_edge_test.go:104:         job c1/job in z0-r00: retry 3 with [c1/job/worker-0, c1/job/worker-1, c1/job/worker-2] first failed; still blocked: [c1/job/worker-1, c1/job/worker-2] (task attempts 1)
+    zz_r8_b_edge_test.go:104:         job c1/job in z0: retry 4 with [c1/job/worker-1, c1/job/worker-2] first failed; still blocked: [c1/job/worker-2] (task attempts 3)
+    zz_r8_b_edge_test.go:289: minMember 2 of 3 tasks, MinSubGroups 3, ladder: placed 0/3; retries=4; task attempts=18
+    zz_r8_b_edge_test.go:104:         job c1/job in z0-r00: retry 1 with [c1/job/worker-1, c1/job/worker-2] first failed; still blocked: [c1/job/worker-2, c1/job/worker-0] (task attempts 1)
+    zz_r8_b_edge_test.go:104:         job c1/job in z0-r00: retry 2 with [c1/job/worker-0, c1/job/worker-1, c1/job/worker-2] first failed; still blocked: [c1/job/worker-1, c1/job/worker-2] (task attempts 1)
+    zz_r8_b_edge_test.go:104:         job c1/job in z0-r01: retry 3 with [c1/job/worker-1, c1/job/worker-2] first failed (task attempts 3)
+    zz_r8_b_edge_test.go:104:         job c1/job in z0: retry 4 with [c1/job/worker-1, c1/job/worker-2] first failed; still blocked: [c1/job/worker-2] (task attempts 3)
+--- PASS: TestR8B4StrictByMinSubGroups (0.07s)
+PASS

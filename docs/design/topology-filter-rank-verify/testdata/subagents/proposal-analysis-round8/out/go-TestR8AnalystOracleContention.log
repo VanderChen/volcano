@@ -1,0 +1,18 @@
+=== RUN   TestR8AnalystOracleContention
+    zz_probe_r8_analyst_test.go:142: SubGroup contention (R5): 1000 scenarios, 410 with a known legal placement
+    zz_probe_r8_analyst_test.go:143: | rule | scheduled | missed | Jobs that retried | retries started | most by one Job | most in one container | retries by Jobs that stayed pending | containers skipped by the pre-check | containers ended by the repeated-order check | containers ended by a blocked promoted SubJob | task attempts, all scenarios | task attempts of the Jobs that retried and stayed pending | vs draft ladder: lost | gained | placed differently | seconds |
+    zz_probe_r8_analyst_test.go:144: |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+    zz_probe_r8_analyst_test.go:147: | round 6: move to front, budget 4 | 409 | 1 | 327 | 790 | 4 | 4 | 754 | 0 | 0 | 0 | 34453 | 14254 | 1 | 0 | 0 | 6.0 |
+    zz_probe_r8_analyst_test.go:147: | ladder (draft) | 410 | 0 | 327 | 744 | 8 | 5 | 705 | 0 | 0 | 0 | 34255 | 13933 | 0 | 0 | 0 | 6.0 |
+    zz_probe_r8_analyst_test.go:147: | ladder + no repeated order | 410 | 0 | 327 | 717 | 8 | 5 | 678 | 0 | 27 | 0 | 34054 | 13732 | 0 | 0 | 0 | 6.2 |
+    zz_probe_r8_analyst_test.go:147: | ladder + stop when a promoted SubJob is blocked | 410 | 0 | 327 | 683 | 7 | 5 | 647 | 0 | 0 | 170 | 33735 | 13445 | 0 | 0 | 0 | 6.1 |
+    zz_probe_r8_analyst_test.go:147: | ladder + counting pre-check | 410 | 0 | 175 | 485 | 8 | 5 | 446 | 217 | 0 | 0 | 33818 | 9143 | 0 | 0 | 0 | 5.5 |
+    zz_probe_r8_analyst_test.go:147: | ladder + counting pre-check, per node | 410 | 0 | 133 | 364 | 7 | 5 | 325 | 295 | 0 | 0 | 33389 | 7498 | 0 | 0 | 0 | 6.0 |
+    zz_probe_r8_analyst_test.go:147: | ladder + pre-check + no repeat + stop | 410 | 0 | 175 | 424 | 7 | 5 | 388 | 217 | 13 | 128 | 33259 | 8616 | 0 | 0 | 0 | 6.5 |
+    zz_probe_r8_analyst_test.go:147: | ladder + pre-check per node + no repeat + stop | 410 | 0 | 133 | 324 | 6 | 5 | 288 | 295 | 9 | 97 | 32949 | 7090 | 0 | 0 | 0 | 5.5 |
+    zz_probe_r8_analyst_test.go:147: | ladder + rest sorted | 410 | 0 | 327 | 743 | 8 | 5 | 706 | 0 | 0 | 0 | 34223 | 13922 | 0 | 0 | 7 | 6.0 |
+    zz_probe_r8_analyst_test.go:147: | ladder + rest sorted + pre-check + no repeat + stop | 410 | 0 | 175 | 428 | 7 | 5 | 393 | 217 | 9 | 132 | 33280 | 8644 | 0 | 0 | 7 | 6.6 |
+    zz_probe_r8_analyst_test.go:147: | class ladder + pre-check | 408 | 2 | 175 | 371 | 6 | 3 | 341 | 217 | 0 | 0 | 32798 | 8345 | 2 | 0 | 6 | 5.6 |
+--- PASS: TestR8AnalystOracleContention (66.67s)
+PASS
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	67.744s

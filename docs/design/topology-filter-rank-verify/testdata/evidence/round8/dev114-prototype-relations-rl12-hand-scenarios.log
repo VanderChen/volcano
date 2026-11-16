@@ -1,0 +1,19 @@
+# worktree: dev-1.14 7947e8756 + probes/prototype-round8-dev-1.14-7947e8756.patch (test bed for the SubGroup relation API only)
+# command: probes/run_probe.sh <worktree> history,nomination,nomination-proto,prototype,prototype2,relations-dev114 -run ^TestRelRL12HandScenariosWithLadder$ -v
+=== RUN   TestRelRL12HandScenariosWithLadder
+    zz_probe_relations_round8_test.go:269: | scenario | legal placement exists | one by one | one by one + retry | peer exclusion set + affinity group as one unit | + reuse among ties + retry (the design) |
+    zz_probe_relations_round8_test.go:270: |---|---|---|---|---|---|
+    zz_probe_relations_round8_test.go:292: | RA1 anti-affinity at tier 1; SubGroup a must span two racks | true | 0/3 | 0/3 | 3/3 | 3/3 |
+    zz_probe_relations_round8_test.go:292: | RA1c control: RA1 without the term | true | 3/3 | 3/3 | 3/3 | 3/3 |
+    zz_probe_relations_round8_test.go:292: | RA2 anti-affinity at tier 1; flexible SubGroup first | true | 0/2 | 2/2 | 0/2 | 2/2 |
+    zz_probe_relations_round8_test.go:292: | RA2c control: RA2 with the pinned SubGroup first | true | 2/2 | 2/2 | 2/2 | 2/2 |
+    zz_probe_relations_round8_test.go:292: | RA3 affinity at tier 1 for p,q; third SubGroup r | true | 0/3 | 0/3 | 3/3 | 3/3 |
+    zz_probe_relations_round8_test.go:292: | RA3c control: RA3 with r first | true | 3/3 | 3/3 | 3/3 | 3/3 |
+    zz_probe_relations_round8_test.go:292: | RA4 anti-affinity at tier 1 among three replicas of one policy | true | 3/3 | 3/3 | 3/3 | 3/3 |
+    zz_probe_relations_round8_test.go:292: | RA4n control: three replicas, two racks | false | 0/3 | 0/3 | 0/3 | 0/3 |
+    zz_probe_relations_round8_test.go:292: | RA6 affinity at tier 2 for p,q; anti-affinity at tier 1 for r,p; r first | true | 4/4 | 4/4 | 4/4 | 4/4 |
+    zz_probe_relations_round8_test.go:292: | RA7 control: anti-affinity on a tier that does not exist | false | 0/3 | 0/3 | 0/3 | 0/3 |
+    zz_probe_relations_round8_test.go:292: | RA5 affinity at tier 2 for p,q; each limited to a rack | true | 2/2 | 2/2 | 2/2 | 2/2 |
+--- PASS: TestRelRL12HandScenariosWithLadder (4.55s)
+PASS
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	4.580s

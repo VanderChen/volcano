@@ -1,0 +1,54 @@
+=== RUN   TestR7APipelinedVsReady
+    zz_probe_r7_behavior_test.go:201: [RANK="" FIT="" DET="" SCOPE="" BUDGET=""] A1 r00 fully releasing (2 pipelined) vs r01 idle (2 allocated): jobReady 24/24, taskAttempts/run 4.0, placements: 24x[Binding@z0-r01,Binding@z0-r01]
+    zz_probe_r7_behavior_test.go:201: [RANK="" FIT="" DET="" SCOPE="" BUDGET=""] A2 r00 half releasing (1 allocated + 1 pipelined) vs r01 idle: jobReady 24/24, taskAttempts/run 4.0, placements: 24x[Binding@z0-r01,Binding@z0-r01]
+--- PASS: TestR7APipelinedVsReady (0.12s)
+=== RUN   TestR7APipelinedSameJobAcrossCycles
+    zz_probe_r7_behavior_test.go:223: [RANK="" FIT="" DET="" SCOPE="" BUDGET=""] job jsame0 over 8 identical cycles (R=ready on r01, p=only pipelined on r00): RRRRRRRR
+    zz_probe_r7_behavior_test.go:223: [RANK="" FIT="" DET="" SCOPE="" BUDGET=""] job jsame1 over 8 identical cycles (R=ready on r01, p=only pipelined on r00): RRRRRRRR
+    zz_probe_r7_behavior_test.go:223: [RANK="" FIT="" DET="" SCOPE="" BUDGET=""] job jsame2 over 8 identical cycles (R=ready on r01, p=only pipelined on r00): RRRRRRRR
+    zz_probe_r7_behavior_test.go:223: [RANK="" FIT="" DET="" SCOPE="" BUDGET=""] job jsame3 over 8 identical cycles (R=ready on r01, p=only pipelined on r00): RRRRRRRR
+    zz_probe_r7_behavior_test.go:223: [RANK="" FIT="" DET="" SCOPE="" BUDGET=""] job jsame4 over 8 identical cycles (R=ready on r01, p=only pipelined on r00): RRRRRRRR
+    zz_probe_r7_behavior_test.go:223: [RANK="" FIT="" DET="" SCOPE="" BUDGET=""] job jsame5 over 8 identical cycles (R=ready on r01, p=only pipelined on r00): RRRRRRRR
+--- PASS: TestR7APipelinedSameJobAcrossCycles (0.10s)
+=== RUN   TestR7BRejectionRecords
+    feature_gate.go:170: I1114 17:53:46.837031] Updated featureGates={"UnschedulableJobCache":true}
+    zz_probe_r7_behavior_test.go:242: [RANK="" FIT="" DET="" SCOPE="" BUDGET=""] placement: "jb-p00=Pending@ jb-p01=Pending@" ready=false taskAttempts=4 predicate=2 nodeOrder=0 allocate=2 deallocate=2 hyperNodeOrderCalls=0
+    zz_probe_r7_behavior_test.go:244: [RANK="" FIT="" DET="" SCOPE="" BUDGET=""] rejection plugin=TaintToleration source=predicate tasks=1 hintKeys=[]
+    zz_probe_r7_behavior_test.go:244: [RANK="" FIT="" DET="" SCOPE="" BUDGET=""] rejection plugin=predicates-resource-fit source=predicate tasks=1 hintKeys=[node-growth/z0-r00-n0/cpu node-growth/z0-r00-n1/cpu node-growth/z0-r01-n0/cpu pod-release/z0-r00-n0/cpu pod-release/z0-r00-n1/cpu pod-release/z0-r01-n0/cpu rejected-task/c1-jb-p01]
+    zz_probe_r7_behavior_test.go:249: [RANK="" FIT="" DET="" SCOPE="" BUDGET=""] FitError: pod group is not ready, 2 Pending, 2 minAvailable; Pending: 1 Schedulable, 1 Unschedulable. HyperNode: 2/4 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 2/2; Node: jb-p01: In hyperNode z0-r01: 0/2 nodes are unavailable: 1 Insufficient cpu, 1 node(s) had untolerated taint(s).
+    zz_probe_r7_behavior_test.go:250: [RANK="" FIT="" DET="" SCOPE="" BUDGET=""] JobFitErrors: 2/4 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 2/2
+    zz_probe_r7_behavior_test.go:252: [RANK="" FIT="" DET="" SCOPE="" BUDGET=""] NodesFitErrors: jb-p01: In hyperNode z0-r01: 0/2 nodes are unavailable: 1 Insufficient cpu, 1 node(s) had untolerated taint(s).
+    feature_gate.go:170: I1114 17:53:46.839446] Updated featureGates={"UnschedulableJobCache":false}
+--- PASS: TestR7BRejectionRecords (0.00s)
+=== RUN   TestR7BAllPruned
+    feature_gate.go:170: I1114 17:53:46.839655] Updated featureGates={"UnschedulableJobCache":true}
+    zz_probe_r7_behavior_test.go:265: [RANK="" FIT="" DET="" SCOPE="" BUDGET=""] placement: "jb-p00=Pending@ jb-p01=Pending@" ready=false taskAttempts=4 predicate=2 nodeOrder=0 allocate=2 deallocate=2 hyperNodeOrderCalls=0
+    zz_probe_r7_behavior_test.go:267: [RANK="" FIT="" DET="" SCOPE="" BUDGET=""] rejection plugin=predicates-resource-fit source=predicate tasks=1 hintKeys=[node-growth/z0-r00-n0/cpu node-growth/z0-r00-n1/cpu node-growth/z0-r01-n0/cpu node-growth/z0-r01-n1/cpu pod-release/z0-r00-n0/cpu pod-release/z0-r00-n1/cpu pod-release/z0-r01-n0/cpu pod-release/z0-r01-n1/cpu rejected-task/c1-jb-p01]
+    zz_probe_r7_behavior_test.go:272: [RANK="" FIT="" DET="" SCOPE="" BUDGET=""] FitError: pod group is not ready, 2 Pending, 2 minAvailable; Pending: 1 Schedulable, 1 Unschedulable. HyperNode: 2/4 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 2/2; Node: jb-p01: In hyperNode z0-r01: 0/2 nodes are unavailable: 2 Insufficient cpu.
+    zz_probe_r7_behavior_test.go:274: [RANK="" FIT="" DET="" SCOPE="" BUDGET=""] NodesFitErrors: jb-p01: In hyperNode z0-r01: 0/2 nodes are unavailable: 2 Insufficient cpu.
+    feature_gate.go:170: I1114 17:53:46.847683] Updated featureGates={"UnschedulableJobCache":false}
+--- PASS: TestR7BAllPruned (0.01s)
+=== RUN   TestR7CNoTopologyNodeTie
+    zz_probe_r7_behavior_test.go:290: [RANK="" FIT="" DET="" SCOPE="" BUDGET=""] same single-pod Job without topology, 24 sessions, 6 identical nodes: 6 distinct nodes: 3x[Binding@z0-r00-n0] 6x[Binding@z0-r00-n1] 3x[Binding@z0-r00-n2] 2x[Binding@z0-r00-n3] 6x[Binding@z0-r00-n4] 4x[Binding@z0-r00-n5]
+    zz_probe_r7_behavior_test.go:302: [RANK="" FIT="" DET="" SCOPE="" BUDGET=""] same soft-mode Job (2x4CPU, 3 racks x 2 nodes), 24 sessions: 7 distinct placements: 4x[soft-p00=Binding@z0-r00-n0 soft-p01=Binding@z0-r00-n0] 9x[soft-p00=Binding@z0-r00-n0 soft-p01=Binding@z0-r00-n1] 3x[soft-p00=Binding@z0-r00-n1 soft-p01=Binding@z0-r00-n0] 5x[soft-p00=Binding@z0-r00-n1 soft-p01=Binding@z0-r00-n1] 1x[soft-p00=Binding@z0-r01-n0 soft-p01=Binding@z0-r01-n0] 1x[soft-p00=Binding@z0-r01-n1 soft-p01=Binding@z0-r01-n0] 1x[soft-p00=Binding@z0-r02-n1 soft-p01=Binding@z0-r02-n0]
+--- PASS: TestR7CNoTopologyNodeTie (0.10s)
+=== RUN   TestR7DFirstRankedFailsVerification
+    zz_probe_r7_behavior_test.go:326: [RANK="" FIT="" DET="" SCOPE="" BUDGET=""] taints on r00,r03; fillers on r00,r01: taskAttempts/run 6.0, placements: 12x[Binding@z0-r01,Binding@z0-r01]
+    zz_probe_r7_behavior_test.go:348: [RANK="" FIT="" DET="" SCOPE="" BUDGET=""] nodeSelector only r02: taskAttempts/run 5.0, placements: 12x[Binding@z0-r02,Binding@z0-r02]
+--- PASS: TestR7DFirstRankedFailsVerification (0.07s)
+=== RUN   TestR7EElasticAndScaleUp
+    zz_probe_r7_behavior_test.go:361: [RANK="" FIT="" DET="" SCOPE="" BUDGET=""] E1 elastic min 2 of 4, hard tier 1: ready=true "je1-p00=Binding@z0-r00-n0 je1-p01=Binding@z0-r00-n0 je1-p02=Pending@ je1-p03=Pending@" taskAttempts=3 predicate=2 nodeOrder=0 allocate=6 deallocate=4 hyperNodeOrderCalls=1
+    zz_probe_r7_behavior_test.go:371: [RANK="" FIT="" DET="" SCOPE="" BUDGET=""] E1b elastic min 3 of 4, racks hold 2: ready=false "je1b-p00=Pending@ je1b-p01=Pending@ je1b-p02=Pending@ je1b-p03=Pending@" taskAttempts=0 predicate=0 nodeOrder=0 allocate=0 deallocate=0 hyperNodeOrderCalls=0 | FitError: pod group is not ready, 3 minAvailable, 4 Pending; Pending: 4 Unschedulable. HyperNode: 2/4 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 2/2; subJob c1/je1b: 0/4 hyperNodes available (minResource: cpu 12000.00, memory 3221225472.00, pods 3.00): tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 0/2 (1 networkTopology, 1 minResource)
+    zz_probe_r7_behavior_test.go:387: [RANK="" FIT="" DET="" SCOPE="" BUDGET=""] E scale-up, 2 running in full r00, 2 pending, hard tier 2: "je2t2-p00=Binding@z0-r01-n1 je2t2-p01=Binding@z0-r01-n0" taskAttempts=4 predicate=4 nodeOrder=4 allocate=6 deallocate=4 hyperNodeOrderCalls=2 | FitError: pod group is ready, 2 Binding, 2 Running, 2 minAvailable. HyperNode: 3/4 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 1/1; tier-1 2/2
+    zz_probe_r7_behavior_test.go:387: [RANK="" FIT="" DET="" SCOPE="" BUDGET=""] E scale-up, 2 running in full r00, 2 pending, hard tier 1: "je2t1-p00=Pending@ je2t1-p01=Pending@" taskAttempts=1 predicate=0 nodeOrder=0 allocate=0 deallocate=0 hyperNodeOrderCalls=0 | FitError: pod group is ready, 2 Pending, 2 Running, 2 minAvailable; Pending: 2 Unschedulable. HyperNode: 1/4 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 1/2 (1 networkTopology); Node: je2t1-p00: In hyperNode z0-r00: 0/2 nodes are unavailable: 2 Insufficient cpu.
+--- PASS: TestR7EElasticAndScaleUp (0.01s)
+=== RUN   TestR7FQueueCapability
+    zz_probe_r7_behavior_test.go:406: [RANK="" FIT="" DET="" SCOPE="" BUDGET=""] F strict 4 of 4 (needs 16 CPU, queue capability 8): ready=false "jf-p00=Pending@ jf-p01=Pending@ jf-p02=Pending@ jf-p03=Pending@" taskAttempts=6 predicate=12 nodeOrder=12 allocate=6 deallocate=6 hyperNodeOrderCalls=0 | FitError: pod group is not ready, 4 Pending, 4 minAvailable; Pending: 2 Schedulable, 2 Unschedulable. HyperNode: 3/5 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 3/3
+    zz_probe_r7_behavior_test.go:406: [RANK="" FIT="" DET="" SCOPE="" BUDGET=""] F elastic 2 of 4 (queue capability 8): ready=true "jf-p00=Binding@z0-r00-n1 jf-p01=Binding@z0-r00-n1 jf-p02=Pending@ jf-p03=Pending@" taskAttempts=6 predicate=12 nodeOrder=12 allocate=14 deallocate=12 hyperNodeOrderCalls=3 | FitError: pod group is ready, 2 Binding, 2 Pending, 2 minAvailable; Pending: 2 Unschedulable. HyperNode: 1/5 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 1/3 (2 networkTopology)
+--- PASS: TestR7FQueueCapability (0.00s)
+=== RUN   TestR7GTwoJobsOneCycle
+    zz_probe_r7_behavior_test.go:426: [RANK="" FIT="" DET="" SCOPE="" BUDGET=""] G small(2x4) then big(4x4); r00 holds 4, r01 holds 2: 16x[small:Binding@z0-r01,Binding@z0-r01 | big:Binding@z0-r00,Binding@z0-r00,Binding@z0-r00,Binding@z0-r00]
+--- PASS: TestR7GTwoJobsOneCycle (0.04s)
+PASS
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	0.500s
+exit=0

@@ -1,0 +1,25 @@
+=== RUN   TestR8B5SurplusSubGroupReenters
+    zz_r8_b_edge_test.go:337: minMember 3 of 3, no retry: placed 0/3 map[]; retries=0
+    zz_r8_b_edge_test.go:337: minMember 3 of 3, budget 4: placed 3/3 map[job-f1:z0-r01-n0 job-f2:z0-r01-n0 job-pinned:z0-r00-n0]; retries=1
+    zz_r8_b_edge_test.go:104:         job c1/job in z0: retry 1 with [c1/job/worker-1, c1/job/worker-0] first succeeded (task attempts 3)
+    zz_r8_b_edge_test.go:337: minMember 3 of 3, ladder: placed 0/3 map[]; retries=1
+    zz_r8_b_edge_test.go:104:         job c1/job in z0: retry 1 with [c1/job/worker-0, c1/job/worker-1] first failed; still blocked: [c1/job/worker-1, c1/job/worker-0] (task attempts 3)
+    zz_r8_b_edge_test.go:337: minMember 3 of 3, class: placed 0/3 map[]; retries=1
+    zz_r8_b_edge_test.go:104:         job c1/job in z0: retry 1 with [c1/job/worker-0, c1/job/worker-1] first failed; still blocked: [c1/job/worker-1, c1/job/worker-0] (task attempts 3)
+    zz_r8_b_edge_test.go:337: minMember 2 of 3, no retry: placed 0/3 map[]; retries=0
+E1115 05:30:33.488996  225735 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable z0-r00 and hyperNodeHighestAllowed z0-r01" subJob="c1/job/worker-0" hyperNode="z0-r00" highestAllowedTier=1 allocatedHyperNode="z0-r01"
+    zz_r8_b_edge_test.go:337: minMember 2 of 3, budget 4: placed 3/3 map[job-f1:z0-r01-n0 job-f2:z0-r01-n0 job-pinned:z0-r00-n0]; retries=4
+    zz_r8_b_edge_test.go:104:         job c1/job in z0-r00: retry 1 with [c1/job/worker-1, c1/job/worker-0] first failed; still blocked: [c1/job/worker-0] (task attempts 1)
+    zz_r8_b_edge_test.go:104:         job c1/job in z0-r00: retry 2 with [c1/job/worker-0, c1/job/worker-1] first failed; still blocked: [c1/job/worker-1, c1/job/worker-0] (task attempts 2)
+    zz_r8_b_edge_test.go:104:         job c1/job in z0-r01: retry 3 with [c1/job/worker-1] first failed (task attempts 3)
+    zz_r8_b_edge_test.go:104:         job c1/job in z0: retry 4 with [c1/job/worker-1, c1/job/worker-0] first succeeded (task attempts 2)
+    zz_r8_b_edge_test.go:337: minMember 2 of 3, ladder: placed 0/3 map[]; retries=3
+    zz_r8_b_edge_test.go:104:         job c1/job in z0-r00: retry 1 with [c1/job/worker-0, c1/job/worker-1] first failed; still blocked: [c1/job/worker-1, c1/job/worker-0] (task attempts 2)
+    zz_r8_b_edge_test.go:104:         job c1/job in z0-r01: retry 2 with [c1/job/worker-1] first failed (task attempts 3)
+    zz_r8_b_edge_test.go:104:         job c1/job in z0: retry 3 with [c1/job/worker-0, c1/job/worker-1] first failed; still blocked: [c1/job/worker-1, c1/job/worker-0] (task attempts 3)
+    zz_r8_b_edge_test.go:337: minMember 2 of 3, class: placed 0/3 map[]; retries=3
+    zz_r8_b_edge_test.go:104:         job c1/job in z0-r00: retry 1 with [c1/job/worker-0, c1/job/worker-1] first failed; still blocked: [c1/job/worker-1, c1/job/worker-0] (task attempts 2)
+    zz_r8_b_edge_test.go:104:         job c1/job in z0-r01: retry 2 with [c1/job/worker-1] first failed (task attempts 3)
+    zz_r8_b_edge_test.go:104:         job c1/job in z0: retry 3 with [c1/job/worker-0, c1/job/worker-1] first failed; still blocked: [c1/job/worker-1, c1/job/worker-0] (task attempts 3)
+--- PASS: TestR8B5SurplusSubGroupReenters (0.07s)
+PASS

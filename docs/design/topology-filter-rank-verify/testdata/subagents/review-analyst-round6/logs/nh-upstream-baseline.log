@@ -1,0 +1,13 @@
+=== RUN   TestAnalystNHBaselineNominatedHyperNode
+    zz_probe_analyst_nominated_hypernode_baseline_test.go:52: | case | sessions | whole Job placed | on the nominated nodes | pods in excluded domain A | fast path over all sessions: accepted / refused by the domain check / refused later |
+    zz_probe_analyst_nominated_hypernode_baseline_test.go:53: |---|---|---|---|---|---|
+    zz_probe_analyst_nominated_hypernode_baseline_test.go:114: | NB1 2 pods, PAA tier 2, no SubGroup policy; pinned = z1 (unoccupied tier-2 domain), pods nominated to its two nodes | 20 | 20 | 11 | 0 | 0 / 20 / 0 |
+    zz_probe_analyst_nominated_hypernode_baseline_test.go:114: | NB2 2 pods, PAA tier 2, no SubGroup policy; pinned = z2 (unoccupied tier-2 domain), pods nominated to its two nodes | 20 | 20 | 1 | 0 | 0 / 20 / 0 |
+    zz_probe_analyst_nominated_hypernode_baseline_test.go:114: | NB3 1 pod, PAA tier 2, no SubGroup policy; pinned = z2-r01 (last tier-1 candidate), pod nominated to its node | 20 | 20 | 1 | 0 | 0 / 20 / 0 |
+    zz_probe_analyst_nominated_hypernode_baseline_test.go:114: | NB4 2 pods, no PAA, no SubGroup policy, job hard tier 2; pinned = z2, pods nominated to its two nodes | 20 | 20 | 0 | 0 | 0 / 20 / 0 |
+    zz_probe_analyst_nominated_hypernode_baseline_test.go:114: | NB5 2 pods, PAA tier 2, prefill/decode SubGroups hard tier 1; SubJobs pinned = z2-r00 and z2-r01 by pod index | 20 | 20 | 2 | 0 | 0 / 40 / 0 |
+--- PASS: TestAnalystNHBaselineNominatedHyperNode (0.32s)
+I1114 08:38:38.189532  381951 reflector.go:434] "Stopping reflector" type="*v1.PersistentVolume" resyncPeriod="0s" reflector="pkg/mod/k8s.io/client-go@v0.37.1/tools/cache/reflector.go:343"
+PASS
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	0.354s
+exit=0

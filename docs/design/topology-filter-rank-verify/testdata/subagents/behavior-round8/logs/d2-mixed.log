@@ -1,0 +1,6 @@
+=== RUN   TestR8D2LaterTieRounds
+    zz_r8_b_edge_test.go:714: mixed (R4), usable region on, none: pending in round 0: 243, of them scheduled in rounds 1-3 with no other change: 5 [seed 125 in round 1 seed 635 in round 1 seed 709 in round 2 seed 924 in round 2 seed 1054 in round 2]; pending after a retry in round 0: 0, of them scheduled later: 0
+    zz_r8_b_edge_test.go:714: mixed (R4), usable region on, budget4: pending in round 0: 223, of them scheduled in rounds 1-3 with no other change: 3 [seed 709 in round 2 seed 924 in round 2 seed 1054 in round 2]; pending after a retry in round 0: 99, of them scheduled later: 0
+    zz_r8_b_edge_test.go:714: mixed (R4), usable region on, ladder: pending in round 0: 222, of them scheduled in rounds 1-3 with no other change: 3 [seed 709 in round 2 seed 924 in round 2 seed 1054 in round 2]; pending after a retry in round 0: 98, of them scheduled later: 0
+--- PASS: TestR8D2LaterTieRounds (24.39s)
+PASS

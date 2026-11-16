@@ -1,0 +1,15 @@
+=== RUN   TestR8B3TieRoundWithLadder
+    zz_r8_b_edge_test.go:231: SubJob-level tie: 16 job names, 12 scheduling cycles each
+    zz_r8_b_edge_test.go:232: | configuration | scheduled in the first cycle | scheduled within 12 cycles | never scheduled | cycles until scheduled (mean / max) | retries started, all cycles |
+    zz_r8_b_edge_test.go:233: |---|---|---|---|---|---|
+    zz_r8_b_edge_test.go:267: | ranked, tie key with round, no retry | 8 | 16 | 0 | 2.6 / 9 | 0 |
+    zz_r8_b_edge_test.go:267: | ranked, tie key with round, budget 4 | 16 | 16 | 0 | 1.0 / 1 | 8 |
+    zz_r8_b_edge_test.go:267: | ranked, tie key with round, ladder | 16 | 16 | 0 | 1.0 / 1 | 8 |
+    zz_r8_b_edge_test.go:231: node-level tie inside one unit: 16 job names, 12 scheduling cycles each
+    zz_r8_b_edge_test.go:232: | configuration | scheduled in the first cycle | scheduled within 12 cycles | never scheduled | cycles until scheduled (mean / max) | retries started, all cycles |
+    zz_r8_b_edge_test.go:233: |---|---|---|---|---|---|
+    zz_r8_b_edge_test.go:267: | ranked, tie key with round, no retry | 8 | 16 | 0 | 2.1 / 6 | 0 |
+    zz_r8_b_edge_test.go:267: | ranked, tie key with round, budget 4 | 8 | 16 | 0 | 2.1 / 6 | 0 |
+    zz_r8_b_edge_test.go:267: | ranked, tie key with round, ladder | 8 | 16 | 0 | 2.1 / 6 | 0 |
+--- PASS: TestR8B3TieRoundWithLadder (0.60s)
+PASS

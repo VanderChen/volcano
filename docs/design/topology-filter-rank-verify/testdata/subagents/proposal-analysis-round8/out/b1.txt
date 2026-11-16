@@ -1,0 +1,52 @@
+b1: class H, exhaustive. Two tiers: 1-4 racks holding 0-3 (340 topologies), limits rack / container tier / none. Three tiers: 2 zones of 1-3 racks holding 0-2 (1521 topologies), limits rack / zone / container tier / none. 2-5 SubJobs of 1 or 2 tasks, every sequence of limits, 3 choice policies (40s)
+    gate passes, not placeable: class repeated an order: 8739
+    gate passes, not placeable: class used k retries: 576
+    gate passes, not placeable: ladder dedupe repeated an order: 7530
+    gate passes, not placeable: ladder dedupe used k retries: 2400
+    gate passes, not placeable: ladder repeated an order: 7530
+    gate passes, not placeable: ladder used k retries: 9054
+    gate passes, not placeable: most retries of class: 2
+    gate passes, not placeable: most retries of ladder: 5
+    gate passes, not placeable: most retries of ladder dedupe: 5
+    gate passes, not placeable: most retries of mtf: 9
+    gate passes, not placeable: most retries of mtf4: 4
+    gate passes, not placeable: mtf repeated an order: 0
+    gate passes, not placeable: mtf used k retries: 388
+    gate passes, not placeable: mtf4 repeated an order: 0
+    gate passes, not placeable: mtf4 used k retries: 574
+    gate passes, not placeable: retries of class: 17343
+    gate passes, not placeable: retries of ladder: 35149
+    gate passes, not placeable: retries of ladder dedupe: 27619
+    gate passes, not placeable: retries of mtf: 27346
+    gate passes, not placeable: retries of mtf4: 26752
+    ladder retries == k - m_q: 24605
+    normal trials: 13145760
+    not placeable: 8203611
+    not placeable, retry candidate: 7767351
+    not placeable, retry candidate, capacity gate passes: 11817
+    not placeable, retry candidate, every SubJob alone fits: 7464051
+    not placeable: nothing was blocked after a placement (no retry): 436260
+    placeable, normal trial fails: 62248
+    placed by the normal trial: 4879901
+  placeable containers whose normal trial fails:
+    ladder, key limit+size (draft)                       missed      0  retries   82769  most    4  repeated orders     0
+    ladder, key limit+hosts                              missed      0  retries   82769  most    4  repeated orders     0
+    ladder, draft, rest sorted                           missed      0  retries   62414  most    3  repeated orders     0
+    ladder, draft, no repeated order                     missed      0  retries   82769  most    4  repeated orders     0
+    ladder, draft, stop when promoted is blocked         missed      0  retries   82769  most    4  repeated orders     0
+    class ladder                                         missed      0  retries   68177  most    2  repeated orders     0
+    one sorted retry                                     missed      0  retries   62248  most    1  repeated orders     0
+    move-to-front until repeat                           missed      0  retries   83131  most    5  repeated orders     0
+    move-to-front, budget 4                              missed     42  retries   83089  most    4  repeated orders     0
+    ladder, no key (queue order inside P)                missed    177  retries   82769  most    4  repeated orders     0
+    ladder, key hosts before limit                       missed      0  retries   82769  most    4  repeated orders     0
+    promote once, newest first                           missed    293  retries   82769  most    4  repeated orders     0
+  draft ladder, retries until success by number of SubJobs (k: retries -> runs):
+    k=2: 1 -> 3150
+    k=3: 1 -> 12590, 2 -> 3203
+    k=4: 1 -> 19244, 2 -> 5814, 3 -> 2019
+    k=5: 1 -> 11074, 2 -> 3374, 3 -> 1248, 4 -> 532
+
+real	0m40.174s
+user	16m3.386s
+sys	0m0.469s

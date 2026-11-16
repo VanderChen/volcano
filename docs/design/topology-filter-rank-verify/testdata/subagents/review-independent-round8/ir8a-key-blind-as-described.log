@@ -1,0 +1,13 @@
+# worktree: /tmp/vc-r8-up2 (upstream d423e427c + probes/prototype-round8-upstream-master-d423e427c.patch)
+# command: probes/run_probe.sh /tmp/vc-r8-up2 history,prototype,prototype2,prototype2-ext,prototype3,termination,../subagents/review-independent-round8/probe -run '^TestIR8AKeyBlindAsDescribed$' -v
+=== RUN   TestIR8AKeyBlindAsDescribed
+    zz_probe_ir8_test.go:63: | SubGroup 0 needs | rule | pods placed of 3 | retries started |
+    zz_probe_ir8_test.go:64: |---|---|---|---|
+    zz_probe_ir8_test.go:79: | 1 of its 2 pods (SubGroupSize=1, as in T6) | no retry | 0 | 0 |
+    zz_probe_ir8_test.go:79: | 1 of its 2 pods (SubGroupSize=1, as in T6) | the design | 3 | 1 |
+    zz_probe_ir8_test.go:81:     job c1/job in z0: retry 1 with [c1/job/pin-1, c1/job/flex-0] first succeeded
+    zz_probe_ir8_test.go:79: | both pods (SubGroupSize=2, as the text reads) | no retry | 3 | 0 |
+    zz_probe_ir8_test.go:79: | both pods (SubGroupSize=2, as the text reads) | the design | 3 | 0 |
+--- PASS: TestIR8AKeyBlindAsDescribed (0.02s)
+PASS
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	0.054s

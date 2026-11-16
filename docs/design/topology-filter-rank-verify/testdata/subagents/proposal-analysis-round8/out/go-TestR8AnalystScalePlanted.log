@@ -1,0 +1,60 @@
+=== RUN   TestR8AnalystScalePlanted
+    zz_probe_r8_analyst_test.go:142: 6 SubJobs (3 policies x 2), planted legal placement: 120 scenarios, 120 with a known legal placement
+    zz_probe_r8_analyst_test.go:143: | rule | scheduled | missed | Jobs that retried | retries started | most by one Job | most in one container | retries by Jobs that stayed pending | containers skipped by the pre-check | containers ended by the repeated-order check | containers ended by a blocked promoted SubJob | task attempts, all scenarios | task attempts of the Jobs that retried and stayed pending | vs draft ladder: lost | gained | placed differently | seconds |
+    zz_probe_r8_analyst_test.go:144: |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+    zz_probe_r8_analyst_test.go:147: | round 6: move to front, budget 4 | 114 | 6 | 21 | 52 | 4 | 4 | 24 | 0 | 0 | 0 | 7564 | 630 | 2 | 1 | 0 | 1.4 |
+    zz_probe_r8_analyst_test.go:147: | ladder (draft) | 115 | 5 | 21 | 52 | 5 | 5 | 20 | 0 | 0 | 0 | 7567 | 513 | 0 | 0 | 0 | 1.5 |
+    zz_probe_r8_analyst_test.go:147: | ladder + no repeated order | 115 | 5 | 21 | 51 | 5 | 5 | 19 | 0 | 1 | 0 | 7557 | 503 | 0 | 0 | 0 | 1.5 |
+    zz_probe_r8_analyst_test.go:147: | ladder + stop when a promoted SubJob is blocked | 115 | 5 | 21 | 52 | 5 | 5 | 20 | 0 | 0 | 5 | 7567 | 513 | 0 | 0 | 0 | 1.5 |
+    zz_probe_r8_analyst_test.go:147: | ladder + counting pre-check | 115 | 5 | 21 | 52 | 5 | 5 | 20 | 0 | 0 | 0 | 7567 | 513 | 0 | 0 | 0 | 1.3 |
+    zz_probe_r8_analyst_test.go:147: | ladder + counting pre-check, per node | 115 | 5 | 21 | 52 | 5 | 5 | 20 | 0 | 0 | 0 | 7567 | 513 | 0 | 0 | 0 | 1.5 |
+    zz_probe_r8_analyst_test.go:147: | ladder + pre-check + no repeat + stop | 115 | 5 | 21 | 51 | 5 | 5 | 19 | 0 | 1 | 4 | 7557 | 503 | 0 | 0 | 0 | 1.4 |
+    zz_probe_r8_analyst_test.go:147: | ladder + pre-check per node + no repeat + stop | 115 | 5 | 21 | 51 | 5 | 5 | 19 | 0 | 1 | 4 | 7557 | 503 | 0 | 0 | 0 | 1.4 |
+    zz_probe_r8_analyst_test.go:147: | ladder + rest sorted | 116 | 4 | 21 | 45 | 5 | 5 | 17 | 0 | 0 | 0 | 7452 | 357 | 0 | 1 | 8 | 1.4 |
+    zz_probe_r8_analyst_test.go:147: | ladder + rest sorted + pre-check + no repeat + stop | 116 | 4 | 21 | 45 | 5 | 5 | 17 | 0 | 0 | 4 | 7452 | 357 | 0 | 1 | 8 | 1.6 |
+    zz_probe_r8_analyst_test.go:147: | class ladder + pre-check | 113 | 7 | 21 | 34 | 3 | 3 | 16 | 0 | 0 | 0 | 7327 | 598 | 2 | 0 | 8 | 1.2 |
+    zz_probe_r8_analyst_test.go:142: 12 SubJobs (3 policies x 4), planted legal placement: 120 scenarios, 120 with a known legal placement
+    zz_probe_r8_analyst_test.go:143: | rule | scheduled | missed | Jobs that retried | retries started | most by one Job | most in one container | retries by Jobs that stayed pending | containers skipped by the pre-check | containers ended by the repeated-order check | containers ended by a blocked promoted SubJob | task attempts, all scenarios | task attempts of the Jobs that retried and stayed pending | vs draft ladder: lost | gained | placed differently | seconds |
+    zz_probe_r8_analyst_test.go:144: |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+    zz_probe_r8_analyst_test.go:147: | round 6: move to front, budget 4 | 108 | 12 | 55 | 132 | 4 | 4 | 48 | 0 | 0 | 0 | 17134 | 2533 | 5 | 0 | 2 | 2.8 |
+    zz_probe_r8_analyst_test.go:147: | ladder (draft) | 113 | 7 | 55 | 174 | 12 | 12 | 61 | 0 | 0 | 0 | 18292 | 2412 | 0 | 0 | 0 | 3.0 |
+    zz_probe_r8_analyst_test.go:147: | ladder + no repeated order | 113 | 7 | 55 | 174 | 12 | 12 | 61 | 0 | 0 | 0 | 18292 | 2412 | 0 | 0 | 0 | 2.8 |
+    zz_probe_r8_analyst_test.go:147: | ladder + stop when a promoted SubJob is blocked | 113 | 7 | 55 | 173 | 12 | 12 | 60 | 0 | 0 | 7 | 18262 | 2382 | 0 | 0 | 0 | 3.1 |
+    zz_probe_r8_analyst_test.go:147: | ladder + counting pre-check | 113 | 7 | 55 | 174 | 12 | 12 | 61 | 0 | 0 | 0 | 18292 | 2412 | 0 | 0 | 0 | 2.8 |
+    zz_probe_r8_analyst_test.go:147: | ladder + counting pre-check, per node | 113 | 7 | 55 | 174 | 12 | 12 | 61 | 0 | 0 | 0 | 18292 | 2412 | 0 | 0 | 0 | 3.2 |
+    zz_probe_r8_analyst_test.go:147: | ladder + pre-check + no repeat + stop | 113 | 7 | 55 | 173 | 12 | 12 | 60 | 0 | 0 | 7 | 18262 | 2382 | 0 | 0 | 0 | 2.8 |
+    zz_probe_r8_analyst_test.go:147: | ladder + pre-check per node + no repeat + stop | 113 | 7 | 55 | 173 | 12 | 12 | 60 | 0 | 0 | 7 | 18262 | 2382 | 0 | 0 | 0 | 3.3 |
+    zz_probe_r8_analyst_test.go:147: | ladder + rest sorted | 113 | 7 | 55 | 158 | 12 | 12 | 60 | 0 | 0 | 0 | 17753 | 2408 | 1 | 1 | 46 | 2.6 |
+    zz_probe_r8_analyst_test.go:147: | ladder + rest sorted + pre-check + no repeat + stop | 113 | 7 | 55 | 158 | 12 | 12 | 60 | 0 | 0 | 7 | 17753 | 2408 | 1 | 1 | 46 | 3.4 |
+    zz_probe_r8_analyst_test.go:147: | class ladder + pre-check | 107 | 13 | 55 | 82 | 3 | 3 | 30 | 0 | 0 | 0 | 15752 | 2075 | 7 | 1 | 39 | 2.5 |
+    zz_probe_r8_analyst_test.go:142: 24 SubJobs (3 policies x 8), planted legal placement: 120 scenarios, 120 with a known legal placement
+    zz_probe_r8_analyst_test.go:143: | rule | scheduled | missed | Jobs that retried | retries started | most by one Job | most in one container | retries by Jobs that stayed pending | containers skipped by the pre-check | containers ended by the repeated-order check | containers ended by a blocked promoted SubJob | task attempts, all scenarios | task attempts of the Jobs that retried and stayed pending | vs draft ladder: lost | gained | placed differently | seconds |
+    zz_probe_r8_analyst_test.go:144: |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+    zz_probe_r8_analyst_test.go:147: | round 6: move to front, budget 4 | 106 | 14 | 45 | 118 | 4 | 4 | 56 | 0 | 0 | 0 | 37801 | 6816 | 7 | 0 | 0 | 6.6 |
+    zz_probe_r8_analyst_test.go:147: | ladder (draft) | 113 | 7 | 45 | 188 | 16 | 16 | 66 | 0 | 0 | 0 | 42289 | 6582 | 0 | 0 | 0 | 8.0 |
+    zz_probe_r8_analyst_test.go:147: | ladder + no repeated order | 113 | 7 | 45 | 188 | 16 | 16 | 66 | 0 | 0 | 0 | 42289 | 6582 | 0 | 0 | 0 | 7.8 |
+    zz_probe_r8_analyst_test.go:147: | ladder + stop when a promoted SubJob is blocked | 113 | 7 | 45 | 187 | 16 | 16 | 65 | 0 | 0 | 7 | 42220 | 6513 | 0 | 0 | 0 | 6.4 |
+    zz_probe_r8_analyst_test.go:147: | ladder + counting pre-check | 113 | 7 | 45 | 188 | 16 | 16 | 66 | 0 | 0 | 0 | 42289 | 6582 | 0 | 0 | 0 | 7.2 |
+    zz_probe_r8_analyst_test.go:147: | ladder + counting pre-check, per node | 113 | 7 | 45 | 188 | 16 | 16 | 66 | 0 | 0 | 0 | 42289 | 6582 | 0 | 0 | 0 | 7.4 |
+    zz_probe_r8_analyst_test.go:147: | ladder + pre-check + no repeat + stop | 113 | 7 | 45 | 187 | 16 | 16 | 65 | 0 | 0 | 7 | 42220 | 6513 | 0 | 0 | 0 | 6.3 |
+    zz_probe_r8_analyst_test.go:147: | ladder + pre-check per node + no repeat + stop | 113 | 7 | 45 | 187 | 16 | 16 | 65 | 0 | 0 | 7 | 42220 | 6513 | 0 | 0 | 0 | 6.9 |
+    zz_probe_r8_analyst_test.go:147: | ladder + rest sorted | 116 | 4 | 45 | 151 | 16 | 16 | 56 | 0 | 0 | 0 | 40491 | 5361 | 1 | 4 | 36 | 6.9 |
+    zz_probe_r8_analyst_test.go:147: | ladder + rest sorted + pre-check + no repeat + stop | 116 | 4 | 45 | 149 | 16 | 16 | 54 | 0 | 0 | 4 | 40309 | 5179 | 1 | 4 | 36 | 6.1 |
+    zz_probe_r8_analyst_test.go:147: | class ladder + pre-check | 109 | 11 | 45 | 62 | 3 | 3 | 23 | 0 | 0 | 0 | 34544 | 4305 | 5 | 1 | 33 | 7.0 |
+    zz_probe_r8_analyst_test.go:142: 36 SubJobs (3 policies x 12), planted legal placement: 120 scenarios, 120 with a known legal placement
+    zz_probe_r8_analyst_test.go:143: | rule | scheduled | missed | Jobs that retried | retries started | most by one Job | most in one container | retries by Jobs that stayed pending | containers skipped by the pre-check | containers ended by the repeated-order check | containers ended by a blocked promoted SubJob | task attempts, all scenarios | task attempts of the Jobs that retried and stayed pending | vs draft ladder: lost | gained | placed differently | seconds |
+    zz_probe_r8_analyst_test.go:144: |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+    zz_probe_r8_analyst_test.go:147: | round 6: move to front, budget 4 | 101 | 19 | 37 | 114 | 4 | 4 | 76 | 0 | 0 | 0 | 47399 | 13807 | 11 | 1 | 1 | 7.7 |
+    zz_probe_r8_analyst_test.go:147: | ladder (draft) | 111 | 9 | 37 | 290 | 25 | 25 | 147 | 0 | 0 | 0 | 66147 | 17055 | 0 | 0 | 0 | 10.3 |
+    zz_probe_r8_analyst_test.go:147: | ladder + no repeated order | 111 | 9 | 37 | 290 | 25 | 25 | 147 | 0 | 0 | 0 | 66147 | 17055 | 0 | 0 | 0 | 10.4 |
+    zz_probe_r8_analyst_test.go:147: | ladder + stop when a promoted SubJob is blocked | 111 | 9 | 37 | 282 | 25 | 25 | 139 | 0 | 0 | 9 | 65375 | 16283 | 0 | 0 | 0 | 10.0 |
+    zz_probe_r8_analyst_test.go:147: | ladder + counting pre-check | 111 | 9 | 37 | 290 | 25 | 25 | 147 | 0 | 0 | 0 | 66147 | 17055 | 0 | 0 | 0 | 9.5 |
+    zz_probe_r8_analyst_test.go:147: | ladder + counting pre-check, per node | 111 | 9 | 37 | 290 | 25 | 25 | 147 | 0 | 0 | 0 | 66147 | 17055 | 0 | 0 | 0 | 10.6 |
+    zz_probe_r8_analyst_test.go:147: | ladder + pre-check + no repeat + stop | 111 | 9 | 37 | 282 | 25 | 25 | 139 | 0 | 0 | 9 | 65375 | 16283 | 0 | 0 | 0 | 10.1 |
+    zz_probe_r8_analyst_test.go:147: | ladder + pre-check per node + no repeat + stop | 111 | 9 | 37 | 282 | 25 | 25 | 139 | 0 | 0 | 9 | 65375 | 16283 | 0 | 0 | 0 | 9.5 |
+    zz_probe_r8_analyst_test.go:147: | ladder + rest sorted | 112 | 8 | 37 | 238 | 20 | 20 | 119 | 0 | 0 | 0 | 58177 | 13177 | 3 | 4 | 25 | 9.9 |
+    zz_probe_r8_analyst_test.go:147: | ladder + rest sorted + pre-check + no repeat + stop | 112 | 8 | 37 | 235 | 20 | 20 | 116 | 0 | 0 | 8 | 57865 | 12865 | 3 | 4 | 25 | 8.6 |
+    zz_probe_r8_analyst_test.go:147: | class ladder + pre-check | 101 | 19 | 37 | 63 | 3 | 3 | 37 | 0 | 0 | 0 | 43611 | 9867 | 11 | 1 | 17 | 8.5 |
+--- PASS: TestR8AnalystScalePlanted (229.97s)
+PASS
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	231.287s

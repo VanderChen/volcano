@@ -1,0 +1,3 @@
+# uv run --no-project python ir8_model3.py h gen
+h: moves across tier limits allowed: 277189 tight containers of class H with a legal placement, 3059 needed the retry; missed 0; a promoted SubJob never moved (it is never blocked again)
+gen: 8993 feasible instances outside H that need the retry (sizes, node sets, limits differ): the design misses 95 (11363 retries); with moves across tier limits 17 (11472 retries); found only with moves across limits 78, only by the design 0

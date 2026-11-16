@@ -1,0 +1,97 @@
+selftest: trial() equals model.run_all on 51099 trials
+a1: class H, placeable container; retries of the ladder against the bound k - m_q
+  k= 2 (narrow  1, widest class m_q=1): bound k-m_q= 1; retries until success: ladder [1], class ladder [1], one sorted retry [1], move-to-front [1]
+  k= 3 (narrow  2, widest class m_q=1): bound k-m_q= 2; retries until success: ladder [2], class ladder [1], one sorted retry [1], move-to-front [2]
+  k= 4 (narrow  3, widest class m_q=1): bound k-m_q= 3; retries until success: ladder [3], class ladder [1], one sorted retry [1], move-to-front [3]
+  k= 6 (narrow  5, widest class m_q=1): bound k-m_q= 5; retries until success: ladder [5], class ladder [1], one sorted retry [1], move-to-front [5]
+  k= 9 (narrow  8, widest class m_q=1): bound k-m_q= 8; retries until success: ladder [8], class ladder [1], one sorted retry [1], move-to-front [8]
+  k=17 (narrow 16, widest class m_q=1): bound k-m_q=16; retries until success: ladder [16], class ladder [1], one sorted retry [1], move-to-front [16]
+  k=33 (narrow 32, widest class m_q=1): bound k-m_q=32; retries until success: ladder [32], class ladder [1], one sorted retry [1], move-to-front [32]
+  k= 3 (narrow  1, widest class m_q=2): bound k-m_q= 1; retries until success: ladder [1], class ladder [1], one sorted retry [1], move-to-front [1]
+  k= 4 (narrow  2, widest class m_q=2): bound k-m_q= 2; retries until success: ladder [2], class ladder [1], one sorted retry [1], move-to-front [2]
+  k= 5 (narrow  3, widest class m_q=2): bound k-m_q= 3; retries until success: ladder [3], class ladder [1], one sorted retry [1], move-to-front [3]
+  k= 7 (narrow  5, widest class m_q=2): bound k-m_q= 5; retries until success: ladder [5], class ladder [1], one sorted retry [1], move-to-front [5]
+  k=10 (narrow  8, widest class m_q=2): bound k-m_q= 8; retries until success: ladder [8], class ladder [1], one sorted retry [1], move-to-front [8]
+  k=18 (narrow 16, widest class m_q=2): bound k-m_q=16; retries until success: ladder [16], class ladder [1], one sorted retry [1], move-to-front [16]
+  k=34 (narrow 32, widest class m_q=2): bound k-m_q=32; retries until success: ladder [32], class ladder [1], one sorted retry [1], move-to-front [32]
+  k= 4 (narrow  1, widest class m_q=3): bound k-m_q= 1; retries until success: ladder [1], class ladder [1], one sorted retry [1], move-to-front [1]
+  k= 5 (narrow  2, widest class m_q=3): bound k-m_q= 2; retries until success: ladder [2], class ladder [1], one sorted retry [1], move-to-front [2]
+  k= 6 (narrow  3, widest class m_q=3): bound k-m_q= 3; retries until success: ladder [3], class ladder [1], one sorted retry [1], move-to-front [3]
+  k= 8 (narrow  5, widest class m_q=3): bound k-m_q= 5; retries until success: ladder [5], class ladder [1], one sorted retry [1], move-to-front [5]
+  k=11 (narrow  8, widest class m_q=3): bound k-m_q= 8; retries until success: ladder [8], class ladder [1], one sorted retry [1], move-to-front [8]
+  k=19 (narrow 16, widest class m_q=3): bound k-m_q=16; retries until success: ladder [16], class ladder [1], one sorted retry [1], move-to-front [16]
+  k=35 (narrow 32, widest class m_q=3): bound k-m_q=32; retries until success: ladder [32], class ladder [1], one sorted retry [1], move-to-front [32]
+  trace for k=4: racks hold 2,2,2,1,1
+      normal trial order [W1 N1 N2 N3]  blocked [N3]
+      retry 1      order [N3 W1 N1 N2]  blocked [N2]
+      retry 2      order [N2 N3 W1 N1]  blocked [N1]
+      retry 3      order [N1 N2 N3 W1]  placed
+a2: class H, one limit class, container not placeable although capacity suffices
+  retries / task attempts (normal trial included) | ladder | ladder, no repeated order | ladder, stop when a promoted SubJob is blocked | class ladder | class ladder, no repeated order | one sorted retry | one sorted retry, no repeated order | move-to-front until repeat | move-to-front, budget 4
+  k= 2 | 2 / 6 | 1 / 4 | 2 / 6 | 1 / 4 | 0 / 2 | 1 / 4 | 0 / 2 | 1 / 4 | 1 / 4
+  k= 3 | 3 / 16 | 2 / 12 | 3 / 16 | 1 / 8 | 0 / 4 | 1 / 8 | 0 / 4 | 2 / 12 | 2 / 12
+  k= 4 | 4 / 30 | 3 / 24 | 4 / 30 | 1 / 12 | 0 / 6 | 1 / 12 | 0 / 6 | 3 / 24 | 3 / 24
+  k= 8 | 8 / 126 | 7 / 112 | 8 / 126 | 1 / 28 | 0 / 14 | 1 / 28 | 0 / 14 | 7 / 112 | 4 / 70
+  k=16 | 16 / 510 | 15 / 480 | 16 / 510 | 1 / 60 | 0 / 30 | 1 / 60 | 0 / 30 | 15 / 480 | 4 / 150
+  k=32 | 32 / 2046 | 31 / 1984 | 32 / 2046 | 1 / 124 | 0 / 62 | 1 / 124 | 0 / 62 | 31 / 1984 | 4 / 310
+  k=64 | 64 / 8190 | 63 / 8064 | 64 / 8190 | 1 / 252 | 0 / 126 | 1 / 252 | 0 / 126 | 63 / 8064 | 4 / 630
+  trace for k=3: racks hold 2,2,1,1; the counting pre-check fails (3 SubJobs, racks hold 2 of them)
+      normal trial order [u1 u2 u3]  blocked [u3]
+      retry 1      order [u3 u1 u2]  blocked [u2]
+      retry 2      order [u2 u3 u1]  blocked [u1]
+      retry 3      order [u1 u2 u3]  blocked [u3]
+a3: elastic Jobs of class H (a policy needs only some of its SubJobs)
+  counterexample: two racks hold one SubJob each; policy A: 2 SubJobs, none required; policy B: 2 SubJobs, both required; all limited to a rack; queue order B1 A1 A2 B2
+    ladder: not placed after 2 retries (exhausted)
+      normal trial order [B1 A1 A2 B2]  blocked [A2 B2]
+      retry 1      order [A2 B2 B1 A1]  blocked [B1 A1]
+      retry 2      order [B1 A1 A2 B2]  blocked [A2 B2]
+    class ladder: not placed after 1 retries (exhausted)
+      normal trial order [B1 A1 A2 B2]  blocked [A2 B2]
+      retry 1      order [B1 A1 A2 B2]  blocked [A2 B2]
+    move-to-front until repeat: not placed after 1 retries (exhausted)
+      normal trial order [B1 A1 A2 B2]  blocked [A2 B2]
+      retry 1      order [A2 B2 B1 A1]  blocked [B1 A1]
+    one sorted retry: not placed after 1 retries (exhausted)
+      normal trial order [B1 A1 A2 B2]  blocked [A2 B2]
+      retry 1      order [B1 A1 A2 B2]  blocked [A2 B2]
+  random elastic Jobs: 21286 with a legal placement, 3672 of them fail the normal trial
+    no retry                     missed  3672  most retries 0
+    ladder                       missed  1298  most retries 6
+    class ladder                 missed  1730  most retries 3
+    one sorted retry             missed  2646  most retries 1
+    move-to-front until repeat   missed   731  most retries 53
+    move-to-front, budget 4      missed   802  most retries 4
+    ladder on the required SubJobs only missed     0  most retries 3
+a4: a blocked SubJob that fits into no candidate even when the container is empty
+  retries / task attempts (normal trial included) | ladder | ladder, stop when a promoted SubJob is blocked | class ladder | one sorted retry | move-to-front until repeat | move-to-front, budget 4 | pre-checks
+  k= 4 | 2 / 14 | 1 / 8 | 1 / 10 | 1 / 10 | 2 / 8 | 2 / 8 | capacity gate passes, each SubJob alone fails, counting fails
+  k= 8 | 6 / 86 | 1 / 24 | 1 / 26 | 1 / 26 | 2 / 24 | 2 / 24 | capacity gate passes, each SubJob alone fails, counting fails
+  k=16 | 14 / 422 | 1 / 56 | 1 / 58 | 1 / 58 | 2 / 56 | 2 / 56 | capacity gate passes, each SubJob alone fails, counting fails
+  k=32 | 30 / 1862 | 1 / 120 | 1 / 122 | 1 / 122 | 2 / 120 | 2 / 120 | capacity gate passes, each SubJob alone fails, counting fails
+  trace for k=4, ladder: ended as exhausted
+      normal trial order [W n1 n2 big]  blocked [n2 big]
+      retry 1      order [n2 big W n1]  blocked [big n1]
+      retry 2      order [n1 n2 big W]  blocked [big]
+  trace for k=4, mtf: ended as hopeless
+      normal trial order [W n1 n2 big]  blocked [n2 big]
+      retry 1      order [n2 big W n1]  blocked [big n1]
+      retry 2      order [big n1 n2 W]  blocked []
+a5: class H, placeable container; a key that puts the candidate count before the limit
+    ladder, key limit_size: placed after 2 retries (ok); a promoted SubJob was blocked: False
+      normal trial order [R Z N1 N2]  blocked [N1 N2]
+      retry 1      order [N1 N2 R Z]  blocked [Z]
+      retry 2      order [N1 N2 Z R]  placed
+    ladder, key limit_hosts: placed after 2 retries (ok); a promoted SubJob was blocked: False
+      normal trial order [R Z N1 N2]  blocked [N1 N2]
+      retry 1      order [N1 N2 R Z]  blocked [Z]
+      retry 2      order [N1 N2 Z R]  placed
+    ladder, key hosts: not placed after 2 retries (exhausted); a promoted SubJob was blocked: True
+      normal trial order [R Z N1 N2]  blocked [N1 N2]
+      retry 1      order [N1 N2 R Z]  blocked [Z]
+      retry 2      order [Z N1 N2 R]  blocked [N2]
+    ladder, key queue: not placed after 2 retries (exhausted); a promoted SubJob was blocked: True
+      normal trial order [R Z N1 N2]  blocked [N1 N2]
+      retry 1      order [N1 N2 R Z]  blocked [Z]
+      retry 2      order [Z N1 N2 R]  blocked [N2]
+a6: SubJob with tasks of different sizes: 28954 runs where it does not fit into the empty container; in 0 of them the Job is placed when the other SubJob goes first

@@ -1,0 +1,17 @@
+=== RUN   TestR8B2ElasticNoStaleDecision
+    zz_r8_b_edge_test.go:207: no retry: placed 0/3 map[]; retries=0
+    zz_r8_b_edge_test.go:211:     c1/job/worker-0 AllocatedHyperNode="" placed=0
+    zz_r8_b_edge_test.go:211:     c1/job/worker-1 AllocatedHyperNode="" placed=0
+    zz_r8_b_edge_test.go:211:     c1/job/worker-2 AllocatedHyperNode="" placed=0
+    zz_r8_b_edge_test.go:207: budget 4: placed 3/3 map[job-flexible:z0-r01-n0 job-pinned1:z0-r00-n0 job-pinned2:z0-r00-n0]; retries=1
+    zz_r8_b_edge_test.go:104:         job c1/job in z0-r00: retry 1 with [c1/job/worker-1, c1/job/worker-2] first succeeded (task attempts 2)
+    zz_r8_b_edge_test.go:211:     c1/job/worker-0 AllocatedHyperNode="z0-r01" placed=1
+    zz_r8_b_edge_test.go:211:     c1/job/worker-1 AllocatedHyperNode="z0-r00" placed=1
+    zz_r8_b_edge_test.go:211:     c1/job/worker-2 AllocatedHyperNode="z0-r00" placed=1
+    zz_r8_b_edge_test.go:207: ladder: placed 3/3 map[job-flexible:z0-r01-n0 job-pinned1:z0-r00-n0 job-pinned2:z0-r00-n0]; retries=1
+    zz_r8_b_edge_test.go:104:         job c1/job in z0-r00: retry 1 with [c1/job/worker-1, c1/job/worker-2] first succeeded (task attempts 2)
+    zz_r8_b_edge_test.go:211:     c1/job/worker-0 AllocatedHyperNode="z0-r01" placed=1
+    zz_r8_b_edge_test.go:211:     c1/job/worker-1 AllocatedHyperNode="z0-r00" placed=1
+    zz_r8_b_edge_test.go:211:     c1/job/worker-2 AllocatedHyperNode="z0-r00" placed=1
+--- PASS: TestR8B2ElasticNoStaleDecision (0.03s)
+PASS

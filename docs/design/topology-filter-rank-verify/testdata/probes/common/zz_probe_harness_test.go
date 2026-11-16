@@ -9,6 +9,7 @@ package allocate
 import (
 	"fmt"
 	"sort"
+	"strconv"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -254,6 +255,10 @@ type probeResult struct {
 	counters *probeCounters
 	// pod name -> node name for every task of every job that left Pending
 	placed map[string]string
+	// partial lists strict gangs (minAvailable covers every task) of which
+	// some but not all pending pods were placed. Such a result is neither
+	// "scheduled" nor "not scheduled".
+	partial []string
 	// job UID -> snapshot of diagnostics
 	jobFitErrors   map[api.JobID]string
 	fitError       map[api.JobID]string
@@ -281,11 +286,41 @@ func (r *probeResult) count(prefix string) int {
 	return n
 }
 
+// probeRequireWholeGang makes runProbe fail the test when a strict gang ends
+// partly placed (round 6). A probe counts a Job as scheduled only when it is
+// whole; without this check a result with one pod of four would pass the
+// legality checks, which only look at the pods that were returned.
+var probeRequireWholeGang = true
+
+// probePodHook, when set, edits a scenario before its session is opened. The
+// round-8 probes set it to probeLabelLikeJobController.
+var probePodHook func(tc *uthelper.TestCommonStruct)
+
+// probeLabelLikeJobController gives every pod labels the Job controller of
+// Volcano writes on the pods of a vcjob (createJobPod in
+// pkg/controllers/job/job_controller_util.go): the name and the namespace of
+// the Job, and volcano.sh/task-index, which differs from pod to pod. No
+// selector of a scenario reads them. The task role (volcano.sh/task-spec) and
+// the label that tells the SubGroups apart are set by the scenarios.
+func probeLabelLikeJobController(tc *uthelper.TestCommonStruct) {
+	for i, pod := range tc.Pods {
+		if pod.Labels == nil {
+			pod.Labels = map[string]string{}
+		}
+		pod.Labels["volcano.sh/task-index"] = strconv.Itoa(i)
+		pod.Labels["volcano.sh/job-name"] = pod.Annotations[schedulingv1.KubeGroupNameAnnotationKey]
+		pod.Labels["volcano.sh/job-namespace"] = pod.Namespace
+	}
+}
+
 // runProbe opens a session, optionally lets the caller inspect it before the
 // allocate action, runs allocate once and captures placements and diagnostics.
 func runProbe(tb testing.TB, tc *uthelper.TestCommonStruct, tiers []conf.Tier, extra map[string]framework.PluginBuilder,
 	action *Action, before func(ssn *framework.Session)) *probeResult {
 	tb.Helper()
+	if probePodHook != nil {
+		probePodHook(tc)
+	}
 	res := &probeResult{
 		counters:       &probeCounters{},
 		placed:         map[string]string{},
@@ -309,14 +344,23 @@ func runProbe(tb testing.TB, tc *uthelper.TestCommonStruct, tiers []conf.Tier, e
 	}
 	tc.Run([]framework.Action{action})
 	for jobID, job := range ssn.Jobs {
+		pending, placed := 0, 0
 		for _, task := range job.Tasks {
 			if task.Pod == nil || task.Pod.Status.Phase != v1.PodPending {
 				continue
 			}
+			pending++
 			if task.Status == api.Pending || task.NodeName == "" {
 				continue
 			}
+			placed++
 			res.placed[task.Name] = task.NodeName
+		}
+		if int(job.MinAvailable) >= len(job.Tasks) && placed > 0 && placed < pending {
+			res.partial = append(res.partial, fmt.Sprintf("%s: %d of %d pending pods placed", jobID, placed, pending))
+			if probeRequireWholeGang {
+				tb.Errorf("%s: strict gang %s ended partly placed: %d of %d pending pods", tc.Name, jobID, placed, pending)
+			}
 		}
 		res.jobFitErrors[jobID] = job.JobFitErrors
 		res.fitError[jobID] = job.FitError()
