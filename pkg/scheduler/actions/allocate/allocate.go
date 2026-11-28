@@ -521,61 +521,29 @@ func (alloc *Action) allocateForJob(job *api.JobInfo, jobWorksheet *JobWorksheet
 		var candidateRejectionsByHyperNode map[string][]unschedulable.Rejection
 
 		for _, hyperNode := range hyperNodes {
-			var stmtList []*framework.Statement
-			var subJobsAllocationScore float64
-			var jobWorksheetCopy *JobWorksheet
-
-			candidateRejections := ssn.CollectJobRejections(job.UID, func() {
-				// Clone jobWorksheet and rest job's fit err to make sure it's a clean cache when everytime filter a hyperNode and do not affect each other between hyperNodes.
-				job.JobFitErrors = jobHyperNodeFitErrorBaseline
-				job.ResetFitErr()
-				jobWorksheetCopy = jobWorksheet.Clone()
-				klog.V(3).InfoS("Try to allocate resource for job in hyperNode", "job", job.UID, "hyperNode", hyperNode.Name)
-
-				for !jobWorksheetCopy.subJobs.Empty() {
-					subJob := jobWorksheetCopy.subJobs.Pop().(*api.SubJobInfo)
-					subJobWorksheet := jobWorksheetCopy.subJobWorksheets[subJob.UID]
-
-					stmt, allocationScore := alloc.allocateForSubJob(subJob, subJobWorksheet, hyperNode, jobHyperNodeFitErrorBaseline)
-
-					if stmt != nil && len(stmt.Operations()) > 0 {
-						stmtList = append(stmtList, stmt)
-						subJobsAllocationScore += allocationScore
-						// push back when subJob is ready and remain pending task
-						if !subJobWorksheet.Empty() {
-							jobWorksheetCopy.subJobs.Push(subJob)
-						}
-
-						if ssn.JobReady(job) {
-							break
-						}
-					}
-				}
-				// reset the subJobs to initial status
-				alloc.recorder.RecoverSubJobStatus(job)
-			})
-			if len(candidateRejections) > 0 {
+			trial := alloc.tryJobInHyperNode(job, jobWorksheet, hyperNode, jobHyperNodeFitErrorBaseline)
+			if len(trial.rejections) > 0 {
 				if candidateRejectionsByHyperNode == nil {
 					candidateRejectionsByHyperNode = make(map[string][]unschedulable.Rejection)
 				}
-				candidateRejectionsByHyperNode[hyperNode.Name] = candidateRejections
+				candidateRejectionsByHyperNode[hyperNode.Name] = trial.rejections
 			}
 
-			mergedStmt := framework.SaveOperations(stmtList...)
+			mergedStmt := framework.SaveOperations(trial.statements...)
 			if len(mergedStmt.Operations()) == 0 {
-				failedCandidateRejections = append(failedCandidateRejections, candidateRejections...)
+				failedCandidateRejections = append(failedCandidateRejections, trial.rejections...)
 				continue // skip recording this empty solution
 			}
 			if ssn.JobReady(job) || ssn.JobPipelined(job) {
-				stmtBackup[hyperNode.Name] = mergedStmt                          // backup successful solution
-				jobWorksheetsBackup[hyperNode.Name] = jobWorksheetCopy           // backup remains subJobs
-				subJobsAllocationScores[hyperNode.Name] = subJobsAllocationScore // save the subJobs allocation score of the job
+				stmtBackup[hyperNode.Name] = mergedStmt               // backup successful solution
+				jobWorksheetsBackup[hyperNode.Name] = trial.worksheet // backup remains subJobs
+				subJobsAllocationScores[hyperNode.Name] = trial.score // save the subJobs allocation score of the job
 			} else {
-				failedCandidateRejections = append(failedCandidateRejections, candidateRejections...)
+				failedCandidateRejections = append(failedCandidateRejections, trial.rejections...)
 			}
 
 			// dry run in every hyperNode
-			for _, stmt := range stmtList {
+			for _, stmt := range trial.statements {
 				stmt.Discard()
 			}
 		}
@@ -615,6 +583,68 @@ func (alloc *Action) allocateForJob(job *api.JobInfo, jobWorksheet *JobWorksheet
 	recordJobRejections(ssn, job.UID, failedCandidateRejections)
 	klog.V(5).InfoS("Cannot find any solution for job", "job", job.UID)
 	return nil
+}
+
+// jobTrial is the result of trying to place a job in one HyperNode.
+type jobTrial struct {
+	// statements are the statements of the subJobs that placed tasks. They are
+	// still applied to the session: the caller keeps or discards them.
+	statements []*framework.Statement
+	// score is the sum of the allocation scores of those subJobs.
+	score float64
+	// worksheet holds the subJobs and tasks that remain after the trial.
+	worksheet *JobWorksheet
+	// rejections are the rejections that were recorded during the trial.
+	rejections []unschedulable.Rejection
+}
+
+// tryJobInHyperNode tries to place the subJobs of the job in the HyperNode
+// until the job is ready or no subJob is left. The placed tasks stay allocated
+// in the returned statements.
+//
+// The caller must have taken the snapshot of the recorder for the job
+// (SnapshotSubJobStatus): the trial ends by restoring the HyperNode placement
+// of the job and of its subJobs from it. The trial replaces the fit errors of
+// the job by those of this HyperNode.
+func (alloc *Action) tryJobInHyperNode(
+	job *api.JobInfo,
+	jobWorksheet *JobWorksheet,
+	hyperNode *api.HyperNodeInfo,
+	jobHyperNodeFitErrorBaseline string,
+) jobTrial {
+	ssn := alloc.session
+	var trial jobTrial
+
+	trial.rejections = ssn.CollectJobRejections(job.UID, func() {
+		// Clone jobWorksheet and rest job's fit err to make sure it's a clean cache when everytime filter a hyperNode and do not affect each other between hyperNodes.
+		job.JobFitErrors = jobHyperNodeFitErrorBaseline
+		job.ResetFitErr()
+		trial.worksheet = jobWorksheet.Clone()
+		klog.V(3).InfoS("Try to allocate resource for job in hyperNode", "job", job.UID, "hyperNode", hyperNode.Name)
+
+		for !trial.worksheet.subJobs.Empty() {
+			subJob := trial.worksheet.subJobs.Pop().(*api.SubJobInfo)
+			subJobWorksheet := trial.worksheet.subJobWorksheets[subJob.UID]
+
+			stmt, allocationScore := alloc.allocateForSubJob(subJob, subJobWorksheet, hyperNode, jobHyperNodeFitErrorBaseline)
+
+			if stmt != nil && len(stmt.Operations()) > 0 {
+				trial.statements = append(trial.statements, stmt)
+				trial.score += allocationScore
+				// push back when subJob is ready and remain pending task
+				if !subJobWorksheet.Empty() {
+					trial.worksheet.subJobs.Push(subJob)
+				}
+
+				if ssn.JobReady(job) {
+					break
+				}
+			}
+		}
+		// reset the subJobs to initial status
+		alloc.recorder.RecoverSubJobStatus(job)
+	})
+	return trial
 }
 
 func (alloc *Action) allocateForSubJob(
