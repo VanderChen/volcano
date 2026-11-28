@@ -121,6 +121,11 @@ type searchOptions struct {
 	// deterministicTieBreak chooses between equally scored HyperNodes or nodes
 	// by their tie key instead of at random.
 	deterministicTieBreak bool
+	// rankVerify ranks the candidate HyperNodes of a subJob, and of a job
+	// without SubGroup policy, before trying them, tries them in rank order and
+	// keeps the first trial that works, instead of trying all of them and
+	// replaying the best one.
+	rankVerify bool
 }
 
 type Action struct {
@@ -155,8 +160,10 @@ func (alloc *Action) parseArguments(ssn *framework.Session) {
 	// reloaded, so an option whose key was removed must return to its default.
 	options := searchOptions{}
 	arguments.GetBool(&options.deterministicTieBreak, conf.EnableDeterministicTieBreakKey)
+	arguments.GetBool(&options.rankVerify, conf.EnableHyperNodeRankVerifyKey)
 	if options != alloc.options {
-		klog.V(3).InfoS("Search options of the allocate action changed", "deterministicTieBreak", options.deterministicTieBreak)
+		klog.V(3).InfoS("Search options of the allocate action changed",
+			"deterministicTieBreak", options.deterministicTieBreak, "hyperNodeRankVerify", options.rankVerify)
 	}
 	alloc.options = options
 }
@@ -514,14 +521,34 @@ func (alloc *Action) allocateForJob(job *api.JobInfo, jobWorksheet *JobWorksheet
 		return nil
 	}
 	klog.V(4).InfoS("HyperNode screening for job", "job", job.UID, "screeningSummary", job.JobFitErrors)
+	// The score of a job with SubGroups in a candidate is known only after its
+	// subJobs were placed there, so such a job is not ranked beforehand.
+	defaultSubJob, hasDefaultSubJob := job.SubJobs[job.DefaultSubJobID()]
+	rankJobCandidates := alloc.options.rankVerify && !job.ContainsSubJobPolicy() && hasDefaultSubJob
+	// unfitLayers are the layers that were ranked: the job fits none of their
+	// candidates, or the search would have ended there.
+	var unfitLayers [][]*api.HyperNodeInfo
 	for gradient, hyperNodes := range hyperNodeGradients {
+		if rankJobCandidates {
+			// A layer that cannot be ranked is searched the way that tries all.
+			if ranked, ok := alloc.rankHyperNodesForJob(job, defaultSubJob, hyperNodes, unfitLayers); ok {
+				stmt := alloc.verifyRankedForJob(job, jobWorksheet, ranked, jobHyperNodeFitErrorBaseline, &failedCandidateRejections)
+				if stmt != nil {
+					return stmt
+				}
+				unfitLayers = append(unfitLayers, hyperNodes)
+				klog.V(5).InfoS("Find solution for job fail", "job", job.UID, "gradient", gradient)
+				continue // try next gradient
+			}
+		}
+
 		stmtBackup := make(map[string]*framework.Statement)   // backup the statement after the job is allocated to a hyperNode
 		jobWorksheetsBackup := make(map[string]*JobWorksheet) // backup the job worksheet after the job is allocated to a hyperNode
 		subJobsAllocationScores := make(map[string]float64)   // save the subJobs allocation score of the job allocated to a hyperNode
 		var candidateRejectionsByHyperNode map[string][]unschedulable.Rejection
 
 		for _, hyperNode := range hyperNodes {
-			trial := alloc.tryJobInHyperNode(job, jobWorksheet, hyperNode, jobHyperNodeFitErrorBaseline)
+			trial := alloc.tryJobInHyperNode(job, jobWorksheet, hyperNode, jobHyperNodeFitErrorBaseline, true)
 			if len(trial.rejections) > 0 {
 				if candidateRejectionsByHyperNode == nil {
 					candidateRejectionsByHyperNode = make(map[string][]unschedulable.Rejection)
@@ -623,11 +650,16 @@ type jobTrial struct {
 // (SnapshotSubJobStatus): the trial ends by restoring the HyperNode placement
 // of the job and of its subJobs from it. The trial replaces the fit errors of
 // the job by those of this HyperNode.
+//
+// needScore tells whether the caller reads the score of the trial. A caller
+// that ranked the HyperNode before trying it does not, and a subJob is then
+// not scored where it has a single candidate.
 func (alloc *Action) tryJobInHyperNode(
 	job *api.JobInfo,
 	jobWorksheet *JobWorksheet,
 	hyperNode *api.HyperNodeInfo,
 	jobHyperNodeFitErrorBaseline string,
+	needScore bool,
 ) jobTrial {
 	ssn := alloc.session
 	var trial jobTrial
@@ -643,7 +675,7 @@ func (alloc *Action) tryJobInHyperNode(
 			subJob := trial.worksheet.subJobs.Pop().(*api.SubJobInfo)
 			subJobWorksheet := trial.worksheet.subJobWorksheets[subJob.UID]
 
-			stmt, allocationScore := alloc.allocateForSubJob(subJob, subJobWorksheet, hyperNode, jobHyperNodeFitErrorBaseline)
+			stmt, allocationScore := alloc.allocateForSubJob(subJob, subJobWorksheet, hyperNode, jobHyperNodeFitErrorBaseline, needScore)
 
 			if stmt != nil && len(stmt.Operations()) > 0 {
 				trial.statements = append(trial.statements, stmt)
@@ -664,11 +696,16 @@ func (alloc *Action) tryJobInHyperNode(
 	return trial
 }
 
+// allocateForSubJob places the subJob in a HyperNode inside hyperNodeForJob and
+// returns the statement that holds the placed tasks and the score of that
+// HyperNode. When needScore is false the caller has ranked hyperNodeForJob and
+// does not read the score, which can then be zero.
 func (alloc *Action) allocateForSubJob(
 	subJob *api.SubJobInfo,
 	subJobWorksheet *SubJobWorksheet,
 	hyperNodeForJob *api.HyperNodeInfo,
 	jobHyperNodeFitErrorBaseline string,
+	needScore bool,
 ) (*framework.Statement, float64) {
 	ssn := alloc.session
 	job := ssn.Jobs[subJob.Job]
@@ -702,6 +739,18 @@ func (alloc *Action) allocateForSubJob(
 		return nil, 0
 	}
 	for gradient, hyperNodes := range hyperNodeGradients {
+		if alloc.options.rankVerify {
+			// A layer that cannot be ranked is searched the way that tries all.
+			if ranked, scored, ok := alloc.rankHyperNodesForSubJob(subJob, hyperNodeForJob, hyperNodes, needScore); ok {
+				stmt, score := alloc.verifyRankedForSubJob(job, subJob, subJobWorksheet, hyperNodeForJob, ranked, scored, &failedCandidateRejections)
+				if stmt != nil {
+					return stmt, score
+				}
+				klog.V(5).InfoS("Find solution for subJob fail", "subJob", subJob.UID, "gradient", gradient)
+				continue // try next gradient
+			}
+		}
+
 		stmtBackup := make(map[string]*framework.Statement)         // backup the statement after the subJob is allocated to a hyperNode
 		subJobWorksheetsBackup := make(map[string]*SubJobWorksheet) // backup the subJob worksheet after the subJob is allocated to a hyperNode
 		var candidateRejectionsByHyperNode map[string][]unschedulable.Rejection
@@ -746,7 +795,9 @@ func (alloc *Action) allocateForSubJob(
 		}
 		// inherit the remains worksheet after allocate to the best hyperNode
 		subJobWorksheet.ShallowCopyFrom(subJobWorksheetsBackup[bestHyperNode])
-		alloc.adoptSubJobWinner(job, subJob, hyperNodeForJob, bestHyperNode, bestScore, candidateRejectionsByHyperNode)
+		newAllocatedHyperNode := alloc.adoptSubJobWinner(job, subJob, hyperNodeForJob, bestHyperNode, candidateRejectionsByHyperNode)
+		klog.V(3).InfoS("Allocate subJob to hyperNode success", "subJob", subJob.UID,
+			"hyperNode", bestHyperNode, "score", bestScore, "newAllocatedHyperNode", newAllocatedHyperNode)
 
 		return finalStmt, bestScore
 	}
@@ -762,15 +813,15 @@ func (alloc *Action) allocateForSubJob(
 // the session, the caller must have taken over the worksheet the trial left,
 // and the HyperNode placement must be the one from before the trial: the
 // HyperNode is combined with it. rejectionsByHyperNode are the rejections of
-// the trials in the gradient of the winner.
+// the trials in the gradient of the winner. It returns the HyperNode the subJob
+// is allocated to from now on.
 func (alloc *Action) adoptSubJobWinner(
 	job *api.JobInfo,
 	subJob *api.SubJobInfo,
 	hyperNodeForJob *api.HyperNodeInfo,
 	bestHyperNode string,
-	bestScore float64,
 	rejectionsByHyperNode map[string][]unschedulable.Rejection,
-) {
+) string {
 	ssn := alloc.session
 	newAllocatedHyperNode := ssn.HyperNodes.GetLCAHyperNode(subJob.AllocatedHyperNode, bestHyperNode)
 	subJob.AllocatedHyperNode = newAllocatedHyperNode
@@ -782,8 +833,7 @@ func (alloc *Action) adoptSubJobWinner(
 	}
 
 	alloc.recorder.SaveSubJobDecision(subJob.Job, hyperNodeForJob.Name, subJob.UID, newAllocatedHyperNode)
-	klog.V(3).InfoS("Allocate subJob to hyperNode success", "subJob", subJob.UID,
-		"hyperNode", bestHyperNode, "score", bestScore, "newAllocatedHyperNode", newAllocatedHyperNode)
+	return newAllocatedHyperNode
 }
 
 // subJobTrial is the result of trying to place a subJob in one HyperNode.
@@ -845,18 +895,25 @@ func recordAllowedCandidateRejections(
 	rejectionsByHyperNode map[string][]unschedulable.Rejection,
 ) {
 	for candidate, rejections := range rejectionsByHyperNode {
-		if candidate != bestHyperNode {
-			if !hardTopology {
-				continue
-			}
-			commonAncestor := ssn.HyperNodes.GetLCAHyperNode(bestHyperNode, candidate)
-			ancestor, found := ssn.HyperNodes[commonAncestor]
-			if !found || ancestor.Tier() > highestAllowedTier {
-				continue
-			}
+		if !candidateStaysReachable(ssn, bestHyperNode, candidate, hardTopology, highestAllowedTier) {
+			continue
 		}
 		recordJobRejections(ssn, jobID, rejections)
 	}
+}
+
+// candidateStaysReachable reports whether later searches of a unit can still
+// place it in the candidate after bestHyperNode was selected for it.
+func candidateStaysReachable(ssn *framework.Session, bestHyperNode, candidate string, hardTopology bool, highestAllowedTier int) bool {
+	if candidate == bestHyperNode {
+		return true
+	}
+	if !hardTopology {
+		return false
+	}
+	commonAncestor := ssn.HyperNodes.GetLCAHyperNode(bestHyperNode, candidate)
+	ancestor, found := ssn.HyperNodes[commonAncestor]
+	return found && ancestor.Tier() <= highestAllowedTier
 }
 
 // selectBestHyperNodeForJob return the best hyperNode for the job,

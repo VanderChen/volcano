@@ -22,4 +22,7 @@ const (
 	// EnableDeterministicTieBreakKey is the key whether the allocate action chooses
 	// between equally scored HyperNodes or nodes by a tie key instead of at random
 	EnableDeterministicTieBreakKey = "deterministicTieBreakEnable"
+	// EnableHyperNodeRankVerifyKey is the key whether the allocate action ranks the
+	// candidate HyperNodes before trying them and keeps the first trial that works
+	EnableHyperNodeRankVerifyKey = "hyperNodeRankVerifyEnable"
 )

@@ -1,0 +1,530 @@
+/*
+Copyright 2026 The Volcano Authors.
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+*/
+
+package allocate
+
+import (
+	"maps"
+	"math"
+	"math/rand"
+	"sort"
+	"strconv"
+	"strings"
+
+	"k8s.io/apimachinery/pkg/util/sets"
+	"k8s.io/klog/v2"
+
+	"volcano.sh/volcano/pkg/scheduler/api"
+	"volcano.sh/volcano/pkg/scheduler/framework"
+	"volcano.sh/volcano/pkg/scheduler/unschedulable"
+	"volcano.sh/volcano/pkg/scheduler/util"
+)
+
+// This file holds the search that ranks the candidate HyperNodes of a layer
+// before trying any of them, tries them in rank order and keeps the first
+// trial that works. The search in allocate.go tries every candidate, discards
+// every trial, scores the candidates in which the trial worked and replays the
+// trial of the best one.
+//
+// Both searches choose the best-scored candidate in which the unit can be
+// placed. They differ in the work they do: the ranked search stops at the
+// first candidate that works, and the winner is not discarded and replayed.
+
+// rankedHyperNode is a candidate HyperNode and the score that ranks it.
+type rankedHyperNode struct {
+	hyperNode *api.HyperNodeInfo
+	score     float64
+}
+
+// sortRankedHyperNodes orders the candidates of one layer for a unit, higher
+// scores first. Candidates with the same score follow the tie order of the unit
+// when the deterministic tie-break is on. Otherwise their order is random, as
+// the choice among the best candidates is random in the search that tries all.
+func (alloc *Action) sortRankedHyperNodes(ranked []rankedHyperNode, unit string, job api.JobID) {
+	if alloc.options.deterministicTieBreak {
+		order := newTieOrder(unit, alloc.tieRounds.of(job))
+		sort.Slice(ranked, func(i, j int) bool {
+			if ranked[i].score != ranked[j].score {
+				return ranked[i].score > ranked[j].score
+			}
+			return order.less(ranked[i].hyperNode.Name, ranked[j].hyperNode.Name)
+		})
+		return
+	}
+	rand.Shuffle(len(ranked), func(i, j int) { ranked[i], ranked[j] = ranked[j], ranked[i] })
+	sort.SliceStable(ranked, func(i, j int) bool { return ranked[i].score > ranked[j].score })
+}
+
+// describeRanked lists the candidates in rank order with their scores.
+func describeRanked(ranked []rankedHyperNode) string {
+	var description strings.Builder
+	for i, candidate := range ranked {
+		if i > 0 {
+			description.WriteString(", ")
+		}
+		description.WriteString(candidate.hyperNode.Name)
+		description.WriteString("=")
+		description.WriteString(strconv.FormatFloat(candidate.score, 'g', -1, 64))
+	}
+	return description.String()
+}
+
+// rankHyperNodesForSubJob scores the candidates of one layer for the subJob and
+// returns them in rank order. The candidates are scored together, as the search
+// that tries all scores the candidates in which the subJob could be placed.
+//
+// A single candidate needs no rank. A caller that does not read the score
+// (needScore is false) has ranked hyperNodeForJob: a single candidate is then
+// either that HyperNode, which the caller scored on its own, or a HyperNode the
+// job is known not to fit (see untriedHyperNodeInside). It is returned without
+// being scored, and scored is false.
+//
+// ok is false when the candidates cannot be ranked: the plugins fail to score
+// them, or a score is not usable (see rankable). The caller then searches the
+// layer the way that tries all, which asks for the scores only once the subJob
+// fits a candidate.
+func (alloc *Action) rankHyperNodesForSubJob(
+	subJob *api.SubJobInfo,
+	hyperNodeForJob *api.HyperNodeInfo,
+	hyperNodes []*api.HyperNodeInfo,
+	needScore bool,
+) (ranked []rankedHyperNode, scored, ok bool) {
+	if !needScore && len(hyperNodes) == 1 {
+		return []rankedHyperNode{{hyperNode: hyperNodes[0]}}, false, true
+	}
+
+	ssn := alloc.session
+	nodes := make(map[string][]*api.NodeInfo, len(hyperNodes))
+	for _, hyperNode := range hyperNodes {
+		nodes[hyperNode.Name] = ssn.RealNodesList[hyperNode.Name]
+	}
+	hyperNodesByScore, err := util.PrioritizeHyperNodes(nodes, subJob, ssn.HyperNodeOrderMapFn)
+	if err != nil {
+		klog.ErrorS(err, "Cannot rank hyperNodes for subJob, trying all of them", "job", subJob.Job, "subJob", subJob.UID,
+			"within", hyperNodeForJob.Name)
+		return nil, false, false
+	}
+	scores := make(map[string]float64, len(hyperNodes))
+	for score, names := range hyperNodesByScore {
+		for _, name := range names {
+			scores[name] = score
+		}
+	}
+	ranked = make([]rankedHyperNode, 0, len(hyperNodes))
+	for _, hyperNode := range hyperNodes {
+		score := scores[hyperNode.Name]
+		if !rankable(score) {
+			klog.V(4).InfoS("Not ranking hyperNodes for subJob, trying all of them: a hyperNode has no usable score",
+				"job", subJob.Job, "subJob", subJob.UID, "hyperNode", hyperNode.Name, "score", strconv.FormatFloat(score, 'g', -1, 64))
+			return nil, false, false
+		}
+		ranked = append(ranked, rankedHyperNode{hyperNode: hyperNode, score: score})
+	}
+	alloc.sortRankedHyperNodes(ranked, string(subJob.UID), subJob.Job)
+	if klog.V(4).Enabled() {
+		klog.V(4).InfoS("Ranked hyperNodes for subJob", "job", subJob.Job, "subJob", subJob.UID,
+			"within", hyperNodeForJob.Name, "ranked", describeRanked(ranked))
+	}
+	return ranked, true, true
+}
+
+// rankHyperNodesForJob scores the candidates of one layer for a job that has no
+// SubGroup policy and returns them in rank order. unfitLayers are the layers
+// that were ranked before this one: the job fits none of their candidates.
+//
+// The search that tries all scores such a job in a candidate by the score its
+// only subJob gets for the HyperNode it is placed in inside the candidate. When
+// that is the candidate itself, it is scored on its own there, so each
+// candidate is scored on its own here.
+//
+// ok is false when this rank is not known to be the one of the search that
+// tries all, and the caller then searches the layer that way:
+//   - a candidate holds a smaller HyperNode that the subJob is tried in before
+//     the candidate itself and that the job is not known not to fit. The score
+//     of the job in the candidate would be the score of that HyperNode;
+//   - the plugins fail to score a candidate, or its score is not usable (see
+//     rankable). The search that tries all loses only such candidates, and
+//     only when the job fits them.
+func (alloc *Action) rankHyperNodesForJob(
+	job *api.JobInfo,
+	subJob *api.SubJobInfo,
+	hyperNodes []*api.HyperNodeInfo,
+	unfitLayers [][]*api.HyperNodeInfo,
+) (ranked []rankedHyperNode, ok bool) {
+	if candidate, inner, found := alloc.untriedHyperNodeInside(subJob, hyperNodes, unfitLayers); found {
+		klog.V(4).InfoS("Not ranking hyperNodes for job, trying all of them: a candidate holds a hyperNode the job was not tried in",
+			"job", job.UID, "candidate", candidate, "hyperNode", inner)
+		return nil, false
+	}
+
+	ssn := alloc.session
+	ranked = make([]rankedHyperNode, 0, len(hyperNodes))
+	for _, hyperNode := range hyperNodes {
+		nodes := map[string][]*api.NodeInfo{hyperNode.Name: ssn.RealNodesList[hyperNode.Name]}
+		hyperNodesByScore, err := util.PrioritizeHyperNodes(nodes, subJob, ssn.HyperNodeOrderMapFn)
+		if err != nil {
+			klog.ErrorS(err, "Cannot rank hyperNodes for job, trying all of them", "job", job.UID, "hyperNode", hyperNode.Name)
+			return nil, false
+		}
+		for score := range hyperNodesByScore {
+			if !rankable(score) {
+				klog.V(4).InfoS("Not ranking hyperNodes for job, trying all of them: a hyperNode has no usable score",
+					"job", job.UID, "hyperNode", hyperNode.Name, "score", strconv.FormatFloat(score, 'g', -1, 64))
+				return nil, false
+			}
+			ranked = append(ranked, rankedHyperNode{hyperNode: hyperNode, score: score})
+		}
+	}
+	alloc.sortRankedHyperNodes(ranked, string(job.UID), job.UID)
+	if klog.V(4).Enabled() {
+		klog.V(4).InfoS("Ranked hyperNodes for job", "job", job.UID, "ranked", describeRanked(ranked))
+	}
+	return ranked, true
+}
+
+// untriedHyperNodeInside looks for a HyperNode that the search for the subJob
+// inside one of the candidates tries before the candidate itself, other than
+// the candidates of unfitLayers. The subJob is the only one of its job, so it
+// fits none of those: the ranked search tried the job in each of them, which
+// tried the subJob in it and in every HyperNode the subJob is searched in
+// inside it. A layer that was searched by trying all is not among them: a
+// candidate can also fail there because it could not be scored.
+func (alloc *Action) untriedHyperNodeInside(
+	subJob *api.SubJobInfo,
+	hyperNodes []*api.HyperNodeInfo,
+	unfitLayers [][]*api.HyperNodeInfo,
+) (candidate, inner string, found bool) {
+	ssn := alloc.session
+	var minResource *api.Resource
+	var unfit sets.Set[string]
+	for _, hyperNode := range hyperNodes {
+		if len(hyperNode.Children) == 0 {
+			continue // nothing smaller inside
+		}
+		if minResource == nil {
+			minResource = subJob.GetMinResources()
+			unfit = sets.New[string]()
+			for _, layer := range unfitLayers {
+				for _, tried := range layer {
+					unfit.Insert(tried.Name)
+				}
+			}
+		}
+		// The same candidates as allocateForSubJob finds inside the HyperNode.
+		gradients, _ := ssn.HyperNodeGradientForSubJobFn(subJob, hyperNode, api.PurposeAllocate)
+		gradients, _ = FilterGradientsByMinResource(ssn, gradients, minResource, subJob.AllocatedHyperNode)
+		for _, layer := range gradients {
+			for _, smaller := range layer {
+				if smaller.Name != hyperNode.Name && !unfit.Has(smaller.Name) {
+					return hyperNode.Name, smaller.Name, true
+				}
+			}
+		}
+	}
+	return "", "", false
+}
+
+// rankable tells whether a score can rank a candidate. The search that tries
+// all never chooses a candidate that scores negative infinity or not a number,
+// and gives up the unit when such candidates are the only ones it fits, so a
+// layer that holds one is left to that search.
+func rankable(score float64) bool {
+	return score > math.Inf(-1)
+}
+
+// verifyRankedForSubJob tries to place the subJob in the ranked candidates of
+// one layer in rank order and keeps the first trial that works:
+// its statement stays applied to the session. It returns that statement and the
+// score of its HyperNode, or a nil statement when the subJob fits none of the
+// candidates. The rejections of the candidates that failed are added to failed.
+// scored tells whether the candidates carry a score; without one the returned
+// score is zero.
+func (alloc *Action) verifyRankedForSubJob(
+	job *api.JobInfo,
+	subJob *api.SubJobInfo,
+	subJobWorksheet *SubJobWorksheet,
+	hyperNodeForJob *api.HyperNodeInfo,
+	ranked []rankedHyperNode,
+	scored bool,
+	failed *[]unschedulable.Rejection,
+) (*framework.Statement, float64) {
+	diagnosis := newTrialDiagnosis(job, maps.Keys(subJob.Tasks), ranked)
+	var rejectionsByHyperNode map[string][]unschedulable.Rejection
+	for i, candidate := range ranked {
+		trial := alloc.trySubJobInHyperNode(job, subJob, subJobWorksheet, candidate.hyperNode)
+		if len(trial.rejections) > 0 {
+			if rejectionsByHyperNode == nil {
+				rejectionsByHyperNode = make(map[string][]unschedulable.Rejection)
+			}
+			rejectionsByHyperNode[candidate.hyperNode.Name] = trial.rejections
+		}
+		restoreHyperNodePlacement(job, subJob, trial.placementBefore)
+
+		if trial.statement == nil || len(trial.statement.Operations()) == 0 {
+			*failed = append(*failed, trial.rejections...)
+			diagnosis.observeSubJob(candidate.hyperNode.Name, subJob.UID)
+			continue
+		}
+
+		hardMode, highestAllowedTier := subJob.IsHardTopologyMode()
+		alloc.markUncacheableForUntried(job.UID, candidate.hyperNode.Name, ranked[i+1:], hardMode, highestAllowedTier)
+		keepSubJobWinner(job, subJob)
+		subJobWorksheet.ShallowCopyFrom(trial.worksheet)
+		newAllocatedHyperNode := alloc.adoptSubJobWinner(job, subJob, hyperNodeForJob, candidate.hyperNode.Name, rejectionsByHyperNode)
+		if scored {
+			klog.V(3).InfoS("Allocate subJob to hyperNode success", "subJob", subJob.UID,
+				"hyperNode", candidate.hyperNode.Name, "score", candidate.score, "newAllocatedHyperNode", newAllocatedHyperNode)
+		} else {
+			klog.V(3).InfoS("Allocate subJob to hyperNode success", "subJob", subJob.UID,
+				"hyperNode", candidate.hyperNode.Name, "newAllocatedHyperNode", newAllocatedHyperNode)
+		}
+		return trial.statement, candidate.score
+	}
+	diagnosis.restoreSubJob(subJob.UID)
+	return nil, 0
+}
+
+// verifyRankedForJob tries to place a job that has no SubGroup policy in the
+// ranked candidates of one layer in rank order and keeps the first trial that
+// works: the tasks it placed stay allocated in the returned
+// statement. It returns nil when the job fits none of the candidates. The
+// rejections of the candidates that failed are added to failed.
+func (alloc *Action) verifyRankedForJob(
+	job *api.JobInfo,
+	jobWorksheet *JobWorksheet,
+	ranked []rankedHyperNode,
+	jobHyperNodeFitErrorBaseline string,
+	failed *[]unschedulable.Rejection,
+) *framework.Statement {
+	diagnosis := newTrialDiagnosis(job, maps.Keys(job.Tasks), ranked)
+	var rejectionsByHyperNode map[string][]unschedulable.Rejection
+	for i, candidate := range ranked {
+		// The candidate has its rank, so the score of its trial is not needed.
+		trial := alloc.tryJobInHyperNode(job, jobWorksheet, candidate.hyperNode, jobHyperNodeFitErrorBaseline, false)
+		if len(trial.rejections) > 0 {
+			if rejectionsByHyperNode == nil {
+				rejectionsByHyperNode = make(map[string][]unschedulable.Rejection)
+			}
+			rejectionsByHyperNode[candidate.hyperNode.Name] = trial.rejections
+		}
+
+		if !alloc.jobTrialSucceeded(job, trial) {
+			*failed = append(*failed, trial.rejections...)
+			// The only subJob of the job is ready or pipelined exactly when the
+			// job is, so a failed trial has nothing to discard. The statements
+			// are discarded all the same: this function must not depend on it.
+			for _, stmt := range trial.statements {
+				stmt.Discard()
+			}
+			diagnosis.observeJob(candidate.hyperNode.Name)
+			continue
+		}
+
+		hardMode, highestAllowedTier := job.IsHardTopologyMode()
+		alloc.markUncacheableForUntried(job.UID, candidate.hyperNode.Name, ranked[i+1:], hardMode, highestAllowedTier)
+		keepJobWinner(job)
+		finalStmt := framework.NewStatement(alloc.session)
+		finalStmt.Merge(trial.statements...)
+		jobWorksheet.ShallowCopyFrom(trial.worksheet)
+		alloc.adoptJobWinner(job, candidate.hyperNode.Name, rejectionsByHyperNode)
+		return finalStmt
+	}
+	diagnosis.restoreJob()
+	return nil
+}
+
+// markUncacheableForUntried keeps the job out of the unschedulable job cache
+// when the search stopped at bestHyperNode before trying candidates that later
+// searches can still use. The search that tries all records the rejections of
+// those candidates; without them a cached record could miss the event that
+// makes the rest of the job schedulable.
+func (alloc *Action) markUncacheableForUntried(job api.JobID, bestHyperNode string, untried []rankedHyperNode, hardTopology bool, highestAllowedTier int) {
+	for _, candidate := range untried {
+		if candidateStaysReachable(alloc.session, bestHyperNode, candidate.hyperNode.Name, hardTopology, highestAllowedTier) {
+			alloc.session.MarkJobUncacheable(job)
+			return
+		}
+	}
+}
+
+// trialDiagnosis keeps, while the candidates of one layer are tried in rank
+// order, what trying them in the order of their names leaves behind when all of
+// them fail. The search that tries all works in that order, and the messages
+// about an unschedulable job are built from what the last trial left: the fit
+// errors of the trial in the candidate with the greatest name and, for each
+// task, the last transaction of the trial in the candidate with the greatest
+// name that placed the task. Restoring this after a failed layer keeps those
+// messages the same whichever order the candidates were tried in.
+//
+// A layer of one candidate has one order, so it needs no diagnosis: the methods
+// do nothing on a nil receiver.
+type trialDiagnosis struct {
+	job *api.JobInfo
+	// tasks are the tasks the trials of the layer can place.
+	tasks []api.TaskID
+	// greatest is the greatest name among the candidates of the layer.
+	greatest string
+
+	// fitErrors and jobFitErrors are what the trial in the greatest candidate
+	// left. A layer that failed has tried it.
+	fitErrors    map[api.TaskID]*api.FitErrors
+	jobFitErrors string
+
+	// seen holds, by the index of the task, its last transaction when the
+	// trials were observed last.
+	seen []*api.TransactionContext
+	// left holds, by the index of the task, the last transaction left by the
+	// trial in the candidate with the greatest name that discarded the task.
+	left []namedTransaction
+}
+
+// namedTransaction is a last transaction and the candidate whose trial left it.
+type namedTransaction struct {
+	hyperNode   string
+	transaction *api.TransactionContext
+}
+
+func newTrialDiagnosis(job *api.JobInfo, tasks func(yield func(api.TaskID) bool), ranked []rankedHyperNode) *trialDiagnosis {
+	if len(ranked) < 2 {
+		return nil
+	}
+	diagnosis := &trialDiagnosis{job: job}
+	for id := range tasks {
+		var seen *api.TransactionContext
+		if task, found := job.Tasks[id]; found {
+			seen = task.LastTransaction
+		}
+		diagnosis.tasks = append(diagnosis.tasks, id)
+		diagnosis.seen = append(diagnosis.seen, seen)
+	}
+	for _, candidate := range ranked {
+		diagnosis.greatest = max(diagnosis.greatest, candidate.hyperNode.Name)
+	}
+	return diagnosis
+}
+
+// observeTransactions notes which tasks the trial in the candidate discarded.
+// A discard gives a task a new last transaction.
+func (d *trialDiagnosis) observeTransactions(hyperNode string) {
+	for i, id := range d.tasks {
+		task, found := d.job.Tasks[id]
+		if !found || task.LastTransaction == d.seen[i] {
+			continue
+		}
+		d.seen[i] = task.LastTransaction
+		if d.left == nil {
+			d.left = make([]namedTransaction, len(d.tasks))
+		}
+		if d.left[i].hyperNode > hyperNode {
+			continue
+		}
+		d.left[i] = namedTransaction{hyperNode: hyperNode, transaction: task.LastTransaction}
+	}
+}
+
+// observeSubJob notes what the failed trial of a subJob in the candidate left.
+func (d *trialDiagnosis) observeSubJob(hyperNode string, subJob api.SubJobID) {
+	if d == nil {
+		return
+	}
+	d.observeTransactions(hyperNode)
+	if hyperNode != d.greatest {
+		return
+	}
+	d.fitErrors = make(map[api.TaskID]*api.FitErrors)
+	for id, fitErrors := range d.job.NodesFitErrors {
+		if d.job.TaskToSubJob[id] == subJob {
+			d.fitErrors[id] = fitErrors
+		}
+	}
+}
+
+// observeJob notes what the failed trial of the job in the candidate left.
+func (d *trialDiagnosis) observeJob(hyperNode string) {
+	if d == nil {
+		return
+	}
+	d.observeTransactions(hyperNode)
+	if hyperNode != d.greatest {
+		return
+	}
+	d.fitErrors = maps.Clone(d.job.NodesFitErrors)
+	d.jobFitErrors = d.job.JobFitErrors
+}
+
+// restoreTransactions gives every task the last transaction that trying the
+// candidates in the order of their names would have left.
+func (d *trialDiagnosis) restoreTransactions() {
+	for i, left := range d.left {
+		if left.hyperNode == "" {
+			continue
+		}
+		if task, found := d.job.Tasks[d.tasks[i]]; found {
+			task.LastTransaction = left.transaction
+		}
+	}
+}
+
+// restoreSubJob leaves the subJob as trying the candidates of the failed layer
+// in the order of their names would have left it.
+func (d *trialDiagnosis) restoreSubJob(subJob api.SubJobID) {
+	if d == nil {
+		return
+	}
+	d.restoreTransactions()
+	d.job.ResetSubJobFitErr(subJob)
+	maps.Copy(d.job.NodesFitErrors, d.fitErrors)
+}
+
+// restoreJob leaves the job as trying the candidates of the failed layer in the
+// order of their names would have left it.
+func (d *trialDiagnosis) restoreJob() {
+	if d == nil {
+		return
+	}
+	d.restoreTransactions()
+	d.job.NodesFitErrors = d.fitErrors
+	d.job.JobFitErrors = d.jobFitErrors
+}
+
+// keepSubJobWinner drops the last transactions of the tasks that the kept trial
+// of the subJob placed. A placed task reports its placement unless it has a
+// last transaction, which takes precedence; any it has was left by an earlier
+// trial that was discarded and names a node the task is not placed on. A
+// statement that is committed clears them too, but the statement of a job that
+// waits for resources to be released is not committed.
+//
+// The tasks the trial did not place keep theirs: the search for the job goes
+// on, and when it fails the messages are built from them.
+func keepSubJobWinner(job *api.JobInfo, subJob *api.SubJobInfo) {
+	for id := range subJob.Tasks {
+		task, found := job.Tasks[id]
+		if found && (task.Status == api.Allocated || task.Status == api.Pipelined) {
+			task.ClearLastTxContext()
+		}
+	}
+}
+
+// keepJobWinner drops the last transactions of all tasks of the job. The kept
+// trial ends the search for the job, and every last transaction was left by a
+// trial that was discarded: a task the kept trial placed reports its placement,
+// and a task it did not place reports why it does not fit the chosen HyperNode
+// rather than a node of a HyperNode that was not chosen.
+func keepJobWinner(job *api.JobInfo) {
+	for _, task := range job.Tasks {
+		task.ClearLastTxContext()
+	}
+}

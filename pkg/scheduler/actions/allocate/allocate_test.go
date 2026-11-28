@@ -107,6 +107,27 @@ func TestParseArgs(t *testing.T) {
 			wantOptions:             searchOptions{deterministicTieBreak: true},
 		},
 		{
+			name: "every search option is read",
+			arguments: map[string]interface{}{
+				conf.EnableDeterministicTieBreakKey: true,
+				conf.EnableHyperNodeRankVerifyKey:   true,
+			},
+			wantPredicateErrorCache: true,
+			wantOptions:             searchOptions{deterministicTieBreak: true, rankVerify: true},
+		},
+		{
+			name:                    "one search option does not turn on another",
+			arguments:               map[string]interface{}{conf.EnableHyperNodeRankVerifyKey: true},
+			wantPredicateErrorCache: true,
+			wantOptions:             searchOptions{rankVerify: true},
+		},
+		{
+			name:                    "set a search option once more",
+			arguments:               map[string]interface{}{conf.EnableDeterministicTieBreakKey: true},
+			wantPredicateErrorCache: true,
+			wantOptions:             searchOptions{deterministicTieBreak: true},
+		},
+		{
 			name:                    "a search option whose value is not a boolean returns to its default",
 			arguments:               map[string]interface{}{conf.EnableDeterministicTieBreakKey: 1},
 			wantPredicateErrorCache: true,
@@ -6568,7 +6589,11 @@ func TestAllocateTopologyRejectionsRespectHighestAllowedTier(t *testing.T) {
 	tests := []struct {
 		name               string
 		highestAllowedTier int
-		wantIndexedNodes   int
+		// rankVerify stops the search at the first HyperNode that works.
+		rankVerify bool
+		// gang makes the job wait for the blocked task, so that it fits no HyperNode.
+		gang             bool
+		wantIndexedNodes int
 	}{
 		{
 			name:               "selected tier is the scheduling boundary",
@@ -6578,6 +6603,35 @@ func TestAllocateTopologyRejectionsRespectHighestAllowedTier(t *testing.T) {
 		{
 			name:               "sibling HyperNodes remain eligible within the allowed tier",
 			highestAllowedTier: 2,
+			wantIndexedNodes:   2,
+		},
+		{
+			// The sibling that was not tried is out of reach, so the record is complete.
+			name:               "rank and verify: selected tier is the scheduling boundary",
+			highestAllowedTier: 1,
+			rankVerify:         true,
+			wantIndexedNodes:   1,
+		},
+		{
+			// The sibling that was not tried has no rejection: a record could
+			// miss the event that makes the blocked task fit there, so the job
+			// is kept out of the cache.
+			name:               "rank and verify: an eligible sibling that was not tried keeps the job out of the cache",
+			highestAllowedTier: 2,
+			rankVerify:         true,
+			wantIndexedNodes:   0,
+		},
+		{
+			name:               "a job that fits no HyperNode records every HyperNode",
+			highestAllowedTier: 1,
+			gang:               true,
+			wantIndexedNodes:   2,
+		},
+		{
+			name:               "rank and verify: a job that fits no HyperNode records every HyperNode",
+			highestAllowedTier: 1,
+			rankVerify:         true,
+			gang:               true,
 			wantIndexedNodes:   2,
 		},
 	}
@@ -6590,11 +6644,15 @@ func TestAllocateTopologyRejectionsRespectHighestAllowedTier(t *testing.T) {
 			schedulablePod := util.BuildPod("c1", "schedulable", "", v1.PodPending, api.BuildResourceList("1", "1Gi"), "pg1",
 				map[string]string{"volcano.sh/task-spec": "schedulable"}, nil)
 
+			minMember, wantBinds := int32(1), 1
+			if testCase.gang {
+				minMember, wantBinds = 2, 0
+			}
 			test := uthelper.TestCommonStruct{
 				Name:    testCase.name,
 				Plugins: plugins,
 				PodGroups: []*schedulingv1.PodGroup{
-					util.BuildPodGroupWithNetWorkTopologies("pg1", "c1", "", "q1", 1, nil,
+					util.BuildPodGroupWithNetWorkTopologies("pg1", "c1", "", "q1", minMember, nil,
 						schedulingv1.PodGroupInqueue, "hard", testCase.highestAllowedTier),
 				},
 				Pods: []*v1.Pod{blockedPod, schedulablePod},
@@ -6620,12 +6678,16 @@ func TestAllocateTopologyRejectionsRespectHighestAllowedTier(t *testing.T) {
 					"s2": sets.New[string]("s0-n1", "s1-n1"),
 				},
 				Queues:           []*schedulingv1.Queue{util.BuildQueue("q1", 1, nil)},
-				ExpectBindsNum:   1,
+				ExpectBindsNum:   wantBinds,
 				MinimalBindCheck: true,
 			}
 
 			fakeCache := &fakeUnschedulableCacheForAllocate{}
-			ssn := test.RegisterSession(tiers, nil, framework.WithUnschedulableJobCache(fakeCache))
+			var configurations []conf.Configuration
+			if testCase.rankVerify {
+				configurations = searchConfiguration(conf.EnableHyperNodeRankVerifyKey)
+			}
+			ssn := test.RegisterSession(tiers, configurations, framework.WithUnschedulableJobCache(fakeCache))
 			// Give each candidate a node-scoped CPU rejection so the test can
 			// observe which candidate results remain after HyperNode selection.
 			ssn.AddPredicateFn(predicates.PluginName, func(task *api.TaskInfo, node *api.NodeInfo) error {

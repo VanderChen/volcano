@@ -252,19 +252,21 @@ func countPlacedTasks(placed map[api.JobID][]string) int {
 	return count
 }
 
-// The cases run the benchmark workloads on a small tree, so that a change which
-// breaks a benchmark fixture is caught by the regular unit tests.
-func TestAllocateWithHyperNodeSearch(t *testing.T) {
+// searchBenchTestCase is a small workload of the benchmark fixture with what a
+// search must achieve for it.
+type searchBenchTestCase struct {
+	name     string
+	shape    searchBenchShape
+	workload searchBenchWorkload
+	// wantRacks is the number of racks a placed job uses.
+	wantRacks int
+}
+
+func searchBenchTestCases() []searchBenchTestCase {
 	// A rack of two nodes hosts 16 tasks, a rack of one node hosts 8.
 	twoNodeRacks := searchBenchShape{zones: 2, racksPerZone: 2, nodesPerRack: 2}
 	oneNodeRacks := searchBenchShape{zones: 2, racksPerZone: 2, nodesPerRack: 1}
-	tests := []struct {
-		name     string
-		shape    searchBenchShape
-		workload searchBenchWorkload
-		// wantRacks is the number of racks a placed job uses.
-		wantRacks int
-	}{
+	return []searchBenchTestCase{
 		{
 			name:      "jobs limited to one rack are placed",
 			shape:     twoNodeRacks,
@@ -299,6 +301,12 @@ func TestAllocateWithHyperNodeSearch(t *testing.T) {
 			workload: searchBenchWorkload{jobs: 2, tasks: 8, unmatchedSelector: true},
 		},
 	}
+}
+
+// The cases run the benchmark workloads on a small tree, so that a change which
+// breaks a benchmark fixture is caught by the regular unit tests.
+func TestAllocateWithHyperNodeSearch(t *testing.T) {
+	tests := searchBenchTestCases()
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			fixture := newSearchBenchFixture(t, tt.shape, tt.workload)
@@ -353,6 +361,8 @@ func BenchmarkAllocateWithHyperNodeSearch(b *testing.B) {
 		{name: "failure/fragmented", shape: searchBenchShape{zones: 8, racksPerZone: 40, nodesPerRack: 16}, workload: searchBenchWorkload{jobs: 20, tasks: 8, fragmented: true}},
 		{name: "failure/fragmented", shape: searchBenchShape{zones: 4, racksPerZone: 16, nodesPerRack: 16}, workload: searchBenchWorkload{jobs: 8, subGroups: 4, tasks: 4, fragmented: true}},
 		{name: "failure/unmatched-selector", shape: searchBenchShape{zones: 4, racksPerZone: 16, nodesPerRack: 16}, workload: searchBenchWorkload{jobs: 20, tasks: 8, unmatchedSelector: true}},
+		// A gang of a thousand tasks, in racks that could hold it.
+		{name: "failure/unmatched-selector", shape: searchBenchShape{zones: 2, racksPerZone: 16, nodesPerRack: 128}, workload: searchBenchWorkload{jobs: 2, tasks: 1000, unmatchedSelector: true}},
 	}
 	for _, bm := range benchmarks {
 		b.Run(fmt.Sprintf("%s/racks=%d/nodes=%d/%s", bm.name, bm.shape.racks(), bm.shape.nodes(), bm.workload), func(b *testing.B) {

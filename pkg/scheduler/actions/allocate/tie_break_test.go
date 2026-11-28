@@ -48,13 +48,26 @@ const (
 	tieTestPinLabel = "pinned"
 )
 
+// searchConfiguration returns the allocate arguments that turn on the search
+// options with the given keys.
+func searchConfiguration(keys ...string) []conf.Configuration {
+	if len(keys) == 0 {
+		return nil
+	}
+	arguments := map[string]interface{}{}
+	for _, key := range keys {
+		arguments[key] = true
+	}
+	return []conf.Configuration{{Name: "allocate", Arguments: arguments}}
+}
+
 // tieBreakConfiguration returns the allocate arguments that turn the
 // deterministic tie-break on or off.
 func tieBreakConfiguration(enabled bool) []conf.Configuration {
 	if !enabled {
 		return nil
 	}
-	return []conf.Configuration{{Name: "allocate", Arguments: map[string]interface{}{conf.EnableDeterministicTieBreakKey: true}}}
+	return searchConfiguration(conf.EnableDeterministicTieBreakKey)
 }
 
 // describePlacement lists the placed tasks of a job with their nodes.
@@ -460,15 +473,32 @@ func TestAllocateTieBreak(t *testing.T) {
 			},
 		},
 	}
+	// Ranking the HyperNodes before trying them orders equally scored ones the
+	// same way: at random, or by the tie key.
+	configurations := []struct {
+		name          string
+		keys          []string
+		deterministic bool
+	}{
+		{name: "deterministic=false"},
+		{name: "deterministic=true", keys: []string{conf.EnableDeterministicTieBreakKey}, deterministic: true},
+		{name: "deterministic=false/rankVerify=true", keys: []string{conf.EnableHyperNodeRankVerifyKey}},
+		{
+			name:          "deterministic=true/rankVerify=true",
+			keys:          []string{conf.EnableDeterministicTieBreakKey, conf.EnableHyperNodeRankVerifyKey},
+			deterministic: true,
+		},
+	}
 	for _, scenario := range scenarios {
-		for _, deterministic := range []bool{false, true} {
-			t.Run(fmt.Sprintf("%s/deterministic=%t", scenario.name, deterministic), func(t *testing.T) {
+		for _, configuration := range configurations {
+			deterministic := configuration.deterministic
+			t.Run(scenario.name+"/"+configuration.name, func(t *testing.T) {
 				outcomes := sets.New[string]()
 				for run := 0; run < runs; run++ {
 					tree, test := scenario.build()
 					test.Plugins = searchPluginBuilders(&searchCallbacks{})
 					tree.applyTo(test)
-					ssn := test.RegisterSession(searchTestTiers(), tieBreakConfiguration(deterministic))
+					ssn := test.RegisterSession(searchTestTiers(), searchConfiguration(configuration.keys...))
 					test.Run([]framework.Action{New()})
 					job := ssn.Jobs[searchTestJobID()]
 					require.Len(t, placedNodes(job), len(test.Pods), "run %d must place the job", run)
