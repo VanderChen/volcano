@@ -19,4 +19,7 @@ package conf
 const (
 	// EnablePredicateErrCacheKey is the key whether predicate error cache is enabled
 	EnablePredicateErrCacheKey = "predicateErrorCacheEnable"
+	// EnableDeterministicTieBreakKey is the key whether the allocate action chooses
+	// between equally scored HyperNodes or nodes by a tie key instead of at random
+	EnableDeterministicTieBreakKey = "deterministicTieBreakEnable"
 )

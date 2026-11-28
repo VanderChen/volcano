@@ -115,11 +115,22 @@ type queueNodeCacheKey struct {
 	hyperNode string
 }
 
+// searchOptions are the arguments that select how the action searches for
+// HyperNodes and nodes. Every option is off unless the configuration turns it on.
+type searchOptions struct {
+	// deterministicTieBreak chooses between equally scored HyperNodes or nodes
+	// by their tie key instead of at random.
+	deterministicTieBreak bool
+}
+
 type Action struct {
 	session    *framework.Session
 	queueNodes map[queueNodeCacheKey][]*api.NodeInfo
 	// configured flag for error cache
 	enablePredicateErrorCache bool
+	options                   searchOptions
+	// tieRounds is kept across sessions while deterministicTieBreak is on.
+	tieRounds tieRounds
 
 	recorder *Recorder
 }
@@ -139,6 +150,15 @@ func (alloc *Action) Initialize() {}
 func (alloc *Action) parseArguments(ssn *framework.Session) {
 	arguments := framework.GetArgOfActionFromConf(ssn.Configurations, alloc.Name())
 	arguments.GetBool(&alloc.enablePredicateErrorCache, conf.EnablePredicateErrCacheKey)
+
+	// The action lives as long as the scheduler while the configuration can be
+	// reloaded, so an option whose key was removed must return to its default.
+	options := searchOptions{}
+	arguments.GetBool(&options.deterministicTieBreak, conf.EnableDeterministicTieBreakKey)
+	if options != alloc.options {
+		klog.V(3).InfoS("Search options of the allocate action changed", "deterministicTieBreak", options.deterministicTieBreak)
+	}
+	alloc.options = options
 }
 
 func (alloc *Action) Execute(ssn *framework.Session) {
@@ -157,6 +177,7 @@ func (alloc *Action) Execute(ssn *framework.Session) {
 	alloc.session = ssn
 	alloc.queueNodes = make(map[queueNodeCacheKey][]*api.NodeInfo)
 	defer func() { alloc.queueNodes = nil }()
+	alloc.resetTieRounds()
 	logHyperNodeTiers(ssn)
 	alloc.recorder = NewRecorder()
 	actx := alloc.buildAllocateContext()
@@ -164,6 +185,20 @@ func (alloc *Action) Execute(ssn *framework.Session) {
 		actx.queuesNominated.Len(), actx.queuesRegular.Len())
 
 	alloc.allocateResources(actx)
+}
+
+// resetTieRounds keeps the tie rounds of the jobs that still exist while
+// deterministicTieBreak is on, and drops all of them when it is off, so that
+// turning the option on again starts every job at round zero.
+func (alloc *Action) resetTieRounds() {
+	if !alloc.options.deterministicTieBreak {
+		alloc.tieRounds = nil
+		return
+	}
+	if alloc.tieRounds == nil {
+		alloc.tieRounds = tieRounds{}
+	}
+	alloc.tieRounds.prune(alloc.session.Jobs)
 }
 
 func (alloc *Action) buildAllocateContext() *allocateContext {
@@ -384,6 +419,10 @@ func (alloc *Action) allocateResourcesForQueues(queues *util.PriorityQueue, jobs
 		}
 
 		job := jobs.Pop().(*api.JobInfo)
+		if alloc.options.deterministicTieBreak {
+			alloc.tieRounds.begin(ssn.UID, job)
+			klog.V(4).InfoS("Try to allocate resource for job with tie round", "job", job.UID, "tieRound", alloc.tieRounds.of(job.UID))
+		}
 		// Currently, both hard-mode network topology scheduling and subjob level scheduling use allocateForJob.
 		// TODO: In the future, we may need to unify the logic of network topology-aware scheduling and normal scheduling.
 		if job.RequiresHyperNodeAllocate() {
@@ -729,9 +768,15 @@ func recordAllowedCandidateRejections(
 func (alloc *Action) selectBestHyperNodeForJob(subJobsAllocationScores map[string]float64, job *api.JobInfo) (string, error) {
 	highestScore := math.Inf(-1)
 	bestHyperNode := ""
+	var order tieOrder
+	if alloc.options.deterministicTieBreak {
+		order = newTieOrder(string(job.UID), alloc.tieRounds.of(job.UID))
+	}
 	for hyperNode, score := range subJobsAllocationScores {
 		if score > highestScore {
 			highestScore = score
+			bestHyperNode = hyperNode
+		} else if alloc.options.deterministicTieBreak && bestHyperNode != "" && score == highestScore && order.less(hyperNode, bestHyperNode) {
 			bestHyperNode = hyperNode
 		}
 	}
@@ -761,7 +806,14 @@ func (alloc *Action) selectBestHyperNodeForSubJob(stmts map[string]*framework.St
 		return "", 0, fmt.Errorf("prioritize hyperNodes for subJob %s fail: %w", subJob.UID, err)
 	}
 
-	bestHyperNode, bestScore := util.SelectBestHyperNodeAndScore(hyperNodeScores)
+	var bestHyperNode string
+	var bestScore float64
+	if alloc.options.deterministicTieBreak {
+		bestHyperNode, bestScore, _ = selectBestByTieKey(hyperNodeScores, func(hyperNode string) string { return hyperNode },
+			newTieOrder(string(subJob.UID), alloc.tieRounds.of(subJob.Job)))
+	} else {
+		bestHyperNode, bestScore = util.SelectBestHyperNodeAndScore(hyperNodeScores)
+	}
 	if bestHyperNode == "" {
 		return "", 0, fmt.Errorf("cannot find best hyperNode for subJob %s", subJob.UID)
 	}
@@ -1231,7 +1283,12 @@ func (alloc *Action) prioritizeNodes(ssn *framework.Session, task *api.TaskInfo,
 
 			bestNode = ssn.BestNodeFn(task, nodeScores)
 			if bestNode == nil {
-				bestNode, higestScore = util.SelectBestNodeAndScore(nodeScores)
+				if alloc.options.deterministicTieBreak {
+					bestNode, higestScore, _ = selectBestByTieKey(nodeScores, func(node *api.NodeInfo) string { return node.Name },
+						newTieOrder(string(task.UID), alloc.tieRounds.of(task.Job)))
+				} else {
+					bestNode, higestScore = util.SelectBestNodeAndScore(nodeScores)
+				}
 			}
 		}
 

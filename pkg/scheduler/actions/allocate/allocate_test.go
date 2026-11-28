@@ -72,13 +72,56 @@ func TestMain(m *testing.M) {
 }
 
 func TestParseArgs(t *testing.T) {
-	test := uthelper.TestCommonStruct{Name: "set cache false"}
-
+	// The scheduler keeps one action while its configuration is reloaded, so
+	// the steps run on the same action, each with the arguments of a new session.
 	action := New()
-	test.RegisterSession(nil, []conf.Configuration{{Name: action.Name(),
-		Arguments: map[string]interface{}{conf.EnablePredicateErrCacheKey: false}}})
-	test.Run([]framework.Action{action})
-	assert.False(t, action.enablePredicateErrorCache)
+	steps := []struct {
+		name                    string
+		arguments               map[string]interface{}
+		wantPredicateErrorCache bool
+		wantOptions             searchOptions
+	}{
+		{
+			name:                    "set cache false",
+			arguments:               map[string]interface{}{conf.EnablePredicateErrCacheKey: false},
+			wantPredicateErrorCache: false,
+		},
+		{
+			name: "search options are off unless they are set",
+			arguments: map[string]interface{}{
+				conf.EnablePredicateErrCacheKey:     true,
+				conf.EnableDeterministicTieBreakKey: true,
+			},
+			wantPredicateErrorCache: true,
+			wantOptions:             searchOptions{deterministicTieBreak: true},
+		},
+		{
+			name:                    "a search option whose key is removed returns to its default",
+			arguments:               map[string]interface{}{conf.EnablePredicateErrCacheKey: true},
+			wantPredicateErrorCache: true,
+		},
+		{
+			name:                    "set a search option again",
+			arguments:               map[string]interface{}{conf.EnableDeterministicTieBreakKey: true},
+			wantPredicateErrorCache: true,
+			wantOptions:             searchOptions{deterministicTieBreak: true},
+		},
+		{
+			name:                    "a search option whose value is not a boolean returns to its default",
+			arguments:               map[string]interface{}{conf.EnableDeterministicTieBreakKey: 1},
+			wantPredicateErrorCache: true,
+		},
+	}
+	for _, step := range steps {
+		t.Run(step.name, func(t *testing.T) {
+			test := uthelper.TestCommonStruct{Name: step.name}
+			test.RegisterSession(nil, []conf.Configuration{{Name: action.Name(), Arguments: step.arguments}})
+			defer test.Close()
+			test.Run([]framework.Action{action})
+			assert.Equal(t, step.wantPredicateErrorCache, action.enablePredicateErrorCache)
+			assert.Equal(t, step.wantOptions, action.options)
+		})
+	}
 }
 
 func TestAllocate(t *testing.T) {
