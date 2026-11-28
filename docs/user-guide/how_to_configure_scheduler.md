@@ -104,6 +104,42 @@ stops executing the `jobEnqueueableFn` registered in the following plugins and r
 registered in `overcommit` returns a value belows `0`, `jobEnqueueableFn`, which is called in `enqueue` action, will return
 `false` and never call the `jobEnqueueableFn` registered in the `proportion` plugin.
 
+## Action Arguments
+Some actions accept arguments. They are set under `configurations`, next to `actions` and `tiers`, and are read at the
+beginning of every scheduling session, so a change takes effect without restarting the scheduler, in the first session
+after the scheduler has loaded the changed configuration.
+
+```yaml
+actions: "enqueue, allocate, backfill"
+configurations:
+- name: allocate
+  arguments:
+    deterministicTieBreakEnable: true
+tiers:
+# ...
+```
+
+The `allocate` action accepts the following arguments that select how it searches for HyperNodes and nodes. Each of
+them returns to its default when it is removed from the configuration or when its value cannot be read as a boolean.
+
+| Argument                      | Default | Description                                                                                                                                                                                                                                                |
+|-------------------------------|---------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `deterministicTieBreakEnable` | `false` | When several HyperNodes or nodes have the same highest score, choose among them by a key instead of at random, so that the same candidates with the same scores lead to the same choice. Only the `allocate` action is affected. See the notes below. |
+
+Notes on `deterministicTieBreakEnable`:
+
+* The key is computed from the name of the candidate, from what is being placed and from the number of earlier sessions
+  in which the action tried to place the job. Different jobs, SubGroups and pods therefore still spread over tied
+  candidates, and a job that stays pending tries the tied candidates in another order in each session.
+* What is being placed is identified by the namespace and name of the PodGroup, and of the SubGroup, when a HyperNode is
+  chosen, and by the UID of the pod when a node is chosen. A PodGroup that is deleted and created again under the same
+  name chooses among tied HyperNodes as it did the first time; its new pods choose anew among tied nodes.
+* The number of earlier sessions is kept in memory. It starts again from zero when the scheduler restarts and when the
+  argument is turned off.
+* Only the choice among the candidates that were evaluated is repeatable. When a pod is offered more nodes than
+  `--minimum-feasible-nodes` (100 by default) and `--percentage-nodes-to-find` is below 100 (as it is by default), the
+  scheduler evaluates only a part of the nodes, and which part differs between sessions.
+
 ## FAQ
 * How can I decide which plugins should be grouped into a tier? How many tiers should I set for my business?
 > In most scenarios, users should not concern about how to divide plugins to different tiers. It's OK to configure all
