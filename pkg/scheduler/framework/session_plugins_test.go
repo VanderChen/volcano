@@ -464,6 +464,30 @@ func TestReconcileUnschedulableCache(t *testing.T) {
 			wantState: "recorded",
 		},
 		{
+			name: "forgets Job with fresh rejection that is marked uncacheable",
+			prepare: func(ssn *Session, job *api.JobInfo) {
+				ssn.AddRejection(job.UID, "plugin", unschedulable.RejectionPredicate, "task")
+				ssn.MarkJobUncacheable(job.UID)
+			},
+			wantState: "forgotten",
+		},
+		{
+			name: "records fresh rejection when another Job is marked uncacheable",
+			prepare: func(ssn *Session, job *api.JobInfo) {
+				ssn.AddRejection(job.UID, "plugin", unschedulable.RejectionPredicate, "task")
+				ssn.MarkJobUncacheable("other")
+			},
+			wantState: "recorded",
+		},
+		{
+			name: "keeps the mark of a candidate evaluation that is given up",
+			prepare: func(ssn *Session, job *api.JobInfo) {
+				ssn.AddRejection(job.UID, "plugin", unschedulable.RejectionPredicate, "task")
+				ssn.CollectJobRejections(job.UID, func() { ssn.MarkJobUncacheable(job.UID) })
+			},
+			wantState: "forgotten",
+		},
+		{
 			name: "keeps record for skipped Job",
 			prepare: func(_ *Session, job *api.JobInfo) {
 				job.Skip.Enqueue = true

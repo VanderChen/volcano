@@ -1419,6 +1419,13 @@ func (ssn *Session) reconcileUnschedulableCache() {
 			continue
 		}
 
+		// The rejections of this Session do not tell everything that keeps the
+		// Job from being scheduled, so a record could not be trusted to wake it.
+		if ssn.jobRejections.uncacheable.Has(jobID) {
+			ssn.unschedulableJobCache.Forget(jobID)
+			continue
+		}
+
 		// Cache fresh rejections even when an elastic Job is already ready. Its
 		// rejected surplus tasks are still redundant work, while ComputeSkip
 		// keeps the Job eligible to schedule every other pending task.

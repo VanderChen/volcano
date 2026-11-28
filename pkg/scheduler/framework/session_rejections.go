@@ -55,6 +55,9 @@ type jobRejectionTracker struct {
 	// evaluationScopes is a stack because Job candidate evaluation can contain
 	// nested SubJob candidate evaluations.
 	evaluationScopes []jobRejectionScope
+	// uncacheable contains the Jobs whose rejections of this Session are known
+	// to be incomplete.
+	uncacheable sets.Set[api.JobID]
 }
 
 // RejectionTrackingEnabled reports whether this Session records Job
@@ -203,6 +206,23 @@ func (tracker *jobRejectionTracker) collect(jobID api.JobID, evaluate func()) []
 // restoreScopes restores the evaluation stack to its previous length.
 func (tracker *jobRejectionTracker) restoreScopes(scopeIndex int) {
 	tracker.evaluationScopes = tracker.evaluationScopes[:scopeIndex]
+}
+
+// MarkJobUncacheable keeps the Job out of the unschedulable Job cache at the end
+// of this Session. An action calls it when it stopped evaluating the candidates
+// of the Job early: the rejections it recorded then do not cover every reason
+// for which the Job might still be unschedulable, so a cached record could miss
+// the event that makes the Job schedulable. The mark is independent of the
+// rejection scopes: it stays when the candidate that was being evaluated is
+// given up.
+func (ssn *Session) MarkJobUncacheable(jobID api.JobID) {
+	if !ssn.unschedulableJobCacheEnabled {
+		return
+	}
+	if ssn.jobRejections.uncacheable == nil {
+		ssn.jobRejections.uncacheable = sets.New[api.JobID]()
+	}
+	ssn.jobRejections.uncacheable.Insert(jobID)
 }
 
 // CollectJobRejections runs evaluate inside a temporary rejection scope and
