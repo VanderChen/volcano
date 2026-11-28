@@ -567,15 +567,7 @@ func (alloc *Action) allocateForJob(job *api.JobInfo, jobWorksheet *JobWorksheet
 			return nil
 		}
 
-		// inherit the remains worksheet after allocate to the best hyperNode
-		jobWorksheet.ShallowCopyFrom(jobWorksheetsBackup[bestHyperNode])
-		if len(candidateRejectionsByHyperNode) > 0 {
-			hardMode, highestAllowedTier := job.IsHardTopologyMode()
-			recordAllowedCandidateRejections(ssn, job.UID, bestHyperNode, hardMode, highestAllowedTier, candidateRejectionsByHyperNode)
-		}
-
-		alloc.recorder.SaveJobDecision(job.UID, bestHyperNode)
-		klog.V(3).InfoS("Allocate job to hyperNode success", "job", job.UID, "hyperNode", bestHyperNode)
+		alloc.adoptJobWinner(job, jobWorksheet, bestHyperNode, jobWorksheetsBackup[bestHyperNode], candidateRejectionsByHyperNode)
 
 		return finalStmt
 	}
@@ -583,6 +575,28 @@ func (alloc *Action) allocateForJob(job *api.JobInfo, jobWorksheet *JobWorksheet
 	recordJobRejections(ssn, job.UID, failedCandidateRejections)
 	klog.V(5).InfoS("Cannot find any solution for job", "job", job.UID)
 	return nil
+}
+
+// adoptJobWinner makes the HyperNode the result of the search for the job. The
+// tasks placed by the trial in that HyperNode must be allocated in the session.
+// remaining is the worksheet the trial left; rejectionsByHyperNode are the
+// rejections of the trials in the gradient of the winner.
+func (alloc *Action) adoptJobWinner(
+	job *api.JobInfo,
+	jobWorksheet *JobWorksheet,
+	bestHyperNode string,
+	remaining *JobWorksheet,
+	rejectionsByHyperNode map[string][]unschedulable.Rejection,
+) {
+	// inherit the remains worksheet after allocate to the best hyperNode
+	jobWorksheet.ShallowCopyFrom(remaining)
+	if len(rejectionsByHyperNode) > 0 {
+		hardMode, highestAllowedTier := job.IsHardTopologyMode()
+		recordAllowedCandidateRejections(alloc.session, job.UID, bestHyperNode, hardMode, highestAllowedTier, rejectionsByHyperNode)
+	}
+
+	alloc.recorder.SaveJobDecision(job.UID, bestHyperNode)
+	klog.V(3).InfoS("Allocate job to hyperNode success", "job", job.UID, "hyperNode", bestHyperNode)
 }
 
 // jobTrial is the result of trying to place a job in one HyperNode.
@@ -727,20 +741,8 @@ func (alloc *Action) allocateForSubJob(
 			klog.ErrorS(err, "Failed to recover operations", "subJob", subJob.UID, "hyperNode", bestHyperNode)
 			return nil, 0
 		}
-		newAllocatedHyperNode := ssn.HyperNodes.GetLCAHyperNode(subJob.AllocatedHyperNode, bestHyperNode)
-		subJob.AllocatedHyperNode = newAllocatedHyperNode
-		updateJobAllocatedHyperNodeFromSubJob(ssn, job, subJob, newAllocatedHyperNode)
-
-		// inherit the remains worksheet after allocate to the best hyperNode
-		subJobWorksheet.ShallowCopyFrom(subJobWorksheetsBackup[bestHyperNode])
-		if len(candidateRejectionsByHyperNode) > 0 {
-			hardMode, highestAllowedTier := subJob.IsHardTopologyMode()
-			recordAllowedCandidateRejections(ssn, job.UID, bestHyperNode, hardMode, highestAllowedTier, candidateRejectionsByHyperNode)
-		}
-
-		alloc.recorder.SaveSubJobDecision(subJob.Job, hyperNodeForJob.Name, subJob.UID, newAllocatedHyperNode)
-		klog.V(3).InfoS("Allocate subJob to hyperNode success", "subJob", subJob.UID,
-			"hyperNode", bestHyperNode, "score", bestScore, "newAllocatedHyperNode", newAllocatedHyperNode)
+		alloc.adoptSubJobWinner(job, subJob, subJobWorksheet, hyperNodeForJob, bestHyperNode, bestScore,
+			subJobWorksheetsBackup[bestHyperNode], candidateRejectionsByHyperNode)
 
 		return finalStmt, bestScore
 	}
@@ -748,6 +750,40 @@ func (alloc *Action) allocateForSubJob(
 	recordJobRejections(ssn, job.UID, failedCandidateRejections)
 	klog.V(5).InfoS("Cannot find any solution for subJob", "subJob", subJob.UID)
 	return nil, 0
+}
+
+// adoptSubJobWinner makes the HyperNode the result of the search for the subJob
+// inside hyperNodeForJob and updates the HyperNode placement of the subJob and
+// the job. The tasks placed by the trial in that HyperNode must be allocated in
+// the session, and the HyperNode placement must be the one from before the
+// trial: the HyperNode is combined with it. remaining is the worksheet the
+// trial left; rejectionsByHyperNode are the rejections of the trials in the
+// gradient of the winner.
+func (alloc *Action) adoptSubJobWinner(
+	job *api.JobInfo,
+	subJob *api.SubJobInfo,
+	subJobWorksheet *SubJobWorksheet,
+	hyperNodeForJob *api.HyperNodeInfo,
+	bestHyperNode string,
+	bestScore float64,
+	remaining *SubJobWorksheet,
+	rejectionsByHyperNode map[string][]unschedulable.Rejection,
+) {
+	ssn := alloc.session
+	newAllocatedHyperNode := ssn.HyperNodes.GetLCAHyperNode(subJob.AllocatedHyperNode, bestHyperNode)
+	subJob.AllocatedHyperNode = newAllocatedHyperNode
+	updateJobAllocatedHyperNodeFromSubJob(ssn, job, subJob, newAllocatedHyperNode)
+
+	// inherit the remains worksheet after allocate to the best hyperNode
+	subJobWorksheet.ShallowCopyFrom(remaining)
+	if len(rejectionsByHyperNode) > 0 {
+		hardMode, highestAllowedTier := subJob.IsHardTopologyMode()
+		recordAllowedCandidateRejections(ssn, job.UID, bestHyperNode, hardMode, highestAllowedTier, rejectionsByHyperNode)
+	}
+
+	alloc.recorder.SaveSubJobDecision(subJob.Job, hyperNodeForJob.Name, subJob.UID, newAllocatedHyperNode)
+	klog.V(3).InfoS("Allocate subJob to hyperNode success", "subJob", subJob.UID,
+		"hyperNode", bestHyperNode, "score", bestScore, "newAllocatedHyperNode", newAllocatedHyperNode)
 }
 
 // subJobTrial is the result of trying to place a subJob in one HyperNode.
