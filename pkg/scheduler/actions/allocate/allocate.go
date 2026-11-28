@@ -690,33 +690,22 @@ func (alloc *Action) allocateForSubJob(
 		var candidateRejectionsByHyperNode map[string][]unschedulable.Rejection
 
 		for _, hyperNode := range hyperNodes {
-			var stmt *framework.Statement
-			var subJobWorksheetCopy *SubJobWorksheet
-			placementBeforeTry := captureHyperNodePlacement(job, subJob)
-			candidateRejections := ssn.CollectJobRejections(job.UID, func() {
-				// Clone subJobWorksheet and rest subJob's fit err to make sure it's a clean cache when everytime filter a hyperNode and do not affect each other between hyperNodes.
-				job.ResetSubJobFitErr(subJob.UID)
-				subJobWorksheetCopy = subJobWorksheet.Clone()
-
-				klog.V(3).InfoS("Try to allocate resource for tasks in subJob", "job", subJob.Job,
-					"subJob", subJob.UID, "taskNum", subJobWorksheetCopy.tasks.Len(), "hyperNode", hyperNode.Name)
-				stmt = alloc.allocateResourcesForTasks(subJob, subJobWorksheetCopy.tasks, hyperNode.Name)
-			})
-			if len(candidateRejections) > 0 {
+			trial := alloc.trySubJobInHyperNode(job, subJob, subJobWorksheet, hyperNode)
+			if len(trial.rejections) > 0 {
 				if candidateRejectionsByHyperNode == nil {
 					candidateRejectionsByHyperNode = make(map[string][]unschedulable.Rejection)
 				}
-				candidateRejectionsByHyperNode[hyperNode.Name] = candidateRejections
+				candidateRejectionsByHyperNode[hyperNode.Name] = trial.rejections
 			}
 
-			if stmt != nil && len(stmt.Operations()) > 0 {
-				stmtBackup[hyperNode.Name] = framework.SaveOperations(stmt)  // backup successful solution
-				subJobWorksheetsBackup[hyperNode.Name] = subJobWorksheetCopy // backup remains tasks
-				stmt.Discard()                                               // dry run in every hyperNode
+			if trial.statement != nil && len(trial.statement.Operations()) > 0 {
+				stmtBackup[hyperNode.Name] = framework.SaveOperations(trial.statement) // backup successful solution
+				subJobWorksheetsBackup[hyperNode.Name] = trial.worksheet               // backup remains tasks
+				trial.statement.Discard()                                              // dry run in every hyperNode
 			} else {
-				failedCandidateRejections = append(failedCandidateRejections, candidateRejections...)
+				failedCandidateRejections = append(failedCandidateRejections, trial.rejections...)
 			}
-			restoreHyperNodePlacement(job, subJob, placementBeforeTry)
+			restoreHyperNodePlacement(job, subJob, trial.placementBefore)
 		}
 
 		if len(stmtBackup) == 0 {
@@ -759,6 +748,47 @@ func (alloc *Action) allocateForSubJob(
 	recordJobRejections(ssn, job.UID, failedCandidateRejections)
 	klog.V(5).InfoS("Cannot find any solution for subJob", "subJob", subJob.UID)
 	return nil, 0
+}
+
+// subJobTrial is the result of trying to place a subJob in one HyperNode.
+type subJobTrial struct {
+	// statement holds the tasks that were placed. It is still applied to the
+	// session: the caller keeps or discards it. It is nil when the HyperNode has
+	// no node, or when the trial left the subJob neither ready nor pipelined, in
+	// which case the tasks it placed are discarded already. It has no operation
+	// when no task was placed.
+	statement *framework.Statement
+	// worksheet holds the tasks that remain after the trial.
+	worksheet *SubJobWorksheet
+	// rejections are the rejections that were recorded during the trial.
+	rejections []unschedulable.Rejection
+	// placementBefore is the HyperNode placement of the job and the subJob
+	// before the trial.
+	placementBefore hyperNodePlacement
+}
+
+// trySubJobInHyperNode tries to place the tasks of the subJob on the nodes of
+// the HyperNode. Placing tasks changes the HyperNode placement of the job and
+// the subJob: the caller restores it from the trial, after discarding the
+// statement if it discards it.
+func (alloc *Action) trySubJobInHyperNode(
+	job *api.JobInfo,
+	subJob *api.SubJobInfo,
+	subJobWorksheet *SubJobWorksheet,
+	hyperNode *api.HyperNodeInfo,
+) subJobTrial {
+	trial := subJobTrial{placementBefore: captureHyperNodePlacement(job, subJob)}
+
+	trial.rejections = alloc.session.CollectJobRejections(job.UID, func() {
+		// Clone subJobWorksheet and rest subJob's fit err to make sure it's a clean cache when everytime filter a hyperNode and do not affect each other between hyperNodes.
+		job.ResetSubJobFitErr(subJob.UID)
+		trial.worksheet = subJobWorksheet.Clone()
+
+		klog.V(3).InfoS("Try to allocate resource for tasks in subJob", "job", subJob.Job,
+			"subJob", subJob.UID, "taskNum", trial.worksheet.tasks.Len(), "hyperNode", hyperNode.Name)
+		trial.statement = alloc.allocateResourcesForTasks(subJob, trial.worksheet.tasks, hyperNode.Name)
+	})
+	return trial
 }
 
 // recordJobRejections adds collected trial rejections to the Session aggregate.
