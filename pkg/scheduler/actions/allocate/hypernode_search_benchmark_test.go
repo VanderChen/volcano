@@ -36,6 +36,7 @@ import (
 	"volcano.sh/volcano/pkg/scheduler/framework"
 	"volcano.sh/volcano/pkg/scheduler/plugins/drf"
 	"volcano.sh/volcano/pkg/scheduler/plugins/gang"
+	grouptopologyaffinity "volcano.sh/volcano/pkg/scheduler/plugins/group-topology-affinity"
 	networktopologyaware "volcano.sh/volcano/pkg/scheduler/plugins/network-topology-aware"
 	"volcano.sh/volcano/pkg/scheduler/plugins/nodeorder"
 	"volcano.sh/volcano/pkg/scheduler/plugins/predicates"
@@ -92,6 +93,16 @@ type searchBenchWorkload struct {
 	// that fills a rack can only wait there. The other zones must have room
 	// for the jobs.
 	releasingZones int
+	// antiAffinity gives every job a required PodGroup anti-affinity term that
+	// keeps it out of the first zone, in which a PodGroup the term selects
+	// runs. The jobs are not selected by the term themselves.
+	antiAffinity bool
+	// usableRegion turns on the usable region of group-topology-affinity for a
+	// workload with antiAffinity.
+	usableRegion bool
+	// peers is the number of further PodGroups the term selects. Each of them
+	// runs four pods in the first zone.
+	peers int
 }
 
 func (w searchBenchWorkload) tasksPerJob() int {
@@ -139,6 +150,12 @@ func (w searchBenchWorkload) String() string {
 	room := ""
 	if w.roomFor > 0 {
 		room = fmt.Sprintf("/room=%d", w.roomFor)
+	}
+	if w.peers > 0 {
+		room += fmt.Sprintf("/peers=%d", w.peers)
+	}
+	if w.antiAffinity {
+		room += fmt.Sprintf("/usable-region=%t", w.usableRegion)
 	}
 	if w.subGroups == 0 {
 		return fmt.Sprintf("jobs=%d/tasks=%d%s", w.jobs, w.tasks, room)
@@ -250,6 +267,9 @@ func newSearchBenchFixture(tb testing.TB, shape searchBenchShape, workload searc
 			}
 		}
 		podGroup.Spec.MinResources = &minResources
+		if workload.antiAffinity {
+			podGroup.Spec.TopologyAffinity = requiredZoneAntiAffinity()
+		}
 		sc.AddPodGroupV1beta1(podGroup)
 		fixture.jobs = append(fixture.jobs, api.JobID(searchTestNamespace+"/"+name))
 	}
@@ -270,7 +290,46 @@ func newSearchBenchFixture(tb testing.TB, shape searchBenchShape, workload searc
 			{Name: nodeorder.PluginName, EnabledNodeOrder: ptr.To(true)},
 		}, searchTopologyOptions()...)},
 	}
+	if workload.antiAffinity {
+		fixture.addGroupTopologyAffinity(workload.usableRegion)
+		fixture.addAntiAffinityPeers(shape, workload.peers)
+	}
 	return fixture
+}
+
+// addAntiAffinityPeers adds PodGroups that the term of requiredZoneAntiAffinity
+// selects, each with four small pods that run on nodes of the first zone.
+func (f *searchBenchFixture) addAntiAffinityPeers(shape searchBenchShape, peers int) {
+	const podsPerPeer = 4
+	for p := 0; p < peers; p++ {
+		name := fmt.Sprintf("anti-affinity-peer-%d", p)
+		podGroup := util.BuildPodGroup(name, searchTestNamespace, searchTestQueue, 1, nil, schedulingv1beta1.PodGroupRunning)
+		podGroup.Labels = map[string]string{antiAffinityTestLabel: antiAffinityTestApp}
+		f.cache.AddPodGroupV1beta1(podGroup)
+		for i := 0; i < podsPerPeer; i++ {
+			node := rackTreeNode(0, (p*podsPerPeer+i)%shape.racksPerZone, i%shape.nodesPerRack)
+			f.cache.AddPod(util.BuildPod(searchTestNamespace, fmt.Sprintf("%s-%d", name, i), node, v1.PodRunning,
+				api.BuildResourceList("10m", "10Mi"), name, nil, nil))
+		}
+	}
+}
+
+// addGroupTopologyAffinity adds group-topology-affinity to the plugins of the
+// fixture, with or without the usable region, and a PodGroup that runs in the
+// first zone and that the term of requiredZoneAntiAffinity selects. That
+// PodGroup has the term as well, so that the session holds a job with a
+// required term whatever the workload is.
+func (f *searchBenchFixture) addGroupTopologyAffinity(usableRegion bool) {
+	const occupant = "anti-affinity-occupant"
+	podGroup := util.BuildPodGroup(occupant, searchTestNamespace, searchTestQueue, 1, nil, schedulingv1beta1.PodGroupRunning)
+	podGroup.Labels = map[string]string{antiAffinityTestLabel: antiAffinityTestApp}
+	podGroup.Spec.TopologyAffinity = requiredZoneAntiAffinity()
+	f.cache.AddPodGroupV1beta1(podGroup)
+	f.cache.AddPod(util.BuildPod(searchTestNamespace, occupant+"-0", rackTreeNode(0, 0, 0), v1.PodRunning, api.BuildResourceList("1", "1Gi"), occupant, nil, nil))
+
+	framework.RegisterPluginBuilder(grouptopologyaffinity.PluginName, grouptopologyaffinity.New)
+	last := len(f.tiers) - 1
+	f.tiers[last].Plugins = append(f.tiers[last].Plugins, antiAffinityTestOption(usableRegion))
 }
 
 // placedNodes returns the nodes of the placed tasks of every workload job.
@@ -333,6 +392,24 @@ func searchBenchTestCases() []searchBenchTestCase {
 			shape:     oneNodeRacks,
 			workload:  searchBenchWorkload{jobs: 1, subGroups: 2, tasks: 8, releasingZones: 1},
 			wantRacks: 2,
+		},
+		{
+			name:      "jobs that stay out of an occupied zone are placed in a rack of the other zone",
+			shape:     twoNodeRacks,
+			workload:  searchBenchWorkload{jobs: 2, tasks: 8, antiAffinity: true},
+			wantRacks: 1,
+		},
+		{
+			name:      "with the usable region as well",
+			shape:     twoNodeRacks,
+			workload:  searchBenchWorkload{jobs: 2, tasks: 8, antiAffinity: true, usableRegion: true},
+			wantRacks: 1,
+		},
+		{
+			name:      "and with more PodGroups in the occupied zone",
+			shape:     twoNodeRacks,
+			workload:  searchBenchWorkload{jobs: 2, tasks: 8, antiAffinity: true, usableRegion: true, peers: 3},
+			wantRacks: 1,
 		},
 		{
 			name:     "fragmented nodes fail every rack",
@@ -417,6 +494,16 @@ func BenchmarkAllocateWithHyperNodeSearch(b *testing.B) {
 		// As above, with a zone in which the jobs can only wait. It is the
 		// fullest zone until another one holds a job.
 		{name: "success/subgroup-jobs", shape: searchBenchShape{zones: 16, racksPerZone: 8, nodesPerRack: 1}, workload: searchBenchWorkload{jobs: 8, subGroups: 4, tasks: 8, releasingZones: 1}},
+		// The jobs stay out of the first of the four zones, by the names of the
+		// HyperNodes or, with the usable region, by its nodes.
+		{name: "success/anti-affinity", shape: searchBenchShape{zones: 4, racksPerZone: 16, nodesPerRack: 16}, workload: searchBenchWorkload{jobs: 20, tasks: 8, antiAffinity: true}},
+		{name: "success/anti-affinity", shape: searchBenchShape{zones: 4, racksPerZone: 16, nodesPerRack: 16}, workload: searchBenchWorkload{jobs: 20, tasks: 8, antiAffinity: true, usableRegion: true}},
+		// As above, with many PodGroups that the term selects: what the term
+		// excludes is worked out from the pods of every one of them.
+		{name: "success/anti-affinity", shape: searchBenchShape{zones: 4, racksPerZone: 16, nodesPerRack: 16}, workload: searchBenchWorkload{jobs: 20, tasks: 8, antiAffinity: true, peers: 64}},
+		{name: "success/anti-affinity", shape: searchBenchShape{zones: 4, racksPerZone: 16, nodesPerRack: 16}, workload: searchBenchWorkload{jobs: 20, tasks: 8, antiAffinity: true, peers: 64, usableRegion: true}},
+		{name: "success/anti-affinity", shape: searchBenchShape{zones: 4, racksPerZone: 16, nodesPerRack: 16}, workload: searchBenchWorkload{jobs: 20, tasks: 8, antiAffinity: true, peers: 512}},
+		{name: "success/anti-affinity", shape: searchBenchShape{zones: 4, racksPerZone: 16, nodesPerRack: 16}, workload: searchBenchWorkload{jobs: 20, tasks: 8, antiAffinity: true, peers: 512, usableRegion: true}},
 		{name: "failure/fragmented", shape: searchBenchShape{zones: 4, racksPerZone: 16, nodesPerRack: 16}, workload: searchBenchWorkload{jobs: 20, tasks: 8, fragmented: true}},
 		{name: "failure/fragmented", shape: searchBenchShape{zones: 8, racksPerZone: 40, nodesPerRack: 16}, workload: searchBenchWorkload{jobs: 20, tasks: 8, fragmented: true}},
 		{name: "failure/fragmented", shape: searchBenchShape{zones: 4, racksPerZone: 16, nodesPerRack: 16}, workload: searchBenchWorkload{jobs: 8, subGroups: 4, tasks: 4, fragmented: true}},
