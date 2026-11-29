@@ -158,6 +158,9 @@ type Action struct {
 	// leftOut holds, while a job is searched with the fit bound, the tasks
 	// of the units that had candidate HyperNodes left out without a trial.
 	leftOut leftOutTasks
+	// view is the node view of the job that is being searched for. Read it
+	// through nodeViewFor.
+	view *nodeView
 
 	recorder *Recorder
 }
@@ -221,7 +224,7 @@ func (alloc *Action) Execute(ssn *framework.Session) {
 
 	alloc.session = ssn
 	alloc.queueNodes = make(map[queueNodeCacheKey][]*api.NodeInfo)
-	defer func() { alloc.queueNodes, alloc.leftOut = nil, leftOutTasks{} }()
+	defer func() { alloc.queueNodes, alloc.leftOut, alloc.view = nil, leftOutTasks{}, nil }()
 	alloc.resetTieRounds()
 	logHyperNodeTiers(ssn)
 	alloc.recorder = NewRecorder()
@@ -464,6 +467,8 @@ func (alloc *Action) allocateResourcesForQueues(queues *util.PriorityQueue, jobs
 		}
 
 		job := jobs.Pop().(*api.JobInfo)
+		// Every search for a job reads the nodes through a view of its own.
+		alloc.view = alloc.newNodeView(job.UID)
 		if alloc.options.deterministicTieBreak {
 			alloc.tieRounds.begin(ssn.UID, job)
 			klog.V(4).InfoS("Try to allocate resource for job with tie round", "job", job.UID, "tieRound", alloc.tieRounds.of(job.UID))
@@ -556,8 +561,8 @@ func (alloc *Action) allocateForJob(job *api.JobInfo, jobWorksheet *JobWorksheet
 	alloc.leftOut = leftOutTasks{}
 	var failedCandidateRejections []unschedulable.Rejection
 	hyperNodeGradients, gradientStats := ssn.HyperNodeGradientForJobFn(job, hyperNodeToAllocate, api.PurposeAllocate)
-	hyperNodeGradients, resourceStats := FilterGradientsByMinResource(
-		ssn, hyperNodeGradients, job.GetMinResources(), job.AllocatedHyperNode,
+	hyperNodeGradients, resourceStats := alloc.nodeViewFor(job.UID).filterGradientsByMinResource(
+		hyperNodeGradients, job.GetMinResources(), job.AllocatedHyperNode,
 	)
 	alloc.noteLeftOutByMinResource(resourceStats, func() []api.TaskID {
 		var tasks []api.TaskID
@@ -794,8 +799,8 @@ func (alloc *Action) allocateForSubJob(
 	var failedCandidateRejections []unschedulable.Rejection
 	hyperNodeGradients, gradientStats := ssn.HyperNodeGradientForSubJobFn(subJob, hyperNodeForJob, api.PurposeAllocate)
 	minResource := subJob.GetMinResources()
-	hyperNodeGradients, resourceStats := FilterGradientsByMinResource(
-		ssn, hyperNodeGradients, minResource, subJob.AllocatedHyperNode,
+	hyperNodeGradients, resourceStats := alloc.nodeViewFor(job.UID).filterGradientsByMinResource(
+		hyperNodeGradients, minResource, subJob.AllocatedHyperNode,
 	)
 	alloc.noteLeftOutByMinResource(resourceStats, subJobWorksheet.taskIDs)
 	if len(hyperNodeGradients) == 0 {
@@ -1024,9 +1029,10 @@ func (alloc *Action) selectBestHyperNodeForSubJob(stmts map[string]*framework.St
 	}
 
 	ssn := alloc.session
+	view := alloc.nodeViewFor(subJob.Job)
 	candidateHyperNodeGroups := make(map[string][]*api.NodeInfo)
 	for hyperNode := range stmts {
-		candidateHyperNodeGroups[hyperNode] = ssn.RealNodesList[hyperNode]
+		candidateHyperNodeGroups[hyperNode] = view.rankNodes(hyperNode)
 	}
 
 	hyperNodeScores, err := util.PrioritizeHyperNodes(candidateHyperNodeGroups, subJob, ssn.HyperNodeOrderMapFn)
@@ -1076,8 +1082,10 @@ func (alloc *Action) allocateFromNomination(subJob *api.SubJobInfo, subJobWorksh
 		return nil, 0, false
 	}
 
-	leafNodes, exist := ssn.RealNodesList[pinned]
-	if !exist || len(leafNodes) == 0 {
+	// The nominated nodes must be nodes of the nominated HyperNode. The node
+	// filter of the queue is not asked about them here: the predicates are.
+	leafNodes := alloc.nodeViewFor(job.UID).rankNodes(pinned)
+	if len(leafNodes) == 0 {
 		klog.V(3).InfoS("NominatedHyperNode no longer in topology, falling back to normal allocation process",
 			"subJob", subJob.UID, "nominatedHyperNode", pinned)
 		return nil, 0, false
@@ -1215,24 +1223,19 @@ func (alloc *Action) allocateResourcesForTasks(subJob *api.SubJobInfo, tasks *ut
 
 	job := ssn.Jobs[subJob.Job]
 	queue := ssn.Queues[job.Queue]
-	nodes, exist := ssn.RealNodesList[hyperNode]
-	if !exist || len(nodes) == 0 {
+	view := alloc.nodeViewFor(job.UID)
+	scope := view.allNodes(hyperNode)
+	if len(scope) == 0 {
 		klog.V(4).InfoS("There is no node in hyperNode", "job", job.UID, "hyperNode", hyperNode)
 		return nil
 	}
 
 	// Keep the sampling target based on the original scope, before queue filtering.
-	numNodesToFind := util.CalculateNumOfFeasibleNodesToFind(int32(len(nodes)))
+	numNodesToFind := util.CalculateNumOfFeasibleNodesToFind(int32(len(scope)))
 
-	// Cache static queue constraints separately for each HyperNode scope.
+	// Static queue constraints narrow the nodes once for each HyperNode scope.
 	// All dynamic predicates still run for each task.
-	cacheKey := queueNodeCacheKey{queueID: queue.UID, hyperNode: hyperNode}
-	if cached, found := alloc.queueNodes[cacheKey]; found {
-		nodes = cached
-	} else {
-		nodes = ssn.QueueNodeFilterFn(queue, nodes)
-		alloc.queueNodes[cacheKey] = nodes
-	}
+	nodes := view.verifyNodes(hyperNode)
 
 	nodeNameSet := make(map[string]struct{}, len(nodes))
 	for _, n := range nodes {
@@ -1586,13 +1589,14 @@ func logHyperNodeTiers(ssn *framework.Session) {
 }
 
 // FilterGradientsByMinResource removes HyperNodes whose aggregate idle or future-idle
-// resources cannot satisfy minResource. Existing placement skips this filter so a
+// resources cannot satisfy minResource. The resources of a HyperNode are those of
+// the nodes nodesOf returns for it. Existing placement skips this filter so a
 // running gang remains confined to its established topology domain.
 func FilterGradientsByMinResource(
-	ssn *framework.Session,
 	gradients [][]*api.HyperNodeInfo,
 	minResource *api.Resource,
 	allocatedHyperNode string,
+	nodesOf func(hyperNode string) []*api.NodeInfo,
 ) ([][]*api.HyperNodeInfo, *api.HyperNodeMinResourceFilterStats) {
 	if allocatedHyperNode != "" || minResource == nil || len(gradients) == 0 {
 		return gradients, nil
@@ -1607,7 +1611,7 @@ func FilterGradientsByMinResource(
 	for _, layer := range gradients {
 		survivors := make([]*api.HyperNodeInfo, 0, len(layer))
 		for _, hyperNode := range layer {
-			if hyperNodeSatisfiesMinResource(ssn, hyperNode.Name, minResource) {
+			if nodesSatisfyMinResource(nodesOf(hyperNode.Name), minResource) {
 				stats.FinalByTier[hyperNode.Tier()]++
 				survivors = append(survivors, hyperNode)
 				continue
@@ -1625,18 +1629,26 @@ func FilterGradientsByMinResource(
 	return filtered, stats
 }
 
-func hyperNodeSatisfiesMinResource(ssn *framework.Session, hyperNodeName string, minResource *api.Resource) bool {
-	nodes, ok := ssn.RealNodesSet[hyperNodeName]
-	if !ok || nodes.Len() == 0 {
+// filterGradientsByMinResource applies the check of the total resources to the
+// search of a job: the resources of a HyperNode are those of its rankNodes.
+func (v *nodeView) filterGradientsByMinResource(
+	gradients [][]*api.HyperNodeInfo,
+	minResource *api.Resource,
+	allocatedHyperNode string,
+) ([][]*api.HyperNodeInfo, *api.HyperNodeMinResourceFilterStats) {
+	return FilterGradientsByMinResource(gradients, minResource, allocatedHyperNode, v.rankNodes)
+}
+
+// nodesSatisfyMinResource tells whether the idle resources of the nodes, or
+// what they will have idle, add up to minResource. Without nodes there is
+// nothing to add up, and the answer is left to the trial.
+func nodesSatisfyMinResource(nodes []*api.NodeInfo, minResource *api.Resource) bool {
+	if len(nodes) == 0 {
 		return true
 	}
 	idle := api.EmptyResource()
 	futureIdle := api.EmptyResource()
-	for nodeName := range nodes {
-		node, found := ssn.Nodes[nodeName]
-		if !found {
-			continue
-		}
+	for _, node := range nodes {
 		idle.Add(node.Idle)
 		futureIdle.Add(node.FutureIdle())
 	}

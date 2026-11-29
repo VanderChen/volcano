@@ -116,9 +116,10 @@ func (alloc *Action) rankHyperNodesForSubJob(
 	}
 
 	ssn := alloc.session
+	view := alloc.nodeViewFor(subJob.Job)
 	nodes := make(map[string][]*api.NodeInfo, len(hyperNodes))
 	for _, hyperNode := range hyperNodes {
-		nodes[hyperNode.Name] = ssn.RealNodesList[hyperNode.Name]
+		nodes[hyperNode.Name] = view.rankNodes(hyperNode.Name)
 	}
 	hyperNodesByScore, err := util.PrioritizeHyperNodes(nodes, subJob, ssn.HyperNodeOrderMapFn)
 	if err != nil {
@@ -180,9 +181,10 @@ func (alloc *Action) rankHyperNodesForJob(
 	}
 
 	ssn := alloc.session
+	view := alloc.nodeViewFor(job.UID)
 	ranked = make([]rankedHyperNode, 0, len(hyperNodes))
 	for _, hyperNode := range hyperNodes {
-		nodes := map[string][]*api.NodeInfo{hyperNode.Name: ssn.RealNodesList[hyperNode.Name]}
+		nodes := map[string][]*api.NodeInfo{hyperNode.Name: view.rankNodes(hyperNode.Name)}
 		hyperNodesByScore, err := util.PrioritizeHyperNodes(nodes, subJob, ssn.HyperNodeOrderMapFn)
 		if err != nil {
 			klog.ErrorS(err, "Cannot rank hyperNodes for job, trying all of them", "job", job.UID, "hyperNode", hyperNode.Name)
@@ -234,7 +236,7 @@ func (alloc *Action) untriedHyperNodeInside(
 		}
 		// The same candidates as allocateForSubJob finds inside the HyperNode.
 		gradients, _ := ssn.HyperNodeGradientForSubJobFn(subJob, hyperNode, api.PurposeAllocate)
-		gradients, _ = FilterGradientsByMinResource(ssn, gradients, minResource, subJob.AllocatedHyperNode)
+		gradients, _ = alloc.nodeViewFor(subJob.Job).filterGradientsByMinResource(gradients, minResource, subJob.AllocatedHyperNode)
 		for _, layer := range gradients {
 			for _, smaller := range layer {
 				if smaller.Name != hyperNode.Name && !unfit.Has(smaller.Name) {
@@ -284,9 +286,10 @@ func (alloc *Action) rankHyperNodesForSubGroupJob(
 	sort.Slice(subJobs, func(i, j int) bool { return subJobs[i].UID < subJobs[j].UID })
 
 	ssn := alloc.session
+	view := alloc.nodeViewFor(job.UID)
 	ranked = make([]rankedHyperNode, 0, len(hyperNodes))
 	for _, hyperNode := range hyperNodes {
-		nodes := map[string][]*api.NodeInfo{hyperNode.Name: ssn.RealNodesList[hyperNode.Name]}
+		nodes := map[string][]*api.NodeInfo{hyperNode.Name: view.rankNodes(hyperNode.Name)}
 		candidate := rankedHyperNode{hyperNode: hyperNode}
 		for _, subJob := range subJobs {
 			hyperNodesByScore, err := util.PrioritizeHyperNodes(nodes, subJob, ssn.HyperNodeOrderMapFn)

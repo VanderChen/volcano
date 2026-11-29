@@ -91,7 +91,7 @@ func (alloc *Action) ruledOutByResources(job *api.JobInfo, subJob *api.SubJobInf
 	if hyperNode.Name == framework.ClusterTopHyperNode {
 		return false
 	}
-	nodes := ssn.RealNodesList[hyperNode.Name]
+	nodes := alloc.nodeViewFor(job.UID).rankNodes(hyperNode.Name)
 	demand := worksheet.fitDemand()
 	if len(nodes) == 0 || demand.noBound {
 		return false
