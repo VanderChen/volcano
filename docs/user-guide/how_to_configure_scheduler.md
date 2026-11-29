@@ -122,12 +122,13 @@ tiers:
 The `allocate` action accepts the following arguments that select how it searches for HyperNodes and nodes. Each of
 them returns to its default when it is removed from the configuration or when its value cannot be read as a boolean.
 
-| Argument                      | Default | Description                                                                                                                                                                                                                                                |
-|-------------------------------|---------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `deterministicTieBreakEnable` | `false` | When several HyperNodes or nodes have the same highest score, choose among them by a key instead of at random, so that the same candidates with the same scores lead to the same choice. Only the `allocate` action is affected. See the notes below. |
-| `hyperNodeRankVerifyEnable`   | `false` | Score the candidate HyperNodes of a SubGroup, and of a job without SubGroups, before trying to place it in any of them, try them from the best score down and keep the first one in which it fits, instead of trying all of them. See the notes below. |
-| `hyperNodeFitBoundEnable`     | `false` | Do not try to place a job or SubGroup in a candidate HyperNode whose nodes do not have the free resources to hold the pods that still have to be placed. The pods are placed as without the argument; what a job that is not placed reports changes. See the notes below.          |
-| `subGroupJobRankVerifyEnable` | `false` | Together with `hyperNodeRankVerifyEnable`, score the candidate HyperNodes of a job with SubGroups as well before trying to place it in any of them, try them from the best score down and keep the first one in which it can be bound, or else the first one in which it can wait for resources that are being released. The job can be placed in another HyperNode of the same tier than without the argument. See the notes below. |
+| Argument                         | Default | Description                                                                                                                                                                                                                                                                                                                                                                                                                          |
+|----------------------------------|---------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `deterministicTieBreakEnable`    | `false` | When several HyperNodes or nodes have the same highest score, choose among them by a key instead of at random, so that the same candidates with the same scores lead to the same choice. Only the `allocate` action is affected. See the notes below.                                                                                                                                                                                |
+| `hyperNodeRankVerifyEnable`      | `false` | Score the candidate HyperNodes of a SubGroup, and of a job without SubGroups, before trying to place it in any of them, try them from the best score down and keep the first one in which it fits, instead of trying all of them. See the notes below.                                                                                                                                                                               |
+| `hyperNodeFitBoundEnable`        | `false` | Do not try to place a job or SubGroup in a candidate HyperNode whose nodes do not have the free resources to hold the pods that still have to be placed. The pods are placed as without the argument; what a job that is not placed reports changes. See the notes below.                                                                                                                                                            |
+| `subGroupJobRankVerifyEnable`    | `false` | Together with `hyperNodeRankVerifyEnable`, score the candidate HyperNodes of a job with SubGroups as well before trying to place it in any of them, try them from the best score down and keep the first one in which it can be bound, or else the first one in which it can wait for resources that are being released. The job can be placed in another HyperNode of the same tier than without the argument. See the notes below. |
+| `hyperNodeQueueNodeFilterEnable` | `false` | Compare the candidate HyperNodes of a job by the nodes its queue can use instead of by all their nodes, and do not try a HyperNode of which the queue can use no node. A job of a queue that is limited to some nodes can be placed in another HyperNode than without the argument. See the notes below.                                                                                                                             |
 
 Notes on `deterministicTieBreakEnable`:
 
@@ -333,6 +334,58 @@ Notes on `subGroupJobRankVerifyEnable`:
   stopped at a HyperNode before trying others that its hard topology still allows. Far fewer jobs that are placed are
   cached than without the argument. The pods such a job has left over are tried again in every session, where a cached
   job has them skipped until an event that can make them fit.
+
+Notes on `hyperNodeQueueNodeFilterEnable`:
+
+* A plugin can limit a queue to some of the nodes; `nodegroup` does so for a queue with an affinity to node groups. The
+  pods of a job are placed on those nodes only, with or without the argument. Without the argument the candidate
+  HyperNodes of the job are compared by all their nodes before that: the check that the free resources of a HyperNode add
+  up to what the pods ask for, the count of `hyperNodeFitBoundEnable` and the scores of the HyperNodes include nodes the
+  queue cannot use. A HyperNode of which the queue can use no node is then tried and fails, a HyperNode whose free
+  resources are on nodes the queue cannot use passes the checks and fails when it is tried, and a HyperNode scores as
+  fuller or emptier than it is for the queue.
+* With the argument, the checks and the scores count the nodes the queue can use, which are the nodes the pods are placed
+  on. `network-topology-aware` scores a HyperNode by what those nodes have allocatable and in use. That includes the
+  scores by which `subGroupJobRankVerifyEnable` orders the candidate HyperNodes of a job with SubGroups.
+* This changes where a job is placed. Among the HyperNodes that can hold a job, the one that scores best by the nodes the
+  queue can use is chosen, which can be another one than the one that scores best by all its nodes. Jobs of queues that
+  are not limited to nodes are placed as without the argument, and so are jobs that select no HyperNode.
+* A job that is placed without the argument can stay unplaced with it when its PodGroup sets `minResources` above what
+  its pods request: the check of the free resources then compares `minResources` with the nodes the queue can use, where
+  it compared them with all nodes of the HyperNode.
+* A HyperNode of which the queue can use no node is not tried. What a job reports about its HyperNodes tells it apart:
+  `<n> excluded by queueNodeFilter` counts such HyperNodes, which are not available, and `<n> partly excluded by
+  queueNodeFilter` counts available HyperNodes of which the queue can use some of the nodes. Without the argument the
+  trial in such a HyperNode fails for the first pod with `0/0 nodes are unavailable`. Both count the HyperNodes that
+  nothing else rules out: a HyperNode that the `networkTopology` of the job excludes is listed under `networkTopology`
+  only. A partly excluded HyperNode whose usable nodes lack the resources is listed under `minResource` as well and is
+  then not available. When a plugin also keeps the job off nodes of the HyperNode, as `group-topology-affinity` does
+  with `antiaffinity.usable-region.enable`, the reasons are joined: `<n> excluded by podGroupAntiAffinity and
+  queueNodeFilter`.
+* Because HyperNodes the queue cannot use are no longer tried, pods of a job that is not placed can report
+  `Unschedulable` where they reported `Schedulable` with the node of a trial, and the condition of the PodGroup counts
+  them so, for example `2/2 tasks in gang unschedulable` instead of `1/2`. A cluster autoscaler that acts on the
+  `Unschedulable` reason then sees these pods as well.
+* The nodes that preemption nominated for a job together with a HyperNode are used only when the queue can use them;
+  without the argument that is left to the predicates of the plugins. A nominated node that is not used for that reason
+  is logged at verbosity 3 with the pod and the reason `queueNodeFilter`; the pod keeps its `nominatedNodeName`. When
+  the queue cannot use every node of the candidate HyperNodes of a job, a nomination that places only some of the pods,
+  because a nominated node has no room for all the pods nominated to it, is given up as well, and the job is searched
+  for as without the nomination.
+* A job that is placed in a HyperNode of which the queue can use some of the nodes is recorded in the HyperNode that
+  holds its pods, which can be a HyperNode inside the chosen one: a job that is placed in a zone and whose pods share
+  one rack is recorded in that rack, where it is recorded in the zone without the argument.
+* With the `UnschedulableJobCache` feature gate, a job that is not placed is recorded with the nodes that were tried.
+  A HyperNode that the check of the free resources removes is not tried. When a job of a queue that is limited to nodes
+  is recorded for other HyperNodes, the record is completed for such a HyperNode with a rejection by the resources that
+  names the pods and no node, as with `hyperNodeFitBoundEnable`, so that the job is looked at again when resources are
+  released on any node; without it a release on the nodes of that HyperNode that the queue can use would not wake the
+  job. A job of a queue that can use every node is recorded as without the argument. A job whose candidates are
+  all removed by that check leaves no record and is looked at again in every session, where without the argument the
+  trials in those HyperNodes record the nodes of them that the queue can use. A HyperNode of which the queue can use no
+  node leaves no record with or without the argument.
+* The node filter of a queue is still asked once for a queue and a HyperNode in a session. It is asked for every
+  candidate HyperNode of a job, where without the argument it is asked for the HyperNodes the job is tried in.
 
 ## FAQ
 * How can I decide which plugins should be grouped into a tier? How many tiers should I set for my business?
