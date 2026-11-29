@@ -831,3 +831,157 @@ func TestQueueNodeFilterEnablement(t *testing.T) {
 		})
 	}
 }
+
+// A trial of a SubJob is accepted when the SubJob is ready or pipelined. The
+// lower bound is the number of tasks below which neither can be the case, as
+// far as the plugins declare it.
+func TestSubJobPlacementLowerBound(t *testing.T) {
+	// gang and strict decide whether a job is ready and vote on whether it is
+	// pipelined; voter only votes.
+	const gang, strict, voter = "gang", "strict", "voter"
+	const declared = 4
+	option := func(name string, ready, pipelined bool) conf.PluginOption {
+		return conf.PluginOption{
+			Name:            name,
+			EnabledJobReady: ptr.To(ready), EnabledJobPipelined: ptr.To(pipelined),
+			EnabledSubJobReady: ptr.To(ready), EnabledSubJobPipelined: ptr.To(pipelined),
+		}
+	}
+	onlyGang := map[string]int{gang: declared}
+
+	tests := []struct {
+		name  string
+		tiers []conf.Tier
+		// declares is what the plugins declare, by plugin.
+		declares map[string]int
+		want     int
+		// wantWithPolicy is the bound for a SubJob of a job with SubGroup
+		// policy when it differs from want.
+		wantWithPolicy int
+	}{
+		{
+			name:     "no plugin decides, so one task is enough",
+			declares: onlyGang,
+			want:     1,
+		},
+		{
+			// Every job counts as ready, whatever the plugin declares.
+			name:     "the plugin that declares has no ready function",
+			tiers:    []conf.Tier{{Plugins: []conf.PluginOption{option(voter, true, true)}}},
+			declares: map[string]int{voter: declared},
+			want:     1,
+		},
+		{
+			name:     "the plugin that decides both declares its count",
+			tiers:    []conf.Tier{{Plugins: []conf.PluginOption{option(gang, true, true)}}},
+			declares: onlyGang,
+			want:     declared,
+		},
+		{
+			// Every job counts as pipelined when no plugin votes.
+			name:     "the pipelined function of the plugin is disabled",
+			tiers:    []conf.Tier{{Plugins: []conf.PluginOption{option(gang, true, false)}}},
+			declares: onlyGang,
+			want:     1,
+		},
+		{
+			// Every job counts as ready when no plugin objects.
+			name:     "the ready function of the plugin is disabled",
+			tiers:    []conf.Tier{{Plugins: []conf.PluginOption{option(gang, false, true)}}},
+			declares: onlyGang,
+			want:     1,
+		},
+		{
+			// A SubJob of a job with SubGroup policy is decided by the
+			// functions for SubJobs, and every such SubJob counts as ready.
+			name: "the ready function for SubJobs is disabled",
+			tiers: []conf.Tier{{Plugins: []conf.PluginOption{{
+				Name:            gang,
+				EnabledJobReady: ptr.To(true), EnabledJobPipelined: ptr.To(true),
+				EnabledSubJobReady: ptr.To(false), EnabledSubJobPipelined: ptr.To(true),
+			}}}},
+			declares:       onlyGang,
+			want:           declared,
+			wantWithPolicy: 1,
+		},
+		{
+			// Both must agree, so the larger count is needed.
+			name:     "two plugins decide and declare different counts",
+			tiers:    []conf.Tier{{Plugins: []conf.PluginOption{option(strict, true, true), option(gang, true, true)}}},
+			declares: map[string]int{strict: declared + 2, gang: declared},
+			want:     declared + 2,
+		},
+		{
+			// The rejection of the declaring plugin decides in its tier.
+			name:     "another plugin votes in the same tier",
+			tiers:    []conf.Tier{{Plugins: []conf.PluginOption{option(voter, false, true), option(gang, true, true)}}},
+			declares: onlyGang,
+			want:     declared,
+		},
+		{
+			// The earlier tier can vote for the job before the declaring
+			// plugin is asked.
+			name: "another plugin votes in an earlier tier",
+			tiers: []conf.Tier{
+				{Plugins: []conf.PluginOption{option(voter, false, true)}},
+				{Plugins: []conf.PluginOption{option(gang, true, true)}},
+			},
+			declares: onlyGang,
+			want:     1,
+		},
+		{
+			name: "another plugin votes in a later tier",
+			tiers: []conf.Tier{
+				{Plugins: []conf.PluginOption{option(gang, true, true)}},
+				{Plugins: []conf.PluginOption{option(voter, false, true)}},
+			},
+			declares: onlyGang,
+			want:     declared,
+		},
+	}
+	for _, tt := range tests {
+		for _, withPolicy := range []bool{false, true} {
+			t.Run(fmt.Sprintf("%s/SubGroup policy=%t", tt.name, withPolicy), func(t *testing.T) {
+				ssn := &Session{
+					Tiers:              tt.tiers,
+					jobReadyFns:        map[string]api.ValidateFn{},
+					jobPipelinedFns:    map[string]api.VoteFn{},
+					subJobReadyFns:     map[string]api.ValidateFn{},
+					subJobPipelinedFns: map[string]api.VoteFn{},
+					subJobMinTasksFns:  map[string]api.SubJobMinTasksFn{},
+				}
+				ready := func(interface{}) bool { return false }
+				vote := func(interface{}) int { return -1 }
+				// A job without SubGroup policy is decided by the functions
+				// for jobs, a SubJob of a job with one by those for SubJobs.
+				for _, name := range []string{gang, strict} {
+					if withPolicy {
+						ssn.AddSubJobReadyFn(name, ready)
+						ssn.AddSubJobPipelinedFn(name, vote)
+					} else {
+						ssn.AddJobReadyFn(name, ready)
+						ssn.AddJobPipelinedFn(name, vote)
+					}
+				}
+				if withPolicy {
+					ssn.AddSubJobPipelinedFn(voter, vote)
+				} else {
+					ssn.AddJobPipelinedFn(voter, vote)
+				}
+				for name, count := range tt.declares {
+					ssn.AddSubJobMinTasksFn(name, func(*api.JobInfo, *api.SubJobInfo) int { return count })
+				}
+
+				job := &api.JobInfo{PodGroup: &api.PodGroup{}}
+				want := tt.want
+				if withPolicy {
+					job.PodGroup.Spec.SubGroupPolicy = []scheduling.SubGroupPolicySpec{{Name: "workers"}}
+					if tt.wantWithPolicy != 0 {
+						want = tt.wantWithPolicy
+					}
+				}
+				assert.Equal(t, want, ssn.SubJobPlacementLowerBound(job, &api.SubJobInfo{}))
+			})
+		}
+	}
+}

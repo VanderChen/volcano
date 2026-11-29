@@ -216,6 +216,12 @@ func (ssn *Session) AddSubJobPipelinedFn(name string, vf api.VoteFn) {
 	ssn.subJobPipelinedFns[name] = vf
 }
 
+// AddSubJobMinTasksFn lets a plugin that registers ready and pipelined functions
+// declare how many more tasks of a SubJob these functions ask for.
+func (ssn *Session) AddSubJobMinTasksFn(name string, fn api.SubJobMinTasksFn) {
+	ssn.subJobMinTasksFns[name] = fn
+}
+
 // AddSubJobOrderFn add SubJobOrderFn function
 func (ssn *Session) AddSubJobOrderFn(name string, fn api.CompareFn) {
 	ssn.subJobOrderFns[name] = fn
@@ -490,6 +496,57 @@ func (ssn *Session) SubJobPipelined(job *api.JobInfo, subJob *api.SubJobInfo) bo
 	}
 
 	return true
+}
+
+// SubJobPlacementLowerBound returns a number of tasks such that placing fewer
+// tasks of the subJob leaves it neither ready nor pipelined, whatever the tasks
+// and wherever they are placed. It is at least 1 and is derived from what the
+// plugins declare with AddSubJobMinTasksFn:
+//
+//   - The subJob is ready only if every enabled ready function agrees, so each
+//     declaration of a plugin whose ready function is enabled is a bound, and
+//     the largest of them is used. A plugin that declares nothing can only ask
+//     for more. Without any declaration the bound is 0.
+//   - The subJob is pipelined when a tier votes for it without a rejection, and
+//     tiers are asked in order. Only the first tier with an enabled pipelined
+//     function is looked at: the declarations of its plugins are bounds,
+//     because a rejection in that tier decides. If no plugin of that tier
+//     declares anything, another one may vote for the subJob at any count, and
+//     the bound is 0. Without any pipelined function the subJob counts as
+//     pipelined, and the bound is 0.
+//
+// A trial is accepted when the subJob is ready or pipelined, so the smaller of
+// the two bounds holds for both.
+func (ssn *Session) SubJobPlacementLowerBound(job *api.JobInfo, subJob *api.SubJobInfo) int {
+	withPolicy := job.ContainsSubJobPolicy()
+	ready, pipelined := 0, 0
+	voted := false
+	for _, tier := range ssn.Tiers {
+		votesInTier := false
+		for _, plugin := range tier.Plugins {
+			_, hasReady := ssn.jobReadyFns[plugin.Name]
+			_, hasPipelined := ssn.jobPipelinedFns[plugin.Name]
+			readyEnabled, pipelinedEnabled := plugin.EnabledJobReady, plugin.EnabledJobPipelined
+			if withPolicy {
+				_, hasReady = ssn.subJobReadyFns[plugin.Name]
+				_, hasPipelined = ssn.subJobPipelinedFns[plugin.Name]
+				readyEnabled, pipelinedEnabled = plugin.EnabledSubJobReady, plugin.EnabledSubJobPipelined
+			}
+
+			declared, found := ssn.subJobMinTasksFns[plugin.Name]
+			if hasReady && isEnabled(readyEnabled) && found {
+				ready = max(ready, declared(job, subJob))
+			}
+			if !voted && hasPipelined && isEnabled(pipelinedEnabled) {
+				votesInTier = true
+				if found {
+					pipelined = max(pipelined, declared(job, subJob))
+				}
+			}
+		}
+		voted = voted || votesInTier
+	}
+	return max(1, min(ready, pipelined))
 }
 
 // JobReady invoke jobready function of the plugins

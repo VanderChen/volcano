@@ -328,6 +328,14 @@ type ValidateExFn func(interface{}) *ValidateResult
 // VoteFn is the func declaration used to check object's complicated status.
 type VoteFn func(interface{}) int
 
+// SubJobMinTasksFn is declared by a plugin that decides whether a SubJob is
+// ready and whether it is pipelined. It returns how many more tasks of the
+// SubJob have to be placed, allocated or pipelined, before the plugin stops
+// objecting: with fewer, its ready function reports not ready and its
+// pipelined function rejects. For a Job without SubGroup policy the SubJob is
+// the only one of the Job, and the count is that of the Job.
+type SubJobMinTasksFn func(job *JobInfo, subJob *SubJobInfo) int
+
 // JobEnqueuedFn is the func declaration used to call after job enqueued.
 type JobEnqueuedFn func(interface{})
 

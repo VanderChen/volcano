@@ -161,6 +161,7 @@ type Session struct {
 	simulateAllocatableFns        map[string]api.SimulateAllocatableFn
 	subJobReadyFns                map[string]api.ValidateFn
 	subJobPipelinedFns            map[string]api.VoteFn
+	subJobMinTasksFns             map[string]api.SubJobMinTasksFn
 	subJobOrderFns                map[string]api.CompareFn
 	hyperNodeGradientForJobFns    map[string]api.HyperNodeGradientForJobFn
 	hyperNodeGradientForSubJobFns map[string]api.HyperNodeGradientForSubJobFn
@@ -248,6 +249,7 @@ func openSession(schedulerCache cache.Cache, unschedulableJobCache unschedulable
 		simulateAllocatableFns:        map[string]api.SimulateAllocatableFn{},
 		subJobReadyFns:                map[string]api.ValidateFn{},
 		subJobPipelinedFns:            map[string]api.VoteFn{},
+		subJobMinTasksFns:             map[string]api.SubJobMinTasksFn{},
 		subJobOrderFns:                map[string]api.CompareFn{},
 		hyperNodeGradientForJobFns:    map[string]api.HyperNodeGradientForJobFn{},
 		hyperNodeGradientForSubJobFns: map[string]api.HyperNodeGradientForSubJobFn{},

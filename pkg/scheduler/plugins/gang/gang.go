@@ -218,6 +218,16 @@ func (gp *gangPlugin) OnSessionOpen(ssn *framework.Session) {
 		return util.Reject
 	})
 
+	// Neither the ready nor the pipelined functions above agree before the
+	// tasks that are ready, waiting or pending without requests reach
+	// minAvailable, so this many more tasks have to be placed.
+	ssn.AddSubJobMinTasksFn(gp.Name(), func(job *api.JobInfo, subJob *api.SubJobInfo) int {
+		if job.ContainsSubJobPolicy() {
+			return int(subJob.MinAvailable - subJob.ReadyTaskNum() - subJob.WaitingTaskNum() - subJob.PendingBestEffortTaskNum())
+		}
+		return int(job.MinAvailable - job.ReadyTaskNum() - job.WaitingTaskNum() - job.PendingBestEffortTaskNum())
+	})
+
 	jobStarvingFn := func(obj interface{}) bool {
 		ji := obj.(*api.JobInfo)
 		// In the preemption scenario, the taskMinAvailable configuration is not concerned, only the jobMinAvailable is concerned
