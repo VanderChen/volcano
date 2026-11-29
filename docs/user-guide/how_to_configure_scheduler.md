@@ -127,6 +127,7 @@ them returns to its default when it is removed from the configuration or when it
 | `deterministicTieBreakEnable` | `false` | When several HyperNodes or nodes have the same highest score, choose among them by a key instead of at random, so that the same candidates with the same scores lead to the same choice. Only the `allocate` action is affected. See the notes below. |
 | `hyperNodeRankVerifyEnable`   | `false` | Score the candidate HyperNodes of a SubGroup, and of a job without SubGroups, before trying to place it in any of them, try them from the best score down and keep the first one in which it fits, instead of trying all of them. See the notes below. |
 | `hyperNodeFitBoundEnable`     | `false` | Do not try to place a job or SubGroup in a candidate HyperNode whose nodes do not have the free resources to hold the pods that still have to be placed. The pods are placed as without the argument; what a job that is not placed reports changes. See the notes below.          |
+| `subGroupJobRankVerifyEnable` | `false` | Together with `hyperNodeRankVerifyEnable`, score the candidate HyperNodes of a job with SubGroups as well before trying to place it in any of them, try them from the best score down and keep the first one in which it can be bound, or else the first one in which it can wait for resources that are being released. The job can be placed in another HyperNode of the same tier than without the argument. See the notes below. |
 
 Notes on `deterministicTieBreakEnable`:
 
@@ -151,7 +152,8 @@ Notes on `hyperNodeRankVerifyEnable`:
   state of the allocation that is used. HyperNodes that score higher than the chosen one, and in which the job or
   SubGroup turned out not to fit, are still tried and released.
 * A job with SubGroups is still tried in every candidate HyperNode of the job and allocated again in the chosen one;
-  only the HyperNodes of its SubGroups are ranked.
+  only the HyperNodes of its SubGroups are ranked. `subGroupJobRankVerifyEnable` ranks the HyperNodes of such a job as
+  well.
 * Equally scored HyperNodes are tried in random order, every order being equally likely, or in the order of
   `deterministicTieBreakEnable` when it is on. Without the argument the choice among equally scored HyperNodes of a job
   without SubGroups is random as well, but not even.
@@ -246,6 +248,91 @@ Notes on `hyperNodeFitBoundEnable`:
   the trials recorded names only the nodes that were tried. Neither is a job recorded for the HyperNodes that were left
   out alone when a trial placed no pod without the scheduler learning why, for example when a plugin fails with an
   internal error, and no trial left a rejection: it is looked at again in the next session, as without the argument.
+
+Notes on `subGroupJobRankVerifyEnable`:
+
+* The argument has an effect only together with `hyperNodeRankVerifyEnable`. Without it the argument is ignored; it
+  does not turn `hyperNodeRankVerifyEnable` on. The scheduler logs a warning when it starts with such a configuration
+  and each time the configuration changes to it, not in every session.
+* Without the argument, a job with SubGroups is tried in every candidate HyperNode of the job, every zone for example.
+  In each of them its SubGroups choose their own HyperNodes, racks for example, and the job is placed in the candidate
+  in which the scores of the HyperNodes its SubGroups chose add up highest. With the argument the candidates are scored
+  before anything is placed in them. The score of a candidate is the sum of the scores that the plugins give the
+  candidate itself for every SubGroup of the job that has pods to place, as if the SubGroup were to use the candidate as
+  a whole; the pods of the job that belong to no SubGroup count as one more SubGroup. The candidates are tried from the
+  best score down, and the job stays in the first one in which it can be bound. Inside a candidate the SubGroups choose
+  their HyperNodes as without the argument.
+* The two scores can order the HyperNodes of a tier differently, so the job can be placed in another HyperNode of that
+  tier. With `network-topology-aware`, which scores a HyperNode by how full it is once the pods are in it, the job is
+  placed in the candidate that is the fullest as a whole, where it is placed in the candidate with the fullest
+  HyperNodes for its SubGroups without the argument. What a pod that is terminating uses counts as in use for that
+  score. Of a zone whose racks are half full and a larger zone that is emptier as a whole and has racks that the
+  SubGroups fill, the first one is chosen with the argument and the second one without. The tier of the candidates is
+  the same: a wider tier is tried only when the job fits no HyperNode of the narrower one, with or without the argument.
+* The HyperNode that is recorded for a job, in the annotation `volcano.sh/job-allocated-hypernode` of its PodGroup,
+  covers all pods of the job that are placed. Pods that are placed later than others of their job, because the job
+  already runs in part or needs fewer SubGroups than it has, can go to another HyperNode than without the argument when
+  no hard topology holds them to the HyperNode of the others. The recorded HyperNode can then be of a wider or of a
+  narrower tier than without the argument.
+* A job that is placed without the argument is placed with it, given the same state of the cluster when the job is
+  searched; placed means that its pods are bound or wait for resources that are being released. Whether the job fits a
+  HyperNode is found out in the same way, by placing it there. This holds for one job, not for the jobs that are
+  searched after it in the same session. They find another HyperNode taken: they can be placed in another HyperNode
+  than without the argument, and one of them can be left without a place that had one, or get one that had none.
+* A job that needs fewer SubGroups than it has, by `minSubGroups`, gets the SubGroups it needs either way; how many of
+  the others are placed depends on the HyperNode that was chosen, and can be more or fewer. A job with a hard topology
+  stays in the chosen HyperNode, so SubGroups for which that HyperNode has no room stay pending for as long as it has
+  none.
+* As without the argument, a job fits a HyperNode also when it can only wait there for resources that are being
+  released. With the argument, a candidate in which the pods the job needs can be bound is preferred, within a tier, to
+  one in which the job can only wait, whatever their scores: the candidates are tried from the best score down until
+  one binds the job, and the job waits, in the best-scored candidate in which it can, only when no candidate of the
+  tier binds it. A job that is bound without the argument is therefore bound with it. Without the argument the scores
+  decide between the two, so a job that waits without the argument can be bound with it. A job that already has
+  the pods it needs bound, and is searched for the others, is placed in the best-scored candidate in which any of them
+  fits, bound or waiting. Jobs without SubGroups are not affected: they are placed in the best-scored HyperNode in which
+  they fit, bound or waiting, with and without `hyperNodeRankVerifyEnable`.
+* The pods of the job are no longer allocated in every candidate, released and allocated again in the chosen one: the
+  allocation in the HyperNode that is kept is the one that is used, also when the job has a single candidate. A plugin
+  that keeps state per allocation, such as dynamic resource allocation, has the state of that allocation; without the
+  argument a pod with a ResourceClaim that is not allocated yet can fail to be bound when its job has SubGroups and the
+  chosen HyperNode was not the last one that was tried. The same holds for a pod with a PersistentVolumeClaim that is
+  bound once the pod is scheduled (`WaitForFirstConsumer`). Candidates that score higher than the chosen one, and in
+  which the job turned out not to fit or could only wait, are still tried and released. A candidate in which the job
+  waits in the end, after the others were tried, is tried a second time; that allocation is the one that is kept.
+* The candidates of a tier are all tried, as without the argument, when a plugin fails to score one of them for a
+  SubGroup or gives it a score of negative infinity or not a number. In such a tier the pods are allocated again in the
+  chosen HyperNode, and reasons are reported as without the argument.
+* Equally scored candidates are tried in random order, or in the order of `deterministicTieBreakEnable` when it is on.
+* When a job fits no HyperNode, the reasons reported on its pods and on the PodGroup are the same as without the
+  argument. When a job with SubGroups is placed, or waits for resources that are being released, it reports what the
+  notes on `hyperNodeRankVerifyEnable` describe for a job without SubGroups: the reasons on its pods and on the
+  PodGroup are those of the chosen HyperNode, where they could be those of another candidate that was tried, and a pod
+  that is left over is `Unschedulable`, where it could be `Schedulable` on a node of a trial that was released.
+* The nodes that preemption nominated for a SubGroup are tried only in the first candidate the job is tried in. That is
+  the best-scored one, where it is the first one by name without the argument; a nomination to another HyperNode is
+  dropped, as before. A job that is bound on its nominated nodes stays there, where any other candidate in which the
+  job fits is preferred to them without the argument. A job that can only wait on its nominated nodes, because the pods
+  that were preempted for it are still terminating, is tried in the other candidates of the tier: when one of them
+  binds it, it is placed there and the nomination is dropped, as without the argument; otherwise it waits on its
+  nominated nodes and keeps the nomination.
+* The plugins that score HyperNodes are asked about every candidate for every SubGroup with pods to place, each time
+  about that candidate alone and before anything is placed in it. They are asked in every tier that is ranked and
+  every time the job is searched: in every session while the job is pending, and again in the same session for each of
+  the SubGroups a job does not need. A tier with a single candidate is not scored.
+* A plugin that scores a HyperNode only in relation to the others it is asked about gives every candidate of the job
+  the same score, and the order of equally scored candidates then decides where the job is placed.
+  `network-topology-aware` scores a HyperNode by how full it is, whatever the others are. Its preference, among the
+  HyperNodes that share the highest resource score, for the one in which the SubGroup already has pods does not apply
+  to the candidates of the job; it applies inside the candidate, where the SubGroups choose their HyperNodes.
+* In exchange for the scoring, a job that can be bound in the best-scored candidate is tried in that one only, so the
+  work to place a job no longer grows with the number of HyperNodes in which it fits. A job that fits no HyperNode is
+  tried in all candidates as before, which are scored in addition. So is a job that can only wait, which is tried once
+  more in the candidate it waits in.
+* With the `UnschedulableJobCache` feature gate, a job with SubGroups is also not cached when the search for the job
+  stopped at a HyperNode before trying others that its hard topology still allows. Far fewer jobs that are placed are
+  cached than without the argument. The pods such a job has left over are tried again in every session, where a cached
+  job has them skipped until an event that can make them fit.
 
 ## FAQ
 * How can I decide which plugins should be grouped into a tier? How many tiers should I set for my business?
