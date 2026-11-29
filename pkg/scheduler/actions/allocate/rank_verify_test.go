@@ -19,6 +19,7 @@ package allocate
 import (
 	"fmt"
 	"math"
+	"slices"
 	"sort"
 	"strings"
 	"testing"
@@ -140,6 +141,160 @@ func TestSortRankedHyperNodes(t *testing.T) {
 	t.Run("equally scored candidates are in random order without the tie-break", func(t *testing.T) {
 		got := orders(func(int) string { return order(New(), string(jobID)) })
 		assert.Greater(t, got.Len(), 1)
+	})
+}
+
+// A job with SubGroups ranks a zone by the sum of the scores that its SubGroups
+// with pods to place give the zone when they are asked about it on its own.
+func TestRankHyperNodesForSubGroupJob(t *testing.T) {
+	const (
+		subGroups        = 2
+		tasksPerSubGroup = 2
+	)
+	type scored struct {
+		hyperNode string
+		score     float64
+	}
+	// The plugin that scores gives a zone another score when it is asked about
+	// several zones at once.
+	scoresTogether := map[string]float64{rackTreeZone(0): 9, rackTreeZone(1): 0, rackTreeZone(2): 0}
+	scoresAlone := map[string]float64{rackTreeZone(0): 1, rackTreeZone(1): 3, rackTreeZone(2): 2}
+
+	tests := []struct {
+		name  string
+		zones int
+		// scoresAlone are the scores a zone gets from every SubGroup.
+		scoresAlone map[string]float64
+		unscorable  []string
+		// running lists the SubGroups whose pods run already.
+		running []int
+		// outside is the number of pending pods that belong to no SubGroup.
+		outside int
+		// want lists the zones in rank order with their scores. It is nil
+		// when the zones cannot be ranked.
+		want []scored
+		// wantScorings is the number of times the plugins are asked for scores.
+		wantScorings int64
+	}{
+		{
+			name:         "every SubGroup scores every zone",
+			zones:        3,
+			scoresAlone:  scoresAlone,
+			want:         []scored{{rackTreeZone(1), 6}, {rackTreeZone(2), 4}, {rackTreeZone(0), 2}},
+			wantScorings: 3 * subGroups,
+		},
+		{
+			name:         "a SubGroup without pods to place does not count",
+			zones:        3,
+			scoresAlone:  scoresAlone,
+			running:      []int{1},
+			want:         []scored{{rackTreeZone(1), 3}, {rackTreeZone(2), 2}, {rackTreeZone(0), 1}},
+			wantScorings: 3,
+		},
+		{
+			name:         "the pods outside the SubGroups count together",
+			zones:        3,
+			scoresAlone:  scoresAlone,
+			outside:      2,
+			want:         []scored{{rackTreeZone(1), 9}, {rackTreeZone(2), 6}, {rackTreeZone(0), 3}},
+			wantScorings: 3 * (subGroups + 1),
+		},
+		{
+			name:        "a single zone is not scored",
+			zones:       1,
+			scoresAlone: scoresAlone,
+			want:        []scored{{rackTreeZone(0), 0}},
+		},
+		{
+			// The zones are scored in the order of their names, up to the one
+			// that fails.
+			name:         "the plugins fail to score a zone",
+			zones:        3,
+			scoresAlone:  scoresAlone,
+			unscorable:   []string{rackTreeZone(1)},
+			wantScorings: subGroups + 1,
+		},
+		{
+			name:         "a zone scores negative infinity",
+			zones:        3,
+			scoresAlone:  map[string]float64{rackTreeZone(0): 1, rackTreeZone(1): math.Inf(-1), rackTreeZone(2): 2},
+			wantScorings: subGroups + 1,
+		},
+		{
+			// Positive infinity is a score like any other.
+			name:         "a zone scores positive infinity",
+			zones:        3,
+			scoresAlone:  map[string]float64{rackTreeZone(0): 1, rackTreeZone(1): math.Inf(1), rackTreeZone(2): 2},
+			want:         []scored{{rackTreeZone(1), math.Inf(1)}, {rackTreeZone(2), 4}, {rackTreeZone(0), 2}},
+			wantScorings: 3 * subGroups,
+		},
+	}
+	// open returns the action and what it ranks for the job of the fixture.
+	open := func(t *testing.T, fixture searchFixture, callbacks *searchCallbacks, zones int) (*Action, *api.JobInfo, *JobWorksheet, []*api.HyperNodeInfo) {
+		// Only the plugin of the callbacks scores, so that the sums are known.
+		fixture.tiers = []conf.Tier{
+			{Plugins: []conf.PluginOption{searchGangOption()}},
+			{Plugins: []conf.PluginOption{searchCounterOption()}},
+		}
+		ssn, test := fixture.open(callbacks)
+		t.Cleanup(test.Close)
+		action := newTieTestAction(ssn, searchTestJobID(), 0)
+		job := ssn.Jobs[searchTestJobID()]
+		candidates := make([]*api.HyperNodeInfo, 0, zones)
+		for zone := 0; zone < zones; zone++ {
+			candidates = append(candidates, ssn.HyperNodes[rackTreeZone(zone)])
+		}
+		return action, job, action.organizeJobWorksheet(job), candidates
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			tree := newRackTree(slices.Repeat([]int{1}, tt.zones), 1, api.BuildResourceList("8", "16Gi", api.ScalarResource{Name: "pods", Value: "10"}))
+			podGroup, pods := searchTestSubGroupJob(subGroups, tasksPerSubGroup, api.BuildResourceList("1", "1Gi"))
+			for _, pod := range pods {
+				for _, group := range tt.running {
+					if pod.Labels[searchTestRoleLabel] == fmt.Sprintf("worker-%d", group) {
+						pod.Spec.NodeName, pod.Status.Phase = rackTreeNode(0, 0, 0), v1.PodRunning
+					}
+				}
+			}
+			for i := 0; i < tt.outside; i++ {
+				pods = append(pods, util.BuildPod(searchTestNamespace, fmt.Sprintf("%s-outside-%d", searchTestJob, i), "", v1.PodPending,
+					api.BuildResourceList("1", "1Gi"), searchTestJob, nil, nil))
+			}
+			callbacks := &searchCallbacks{scores: scoresTogether, scoresAlone: tt.scoresAlone, unscorable: sets.New(tt.unscorable...)}
+			fixture := searchFixture{tree: tree, podGroups: []*schedulingv1beta1.PodGroup{podGroup}, pods: pods}
+			action, job, worksheet, candidates := open(t, fixture, callbacks, tt.zones)
+
+			ranked, ok := action.rankHyperNodesForSubGroupJob(job, worksheet, candidates)
+
+			var got []scored
+			for _, candidate := range ranked {
+				got = append(got, scored{candidate.hyperNode.Name, candidate.score})
+			}
+			assert.Equal(t, tt.want, got)
+			assert.Equal(t, tt.want != nil, ok)
+			assert.Equal(t, tt.wantScorings, callbacks.counts().hyperNodeOrders)
+		})
+	}
+
+	t.Run("equally scored zones follow the tie order of the job", func(t *testing.T) {
+		const zones = 4
+		tree := newRackTree(slices.Repeat([]int{1}, zones), 1, api.BuildResourceList("8", "16Gi", api.ScalarResource{Name: "pods", Value: "10"}))
+		podGroup, pods := searchTestSubGroupJob(subGroups, tasksPerSubGroup, api.BuildResourceList("1", "1Gi"))
+		fixture := searchFixture{tree: tree, podGroups: []*schedulingv1beta1.PodGroup{podGroup}, pods: pods}
+		action, job, worksheet, candidates := open(t, fixture, &searchCallbacks{}, zones)
+		tieOrder := newTieOrder(string(job.UID), 0)
+		want := sets.List(tree.byTier[searchTestZoneTier])
+		sort.Slice(want, func(i, j int) bool { return tieOrder.less(want[i], want[j]) })
+
+		ranked, ok := action.rankHyperNodesForSubGroupJob(job, worksheet, candidates)
+
+		require.True(t, ok)
+		got := make([]string, 0, len(ranked))
+		for _, candidate := range ranked {
+			got = append(got, candidate.hyperNode.Name)
+		}
+		assert.Equal(t, want, got)
 	})
 }
 

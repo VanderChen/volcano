@@ -282,6 +282,23 @@ func searchTestRackJob(tasks int, request v1.ResourceList) (*schedulingv1beta1.P
 	return podGroup, pods
 }
 
+// searchTestSubGroupJob builds a PodGroup that must fit into one zone and
+// whose SubGroups must fit into one rack each, with the pending pods of the
+// SubGroups. The pods are named <job>-group-<g>-task-<i>.
+func searchTestSubGroupJob(subGroups, tasksPerSubGroup int, request v1.ResourceList) (*schedulingv1beta1.PodGroup, []*v1.Pod) {
+	policy := util.BuildSubGroupPolicyWithSubGroupSize("worker", []string{searchTestRoleLabel}, "hard", searchTestRackTier, int32(tasksPerSubGroup))
+	podGroup := util.BuildPodGroupWithSubGroupPolicy(searchTestJob, searchTestNamespace, "", searchTestQueue, int32(subGroups*tasksPerSubGroup), nil,
+		schedulingv1beta1.PodGroupInqueue, "hard", searchTestZoneTier, []schedulingv1beta1.SubGroupPolicySpec{policy})
+	pods := make([]*v1.Pod, 0, subGroups*tasksPerSubGroup)
+	for g := 0; g < subGroups; g++ {
+		for i := 0; i < tasksPerSubGroup; i++ {
+			pods = append(pods, util.BuildPod(searchTestNamespace, fmt.Sprintf("%s-group-%d-task-%d", searchTestJob, g, i), "", v1.PodPending,
+				request, searchTestJob, map[string]string{searchTestRoleLabel: fmt.Sprintf("worker-%d", g)}, nil))
+		}
+	}
+	return podGroup, pods
+}
+
 // searchTestOccupant returns a running pod that uses resources of a node.
 func searchTestOccupant(node string, used v1.ResourceList) *v1.Pod {
 	return util.BuildPod(searchTestNamespace, "occupant-"+node, node, v1.PodRunning, used, searchTestOccupantJob, nil, nil)
@@ -337,6 +354,14 @@ func (f searchFixture) execute(t *testing.T, callbacks *searchCallbacks, keys ..
 // run runs the allocate action once, like execute, and returns the session
 // with the function that closes it.
 func (f searchFixture) run(callbacks *searchCallbacks, keys ...string) (*framework.Session, func()) {
+	ssn, test := f.open(callbacks, keys...)
+	test.Run([]framework.Action{New()})
+	return ssn, test.Close
+}
+
+// open opens the session the action runs in, without running it, and returns
+// it with the test that holds it.
+func (f searchFixture) open(callbacks *searchCallbacks, keys ...string) (*framework.Session, *uthelper.TestCommonStruct) {
 	plugins := searchPluginBuilders(callbacks)
 	for name, builder := range f.plugins {
 		plugins[name] = builder
@@ -356,8 +381,7 @@ func (f searchFixture) run(callbacks *searchCallbacks, keys ...string) (*framewo
 	if f.prepare != nil {
 		f.prepare(ssn)
 	}
-	test.Run([]framework.Action{New()})
-	return ssn, test.Close
+	return ssn, &test
 }
 
 // placedNodes returns the nodes of the tasks the action placed, by task name.

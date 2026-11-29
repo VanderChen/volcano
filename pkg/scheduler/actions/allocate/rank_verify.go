@@ -237,6 +237,73 @@ func (alloc *Action) untriedHyperNodeInside(
 	return "", "", false
 }
 
+// rankHyperNodesForSubGroupJob scores the candidates of one layer for a job
+// with SubGroup policy and returns them in rank order.
+//
+// The search that tries all scores such a job in a candidate by the HyperNodes
+// its subJobs select inside the candidate, which is known only after they were
+// placed. The rank is by what is known before: the sum of the scores that the
+// subJobs of the worksheet, those with tasks left to place, give the candidate
+// itself, each asked about it on its own. That scores the candidate as what
+// holds the job as a whole, so the first candidate in rank order that the job
+// fits need not be the one the search that tries all chooses.
+//
+// Every subJob of the worksheet counts, whether or not the job needs it to
+// become ready: the candidate that is chosen is where the rest of the job is
+// placed later.
+//
+// A single candidate needs no rank and is not scored.
+//
+// ok is false when the candidates cannot be ranked: the plugins fail to score
+// a candidate for a subJob, or a score is not usable (see rankable). The
+// caller then searches the layer the way that tries all.
+func (alloc *Action) rankHyperNodesForSubGroupJob(
+	job *api.JobInfo,
+	jobWorksheet *JobWorksheet,
+	hyperNodes []*api.HyperNodeInfo,
+) (ranked []rankedHyperNode, ok bool) {
+	if len(hyperNodes) == 1 {
+		return []rankedHyperNode{{hyperNode: hyperNodes[0]}}, true
+	}
+
+	// The scores are added up in one order for all candidates and in every
+	// session, so that the same scores give the same sum.
+	subJobs := make([]*api.SubJobInfo, 0, jobWorksheet.subJobs.Len())
+	for item := range jobWorksheet.subJobs.All() {
+		subJobs = append(subJobs, item.(*api.SubJobInfo))
+	}
+	sort.Slice(subJobs, func(i, j int) bool { return subJobs[i].UID < subJobs[j].UID })
+
+	ssn := alloc.session
+	ranked = make([]rankedHyperNode, 0, len(hyperNodes))
+	for _, hyperNode := range hyperNodes {
+		nodes := map[string][]*api.NodeInfo{hyperNode.Name: ssn.RealNodesList[hyperNode.Name]}
+		candidate := rankedHyperNode{hyperNode: hyperNode}
+		for _, subJob := range subJobs {
+			hyperNodesByScore, err := util.PrioritizeHyperNodes(nodes, subJob, ssn.HyperNodeOrderMapFn)
+			if err != nil {
+				klog.ErrorS(err, "Cannot rank hyperNodes for job, trying all of them", "job", job.UID, "subJob", subJob.UID,
+					"hyperNode", hyperNode.Name)
+				return nil, false
+			}
+			for score := range hyperNodesByScore {
+				if !rankable(score) {
+					klog.V(4).InfoS("Not ranking hyperNodes for job, trying all of them: a hyperNode has no usable score",
+						"job", job.UID, "subJob", subJob.UID, "hyperNode", hyperNode.Name, "score", strconv.FormatFloat(score, 'g', -1, 64))
+					return nil, false
+				}
+				candidate.score += score
+			}
+		}
+		ranked = append(ranked, candidate)
+	}
+	alloc.sortRankedHyperNodes(ranked, string(job.UID), job.UID)
+	if klog.V(4).Enabled() {
+		klog.V(4).InfoS("Ranked hyperNodes for job", "job", job.UID, "ranked", describeRanked(ranked))
+	}
+	return ranked, true
+}
+
 // rankable tells whether a score can rank a candidate. The search that tries
 // all never chooses a candidate that scores negative infinity or not a number,
 // and gives up the unit when such candidates are the only ones it fits, so a
