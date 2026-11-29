@@ -126,6 +126,7 @@ them returns to its default when it is removed from the configuration or when it
 |-------------------------------|---------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `deterministicTieBreakEnable` | `false` | When several HyperNodes or nodes have the same highest score, choose among them by a key instead of at random, so that the same candidates with the same scores lead to the same choice. Only the `allocate` action is affected. See the notes below. |
 | `hyperNodeRankVerifyEnable`   | `false` | Score the candidate HyperNodes of a SubGroup, and of a job without SubGroups, before trying to place it in any of them, try them from the best score down and keep the first one in which it fits, instead of trying all of them. See the notes below. |
+| `hyperNodeFitBoundEnable`     | `false` | Do not try to place a job or SubGroup in a candidate HyperNode whose nodes do not have the free resources to hold the pods that still have to be placed. The pods are placed as without the argument; what a job that is not placed reports changes. See the notes below.          |
 
 Notes on `deterministicTieBreakEnable`:
 
@@ -188,6 +189,63 @@ Notes on `hyperNodeRankVerifyEnable`:
 * With the `UnschedulableJobCache` feature gate, a job is not cached when a search for it, or for one of its SubGroups,
   stopped at a HyperNode before trying others that it can still use, because nothing is known about why its pods would
   not fit there.
+
+Notes on `hyperNodeFitBoundEnable`:
+
+* A HyperNode is a candidate for a job or SubGroup that has no pod placed yet only if its free resources add up to what
+  the pods ask for; this is so without the argument. Resources that are free on nodes with no room for a pod count in
+  that sum, so a HyperNode can pass and still not hold the pods. Without the argument the scheduler finds out by placing
+  pods in it until one finds no node, and releasing them again. With the argument it first counts, node by node, how
+  many of the pending pods the free resources of the node hold, adds the counts up, and does not try a HyperNode that
+  holds fewer pods than still have to be placed. Free resources are what the resource check for a pod uses: idle
+  resources and resources that are being released, less what is promised to pods that wait for them.
+* A HyperNode is left out only when placing the pods in it would have failed, so the same pods are placed in the same
+  HyperNodes as without the argument. The count looks at resources only, and it counts pods of different sizes as if
+  each size had the nodes to itself, so a HyperNode that is not left out can still fail when it is tried. A resource
+  other than CPU and memory is not counted on a node that has more than about 8Ti of it idle or being released, as a
+  node with that much `ephemeral-storage` or huge pages has: the scheduler holds such amounts rounded. Where a
+  HyperNode has more nodes than the scheduler evaluates for a pod (see the last note on `deterministicTieBreakEnable`),
+  the part that is evaluated depends on the trials made before, so the nodes chosen inside the HyperNode can differ, as
+  they can from one session to the next without the argument.
+* The number of pods that still have to be placed is what the plugins that decide whether a job is ready ask for. With
+  `gang` it is `minAvailable` of the job, or the size of the SubGroup, less the pods that are placed already, that wait
+  on a node for resources being released, or that request no resources; a job that runs and gets more pods needs one.
+  It is one when no enabled plugin decides, which includes `gang` with `enableJobReady` or `enableJobPipelined` off
+  (`enabledSubJobReady` or `enabledSubJobPipelined` for a SubGroup), and when a plugin in an earlier tier than `gang`
+  can let the job wait for resources with fewer pods; `sla` and `tdm` are such plugins.
+* Only HyperNodes are left out, never the cluster as a whole. The argument therefore concerns the jobs that are placed
+  by HyperNode: jobs with network topology, with SubGroups, or with PodGroup anti-affinity. A HyperNode is tried as
+  without the argument when one of the pods is behind a scheduling gate, when the pods ask for more than 16 different
+  combinations of resources, and when the nodes hold all pending pods while more pods than that are needed.
+* When a job fits no HyperNode, the reasons reported are still those of the last candidate by name. If that HyperNode
+  was left out, the reason is `In hyperNode <name>: resources fit at most <n> of <m> required pods: Insufficient
+  <resource>.` It is reported on the first pending pod of the job or SubGroup and in the condition of the PodGroup. The
+  resources named are those of which the HyperNode has too little even if the others are not counted; when there is no
+  such resource, because what is free of one resource and of another is on different nodes, the resources that limit a
+  node are named; `pods`, the number of pods a node takes, can be among them. Other reasons why the nodes would reject
+  the pods, such as taints, are not reported for a HyperNode that is left out, and the reason is reported whether or
+  not the queue has room for the pods.
+* No pod is placed and released in a HyperNode that is left out, so no pod gets the reason `Schedulable` on its account:
+  the pods that would have fit there on their own are `Unschedulable`, and the condition of the PodGroup counts them so,
+  for example `2/2 tasks in gang unschedulable` instead of `1/2`. A cluster autoscaler that acts on the `Unschedulable`
+  reason then sees every pod of such a job, where it saw only the pods that found no node. A pod that was placed in the
+  trial of another HyperNode keeps the reason `Schedulable` and the node of that trial. This can also lower the count:
+  a pod that the trial of the last HyperNode would have left waiting for resources being released is `Unschedulable`
+  without the argument, with the message that names the node it waits for, and keeps `Schedulable` from the earlier
+  trial when that HyperNode is left out.
+* A job whose candidates are all left out adds no samples to `e2e_job_scheduling_latency_milliseconds`,
+  `e2e_job_scheduling_duration` and `e2e_job_scheduling_last_time`, which are updated when a pod is placed in a trial.
+  `unschedule_task_count` follows the count in the condition of the PodGroup.
+* With the `UnschedulableJobCache` feature gate, a job that is not placed is recorded for the HyperNodes that were left
+  out as rejected by the resources, with its pods and without a node, so it is looked at again when the resources are
+  released on any node. The same is then recorded for a HyperNode whose free resources do not add up to what the pods
+  ask for, when the job is recorded for other HyperNodes as well; without the argument such a HyperNode leaves no
+  record. What else the nodes of such a HyperNode would have rejected the pods for, such as taints, is not recorded.
+  A job that is placed while a HyperNode was left out for it is not recorded in that session, so the pods that remain
+  are looked at again in the next one: the HyperNode was left out for the number of pods the job needed then, and what
+  the trials recorded names only the nodes that were tried. Neither is a job recorded for the HyperNodes that were left
+  out alone when a trial placed no pod without the scheduler learning why, for example when a plugin fails with an
+  internal error, and no trial left a rejection: it is looked at again in the next session, as without the argument.
 
 ## FAQ
 * How can I decide which plugins should be grouped into a tier? How many tiers should I set for my business?

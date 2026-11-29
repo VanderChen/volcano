@@ -46,3 +46,10 @@
     - Note: Task5 ~ 6 are `Unschedulable` maybe because that this two locate after task4 by `TaskOrderFn`;
 
 - In improved information, we can easily find the one that breaks the whole scheduling cycle and why dose that happen. Additionally,  we can find the histogram of reason why there are some tasks whose status is pending.
+
+- A task is `Schedulable` when a node was found for it while the scheduler tried to place the job. With the
+  `hyperNodeFitBoundEnable` argument of the `allocate` action, a job that is placed by HyperNode is not tried in one
+  whose free resources cannot hold the tasks that have to be placed, so no task is `Schedulable` on account of such a
+  HyperNode: all tasks of a job that fits no HyperNode can be `Unschedulable`, and the first one carries the reason
+  `In hyperNode <name>: resources fit at most <n> of <m> required pods: Insufficient <resource>.` See
+  [Action Arguments](../user-guide/how_to_configure_scheduler.md#action-arguments).
