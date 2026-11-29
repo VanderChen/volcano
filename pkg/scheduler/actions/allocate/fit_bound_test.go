@@ -990,7 +990,9 @@ func (fitTestBroken) OnSessionClose(*framework.Session) {}
 
 // A HyperNode that the fit bound leaves out is recorded for the unschedulable
 // job cache as a rejection by the resources that names every task and no node:
-// the job is looked at again when resources are released on any node.
+// the job is looked at again when resources are released on any node. With the
+// fit bound the same holds for a HyperNode that the check of the total
+// resources removes from the search, when the job is recorded at all.
 func TestAllocateFitBoundUnschedulableJobCache(t *testing.T) {
 	featuregatetesting.SetFeatureGateDuringTest(t, utilfeature.DefaultFeatureGate, volcanofeatures.UnschedulableJobCache, true)
 	const (
@@ -1004,10 +1006,23 @@ func TestAllocateFitBoundUnschedulableJobCache(t *testing.T) {
 		taskCPU [2]string
 		// usedCPU lists the CPUs in use on the four 8-CPU nodes of both racks.
 		usedCPU [2][]int
+		// minResources makes the PodGroup ask for what its tasks request, as
+		// the Job controller does, so that the total resources of a rack are
+		// checked for the job as well as for its SubJob.
+		minResources bool
+		// withLargerJob adds a job that is handled first and whose two tasks
+		// request more than a rack has left.
+		withLargerJob bool
 		// broken makes every trial fail without a rejection.
 		broken bool
 		// emptyRack adds a third rack, which has no nodes.
 		emptyRack bool
+		// build, when set, replaces the tree, the PodGroup and the pods.
+		build func() (*rackTree, *schedulingv1beta1.PodGroup, []*v1.Pod)
+		// tryAllOnly leaves out the search that ranks, which ends the search
+		// of a SubGroup at the first rack that works and then does not record
+		// the job.
+		tryAllOnly bool
 		// wantTasks and wantKeys are those of the rejection by the resources,
 		// with and without the fit bound. Without tasks there is no rejection.
 		wantTasks map[bool][]api.TaskID
@@ -1034,6 +1049,42 @@ func TestAllocateFitBoundUnschedulableJobCache(t *testing.T) {
 			wantKeys:  map[bool]bool{false: true, true: false},
 		},
 		{
+			// The first rack is tried as above. The second rack has 6 CPUs
+			// left, fewer than the 10 the tasks request, so the check of the
+			// total resources removes it: it leaves no rejection without the
+			// fit bound, and one that names no node with it.
+			name:      "a rack that is tried and a rack that the total resources remove",
+			taskCPU:   [2]string{"6", "4"},
+			usedCPU:   [2][]int{{2, 6, 6, 8}, {6, 6, 6, 8}},
+			wantTasks: map[bool][]api.TaskID{false: {taskB}, true: {taskA, taskB}},
+			wantKeys:  map[bool]bool{false: true, true: false},
+		},
+		{
+			name:         "a rack that is tried and a rack that the total resources remove for the job",
+			taskCPU:      [2]string{"6", "4"},
+			usedCPU:      [2][]int{{2, 6, 6, 8}, {6, 6, 6, 8}},
+			minResources: true,
+			wantTasks:    map[bool][]api.TaskID{false: {taskB}, true: {taskA, taskB}},
+			wantKeys:     map[bool]bool{false: true, true: false},
+		},
+		{
+			// No rack is tried, so there is no rejection to complete, and the
+			// job is not recorded.
+			name:    "the total resources remove both racks",
+			taskCPU: [2]string{"6", "4"},
+			usedCPU: [2][]int{{6, 6, 6, 8}, {6, 6, 6, 8}},
+		},
+		{
+			// The racks that are removed for the other job do not count for
+			// this one, whose racks are both tried.
+			name:          "the total resources remove both racks for another job",
+			taskCPU:       [2]string{"6", "4"},
+			usedCPU:       [2][]int{{2, 6, 6, 8}, {2, 6, 6, 8}},
+			withLargerJob: true,
+			wantTasks:     map[bool][]api.TaskID{false: {taskB}, true: {taskB}},
+			wantKeys:      map[bool]bool{false: true, true: true},
+		},
+		{
 			// The first rack has room for one task and is left out. The trial
 			// in the second rack, which is empty, fails for a reason the cache
 			// is not told, so resources are not all the job waits for, and it
@@ -1042,6 +1093,31 @@ func TestAllocateFitBoundUnschedulableJobCache(t *testing.T) {
 			taskCPU: [2]string{"4", "4"},
 			usedCPU: [2][]int{{4, 6, 6, 8}, {0, 0, 0, 0}},
 			broken:  true,
+		},
+		{
+			// Two SubGroups in racks of a job in a zone, and two zones of one
+			// rack. The first zone has 10 CPUs left, fewer than the 16 the job
+			// requests, and is removed for the job. In the rack of the second
+			// zone every node has 4 CPUs left: the SubGroup of small tasks is
+			// placed, the one of large tasks finds the rack left out, or, when
+			// it is tried, no node for its first task.
+			name:    "a zone that the total resources remove for the job and a rack that is left out for a SubGroup",
+			usedCPU: [2][]int{{4, 6, 6, 6}, {4, 4, 4, 4}},
+			build: func() (*rackTree, *schedulingv1beta1.PodGroup, []*v1.Pod) {
+				policy := util.BuildSubGroupPolicyWithSubGroupSize("worker", []string{tieTestGroupLabel}, "hard", searchTestRackTier, 2)
+				podGroup := util.BuildPodGroupWithSubGroupPolicy(searchTestJob, searchTestNamespace, "", searchTestQueue, 4, nil,
+					schedulingv1beta1.PodGroupInqueue, "hard", searchTestZoneTier, []schedulingv1beta1.SubGroupPolicySpec{policy})
+				minResources := api.BuildResourceList("16", "4Gi")
+				podGroup.Spec.MinResources = &minResources
+				large, small := map[string]string{tieTestGroupLabel: "0"}, map[string]string{tieTestGroupLabel: "1"}
+				return newRackTree([]int{1, 1}, 4, fitTestNodeResources()), podGroup, []*v1.Pod{
+					searchTestTask("task-0", "6", "large", large, nil), searchTestTask("task-1", "6", "large", large, nil),
+					searchTestTask("task-2", "2", "small", small, nil), searchTestTask("task-3", "2", "small", small, nil),
+				}
+			},
+			wantTasks: map[bool][]api.TaskID{false: {taskA}, true: {taskA, taskB,
+				api.TaskID(searchTestNamespace + "-" + searchTestJob + "-task-2"), api.TaskID(searchTestNamespace + "-" + searchTestJob + "-task-3")}},
+			wantKeys: map[bool]bool{false: true, true: false},
 		},
 		{
 			// As the row with a rack that is tried and a rack that is left
@@ -1055,9 +1131,52 @@ func TestAllocateFitBoundUnschedulableJobCache(t *testing.T) {
 			wantTasks: map[bool][]api.TaskID{false: {taskA, taskB}, true: {taskA, taskB}},
 			wantKeys:  map[bool]bool{false: true, true: false},
 		},
+		{
+			// Two SubGroups in racks of a job in the zone. The racks have
+			// fewer CPUs left than the 12 the job requests, so only the zone
+			// is tried for the job. The first SubGroup finds no node for its
+			// small task in the first rack and is placed in the second; what
+			// the first rack rejected is dropped, because the SubGroup cannot
+			// move there any more. The second SubGroup needs 12Gi twice: the
+			// first rack has that on one node and is left out, or rejects the
+			// second task when it is tried, and the second rack has no CPU
+			// left. The trial that failed left a rejection, so the racks that
+			// were left out still make a record of their own.
+			name:       "a rack that is left out for a SubGroup after a trial of another SubGroup failed and was dropped",
+			tryAllOnly: true,
+			build: func() (*rackTree, *schedulingv1beta1.PodGroup, []*v1.Pod) {
+				policy := util.BuildSubGroupPolicyWithSubGroupSize("worker", []string{tieTestGroupLabel}, "hard", searchTestRackTier, 2)
+				podGroup := util.BuildPodGroupWithSubGroupPolicy(searchTestJob, searchTestNamespace, "", searchTestQueue, 4, nil,
+					schedulingv1beta1.PodGroupInqueue, "hard", searchTestZoneTier, []schedulingv1beta1.SubGroupPolicySpec{policy})
+				minResources := api.BuildResourceList("12", "26Gi")
+				podGroup.Spec.MinResources = &minResources
+				first := map[string]string{tieTestGroupLabel: "0"}
+				wide := func(name string) *v1.Pod {
+					return util.BuildPod(searchTestNamespace, searchTestJob+"-"+name, "", v1.PodPending, api.BuildResourceList("1", "12Gi"),
+						searchTestJob, map[string]string{searchTestRoleLabel: "wide", tieTestGroupLabel: "1"}, nil)
+				}
+				pods := []*v1.Pod{
+					searchTestTask("task-0", "6", "large", first, nil), searchTestTask("task-1", "4", "small", first, nil),
+					wide("task-2"), wide("task-3"),
+				}
+				pods = append(pods, searchTestOccupants(0, 0, []int{2, 6, 6, 8})...)
+				pods = append(pods, searchTestOccupants(0, 1, []int{2, 0, 8, 8})...)
+				pods = append(pods, searchTestOccupant(rackTreeNode(0, 1, 1), api.BuildResourceList("4", "6Gi")))
+				return newRackTree([]int{2}, 4, fitTestNodeResources()), podGroup, pods
+			},
+			wantTasks: map[bool][]api.TaskID{
+				false: {api.TaskID(searchTestNamespace + "-" + searchTestJob + "-task-3")},
+				true: {taskA, taskB,
+					api.TaskID(searchTestNamespace + "-" + searchTestJob + "-task-2"), api.TaskID(searchTestNamespace + "-" + searchTestJob + "-task-3")},
+			},
+			wantKeys: map[bool]bool{false: true, true: false},
+		},
 	}
 	for _, tt := range tests {
 		for _, options := range []struct{ rankVerify, fitBound bool }{{false, false}, {false, true}, {true, false}, {true, true}} {
+			if tt.tryAllOnly && options.rankVerify {
+				continue
+			}
 			t.Run(fmt.Sprintf("%s/rankVerify=%t/fitBound=%t", tt.name, options.rankVerify, options.fitBound), func(t *testing.T) {
 				fitBound := options.fitBound
 				var others []string
@@ -1070,16 +1189,41 @@ func TestAllocateFitBoundUnschedulableJobCache(t *testing.T) {
 					tree.realNodes[rackTreeRack(0, 2)] = sets.New[string]()
 				}
 				podGroup, _ := searchTestRackJob(2, nil)
+				if tt.minResources {
+					minResources := api.BuildResourceList("10", "2Gi")
+					podGroup.Spec.MinResources = &minResources
+				}
+				podGroups := []*schedulingv1beta1.PodGroup{podGroup}
 				pods := []*v1.Pod{
 					searchTestTask("task-0", tt.taskCPU[0], "first", nil, nil),
 					searchTestTask("task-1", tt.taskCPU[1], "second", nil, nil),
 				}
+				if tt.withLargerJob {
+					// Jobs are handled in the order of their names.
+					const largerJob = "a-" + searchTestJob
+					require.Less(t, largerJob, searchTestJob)
+					podGroups = append(podGroups, util.BuildPodGroupWithNetWorkTopologies(largerJob, searchTestNamespace, "", searchTestQueue, 2, nil,
+						schedulingv1beta1.PodGroupInqueue, "hard", searchTestRackTier))
+					for i := 0; i < 2; i++ {
+						pods = append(pods, util.BuildPod(searchTestNamespace, fmt.Sprintf("%s-task-%d", largerJob, i), "", v1.PodPending,
+							api.BuildResourceList("8", "1Gi"), largerJob, map[string]string{searchTestRoleLabel: "worker"}, nil))
+					}
+				}
+				if tt.build != nil {
+					tree, podGroup, pods = tt.build()
+					podGroups = []*schedulingv1beta1.PodGroup{podGroup}
+				}
+				// The racks are numbered within their zone.
 				for rack, used := range tt.usedCPU {
-					pods = append(pods, searchTestOccupants(0, rack, used)...)
+					zone := 0
+					if len(tree.byTier[searchTestZoneTier]) > 1 {
+						zone, rack = rack, 0
+					}
+					pods = append(pods, searchTestOccupants(zone, rack, used)...)
 				}
 				unschedulableJobs := &fakeUnschedulableCacheForAllocate{}
 				fixture := searchFixture{
-					tree: tree, podGroups: []*schedulingv1beta1.PodGroup{podGroup}, pods: pods,
+					tree: tree, podGroups: podGroups, pods: pods,
 					sessionOptions: []framework.SessionOption{framework.WithUnschedulableJobCache(unschedulableJobs)},
 				}
 				if tt.broken {

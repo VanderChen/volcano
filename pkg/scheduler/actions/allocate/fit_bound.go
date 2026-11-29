@@ -129,6 +129,10 @@ type leftOutTasks struct {
 	// byFitBound are the tasks of the units the fit bound left a HyperNode
 	// out for.
 	byFitBound sets.Set[api.TaskID]
+	// byMinResource are the tasks of the units for which the check of the
+	// total resources removed a HyperNode from the search. They are noted only
+	// with the fit bound.
+	byMinResource sets.Set[api.TaskID]
 	// unexplained tells that a trial placed no task and left no rejection:
 	// something the unschedulable job cache is not told keeps the job from
 	// being placed.
@@ -164,21 +168,40 @@ func noteTasks(noted sets.Set[api.TaskID], tasks []api.TaskID) sets.Set[api.Task
 	return noted.Insert(tasks...)
 }
 
+// noteLeftOutByMinResource notes, for the unschedulable job cache, the tasks of
+// a unit when the check of the total resources removed candidate HyperNodes
+// from its search. Without the fit bound it notes nothing, and the check leaves
+// no trace in the cache, as before.
+func (alloc *Action) noteLeftOutByMinResource(stats *api.HyperNodeMinResourceFilterStats, tasks func() []api.TaskID) {
+	if !alloc.options.fitBound || !alloc.session.RejectionTrackingEnabled() || stats == nil || len(stats.ExcludedByReason) == 0 {
+		return
+	}
+	alloc.leftOut.byMinResource = noteTasks(alloc.leftOut.byMinResource, tasks())
+}
+
 // withLeftOut completes the rejections of a job that was not placed with the
 // HyperNodes that were left out without a trial: a rejection by the resources
 // that names the tasks and no node, because a release of the resources on any
 // node can make the tasks fit.
 //
-// The HyperNodes that were left out make a record of their own, unless a trial
-// placed no task and left no rejection: the job then waits for something the
-// cache is not told, and is not recorded, as without the fit bound.
+// The HyperNodes the fit bound left out make a record of their own, unless a
+// trial placed no task and left no rejection: the job then waits for something
+// the cache is not told, and is not recorded, as without the fit bound. The
+// HyperNodes the check of the total resources removed only complete a record:
+// without one the job is not recorded, as before. That rejection would be the
+// only reason to look at the job again, while other HyperNodes may have been
+// removed for reasons the cache does not know.
 func (alloc *Action) withLeftOut(rejections []unschedulable.Rejection) []unschedulable.Rejection {
 	left := alloc.leftOut
-	if left.byFitBound.Len() == 0 || len(rejections) == 0 && left.unexplained {
+	if len(rejections) == 0 && (left.byFitBound.Len() == 0 || left.unexplained) {
+		return rejections
+	}
+	tasks := left.byFitBound.Union(left.byMinResource)
+	if tasks.Len() == 0 {
 		return rejections
 	}
 	return append(rejections, unschedulable.Rejection{
-		Plugin: resourcefit.ProviderName, Source: unschedulable.RejectionPredicate, Tasks: sets.List(left.byFitBound),
+		Plugin: resourcefit.ProviderName, Source: unschedulable.RejectionPredicate, Tasks: sets.List(tasks),
 	})
 }
 

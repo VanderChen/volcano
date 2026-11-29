@@ -537,6 +537,13 @@ func (alloc *Action) allocateForJob(job *api.JobInfo, jobWorksheet *JobWorksheet
 	hyperNodeGradients, resourceStats := FilterGradientsByMinResource(
 		ssn, hyperNodeGradients, job.GetMinResources(), job.AllocatedHyperNode,
 	)
+	alloc.noteLeftOutByMinResource(resourceStats, func() []api.TaskID {
+		var tasks []api.TaskID
+		for _, subJobWorksheet := range jobWorksheet.subJobWorksheets {
+			tasks = append(tasks, subJobWorksheet.taskIDs()...)
+		}
+		return tasks
+	})
 	job.SetHyperNodeFitErrors(gradientStats, resourceStats, job.GetMinResources(),
 		ssn.HyperNodesSetByTier, ssn.HyperNodeTierNameMap, ssn.HyperNodes)
 	jobHyperNodeFitErrorBaseline := job.JobFitErrors
@@ -757,6 +764,7 @@ func (alloc *Action) allocateForSubJob(
 	hyperNodeGradients, resourceStats := FilterGradientsByMinResource(
 		ssn, hyperNodeGradients, minResource, subJob.AllocatedHyperNode,
 	)
+	alloc.noteLeftOutByMinResource(resourceStats, subJobWorksheet.taskIDs)
 	if len(hyperNodeGradients) == 0 {
 		job.MergeSubJobHyperNodeFitErrors(jobHyperNodeFitErrorBaseline, subJob.UID, gradientStats, resourceStats,
 			minResource, ssn.HyperNodesSetByTier, ssn.HyperNodeTierNameMap, ssn.HyperNodes)
