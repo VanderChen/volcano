@@ -17,6 +17,7 @@ limitations under the License.
 package allocate
 
 import (
+	"errors"
 	"fmt"
 	"slices"
 	"testing"
@@ -24,8 +25,20 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	v1 "k8s.io/api/core/v1"
+	"k8s.io/apimachinery/pkg/util/sets"
+	utilfeature "k8s.io/apiserver/pkg/util/feature"
+	featuregatetesting "k8s.io/component-base/featuregate/testing"
+	"k8s.io/utils/ptr"
 
+	schedulingv1beta1 "volcano.sh/apis/pkg/apis/scheduling/v1beta1"
+	volcanofeatures "volcano.sh/volcano/pkg/features"
 	"volcano.sh/volcano/pkg/scheduler/api"
+	"volcano.sh/volcano/pkg/scheduler/cache"
+	"volcano.sh/volcano/pkg/scheduler/conf"
+	"volcano.sh/volcano/pkg/scheduler/framework"
+	pluginutil "volcano.sh/volcano/pkg/scheduler/plugins/util"
+	"volcano.sh/volcano/pkg/scheduler/plugins/util/resourcefit"
+	"volcano.sh/volcano/pkg/scheduler/unschedulable"
 	"volcano.sh/volcano/pkg/scheduler/util"
 )
 
@@ -502,6 +515,32 @@ func TestFitDemandMatchesResourceCheck(t *testing.T) {
 	}
 }
 
+// What a HyperNode that is left out reports.
+func TestFitBoundMessage(t *testing.T) {
+	tests := []struct {
+		name  string
+		short []string
+		want  string
+	}{
+		{
+			name:  "one resource is short",
+			short: []string{"cpu"},
+			want:  "In hyperNode rack-a: resources fit at most 1 of 2 required pods: Insufficient cpu.",
+		},
+		{
+			name:  "several resources are short",
+			short: []string{"cpu", "memory", fitTestDevice},
+			want: "In hyperNode rack-a: resources fit at most 1 of 2 required pods: " +
+				"Insufficient cpu, Insufficient memory, Insufficient " + fitTestDevice + ".",
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			assert.Equal(t, tt.want, fitBoundMessage("rack-a", 1, 2, tt.short))
+		})
+	}
+}
+
 // Tasks have no fit bound when they come in more sizes than a demand tells
 // apart, or when one of them is behind a scheduling gate.
 func TestFitDemandWithoutBound(t *testing.T) {
@@ -543,5 +582,658 @@ func TestFitDemandWithoutBound(t *testing.T) {
 			assert.Equal(t, tt.wantNoBound, demand.noBound)
 			assert.Equal(t, len(tt.tasks), demand.tasks)
 		})
+	}
+}
+
+// fitTestNodeResources are the resources of a node of the trees below.
+func fitTestNodeResources() v1.ResourceList {
+	return api.BuildResourceList("8", "16Gi", api.ScalarResource{Name: "pods", Value: "10"})
+}
+
+// fitTestOptions returns the keys of the search options for a run with or
+// without the fit bound. The tie-break makes the runs comparable.
+func fitTestOptions(fitBound bool, others ...string) []string {
+	keys := append([]string{conf.EnableDeterministicTieBreakKey}, others...)
+	if fitBound {
+		keys = append(keys, conf.EnableHyperNodeFitBoundKey)
+	}
+	return keys
+}
+
+// fitTestVoter lets every job wait for resources, whatever it has placed.
+type fitTestVoter struct{}
+
+const fitTestVoterPlugin = "fit-test-voter"
+
+func (fitTestVoter) Name() string { return fitTestVoterPlugin }
+
+func (fitTestVoter) OnSessionOpen(ssn *framework.Session) {
+	ssn.AddJobPipelinedFn(fitTestVoterPlugin, func(interface{}) int { return pluginutil.Permit })
+}
+
+func (fitTestVoter) OnSessionClose(*framework.Session) {}
+
+// The fit bound leaves a HyperNode out only when its resources are what keeps
+// the tasks from being placed in it and a trial does nothing else. In all other
+// cases the HyperNode is tried, with the same result as without the fit bound.
+// The cluster as a whole is always tried.
+func TestAllocateFitBoundLeavesToTrial(t *testing.T) {
+	const (
+		taskA = searchTestJob + "-task-0"
+		taskB = searchTestJob + "-task-1"
+	)
+	// One rack whose first node has room for one 4-CPU task.
+	fragmented := func() (*rackTree, []*v1.Pod) {
+		return newRackTree([]int{1}, 4, fitTestNodeResources()), searchTestOccupants(0, 0, []int{4, 6, 6, 8})
+	}
+	gate := func(pods []*v1.Pod, name, gate string) {
+		for _, pod := range pods {
+			if pod.Name == name {
+				pod.Spec.SchedulingGates = []v1.PodSchedulingGate{{Name: gate}}
+			}
+		}
+	}
+
+	tests := []struct {
+		name  string
+		build func() searchFixture
+		// wantPlaced are the tasks that are placed.
+		wantPlaced []string
+		// wantLeftOut tells that the fit bound leaves HyperNodes out before
+		// the one that is tried.
+		wantLeftOut bool
+	}{
+		{
+			// Its only candidate is the cluster as a whole.
+			name: "a job without network topology",
+			build: func() searchFixture {
+				tree, occupants := fragmented()
+				podGroup := util.BuildPodGroup(searchTestJob, searchTestNamespace, searchTestQueue, 2, nil, schedulingv1beta1.PodGroupInqueue)
+				_, pods := searchTestRackJob(2, api.BuildResourceList("4", "1Gi"))
+				return searchFixture{tree: tree, podGroups: []*schedulingv1beta1.PodGroup{podGroup}, pods: append(pods, occupants...)}
+			},
+		},
+		{
+			// The SubGroup may use any HyperNode. The rack and the zone are
+			// left out; the cluster as a whole has the same nodes and is tried.
+			name: "a job with SubGroup policy and without network topology",
+			build: func() searchFixture {
+				tree, occupants := fragmented()
+				policy := util.BuildSubGroupPolicyWithSubGroupSize("worker", []string{searchTestRoleLabel}, "", 0, 2)
+				podGroup := util.BuildPodGroupWithSubGroupPolicy(searchTestJob, searchTestNamespace, "", searchTestQueue, 2, nil,
+					schedulingv1beta1.PodGroupInqueue, "", 0, []schedulingv1beta1.SubGroupPolicySpec{policy})
+				_, pods := searchTestRackJob(2, api.BuildResourceList("4", "1Gi"))
+				return searchFixture{tree: tree, podGroups: []*schedulingv1beta1.PodGroup{podGroup}, pods: append(pods, occupants...)}
+			},
+			wantLeftOut: true,
+		},
+		{
+			// The trial is where the queue is asked to release the gate.
+			name: "a task behind the scheduling gate of the queue",
+			build: func() searchFixture {
+				tree, occupants := fragmented()
+				podGroup, pods := searchTestRackJob(2, api.BuildResourceList("4", "1Gi"))
+				gate(pods, taskB, schedulingv1beta1.QueueAllocationGateKey)
+				return searchFixture{tree: tree, podGroups: []*schedulingv1beta1.PodGroup{podGroup}, pods: append(pods, occupants...)}
+			},
+		},
+		{
+			// A task behind another gate is not handled, so one task is left
+			// while the job needs two. The rack has room for both.
+			name: "fewer tasks to place than the job needs",
+			build: func() searchFixture {
+				tree := newRackTree([]int{1}, 4, fitTestNodeResources())
+				podGroup, pods := searchTestRackJob(2, api.BuildResourceList("4", "1Gi"))
+				gate(pods, taskB, "example.com/gate")
+				return searchFixture{tree: tree, podGroups: []*schedulingv1beta1.PodGroup{podGroup}, pods: pods}
+			},
+		},
+		{
+			// The plugin votes before gang is asked, so the job waits with the
+			// one task the rack has room for.
+			name: "a plugin that lets the job wait with fewer tasks than gang",
+			build: func() searchFixture {
+				tree, occupants := fragmented()
+				podGroup, pods := searchTestRackJob(2, api.BuildResourceList("4", "1Gi"))
+				tiers := append([]conf.Tier{{Plugins: []conf.PluginOption{{Name: fitTestVoterPlugin, EnabledJobPipelined: ptr.To(true)}}}},
+					searchTestTiers()...)
+				return searchFixture{
+					tree: tree, podGroups: []*schedulingv1beta1.PodGroup{podGroup}, pods: append(pods, occupants...), tiers: tiers,
+					plugins: map[string]framework.PluginBuilder{
+						fitTestVoterPlugin: func(framework.Arguments) framework.Plugin { return fitTestVoter{} },
+					},
+				}
+			},
+			wantPlaced: []string{taskA},
+		},
+		{
+			// The last task is larger than a node.
+			name: "tasks of more sizes than the fit bound tells apart",
+			build: func() searchFixture {
+				tree := newRackTree([]int{1}, 4, fitTestNodeResources())
+				tasks := maxTaskSizes + 1
+				podGroup, _ := searchTestRackJob(tasks, nil)
+				var pods []*v1.Pod
+				for i := 0; i < tasks; i++ {
+					cpu := fmt.Sprintf("%dm", 100+i)
+					if i == tasks-1 {
+						cpu = "16"
+					}
+					pods = append(pods, searchTestTask(fmt.Sprintf("task-%02d", i), cpu, fmt.Sprintf("size-%d", i), nil, nil))
+				}
+				return searchFixture{tree: tree, podGroups: []*schedulingv1beta1.PodGroup{podGroup}, pods: pods}
+			},
+		},
+		{
+			name: "a rack without nodes",
+			build: func() searchFixture {
+				tree := newRackTree([]int{1}, 4, fitTestNodeResources())
+				tree.realNodes[rackTreeRack(0, 0)] = sets.New[string]()
+				podGroup, pods := searchTestRackJob(2, api.BuildResourceList("4", "1Gi"))
+				return searchFixture{tree: tree, podGroups: []*schedulingv1beta1.PodGroup{podGroup}, pods: pods}
+			},
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			results := map[bool]string{}
+			counts := map[bool]searchCallbackCounts{}
+			for _, fitBound := range []bool{false, true} {
+				callbacks := &searchCallbacks{}
+				ssn := tt.build().execute(t, callbacks, fitTestOptions(fitBound)...)
+				results[fitBound] = describeSearchResult(ssn)
+				counts[fitBound] = callbacks.counts()
+
+				placed := sets.KeySet(placedNodes(ssn.Jobs[searchTestJobID()]))
+				assert.ElementsMatch(t, tt.wantPlaced, sets.List(placed), "fitBound=%t", fitBound)
+			}
+			assert.Equal(t, results[false], results[true])
+			if tt.wantLeftOut {
+				assert.Positive(t, counts[true].taskAttempts)
+				assert.Less(t, counts[true].taskAttempts, counts[false].taskAttempts)
+				return
+			}
+			assert.Equal(t, counts[false], counts[true])
+		})
+	}
+}
+
+// The number of tasks that the resources of a HyperNode must hold is the
+// number that is still missing for the job, or for the SubGroup of a job with
+// SubGroup policy, to become ready.
+func TestAllocateFitBoundNeededTasks(t *testing.T) {
+	worker := func(name, node string, phase v1.PodPhase, group string) *v1.Pod {
+		return util.BuildPod(searchTestNamespace, searchTestJob+"-"+name, node, phase, api.BuildResourceList("4", "1Gi"), searchTestJob,
+			map[string]string{searchTestRoleLabel: "worker" + group}, nil)
+	}
+	pending := func(count int) []*v1.Pod {
+		pods := make([]*v1.Pod, 0, count)
+		for i := 0; i < count; i++ {
+			pods = append(pods, worker(fmt.Sprintf("task-%d", i), "", v1.PodPending, ""))
+		}
+		return pods
+	}
+	rackJob := func(minAvailable int32, phase schedulingv1beta1.PodGroupPhase) *schedulingv1beta1.PodGroup {
+		return util.BuildPodGroupWithNetWorkTopologies(searchTestJob, searchTestNamespace, "", searchTestQueue, minAvailable, nil,
+			phase, "hard", searchTestRackTier)
+	}
+
+	tests := []struct {
+		name string
+		// usedCPU lists the CPUs other pods use on the four 8-CPU nodes of
+		// the rack, or of both racks; usedCPUByRack lists them rack by rack.
+		usedCPU       []int
+		usedCPUByRack [][]int
+		build         func() (*rackTree, *schedulingv1beta1.PodGroup, []*v1.Pod)
+		// wantPlaced is the number of tasks placed with and without the fit bound.
+		wantPlaced int
+		// wantLeftOut is what the fit bound reports of the rack it leaves out
+		// last.
+		wantLeftOut string
+		// wantUnreported is a reason of a rack tried before that one, which
+		// must not be reported next to it.
+		wantUnreported string
+	}{
+		{
+			name:    "a job that needs both tasks in a rack with room for one",
+			usedCPU: []int{4, 6, 6, 8},
+			build: func() (*rackTree, *schedulingv1beta1.PodGroup, []*v1.Pod) {
+				return newRackTree([]int{1}, 4, fitTestNodeResources()), rackJob(2, schedulingv1beta1.PodGroupInqueue), pending(2)
+			},
+			wantLeftOut: "In hyperNode zone-0-rack-0: resources fit at most 1 of 2 required pods: Insufficient cpu.",
+		},
+		{
+			// Once two tasks are placed the job is ready, and one more task
+			// is enough for the rest of it.
+			name:    "a job that needs two of its four tasks in a rack with room for two",
+			usedCPU: []int{4, 4, 6, 8},
+			build: func() (*rackTree, *schedulingv1beta1.PodGroup, []*v1.Pod) {
+				return newRackTree([]int{1}, 4, fitTestNodeResources()), rackJob(2, schedulingv1beta1.PodGroupInqueue), pending(4)
+			},
+			wantPlaced:  2,
+			wantLeftOut: "In hyperNode zone-0-rack-0: resources fit at most 0 of 1 required pods: Insufficient cpu.",
+		},
+		{
+			name:    "a job that needs two of its four tasks in a rack with room for one",
+			usedCPU: []int{4, 6, 6, 8},
+			build: func() (*rackTree, *schedulingv1beta1.PodGroup, []*v1.Pod) {
+				return newRackTree([]int{1}, 4, fitTestNodeResources()), rackJob(2, schedulingv1beta1.PodGroupInqueue), pending(4)
+			},
+			wantLeftOut: "In hyperNode zone-0-rack-0: resources fit at most 1 of 2 required pods: Insufficient cpu.",
+		},
+		{
+			// The running tasks are on the last two nodes. The rack is tried
+			// for the two new tasks and left out for the one that remains.
+			name:    "a job that runs and gets more tasks in a rack with room for one",
+			usedCPU: []int{4, 6, 4, 4},
+			build: func() (*rackTree, *schedulingv1beta1.PodGroup, []*v1.Pod) {
+				pods := append(pending(2),
+					worker("running-0", rackTreeNode(0, 0, 2), v1.PodRunning, ""), worker("running-1", rackTreeNode(0, 0, 3), v1.PodRunning, ""))
+				return newRackTree([]int{1}, 4, fitTestNodeResources()), rackJob(2, schedulingv1beta1.PodGroupRunning), pods
+			},
+			wantPlaced:  1,
+			wantLeftOut: "In hyperNode zone-0-rack-0: resources fit at most 0 of 1 required pods: Insufficient cpu.",
+		},
+		{
+			name:    "a job that runs and gets more tasks in a rack without room",
+			usedCPU: []int{6, 6, 4, 4},
+			build: func() (*rackTree, *schedulingv1beta1.PodGroup, []*v1.Pod) {
+				pods := append(pending(2),
+					worker("running-0", rackTreeNode(0, 0, 2), v1.PodRunning, ""), worker("running-1", rackTreeNode(0, 0, 3), v1.PodRunning, ""))
+				return newRackTree([]int{1}, 4, fitTestNodeResources()), rackJob(2, schedulingv1beta1.PodGroupRunning), pods
+			},
+			wantLeftOut: "In hyperNode zone-0-rack-0: resources fit at most 0 of 1 required pods: Insufficient cpu.",
+		},
+		{
+			// The first node has 4 CPUs left. The small task is placed on it
+			// and makes the job ready. The large tasks that remain are counted
+			// on their own: the 2 CPUs that are left hold none of them.
+			name:    "a job whose first task is placed and whose other tasks are larger",
+			usedCPU: []int{4, 8, 8, 8},
+			build: func() (*rackTree, *schedulingv1beta1.PodGroup, []*v1.Pod) {
+				pods := []*v1.Pod{
+					searchTestTask("task-0", "2", "small", nil, nil),
+					searchTestTask("task-1", "8", "large", nil, nil),
+					searchTestTask("task-2", "8", "large", nil, nil),
+				}
+				return newRackTree([]int{1}, 4, fitTestNodeResources()), rackJob(1, schedulingv1beta1.PodGroupInqueue), pods
+			},
+			wantPlaced:  1,
+			wantLeftOut: "In hyperNode zone-0-rack-0: resources fit at most 0 of 1 required pods: Insufficient cpu.",
+		},
+		{
+			// The job needs four tasks; each of its SubGroups needs its two
+			// tasks in one rack.
+			name:    "SubGroups of two tasks in racks with room for one",
+			usedCPU: []int{4, 6, 6, 8},
+			build: func() (*rackTree, *schedulingv1beta1.PodGroup, []*v1.Pod) {
+				policy := util.BuildSubGroupPolicyWithSubGroupSize("worker", []string{searchTestRoleLabel}, "hard", searchTestRackTier, 2)
+				podGroup := util.BuildPodGroupWithSubGroupPolicy(searchTestJob, searchTestNamespace, "", searchTestQueue, 4, nil,
+					schedulingv1beta1.PodGroupInqueue, "hard", searchTestZoneTier, []schedulingv1beta1.SubGroupPolicySpec{policy})
+				var pods []*v1.Pod
+				for _, group := range []string{"-0", "-1"} {
+					pods = append(pods, worker("group"+group+"-task-0", "", v1.PodPending, group), worker("group"+group+"-task-1", "", v1.PodPending, group))
+				}
+				return newRackTree([]int{2}, 4, fitTestNodeResources()), podGroup, pods
+			},
+			wantLeftOut: "In hyperNode zone-0-rack-1: resources fit at most 1 of 2 required pods: Insufficient cpu.",
+		},
+		{
+			// The first rack has room for the large task and is tried: the
+			// small task finds no node. The second rack has no room for the
+			// large task and is left out. What the trial in the first rack
+			// left for the small task does not stay next to it.
+			name:          "a SubGroup whose first rack is tried and whose second rack is left out",
+			usedCPUByRack: [][]int{{2, 6, 6, 8}, {4, 6, 6, 6}},
+			build: func() (*rackTree, *schedulingv1beta1.PodGroup, []*v1.Pod) {
+				policy := util.BuildSubGroupPolicyWithSubGroupSize("worker", []string{tieTestGroupLabel}, "hard", searchTestRackTier, 2)
+				podGroup := util.BuildPodGroupWithSubGroupPolicy(searchTestJob, searchTestNamespace, "", searchTestQueue, 2, nil,
+					schedulingv1beta1.PodGroupInqueue, "hard", searchTestZoneTier, []schedulingv1beta1.SubGroupPolicySpec{policy})
+				group := map[string]string{tieTestGroupLabel: "0"}
+				pods := []*v1.Pod{searchTestTask("task-0", "6", "large", group, nil), searchTestTask("task-1", "4", "small", group, nil)}
+				return newRackTree([]int{2}, 4, fitTestNodeResources()), podGroup, pods
+			},
+			wantLeftOut:    "In hyperNode zone-0-rack-1: resources fit at most 1 of 2 required pods: Insufficient cpu.",
+			wantUnreported: "In hyperNode zone-0-rack-0",
+		},
+		{
+			// The third task is behind a gate that is not the scheduler's, so
+			// two tasks are there to place while the job needs three. The rack
+			// has 13 CPUs left, more than three tasks request.
+			name:    "a job that needs more tasks than it has to place, in a rack with room for one",
+			usedCPU: []int{4, 5, 5, 5},
+			build: func() (*rackTree, *schedulingv1beta1.PodGroup, []*v1.Pod) {
+				pods := pending(3)
+				pods[2].Spec.SchedulingGates = []v1.PodSchedulingGate{{Name: "example.com/gate"}}
+				return newRackTree([]int{1}, 4, fitTestNodeResources()), rackJob(3, schedulingv1beta1.PodGroupInqueue), pods
+			},
+			wantLeftOut: "In hyperNode zone-0-rack-0: resources fit at most 1 of 3 required pods: Insufficient cpu.",
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			reports := map[bool]string{}
+			for _, fitBound := range []bool{false, true} {
+				tree, podGroup, pods := tt.build()
+				for rack := 0; rack < len(tree.byTier[searchTestRackTier]); rack++ {
+					used := tt.usedCPU
+					if tt.usedCPUByRack != nil {
+						used = tt.usedCPUByRack[rack]
+					}
+					pods = append(pods, searchTestOccupants(0, rack, used)...)
+				}
+				fixture := searchFixture{tree: tree, podGroups: []*schedulingv1beta1.PodGroup{podGroup}, pods: pods}
+				ssn := fixture.execute(t, &searchCallbacks{}, fitTestOptions(fitBound)...)
+
+				require.Len(t, placedNodes(ssn.Jobs[searchTestJobID()]), tt.wantPlaced, "fitBound=%t", fitBound)
+				reports[fitBound] = describeSearchResult(ssn)
+			}
+			assert.NotContains(t, reports[false], "resources fit at most")
+			assert.Contains(t, reports[true], tt.wantLeftOut)
+			if tt.wantUnreported != "" {
+				assert.NotContains(t, reports[true], tt.wantUnreported)
+			}
+		})
+	}
+}
+
+// With the fit bound the jobs of the benchmark workloads are placed on the
+// same nodes, with either search, and fragmented racks are not tried.
+func TestAllocateFitBoundPlacesTheSame(t *testing.T) {
+	for _, tt := range searchBenchTestCases() {
+		for _, rankVerify := range []bool{false, true} {
+			t.Run(fmt.Sprintf("%s/rankVerify=%t", tt.name, rankVerify), func(t *testing.T) {
+				placed := map[bool]map[api.JobID][]string{}
+				counts := map[bool]searchCallbackCounts{}
+				for _, fitBound := range []bool{false, true} {
+					var others []string
+					if rankVerify {
+						others = append(others, conf.EnableHyperNodeRankVerifyKey)
+					}
+					fixture := newSearchBenchFixture(t, tt.shape, tt.workload)
+					ssn := framework.OpenSession(fixture.cache, fixture.tiers, searchConfiguration(fitTestOptions(fitBound, others...)...))
+					New().Execute(ssn)
+					placed[fitBound] = fixture.placedNodes(ssn)
+					for _, nodes := range placed[fitBound] {
+						slices.Sort(nodes)
+					}
+					counts[fitBound] = fixture.callbacks.counts()
+					framework.CloseSession(ssn)
+					cache.ShutdownMockSchedulerCache(fixture.cache)
+				}
+
+				assert.Equal(t, placed[false], placed[true])
+				if tt.workload.fragmented {
+					assert.Positive(t, counts[false].taskAttempts)
+					assert.Zero(t, counts[true].taskAttempts)
+					return
+				}
+				assert.Equal(t, counts[false], counts[true])
+			})
+		}
+	}
+}
+
+// fitTestBroken fails every task before the predicates with an error that is
+// no rejection.
+type fitTestBroken struct{}
+
+const fitTestBrokenPlugin = "fit-test-broken"
+
+func (fitTestBroken) Name() string { return fitTestBrokenPlugin }
+
+func (fitTestBroken) OnSessionOpen(ssn *framework.Session) {
+	ssn.AddPrePredicateFn(fitTestBrokenPlugin, func(*api.TaskInfo) error { return errors.New("internal error") })
+}
+
+func (fitTestBroken) OnSessionClose(*framework.Session) {}
+
+// A HyperNode that the fit bound leaves out is recorded for the unschedulable
+// job cache as a rejection by the resources that names every task and no node:
+// the job is looked at again when resources are released on any node.
+func TestAllocateFitBoundUnschedulableJobCache(t *testing.T) {
+	featuregatetesting.SetFeatureGateDuringTest(t, utilfeature.DefaultFeatureGate, volcanofeatures.UnschedulableJobCache, true)
+	const (
+		taskA = api.TaskID(searchTestNamespace + "-" + searchTestJob + "-task-0")
+		taskB = api.TaskID(searchTestNamespace + "-" + searchTestJob + "-task-1")
+	)
+
+	tests := []struct {
+		name string
+		// taskCPU lists the CPUs the two tasks request.
+		taskCPU [2]string
+		// usedCPU lists the CPUs in use on the four 8-CPU nodes of both racks.
+		usedCPU [2][]int
+		// broken makes every trial fail without a rejection.
+		broken bool
+		// emptyRack adds a third rack, which has no nodes.
+		emptyRack bool
+		// wantTasks and wantKeys are those of the rejection by the resources,
+		// with and without the fit bound. Without tasks there is no rejection.
+		wantTasks map[bool][]api.TaskID
+		wantKeys  map[bool]bool
+	}{
+		{
+			// Without the fit bound the second task is the one that fails, on
+			// the nodes of the racks.
+			name:      "both racks have room for one of the two tasks",
+			taskCPU:   [2]string{"4", "4"},
+			usedCPU:   [2][]int{{4, 6, 6, 8}, {4, 6, 6, 8}},
+			wantTasks: map[bool][]api.TaskID{false: {taskB}, true: {taskA, taskB}},
+			wantKeys:  map[bool]bool{false: true, true: false},
+		},
+		{
+			// The first node of the first rack has room for either task, which
+			// is all the fit bound sees, so the rack is tried: the second task
+			// fails on its nodes. The second rack has no room for the first
+			// task and is left out, so the rejection of the job names no node.
+			name:      "a rack that is tried and a rack that is left out",
+			taskCPU:   [2]string{"6", "4"},
+			usedCPU:   [2][]int{{2, 6, 6, 8}, {4, 6, 6, 6}},
+			wantTasks: map[bool][]api.TaskID{false: {taskA, taskB}, true: {taskA, taskB}},
+			wantKeys:  map[bool]bool{false: true, true: false},
+		},
+		{
+			// The first rack has room for one task and is left out. The trial
+			// in the second rack, which is empty, fails for a reason the cache
+			// is not told, so resources are not all the job waits for, and it
+			// is not recorded.
+			name:    "a rack that is left out and a rack whose trial leaves no rejection",
+			taskCPU: [2]string{"4", "4"},
+			usedCPU: [2][]int{{4, 6, 6, 8}, {0, 0, 0, 0}},
+			broken:  true,
+		},
+		{
+			// As the row with a rack that is tried and a rack that is left
+			// out. The trial in the rack without nodes leaves no rejection;
+			// the one in the first rack does, so the job is recorded, and the
+			// rack that is left out with it.
+			name:      "a rack that is tried, a rack that is left out and a rack without nodes",
+			taskCPU:   [2]string{"6", "4"},
+			usedCPU:   [2][]int{{2, 6, 6, 8}, {4, 6, 6, 6}},
+			emptyRack: true,
+			wantTasks: map[bool][]api.TaskID{false: {taskA, taskB}, true: {taskA, taskB}},
+			wantKeys:  map[bool]bool{false: true, true: false},
+		},
+	}
+	for _, tt := range tests {
+		for _, options := range []struct{ rankVerify, fitBound bool }{{false, false}, {false, true}, {true, false}, {true, true}} {
+			t.Run(fmt.Sprintf("%s/rankVerify=%t/fitBound=%t", tt.name, options.rankVerify, options.fitBound), func(t *testing.T) {
+				fitBound := options.fitBound
+				var others []string
+				if options.rankVerify {
+					others = append(others, conf.EnableHyperNodeRankVerifyKey)
+				}
+				tree := newRackTree([]int{2}, 4, fitTestNodeResources())
+				if tt.emptyRack {
+					tree = newRackTree([]int{3}, 4, fitTestNodeResources())
+					tree.realNodes[rackTreeRack(0, 2)] = sets.New[string]()
+				}
+				podGroup, _ := searchTestRackJob(2, nil)
+				pods := []*v1.Pod{
+					searchTestTask("task-0", tt.taskCPU[0], "first", nil, nil),
+					searchTestTask("task-1", tt.taskCPU[1], "second", nil, nil),
+				}
+				for rack, used := range tt.usedCPU {
+					pods = append(pods, searchTestOccupants(0, rack, used)...)
+				}
+				unschedulableJobs := &fakeUnschedulableCacheForAllocate{}
+				fixture := searchFixture{
+					tree: tree, podGroups: []*schedulingv1beta1.PodGroup{podGroup}, pods: pods,
+					sessionOptions: []framework.SessionOption{framework.WithUnschedulableJobCache(unschedulableJobs)},
+				}
+				if tt.broken {
+					fixture.tiers = searchTestTiers()
+					fixture.tiers[1].Plugins = append([]conf.PluginOption{{Name: fitTestBrokenPlugin, EnabledPredicate: ptr.To(true)}},
+						fixture.tiers[1].Plugins...)
+					fixture.plugins = map[string]framework.PluginBuilder{
+						fitTestBrokenPlugin: func(framework.Arguments) framework.Plugin { return fitTestBroken{} },
+					}
+				}
+				ssn, closeSession := fixture.run(&searchCallbacks{}, fitTestOptions(fitBound, others...)...)
+				placed := placedNodes(ssn.Jobs[searchTestJobID()])
+				// The rejections are recorded when the session is closed.
+				closeSession()
+				require.Empty(t, placed)
+
+				var byResources []unschedulable.Rejection
+				for _, rejection := range unschedulableJobs.recorded[searchTestJobID()] {
+					if rejection.Plugin == resourcefit.ProviderName {
+						byResources = append(byResources, rejection)
+					}
+				}
+				if tt.wantTasks[fitBound] == nil {
+					require.Empty(t, unschedulableJobs.recorded[searchTestJobID()])
+					return
+				}
+				require.Len(t, byResources, 1)
+				assert.Equal(t, unschedulable.RejectionPredicate, byResources[0].Source)
+				assert.ElementsMatch(t, tt.wantTasks[fitBound], byResources[0].Tasks)
+				assert.Equal(t, tt.wantKeys[fitBound], len(byResources[0].HintKeys) > 0)
+			})
+		}
+	}
+}
+
+// fitTestOveruse reports the queue overused once the job of the search tests
+// has as many tasks placed as it needs, so that the tasks that remain are not
+// searched in the same session.
+type fitTestOveruse struct{}
+
+const fitTestOverusePlugin = "fit-test-overuse"
+
+func (fitTestOveruse) Name() string { return fitTestOverusePlugin }
+
+func (fitTestOveruse) OnSessionOpen(ssn *framework.Session) {
+	ssn.AddOverusedFn(fitTestOverusePlugin, func(interface{}) bool {
+		job := ssn.Jobs[searchTestJobID()]
+		return job != nil && job.ReadyTaskNum() >= job.MinAvailable
+	})
+}
+
+func (fitTestOveruse) OnSessionClose(*framework.Session) {}
+
+// A HyperNode is left out for the number of tasks a job needs at that moment.
+// When the job is then placed in another HyperNode, the tasks that remain need
+// fewer, and what the trials recorded for them names the nodes that were tried
+// only. The job is then not recorded for the unschedulable job cache, so that
+// the tasks that remain are looked at again in the next session.
+func TestAllocateFitBoundPlacedJobCache(t *testing.T) {
+	featuregatetesting.SetFeatureGateDuringTest(t, utilfeature.DefaultFeatureGate, volcanofeatures.UnschedulableJobCache, true)
+
+	tests := []struct {
+		name string
+		// taskCPU lists the CPUs the tasks request; tasks that request the
+		// same have the same role.
+		taskCPU []string
+		// usedCPU lists the CPUs in use on the four 8-CPU nodes of both racks.
+		usedCPU [2][]int
+		// overused makes the queue overused once the job has the tasks it
+		// needs, so that the tasks that remain are not searched again.
+		overused bool
+		// wantRecorded tells whether the job is recorded without the fit
+		// bound, by the search that tries all and by the search that ranks.
+		wantRecorded map[bool]bool
+	}{
+		{
+			// The first rack has room for three tasks. The second rack has
+			// the CPUs of two tasks left and room for one. Without the fit
+			// bound the task that found no node in the second rack is
+			// recorded; it is placed in the first rack.
+			name:         "tasks remain that the rack that was left out holds one by one",
+			taskCPU:      []string{"4", "4", "4", "4"},
+			usedCPU:      [2][]int{{0, 4, 8, 8}, {4, 6, 6, 8}},
+			overused:     true,
+			wantRecorded: map[bool]bool{false: true, true: true},
+		},
+		{
+			// The first rack holds the two small tasks and not the large one.
+			// The second rack has room for one small task. Without the fit
+			// bound the large task is recorded with the nodes of the first
+			// rack, and the small task that found no node in the second rack
+			// with the nodes of that rack. With it, the nodes of the second
+			// rack would be missing.
+			name:         "a task remains that no rack holds",
+			taskCPU:      []string{"4", "8", "4"},
+			usedCPU:      [2][]int{{0, 8, 8, 7}, {4, 6, 6, 8}},
+			wantRecorded: map[bool]bool{false: true, true: true},
+		},
+	}
+	for _, tt := range tests {
+		for _, options := range []struct{ rankVerify, fitBound bool }{{false, false}, {false, true}, {true, false}, {true, true}} {
+			t.Run(fmt.Sprintf("%s/rankVerify=%t/fitBound=%t", tt.name, options.rankVerify, options.fitBound), func(t *testing.T) {
+				// The job needs two of its tasks and may use the zone. The
+				// second rack scores higher, so the search that ranks tries it
+				// first.
+				tree := newRackTree([]int{2}, 4, fitTestNodeResources())
+				podGroup := util.BuildPodGroupWithNetWorkTopologies(searchTestJob, searchTestNamespace, "", searchTestQueue, 2, nil,
+					schedulingv1beta1.PodGroupInqueue, "hard", searchTestZoneTier)
+				var pods []*v1.Pod
+				for i, cpu := range tt.taskCPU {
+					pods = append(pods, searchTestTask(fmt.Sprintf("task-%d", i), cpu, "cpu-"+cpu, nil, nil))
+				}
+				for rack, used := range tt.usedCPU {
+					pods = append(pods, searchTestOccupants(0, rack, used)...)
+				}
+				unschedulableJobs := &fakeUnschedulableCacheForAllocate{}
+				fixture := searchFixture{
+					tree: tree, podGroups: []*schedulingv1beta1.PodGroup{podGroup}, pods: pods,
+					sessionOptions: []framework.SessionOption{framework.WithUnschedulableJobCache(unschedulableJobs)},
+				}
+				if tt.overused {
+					fixture.tiers = searchTestTiers()
+					fixture.tiers[1].Plugins = append(fixture.tiers[1].Plugins,
+						conf.PluginOption{Name: fitTestOverusePlugin, EnabledOverused: ptr.To(true)})
+					fixture.plugins = map[string]framework.PluginBuilder{
+						fitTestOverusePlugin: func(framework.Arguments) framework.Plugin { return fitTestOveruse{} },
+					}
+				}
+				var others []string
+				if options.rankVerify {
+					others = append(others, conf.EnableHyperNodeRankVerifyKey)
+				}
+				callbacks := &searchCallbacks{scores: map[string]float64{rackTreeRack(0, 1): 100}}
+				ssn, closeSession := fixture.run(callbacks, fitTestOptions(options.fitBound, others...)...)
+				job := ssn.Jobs[searchTestJobID()]
+				placed := placedNodes(job)
+				// The rejections are recorded when the session is closed.
+				closeSession()
+
+				require.Len(t, placed, 2)
+				for _, node := range placed {
+					require.Equal(t, rackTreeRack(0, 0), tree.rackOfNode[node])
+				}
+				recorded := unschedulableJobs.recorded[searchTestJobID()]
+				assert.Equal(t, !options.fitBound && tt.wantRecorded[options.rankVerify], len(recorded) > 0)
+				if tt.overused {
+					// Every task that remains fits a node on its own.
+					skip := unschedulable.ComputeSkip(job, recorded)
+					assert.False(t, skip.Allocate)
+					for _, task := range job.TaskStatusIndex[api.Pending] {
+						assert.NotContains(t, skip.Tasks, task.UID, "task %s", task.Name)
+					}
+				}
+			})
+		}
 	}
 }

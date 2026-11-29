@@ -82,6 +82,9 @@ type searchBenchWorkload struct {
 	tasks int
 	// fragmented occupies every node so that none has room for a task.
 	fragmented bool
+	// roomFor is the number of tasks the first node of every fragmented rack
+	// keeps room for. It is smaller than the number of tasks of a job.
+	roomFor int
 	// unmatchedSelector makes every node fail the node affinity predicate.
 	unmatchedSelector bool
 }
@@ -106,14 +109,20 @@ func (w searchBenchWorkload) placeableTasks() int {
 }
 
 // failedTaskAttempts is the number of task attempts of a workload that fails
-// on every node. A trial ends with its first task, so there is one attempt per
-// trial. A job without SubGroups is tried in every rack. A job with SubGroups
-// is tried in every zone, where each of its SubGroups is tried in every rack.
-func (w searchBenchWorkload) failedTaskAttempts(shape searchBenchShape) int64 {
-	if w.subGroups == 0 {
-		return int64(w.jobs * shape.racks())
+// in every rack. A trial ends with the first task that finds no node, so it
+// makes one attempt more than the rack has room for tasks. A job without
+// SubGroups is tried in every rack. A job with SubGroups is tried in every
+// zone, where each of its SubGroups is tried in every rack. With the fit bound
+// a fragmented rack is not tried.
+func (w searchBenchWorkload) failedTaskAttempts(shape searchBenchShape, fitBound bool) int64 {
+	if w.fragmented && fitBound {
+		return 0
 	}
-	return int64(w.jobs * w.subGroups * shape.racks())
+	trials := w.jobs * shape.racks()
+	if w.subGroups > 0 {
+		trials *= w.subGroups
+	}
+	return int64(trials * (w.roomFor + 1))
 }
 
 // searchBenchRequest returns the request of the given number of tasks.
@@ -122,10 +131,14 @@ func searchBenchRequest(tasks int) v1.ResourceList {
 }
 
 func (w searchBenchWorkload) String() string {
-	if w.subGroups == 0 {
-		return fmt.Sprintf("jobs=%d/tasks=%d", w.jobs, w.tasks)
+	room := ""
+	if w.roomFor > 0 {
+		room = fmt.Sprintf("/room=%d", w.roomFor)
 	}
-	return fmt.Sprintf("jobs=%d/subgroups=%d/tasks=%d", w.jobs, w.subGroups, w.tasks)
+	if w.subGroups == 0 {
+		return fmt.Sprintf("jobs=%d/tasks=%d%s", w.jobs, w.tasks, room)
+	}
+	return fmt.Sprintf("jobs=%d/subgroups=%d/tasks=%d%s", w.jobs, w.subGroups, w.tasks, room)
 }
 
 // searchBenchFixture is a scheduler cache holding one topology and one workload.
@@ -162,16 +175,23 @@ func newSearchBenchFixture(tb testing.TB, shape searchBenchShape, workload searc
 	if workload.fragmented {
 		// A rack whose free CPUs do not add up to the request of a job or
 		// SubGroup is dropped before any trial.
-		rackFreeCPU := shape.nodesPerRack * (searchBenchNodeCPU - searchBenchFragmentCPU)
+		require.Less(tb, workload.roomFor, workload.tasks, "a fragmented rack must not have room for a job or SubGroup")
+		occupied := make([]int, shape.nodesPerRack)
+		for node := range occupied {
+			occupied[node] = searchBenchFragmentCPU
+		}
+		if workload.roomFor > 0 {
+			occupied[0] = searchBenchNodeCPU - workload.roomFor*searchBenchTaskCPU
+		}
+		rackFreeCPU := 0
+		for _, cpu := range occupied {
+			rackFreeCPU += searchBenchNodeCPU - cpu
+		}
 		require.GreaterOrEqual(tb, rackFreeCPU, workload.tasks*searchBenchTaskCPU, "a fragmented rack must keep enough CPUs in total to be tried")
 		if workload.subGroups > 0 {
 			require.Less(tb, rackFreeCPU, workload.tasksPerJob()*searchBenchTaskCPU, "a fragmented rack must be too small for a job with SubGroups")
 		}
 		sc.AddPodGroupV1beta1(searchTestOccupantGroup())
-		occupied := make([]int, shape.nodesPerRack)
-		for node := range occupied {
-			occupied[node] = searchBenchFragmentCPU
-		}
 		for zone := 0; zone < shape.zones; zone++ {
 			for rack := 0; rack < shape.racksPerZone; rack++ {
 				for _, pod := range searchTestOccupants(zone, rack, occupied) {
@@ -266,6 +286,7 @@ func searchBenchTestCases() []searchBenchTestCase {
 	// A rack of two nodes hosts 16 tasks, a rack of one node hosts 8.
 	twoNodeRacks := searchBenchShape{zones: 2, racksPerZone: 2, nodesPerRack: 2}
 	oneNodeRacks := searchBenchShape{zones: 2, racksPerZone: 2, nodesPerRack: 1}
+	fourNodeRacks := searchBenchShape{zones: 2, racksPerZone: 2, nodesPerRack: 4}
 	return []searchBenchTestCase{
 		{
 			name:      "jobs limited to one rack are placed",
@@ -291,6 +312,11 @@ func searchBenchTestCases() []searchBenchTestCase {
 			workload: searchBenchWorkload{jobs: 2, tasks: 1, fragmented: true},
 		},
 		{
+			name:     "racks with room for all tasks but one fail",
+			shape:    fourNodeRacks,
+			workload: searchBenchWorkload{jobs: 2, tasks: 4, fragmented: true, roomFor: 3},
+		},
+		{
 			name:     "fragmented nodes fail every SubGroup in every rack of every zone",
 			shape:    twoNodeRacks,
 			workload: searchBenchWorkload{jobs: 2, subGroups: 2, tasks: 1, fragmented: true},
@@ -314,12 +340,13 @@ func TestAllocateWithHyperNodeSearch(t *testing.T) {
 			ssn := framework.OpenSession(fixture.cache, fixture.tiers, nil)
 			defer framework.CloseSession(ssn)
 
-			New().Execute(ssn)
+			action := New()
+			action.Execute(ssn)
 
 			placed := fixture.placedNodes(ssn)
 			require.Equal(t, tt.workload.placeableTasks(), countPlacedTasks(placed))
 			if tt.workload.fails() {
-				assert.Equal(t, tt.workload.failedTaskAttempts(tt.shape), fixture.callbacks.counts().taskAttempts)
+				assert.Equal(t, tt.workload.failedTaskAttempts(tt.shape, action.options.fitBound), fixture.callbacks.counts().taskAttempts)
 			}
 			for id, nodes := range placed {
 				racks, zones := sets.New[string](), sets.New[string]()
@@ -336,8 +363,8 @@ func TestAllocateWithHyperNodeSearch(t *testing.T) {
 
 // BenchmarkAllocateWithHyperNodeSearch measures one allocate execution for jobs
 // that must select a HyperNode, excluding fixture setup and Session creation.
-// The success cases place every task. The failure cases place none after one
-// task attempt in every candidate HyperNode.
+// The success cases place every task. The failure cases place none: a trial
+// in a candidate HyperNode ends with the first task that finds no node.
 func BenchmarkAllocateWithHyperNodeSearch(b *testing.B) {
 	rackJobs := searchBenchWorkload{jobs: 20, tasks: 8}
 	benchmarks := []struct {
@@ -360,6 +387,8 @@ func BenchmarkAllocateWithHyperNodeSearch(b *testing.B) {
 		{name: "failure/fragmented", shape: searchBenchShape{zones: 4, racksPerZone: 16, nodesPerRack: 16}, workload: searchBenchWorkload{jobs: 20, tasks: 8, fragmented: true}},
 		{name: "failure/fragmented", shape: searchBenchShape{zones: 8, racksPerZone: 40, nodesPerRack: 16}, workload: searchBenchWorkload{jobs: 20, tasks: 8, fragmented: true}},
 		{name: "failure/fragmented", shape: searchBenchShape{zones: 4, racksPerZone: 16, nodesPerRack: 16}, workload: searchBenchWorkload{jobs: 8, subGroups: 4, tasks: 4, fragmented: true}},
+		// Every rack has room for seven of the eight tasks of a job.
+		{name: "failure/fragmented", shape: searchBenchShape{zones: 4, racksPerZone: 16, nodesPerRack: 16}, workload: searchBenchWorkload{jobs: 20, tasks: 8, fragmented: true, roomFor: 7}},
 		{name: "failure/unmatched-selector", shape: searchBenchShape{zones: 4, racksPerZone: 16, nodesPerRack: 16}, workload: searchBenchWorkload{jobs: 20, tasks: 8, unmatchedSelector: true}},
 		// A gang of a thousand tasks, in racks that could hold it.
 		{name: "failure/unmatched-selector", shape: searchBenchShape{zones: 2, racksPerZone: 16, nodesPerRack: 128}, workload: searchBenchWorkload{jobs: 2, tasks: 1000, unmatchedSelector: true}},
@@ -377,13 +406,14 @@ func BenchmarkAllocateWithHyperNodeSearch(b *testing.B) {
 					defer cache.ShutdownMockSchedulerCache(fixture.cache)
 					ssn := framework.OpenSession(fixture.cache, fixture.tiers, nil)
 					defer framework.CloseSession(ssn)
+					action := New()
 					b.StartTimer()
-					New().Execute(ssn)
+					action.Execute(ssn)
 					b.StopTimer()
 					counts := fixture.callbacks.counts()
 					require.Equal(b, bm.workload.placeableTasks(), countPlacedTasks(fixture.placedNodes(ssn)))
 					if bm.workload.fails() {
-						require.Equal(b, bm.workload.failedTaskAttempts(bm.shape), counts.taskAttempts)
+						require.Equal(b, bm.workload.failedTaskAttempts(bm.shape, action.options.fitBound), counts.taskAttempts)
 					}
 					total.taskAttempts += counts.taskAttempts
 					total.predicates += counts.predicates

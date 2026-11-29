@@ -111,15 +111,22 @@ func TestParseArgs(t *testing.T) {
 			arguments: map[string]interface{}{
 				conf.EnableDeterministicTieBreakKey: true,
 				conf.EnableHyperNodeRankVerifyKey:   true,
+				conf.EnableHyperNodeFitBoundKey:     true,
 			},
 			wantPredicateErrorCache: true,
-			wantOptions:             searchOptions{deterministicTieBreak: true, rankVerify: true},
+			wantOptions:             searchOptions{deterministicTieBreak: true, rankVerify: true, fitBound: true},
 		},
 		{
 			name:                    "one search option does not turn on another",
 			arguments:               map[string]interface{}{conf.EnableHyperNodeRankVerifyKey: true},
 			wantPredicateErrorCache: true,
 			wantOptions:             searchOptions{rankVerify: true},
+		},
+		{
+			name:                    "nor does another one",
+			arguments:               map[string]interface{}{conf.EnableHyperNodeFitBoundKey: true},
+			wantPredicateErrorCache: true,
+			wantOptions:             searchOptions{fitBound: true},
 		},
 		{
 			name:                    "set a search option once more",

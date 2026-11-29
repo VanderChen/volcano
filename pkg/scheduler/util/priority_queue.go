@@ -22,6 +22,7 @@ package util
 
 import (
 	"container/heap"
+	"iter"
 
 	"volcano.sh/volcano/pkg/scheduler/api"
 )
@@ -68,6 +69,17 @@ func (q *PriorityQueue) Empty() bool {
 // Len returns Len of the priority queue
 func (q *PriorityQueue) Len() int {
 	return q.queue.Len()
+}
+
+// All returns an iterator over the elements of the queue in no particular order.
+func (q *PriorityQueue) All() iter.Seq[interface{}] {
+	return func(yield func(interface{}) bool) {
+		for _, item := range q.queue.items {
+			if !yield(item) {
+				return
+			}
+		}
+	}
 }
 
 // Reheapify re-establishes the heap invariant after mutating the queue items

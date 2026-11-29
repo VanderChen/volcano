@@ -17,14 +17,20 @@ limitations under the License.
 package allocate
 
 import (
+	"fmt"
 	"maps"
 	"math"
 	"slices"
 	"strings"
 
 	v1 "k8s.io/api/core/v1"
+	"k8s.io/apimachinery/pkg/util/sets"
+	"k8s.io/klog/v2"
 
 	"volcano.sh/volcano/pkg/scheduler/api"
+	"volcano.sh/volcano/pkg/scheduler/framework"
+	"volcano.sh/volcano/pkg/scheduler/plugins/util/resourcefit"
+	"volcano.sh/volcano/pkg/scheduler/unschedulable"
 )
 
 // This file holds the fit bound: an upper bound of the number of pending tasks
@@ -55,6 +61,146 @@ const (
 	// maxTaskSizes is how many sizes of tasks a fitDemand tells apart.
 	maxTaskSizes = 16
 )
+
+// fitDemand returns what the tasks of the worksheet ask of nodes.
+func (w *SubJobWorksheet) fitDemand() *fitDemand {
+	if w.demand == nil || w.demand.tasks != w.tasks.Len() {
+		demand := &fitDemand{}
+		for item := range w.tasks.All() {
+			demand.add(item.(*api.TaskInfo))
+		}
+		w.demand = demand
+	}
+	return w.demand
+}
+
+// ruledOutByResources tells whether the resources of the nodes of the HyperNode
+// cannot hold the tasks that have to be placed for the subJob to become ready
+// or pipelined, so that trying to place the subJob there cannot work. For such
+// a HyperNode it leaves the reason why the subJob does not fit, with the task
+// a trial handles first, and notes the tasks for the unschedulable job cache.
+//
+// It tells so only of a HyperNode of the network topology, not of the cluster
+// as a whole. It also leaves to the trial:
+//   - a HyperNode without nodes;
+//   - tasks that have no fit bound;
+//   - nodes that hold every pending task while more tasks are needed: the
+//     resources are not what the subJob lacks.
+func (alloc *Action) ruledOutByResources(job *api.JobInfo, subJob *api.SubJobInfo, worksheet *SubJobWorksheet, hyperNode *api.HyperNodeInfo) bool {
+	ssn := alloc.session
+	if hyperNode.Name == framework.ClusterTopHyperNode {
+		return false
+	}
+	nodes := ssn.RealNodesList[hyperNode.Name]
+	demand := worksheet.fitDemand()
+	if len(nodes) == 0 || demand.noBound {
+		return false
+	}
+
+	needed := ssn.SubJobPlacementLowerBound(job, subJob)
+	placeable, short := demand.fit(nodes, needed)
+	if len(short) == 0 {
+		return false
+	}
+
+	first := worksheet.tasks.Clone().Pop().(*api.TaskInfo)
+	fitErrors := api.NewFitErrors()
+	fitErrors.SetError(fitBoundMessage(hyperNode.Name, placeable, needed, short))
+	job.NodesFitErrors[first.UID] = fitErrors
+
+	if ssn.RejectionTrackingEnabled() {
+		alloc.leftOut.byFitBound = noteTasks(alloc.leftOut.byFitBound, worksheet.taskIDs())
+	}
+
+	klog.V(3).InfoS("Leave out hyperNode whose resources cannot hold the tasks the subJob needs", "job", job.UID,
+		"subJob", subJob.UID, "hyperNode", hyperNode.Name, "placeable", placeable, "needed", needed, "shortResources", short)
+	return true
+}
+
+// leftOutTasks are, while a job is searched, the tasks of the units for which
+// a candidate HyperNode was left out without a trial. A HyperNode that is left
+// out records no rejection for the unschedulable job cache at once: it was
+// left out for the number of tasks the unit needed at that moment, and once
+// the job is placed in another HyperNode the tasks that remain need fewer, so
+// a rejection that names them would keep them from being looked at. The tasks
+// become a rejection when the search ends without placing the job; a job that
+// is placed is not recorded.
+type leftOutTasks struct {
+	// byFitBound are the tasks of the units the fit bound left a HyperNode
+	// out for.
+	byFitBound sets.Set[api.TaskID]
+	// unexplained tells that a trial placed no task and left no rejection:
+	// something the unschedulable job cache is not told keeps the job from
+	// being placed.
+	unexplained bool
+}
+
+// noteTrial notes a trial that placed no task of the subJob and left no
+// rejection. A HyperNode that was left out was not tried.
+func (alloc *Action) noteTrial(trial subJobTrial) {
+	tried := trial.worksheet != nil
+	if tried && len(trial.rejections) == 0 && (trial.statement == nil || len(trial.statement.Operations()) == 0) {
+		alloc.leftOut.unexplained = true
+	}
+}
+
+// placedWithLeftOut keeps a job that is placed out of the unschedulable job
+// cache for this session when a HyperNode was left out for it. What the trials
+// recorded for the tasks that remain names the nodes that were tried, so a
+// release in the HyperNode that was left out would not wake the job, and a
+// rejection that names the tasks and no node would be about the number of
+// tasks the job needed before it was placed.
+func (alloc *Action) placedWithLeftOut(job *api.JobInfo) {
+	if alloc.leftOut.byFitBound.Len() > 0 {
+		alloc.session.MarkJobUncacheable(job.UID)
+	}
+}
+
+// noteTasks adds the tasks to the set, which need not exist yet, and returns it.
+func noteTasks(noted sets.Set[api.TaskID], tasks []api.TaskID) sets.Set[api.TaskID] {
+	if noted == nil {
+		noted = sets.New[api.TaskID]()
+	}
+	return noted.Insert(tasks...)
+}
+
+// withLeftOut completes the rejections of a job that was not placed with the
+// HyperNodes that were left out without a trial: a rejection by the resources
+// that names the tasks and no node, because a release of the resources on any
+// node can make the tasks fit.
+//
+// The HyperNodes that were left out make a record of their own, unless a trial
+// placed no task and left no rejection: the job then waits for something the
+// cache is not told, and is not recorded, as without the fit bound.
+func (alloc *Action) withLeftOut(rejections []unschedulable.Rejection) []unschedulable.Rejection {
+	left := alloc.leftOut
+	if left.byFitBound.Len() == 0 || len(rejections) == 0 && left.unexplained {
+		return rejections
+	}
+	return append(rejections, unschedulable.Rejection{
+		Plugin: resourcefit.ProviderName, Source: unschedulable.RejectionPredicate, Tasks: sets.List(left.byFitBound),
+	})
+}
+
+// taskIDs returns the tasks of the worksheet.
+func (w *SubJobWorksheet) taskIDs() []api.TaskID {
+	tasks := make([]api.TaskID, 0, w.tasks.Len())
+	for item := range w.tasks.All() {
+		tasks = append(tasks, item.(*api.TaskInfo).UID)
+	}
+	return tasks
+}
+
+// fitBoundMessage is the reason why a subJob is not tried in a HyperNode whose
+// resources hold at most placeable of the needed tasks.
+func fitBoundMessage(hyperNode string, placeable, needed int, short []string) string {
+	reasons := make([]string, 0, len(short))
+	for _, resource := range short {
+		reasons = append(reasons, api.WrapInsufficientResourceReason([]string{resource}))
+	}
+	return fmt.Sprintf("In hyperNode %s: resources fit at most %d of %d required pods: %s.",
+		hyperNode, placeable, needed, strings.Join(reasons, ", "))
+}
 
 // sizeResource is a resource the predicate checks for a task.
 type sizeResource struct {

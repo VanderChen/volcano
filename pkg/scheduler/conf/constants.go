@@ -25,4 +25,8 @@ const (
 	// EnableHyperNodeRankVerifyKey is the key whether the allocate action ranks the
 	// candidate HyperNodes before trying them and keeps the first trial that works
 	EnableHyperNodeRankVerifyKey = "hyperNodeRankVerifyEnable"
+	// EnableHyperNodeFitBoundKey is the key whether the allocate action leaves out,
+	// without trying, the candidate HyperNodes whose resources cannot hold the
+	// tasks that have to be placed
+	EnableHyperNodeFitBoundKey = "hyperNodeFitBoundEnable"
 )

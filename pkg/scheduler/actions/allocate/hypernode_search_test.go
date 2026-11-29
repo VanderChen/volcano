@@ -18,6 +18,7 @@ package allocate
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 	"sync/atomic"
 	"testing"
@@ -315,6 +316,12 @@ type searchFixture struct {
 	pods      []*v1.Pod
 	// prepare, when set, changes the session before the action runs.
 	prepare func(ssn *framework.Session)
+	// tiers, when set, replace the tiers of searchTestTiers, and plugins are
+	// available to them besides the plugins of searchPluginBuilders.
+	tiers   []conf.Tier
+	plugins map[string]framework.PluginBuilder
+	// sessionOptions are passed when the session is opened.
+	sessionOptions []framework.SessionOption
 }
 
 // execute runs the allocate action once, with the given arguments of the
@@ -322,20 +329,35 @@ type searchFixture struct {
 // test ends.
 func (f searchFixture) execute(t *testing.T, callbacks *searchCallbacks, keys ...string) *framework.Session {
 	t.Helper()
+	ssn, closeSession := f.run(callbacks, keys...)
+	t.Cleanup(closeSession)
+	return ssn
+}
+
+// run runs the allocate action once, like execute, and returns the session
+// with the function that closes it.
+func (f searchFixture) run(callbacks *searchCallbacks, keys ...string) (*framework.Session, func()) {
+	plugins := searchPluginBuilders(callbacks)
+	for name, builder := range f.plugins {
+		plugins[name] = builder
+	}
+	tiers := f.tiers
+	if tiers == nil {
+		tiers = searchTestTiers()
+	}
 	test := uthelper.TestCommonStruct{
-		Plugins:   searchPluginBuilders(callbacks),
+		Plugins:   plugins,
 		PodGroups: append(f.podGroups, searchTestOccupantGroup()),
 		Pods:      f.pods,
 		Queues:    []*schedulingv1beta1.Queue{util.BuildQueue(searchTestQueue, 1, nil)},
 	}
 	f.tree.applyTo(&test)
-	ssn := test.RegisterSession(searchTestTiers(), searchConfiguration(keys...))
-	t.Cleanup(test.Close)
+	ssn := test.RegisterSession(tiers, searchConfiguration(keys...), f.sessionOptions...)
 	if f.prepare != nil {
 		f.prepare(ssn)
 	}
 	test.Run([]framework.Action{New()})
-	return ssn
+	return ssn, test.Close
 }
 
 // placedNodes returns the nodes of the tasks the action placed, by task name.
@@ -367,10 +389,16 @@ func TestAllocateForJobCallbacks(t *testing.T) {
 		racks int
 		// tainted makes every node reject the tasks in the predicates.
 		tainted bool
+		// fragmented gives every node 6 CPUs, of which 3 are in use on two
+		// nodes of every rack: a rack keeps 18 CPUs, more than the 16 the job
+		// requests, and has room for two of the four tasks.
+		fragmented bool
 		// rankVerify ranks the racks and keeps the first trial that works.
 		rankVerify bool
-		want       searchCallbackCounts
-		placed     int
+		// fitBound leaves out the racks whose resources cannot hold the job.
+		fitBound bool
+		want     searchCallbackCounts
+		placed   int
 	}{
 		{
 			name:  "the only rack is tried once",
@@ -449,29 +477,79 @@ func TestAllocateForJobCallbacks(t *testing.T) {
 			// As without rank and verify, but every rack is scored before it is tried.
 			want: searchCallbackCounts{taskAttempts: 4, predicates: 4 * nodesPerRack, hyperNodeOrders: 4},
 		},
+		{
+			name:       "racks with room for two of the four tasks are tried in vain",
+			racks:      4,
+			fragmented: true,
+			// Two tasks are placed, on the 2 and 1 nodes with room for them,
+			// and discarded when the third one finds no node with room.
+			want: searchCallbackCounts{taskAttempts: 4 * 3, predicates: 4 * (2 + 1), allocates: 4 * 2, deallocates: 4 * 2},
+		},
+		{
+			name:       "fit bound: racks with room for two of the four tasks are not tried",
+			racks:      4,
+			fragmented: true,
+			fitBound:   true,
+		},
+		{
+			name:       "fit bound, rank and verify: such racks are scored and not tried",
+			racks:      4,
+			fragmented: true,
+			rankVerify: true,
+			fitBound:   true,
+			want:       searchCallbackCounts{hyperNodeOrders: 4},
+		},
+		{
+			name:     "fit bound: racks that fit are tried as without it",
+			racks:    4,
+			fitBound: true,
+			want: searchCallbackCounts{
+				taskAttempts: 4 * tasks, predicates: 4 * predicatesPerTrial,
+				allocates: 4*2*tasks + tasks, deallocates: 4 * 2 * tasks, hyperNodeOrders: 4,
+			},
+			placed: tasks,
+		},
+		{
+			// The fit bound does not see taints.
+			name:     "fit bound: racks whose nodes reject the tasks are tried",
+			racks:    4,
+			tainted:  true,
+			fitBound: true,
+			want:     searchCallbackCounts{taskAttempts: 4, predicates: 4 * nodesPerRack},
+		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			// A node has room for exactly one task.
-			tree := newRackTree([]int{tt.racks}, nodesPerRack, api.BuildResourceList(taskCPU, "8Gi", api.ScalarResource{Name: "pods", Value: "10"}))
+			nodeCPU := taskCPU
+			if tt.fragmented {
+				nodeCPU = "6"
+			}
+			tree := newRackTree([]int{tt.racks}, nodesPerRack, api.BuildResourceList(nodeCPU, "8Gi", api.ScalarResource{Name: "pods", Value: "10"}))
 			if tt.tainted {
 				tree.taintNodes()
 			}
 			podGroup, pods := searchTestRackJob(tasks, api.BuildResourceList(taskCPU, "1Gi"))
+			for rack := 0; tt.fragmented && rack < tt.racks; rack++ {
+				pods = append(pods, searchTestOccupants(0, rack, []int{3, 3})...)
+			}
 			callbacks := &searchCallbacks{}
 			test := uthelper.TestCommonStruct{
 				Name:      tt.name,
 				Plugins:   searchPluginBuilders(callbacks),
-				PodGroups: []*schedulingv1beta1.PodGroup{podGroup},
+				PodGroups: []*schedulingv1beta1.PodGroup{podGroup, searchTestOccupantGroup()},
 				Pods:      pods,
 				Queues:    []*schedulingv1beta1.Queue{util.BuildQueue(searchTestQueue, 1, nil)},
 			}
 			tree.applyTo(&test)
-			var configurations []conf.Configuration
+			var keys []string
 			if tt.rankVerify {
-				configurations = searchConfiguration(conf.EnableHyperNodeRankVerifyKey)
+				keys = append(keys, conf.EnableHyperNodeRankVerifyKey)
 			}
-			ssn := test.RegisterSession(searchTestTiers(), configurations)
+			if tt.fitBound {
+				keys = append(keys, conf.EnableHyperNodeFitBoundKey)
+			}
+			ssn := test.RegisterSession(searchTestTiers(), searchConfiguration(keys...))
 			defer test.Close()
 
 			test.Run([]framework.Action{New()})
@@ -488,11 +566,24 @@ func TestAllocateForJobCallbacks(t *testing.T) {
 	}
 }
 
+// searchTestReport is what is reported for a job that was not placed.
+type searchTestReport struct {
+	fitError string
+	// reasons and messages are those of the tasks, by task name.
+	reasons  map[string]string
+	messages map[string]string
+}
+
 // The node-level reasons reported for a job that fits no rack are those of the
 // last rack by name. A task that was placed in the trial of an earlier rack
 // keeps the Schedulable reason and the node of that trial. The search that
 // tries every rack tries the last rack by name last; the search that ranks the
 // racks restores what that order leaves, whatever order it tried them in.
+//
+// With the fit bound, a rack whose resources cannot hold both tasks is not
+// tried. It reports how many tasks its resources hold and which resources are
+// short, with the first task, and no task is placed in it, so no task is
+// Schedulable on its account.
 func TestAllocateForJobFitErrors(t *testing.T) {
 	const (
 		racks        = 4
@@ -500,6 +591,8 @@ func TestAllocateForJobFitErrors(t *testing.T) {
 		lastRack     = racks - 1
 		taskA        = searchTestJob + "-task-0"
 		taskB        = searchTestJob + "-task-1"
+		// selectedLabel is on the nodes of the racks a task can select.
+		selectedLabel = "selected"
 	)
 	// The job and its SubJob are limited to tier 1, so the zone and the
 	// cluster are excluded by the network topology and the four racks remain.
@@ -508,6 +601,22 @@ func TestAllocateForJobFitErrors(t *testing.T) {
 	schedulable := func(task string, rack int) string {
 		return "Pod " + searchTestNamespace + "/" + task + " can possibly be assigned to " + rackTreeNode(0, rack, 0) +
 			", once minAvailable is satisfied; " + hyperNodeSummary
+	}
+	const (
+		oneSchedulable = "pod group is not ready, 2 Pending, 2 minAvailable; Pending: 1 Schedulable, 1 Unschedulable. " + hyperNodeSummary
+		noSchedulable  = "pod group is not ready, 2 Pending, 2 minAvailable; Pending: 2 Unschedulable. " + hyperNodeSummary
+	)
+	inLastRack := "In hyperNode " + lastRackName + ": "
+	bothUnschedulable := map[string]string{taskA: api.PodReasonUnschedulable, taskB: api.PodReasonUnschedulable}
+	firstSchedulable := map[string]string{taskA: api.PodReasonSchedulable, taskB: api.PodReasonUnschedulable}
+	// leftOut is what a job reports when the fit bound leaves the last rack
+	// out for the reason.
+	leftOut := func(reason string) searchTestReport {
+		return searchTestReport{
+			fitError: noSchedulable + "; Node: " + taskA + ": " + inLastRack + reason,
+			reasons:  bothUnschedulable,
+			messages: map[string]string{taskA: hyperNodeSummary + "; Node: " + inLastRack + reason, taskB: hyperNodeSummary},
+		}
 	}
 
 	tests := []struct {
@@ -522,31 +631,38 @@ func TestAllocateForJobFitErrors(t *testing.T) {
 		// withoutMinResources leaves minResources out of the PodGroup, so that
 		// a rack is tried for the job whatever it has left.
 		withoutMinResources bool
-		wantFitError        string
-		wantReasons         map[string]string
-		wantMessages        map[string]string
+		// selecting lists the tasks that select the nodes of selectedRacks.
+		selecting     []string
+		selectedRacks []int
+		want          searchTestReport
+		// wantWithFitBound is what the job reports with the fit bound.
+		wantWithFitBound searchTestReport
 	}{
 		{
 			name:    "no node of any rack has room for a task",
 			usedCPU: [racks][nodesPerRack]int{{6, 6, 6, 6}, {6, 6, 6, 6}, {6, 6, 6, 6}, {6, 6, 6, 6}},
-			wantFitError: "pod group is not ready, 2 Pending, 2 minAvailable; Pending: 2 Unschedulable. " + hyperNodeSummary +
-				"; Node: " + taskA + ": In hyperNode " + lastRackName + ": 0/4 nodes are unavailable: 4 Insufficient cpu.",
-			wantReasons: map[string]string{taskA: api.PodReasonUnschedulable, taskB: api.PodReasonUnschedulable},
-			wantMessages: map[string]string{
-				taskA: hyperNodeSummary + "; Node: In hyperNode " + lastRackName + ": 0/4 nodes are unavailable: 4 Insufficient cpu.",
-				taskB: hyperNodeSummary,
+			want: searchTestReport{
+				fitError: noSchedulable + "; Node: " + taskA + ": " + inLastRack + "0/4 nodes are unavailable: 4 Insufficient cpu.",
+				reasons:  bothUnschedulable,
+				messages: map[string]string{
+					taskA: hyperNodeSummary + "; Node: " + inLastRack + "0/4 nodes are unavailable: 4 Insufficient cpu.",
+					taskB: hyperNodeSummary,
+				},
 			},
+			wantWithFitBound: leftOut("resources fit at most 0 of 2 required pods: Insufficient cpu."),
 		},
 		{
 			name:    "every rack has room for one of the two tasks",
 			usedCPU: [racks][nodesPerRack]int{{4, 6, 6, 8}, {4, 6, 6, 8}, {4, 6, 6, 8}, {4, 6, 6, 8}},
-			wantFitError: "pod group is not ready, 2 Pending, 2 minAvailable; Pending: 1 Schedulable, 1 Unschedulable. " + hyperNodeSummary +
-				"; Node: " + taskB + ": In hyperNode " + lastRackName + ": 0/4 nodes are unavailable: 4 Insufficient cpu.",
-			wantReasons: map[string]string{taskA: api.PodReasonSchedulable, taskB: api.PodReasonUnschedulable},
-			wantMessages: map[string]string{
-				taskA: schedulable(taskA, lastRack),
-				taskB: hyperNodeSummary + "; Node: In hyperNode " + lastRackName + ": 0/4 nodes are unavailable: 4 Insufficient cpu.",
+			want: searchTestReport{
+				fitError: oneSchedulable + "; Node: " + taskB + ": " + inLastRack + "0/4 nodes are unavailable: 4 Insufficient cpu.",
+				reasons:  firstSchedulable,
+				messages: map[string]string{
+					taskA: schedulable(taskA, lastRack),
+					taskB: hyperNodeSummary + "; Node: " + inLastRack + "0/4 nodes are unavailable: 4 Insufficient cpu.",
+				},
 			},
+			wantWithFitBound: leftOut("resources fit at most 1 of 2 required pods: Insufficient cpu."),
 		},
 		{
 			// The first task is placed in every rack but the last one, where it
@@ -554,13 +670,15 @@ func TestAllocateForJobFitErrors(t *testing.T) {
 			name:               "the last rack fails for another reason than the racks before it",
 			usedCPU:            [racks][nodesPerRack]int{{4, 6, 6, 8}, {4, 6, 6, 8}, {4, 6, 6, 8}, {0, 0, 0, 0}},
 			nodesWithoutMemory: [racks]int{0, 0, 0, nodesPerRack},
-			wantFitError: "pod group is not ready, 2 Pending, 2 minAvailable; Pending: 1 Schedulable, 1 Unschedulable. " + hyperNodeSummary +
-				"; Node: " + taskA + ": In hyperNode " + lastRackName + ": 0/4 nodes are unavailable: 4 Insufficient memory.",
-			wantReasons: map[string]string{taskA: api.PodReasonSchedulable, taskB: api.PodReasonUnschedulable},
-			wantMessages: map[string]string{
-				taskA: schedulable(taskA, lastRack-1),
-				taskB: hyperNodeSummary,
+			want: searchTestReport{
+				fitError: oneSchedulable + "; Node: " + taskA + ": " + inLastRack + "0/4 nodes are unavailable: 4 Insufficient memory.",
+				reasons:  firstSchedulable,
+				messages: map[string]string{
+					taskA: schedulable(taskA, lastRack-1),
+					taskB: hyperNodeSummary,
+				},
 			},
+			wantWithFitBound: leftOut("resources fit at most 0 of 2 required pods: Insufficient memory."),
 		},
 		{
 			// Every rack has room for the first task on its first node. The
@@ -570,13 +688,15 @@ func TestAllocateForJobFitErrors(t *testing.T) {
 			name:               "the racks score in the reverse order of their names",
 			usedCPU:            [racks][nodesPerRack]int{{4, 0, 0, 0}, {4, 6, 0, 0}, {4, 6, 6, 0}, {4, 6, 6, 6}},
 			nodesWithoutMemory: [racks]int{3, 2, 1, 0},
-			wantFitError: "pod group is not ready, 2 Pending, 2 minAvailable; Pending: 1 Schedulable, 1 Unschedulable. " + hyperNodeSummary +
-				"; Node: " + taskB + ": In hyperNode " + lastRackName + ": 0/4 nodes are unavailable: 4 Insufficient cpu.",
-			wantReasons: map[string]string{taskA: api.PodReasonSchedulable, taskB: api.PodReasonUnschedulable},
-			wantMessages: map[string]string{
-				taskA: schedulable(taskA, lastRack),
-				taskB: hyperNodeSummary + "; Node: In hyperNode " + lastRackName + ": 0/4 nodes are unavailable: 4 Insufficient cpu.",
+			want: searchTestReport{
+				fitError: oneSchedulable + "; Node: " + taskB + ": " + inLastRack + "0/4 nodes are unavailable: 4 Insufficient cpu.",
+				reasons:  firstSchedulable,
+				messages: map[string]string{
+					taskA: schedulable(taskA, lastRack),
+					taskB: hyperNodeSummary + "; Node: " + inLastRack + "0/4 nodes are unavailable: 4 Insufficient cpu.",
+				},
 			},
+			wantWithFitBound: leftOut("resources fit at most 1 of 2 required pods: Insufficient cpu."),
 		},
 		{
 			// The first two racks place the first task; the first one is
@@ -587,13 +707,15 @@ func TestAllocateForJobFitErrors(t *testing.T) {
 			name:               "racks that fail the first task score between racks that place it",
 			usedCPU:            [racks][nodesPerRack]int{{4, 6, 6, 8}, {4, 5, 5, 5}, {0, 0, 0, 0}, {0, 0, 0, 0}},
 			nodesWithoutMemory: [racks]int{0, 0, nodesPerRack, nodesPerRack},
-			wantFitError: "pod group is not ready, 2 Pending, 2 minAvailable; Pending: 1 Schedulable, 1 Unschedulable. " + hyperNodeSummary +
-				"; Node: " + taskA + ": In hyperNode " + lastRackName + ": 0/4 nodes are unavailable: 4 Insufficient memory.",
-			wantReasons: map[string]string{taskA: api.PodReasonSchedulable, taskB: api.PodReasonUnschedulable},
-			wantMessages: map[string]string{
-				taskA: schedulable(taskA, 1),
-				taskB: hyperNodeSummary,
+			want: searchTestReport{
+				fitError: oneSchedulable + "; Node: " + taskA + ": " + inLastRack + "0/4 nodes are unavailable: 4 Insufficient memory.",
+				reasons:  firstSchedulable,
+				messages: map[string]string{
+					taskA: schedulable(taskA, 1),
+					taskB: hyperNodeSummary,
+				},
 			},
+			wantWithFitBound: leftOut("resources fit at most 0 of 2 required pods: Insufficient memory."),
 		},
 		{
 			// The first rack has 4 CPUs left in total, fewer than the tasks
@@ -605,60 +727,125 @@ func TestAllocateForJobFitErrors(t *testing.T) {
 			name:                "the first rack is left out for the SubJob",
 			usedCPU:             [racks][nodesPerRack]int{{7, 7, 7, 7}, {6, 6, 6, 6}, {6, 6, 6, 6}, {6, 6, 6, 6}},
 			withoutMinResources: true,
-			wantFitError: "pod group is not ready, 2 Pending, 2 minAvailable; Pending: 2 Unschedulable. " + hyperNodeSummary +
-				"; Node: " + taskA + ": In hyperNode " + lastRackName + ": 0/4 nodes are unavailable: 4 Insufficient cpu.",
-			wantReasons: map[string]string{taskA: api.PodReasonUnschedulable, taskB: api.PodReasonUnschedulable},
-			wantMessages: map[string]string{
-				taskA: hyperNodeSummary + "; Node: In hyperNode " + lastRackName + ": 0/4 nodes are unavailable: 4 Insufficient cpu.",
-				taskB: hyperNodeSummary,
+			want: searchTestReport{
+				fitError: noSchedulable + "; Node: " + taskA + ": " + inLastRack + "0/4 nodes are unavailable: 4 Insufficient cpu.",
+				reasons:  bothUnschedulable,
+				messages: map[string]string{
+					taskA: hyperNodeSummary + "; Node: " + inLastRack + "0/4 nodes are unavailable: 4 Insufficient cpu.",
+					taskB: hyperNodeSummary,
+				},
+			},
+			wantWithFitBound: leftOut("resources fit at most 0 of 2 required pods: Insufficient cpu."),
+		},
+		{
+			// The first three racks have room for one task. The last rack has
+			// room for both, but its nodes are not those the tasks select: it
+			// is tried, and the reason is that of its trial. Without the fit
+			// bound the first task was placed in the racks before it.
+			name:          "the last rack is tried after racks whose resources are short",
+			usedCPU:       [racks][nodesPerRack]int{{4, 6, 6, 8}, {4, 6, 6, 8}, {4, 6, 6, 8}, {0, 0, 0, 0}},
+			selecting:     []string{taskA, taskB},
+			selectedRacks: []int{0, 1, 2},
+			want: searchTestReport{
+				fitError: oneSchedulable + "; Node: " + taskA + ": " + inLastRack +
+					"0/4 nodes are unavailable: 4 node(s) didn't match Pod's node affinity/selector.",
+				reasons: firstSchedulable,
+				messages: map[string]string{
+					taskA: schedulable(taskA, lastRack-1),
+					taskB: hyperNodeSummary,
+				},
+			},
+			wantWithFitBound: leftOut("0/4 nodes are unavailable: 4 node(s) didn't match Pod's node affinity/selector."),
+		},
+		{
+			// The first three racks have room for both tasks on their first
+			// node, but the second task selects the nodes of the last rack:
+			// they are tried and place the first task. The last rack has room
+			// for one task and is left out, so the first task keeps the node
+			// of the rack before it.
+			name:          "a rack whose resources are short comes after racks that are tried",
+			usedCPU:       [racks][nodesPerRack]int{{0, 8, 8, 8}, {0, 8, 8, 8}, {0, 8, 8, 8}, {4, 6, 6, 8}},
+			selecting:     []string{taskB},
+			selectedRacks: []int{lastRack},
+			want: searchTestReport{
+				fitError: oneSchedulable + "; Node: " + taskB + ": " + inLastRack + "0/4 nodes are unavailable: 4 Insufficient cpu.",
+				reasons:  firstSchedulable,
+				messages: map[string]string{
+					taskA: schedulable(taskA, lastRack),
+					taskB: hyperNodeSummary + "; Node: " + inLastRack + "0/4 nodes are unavailable: 4 Insufficient cpu.",
+				},
+			},
+			wantWithFitBound: searchTestReport{
+				fitError: oneSchedulable + "; Node: " + taskA + ": " + inLastRack +
+					"resources fit at most 1 of 2 required pods: Insufficient cpu.",
+				reasons: firstSchedulable,
+				messages: map[string]string{
+					taskA: schedulable(taskA, lastRack-1),
+					taskB: hyperNodeSummary,
+				},
 			},
 		},
 	}
 	for _, tt := range tests {
 		for _, rankVerify := range []bool{false, true} {
-			t.Run(fmt.Sprintf("%s/rankVerify=%t", tt.name, rankVerify), func(t *testing.T) {
-				tree := newRackTree([]int{racks}, nodesPerRack, api.BuildResourceList("8", "16Gi", api.ScalarResource{Name: "pods", Value: "10"}))
-				podGroup, pods := searchTestRackJob(2, api.BuildResourceList("4", "1Gi"))
-				if !tt.withoutMinResources {
-					// The Job controller sets minResources to the sum of the requests.
-					minResources := api.BuildResourceList("8", "2Gi")
-					podGroup.Spec.MinResources = &minResources
-				}
-				for rack := range tt.usedCPU {
-					pods = append(pods, searchTestOccupants(0, rack, tt.usedCPU[rack][:])...)
-					// Such a node keeps half a Gi, so that a rack of them still
-					// has the 2Gi minResources asks for. It has no CPU in use.
-					for node := nodesPerRack - tt.nodesWithoutMemory[rack]; node < nodesPerRack; node++ {
-						require.Zero(t, tt.usedCPU[rack][node], "a node without memory has one occupant")
-						pods = append(pods, searchTestOccupant(rackTreeNode(0, rack, node), api.BuildResourceList("0", "15872Mi")))
+			for _, fitBound := range []bool{false, true} {
+				t.Run(fmt.Sprintf("%s/rankVerify=%t/fitBound=%t", tt.name, rankVerify, fitBound), func(t *testing.T) {
+					tree := newRackTree([]int{racks}, nodesPerRack, api.BuildResourceList("8", "16Gi", api.ScalarResource{Name: "pods", Value: "10"}))
+					for _, rack := range tt.selectedRacks {
+						tree.labelRack(0, rack, map[string]string{selectedLabel: "true"})
 					}
-				}
-				test := uthelper.TestCommonStruct{
-					Name:      tt.name,
-					Plugins:   searchPluginBuilders(&searchCallbacks{}),
-					PodGroups: []*schedulingv1beta1.PodGroup{podGroup, searchTestOccupantGroup()},
-					Pods:      pods,
-					Queues:    []*schedulingv1beta1.Queue{util.BuildQueue(searchTestQueue, 1, nil)},
-				}
-				tree.applyTo(&test)
-				var configurations []conf.Configuration
-				if rankVerify {
-					configurations = searchConfiguration(conf.EnableHyperNodeRankVerifyKey)
-				}
-				ssn := test.RegisterSession(searchTestTiers(), configurations)
-				defer test.Close()
+					podGroup, pods := searchTestRackJob(2, api.BuildResourceList("4", "1Gi"))
+					for _, pod := range pods {
+						if slices.Contains(tt.selecting, pod.Name) {
+							pod.Spec.NodeSelector = map[string]string{selectedLabel: "true"}
+						}
+					}
+					if !tt.withoutMinResources {
+						// The Job controller sets minResources to the sum of the requests.
+						minResources := api.BuildResourceList("8", "2Gi")
+						podGroup.Spec.MinResources = &minResources
+					}
+					for rack := range tt.usedCPU {
+						pods = append(pods, searchTestOccupants(0, rack, tt.usedCPU[rack][:])...)
+						// Such a node keeps half a Gi, so that a rack of them still
+						// has the 2Gi minResources asks for. It has no CPU in use.
+						for node := nodesPerRack - tt.nodesWithoutMemory[rack]; node < nodesPerRack; node++ {
+							require.Zero(t, tt.usedCPU[rack][node], "a node without memory has one occupant")
+							pods = append(pods, searchTestOccupant(rackTreeNode(0, rack, node), api.BuildResourceList("0", "15872Mi")))
+						}
+					}
+					test := uthelper.TestCommonStruct{
+						Name:      tt.name,
+						Plugins:   searchPluginBuilders(&searchCallbacks{}),
+						PodGroups: []*schedulingv1beta1.PodGroup{podGroup, searchTestOccupantGroup()},
+						Pods:      pods,
+						Queues:    []*schedulingv1beta1.Queue{util.BuildQueue(searchTestQueue, 1, nil)},
+					}
+					tree.applyTo(&test)
+					var keys []string
+					if rankVerify {
+						keys = append(keys, conf.EnableHyperNodeRankVerifyKey)
+					}
+					want := tt.want
+					if fitBound {
+						keys = append(keys, conf.EnableHyperNodeFitBoundKey)
+						want = tt.wantWithFitBound
+					}
+					ssn := test.RegisterSession(searchTestTiers(), searchConfiguration(keys...))
+					defer test.Close()
 
-				test.Run([]framework.Action{New()})
+					test.Run([]framework.Action{New()})
 
-				job := ssn.Jobs[searchTestJobID()]
-				require.Empty(t, placedNodes(job))
-				assert.Equal(t, tt.wantFitError, job.FitError())
-				for _, task := range job.Tasks {
-					reason, message, _ := job.TaskSchedulingReason(task.UID)
-					assert.Equal(t, tt.wantReasons[task.Name], reason, "reason of %s", task.Name)
-					assert.Equal(t, tt.wantMessages[task.Name], message, "message of %s", task.Name)
-				}
-			})
+					job := ssn.Jobs[searchTestJobID()]
+					require.Empty(t, placedNodes(job))
+					assert.Equal(t, want.fitError, job.FitError())
+					for _, task := range job.Tasks {
+						reason, message, _ := job.TaskSchedulingReason(task.UID)
+						assert.Equal(t, want.reasons[task.Name], reason, "reason of %s", task.Name)
+						assert.Equal(t, want.messages[task.Name], message, "message of %s", task.Name)
+					}
+				})
+			}
 		}
 	}
 }
@@ -759,24 +946,32 @@ func TestAllocateForJobWithoutJobReadyPlugin(t *testing.T) {
 		},
 	}
 	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			tree := newRackTree([]int{1}, nodesPerRack, api.BuildResourceList("4", "8Gi", api.ScalarResource{Name: "pods", Value: "10"}))
-			podGroup, pods := searchTestRackJob(tasks, api.BuildResourceList("4", "1Gi"))
-			pods = append(pods, searchTestOccupants(0, 0, usedCPU)...)
-			test := uthelper.TestCommonStruct{
-				Name:      tt.name,
-				Plugins:   searchPluginBuilders(&searchCallbacks{}),
-				PodGroups: []*schedulingv1beta1.PodGroup{podGroup, searchTestOccupantGroup()},
-				Pods:      pods,
-				Queues:    []*schedulingv1beta1.Queue{util.BuildQueue(searchTestQueue, 1, nil)},
-			}
-			tree.applyTo(&test)
-			ssn := test.RegisterSession(tt.tiers, nil)
-			defer test.Close()
+		// The fit bound leaves the rack out only for a job that needs more
+		// tasks placed than the rack holds: all four with gang, one without.
+		for _, fitBound := range []bool{false, true} {
+			t.Run(fmt.Sprintf("%s/fitBound=%t", tt.name, fitBound), func(t *testing.T) {
+				tree := newRackTree([]int{1}, nodesPerRack, api.BuildResourceList("4", "8Gi", api.ScalarResource{Name: "pods", Value: "10"}))
+				podGroup, pods := searchTestRackJob(tasks, api.BuildResourceList("4", "1Gi"))
+				pods = append(pods, searchTestOccupants(0, 0, usedCPU)...)
+				test := uthelper.TestCommonStruct{
+					Name:      tt.name,
+					Plugins:   searchPluginBuilders(&searchCallbacks{}),
+					PodGroups: []*schedulingv1beta1.PodGroup{podGroup, searchTestOccupantGroup()},
+					Pods:      pods,
+					Queues:    []*schedulingv1beta1.Queue{util.BuildQueue(searchTestQueue, 1, nil)},
+				}
+				tree.applyTo(&test)
+				var configurations []conf.Configuration
+				if fitBound {
+					configurations = searchConfiguration(conf.EnableHyperNodeFitBoundKey)
+				}
+				ssn := test.RegisterSession(tt.tiers, configurations)
+				defer test.Close()
 
-			test.Run([]framework.Action{New()})
+				test.Run([]framework.Action{New()})
 
-			assert.Len(t, placedNodes(ssn.Jobs[searchTestJobID()]), tt.wantPlaced)
-		})
+				assert.Len(t, placedNodes(ssn.Jobs[searchTestJobID()]), tt.wantPlaced)
+			})
+		}
 	}
 }

@@ -91,6 +91,12 @@ func (w *JobWorksheet) Clone() *JobWorksheet {
 
 type SubJobWorksheet struct {
 	tasks *util.PriorityQueue // queue of *api.TaskInfo
+	// demand is what the tasks ask of nodes, counted when the fit bound needs
+	// it and kept by clones, which hold the same tasks. Tasks only leave a
+	// worksheet, in the order of the queue, so a demand that was counted from
+	// as many tasks as the worksheet holds is the demand of its tasks; fitDemand
+	// counts again otherwise.
+	demand *fitDemand
 }
 
 func (w *SubJobWorksheet) ShallowCopyFrom(another *SubJobWorksheet) {
@@ -98,6 +104,7 @@ func (w *SubJobWorksheet) ShallowCopyFrom(another *SubJobWorksheet) {
 		return
 	}
 	w.tasks = another.tasks
+	w.demand = another.demand
 }
 
 func (w *SubJobWorksheet) Empty() bool {
@@ -106,7 +113,8 @@ func (w *SubJobWorksheet) Empty() bool {
 
 func (w *SubJobWorksheet) Clone() *SubJobWorksheet {
 	return &SubJobWorksheet{
-		tasks: w.tasks.Clone(),
+		tasks:  w.tasks.Clone(),
+		demand: w.demand,
 	}
 }
 
@@ -126,6 +134,9 @@ type searchOptions struct {
 	// keeps the first trial that works, instead of trying all of them and
 	// replaying the best one.
 	rankVerify bool
+	// fitBound leaves out, without trying, the candidate HyperNodes whose
+	// resources cannot hold the tasks a subJob needs placed.
+	fitBound bool
 }
 
 type Action struct {
@@ -136,6 +147,9 @@ type Action struct {
 	options                   searchOptions
 	// tieRounds is kept across sessions while deterministicTieBreak is on.
 	tieRounds tieRounds
+	// leftOut holds, while a job is searched with the fit bound, the tasks
+	// of the units that had candidate HyperNodes left out without a trial.
+	leftOut leftOutTasks
 
 	recorder *Recorder
 }
@@ -161,9 +175,11 @@ func (alloc *Action) parseArguments(ssn *framework.Session) {
 	options := searchOptions{}
 	arguments.GetBool(&options.deterministicTieBreak, conf.EnableDeterministicTieBreakKey)
 	arguments.GetBool(&options.rankVerify, conf.EnableHyperNodeRankVerifyKey)
+	arguments.GetBool(&options.fitBound, conf.EnableHyperNodeFitBoundKey)
 	if options != alloc.options {
 		klog.V(3).InfoS("Search options of the allocate action changed",
-			"deterministicTieBreak", options.deterministicTieBreak, "hyperNodeRankVerify", options.rankVerify)
+			"deterministicTieBreak", options.deterministicTieBreak, "hyperNodeRankVerify", options.rankVerify,
+			"hyperNodeFitBound", options.fitBound)
 	}
 	alloc.options = options
 }
@@ -183,7 +199,7 @@ func (alloc *Action) Execute(ssn *framework.Session) {
 
 	alloc.session = ssn
 	alloc.queueNodes = make(map[queueNodeCacheKey][]*api.NodeInfo)
-	defer func() { alloc.queueNodes = nil }()
+	defer func() { alloc.queueNodes, alloc.leftOut = nil, leftOutTasks{} }()
 	alloc.resetTieRounds()
 	logHyperNodeTiers(ssn)
 	alloc.recorder = NewRecorder()
@@ -507,7 +523,15 @@ func (alloc *Action) allocateForJob(job *api.JobInfo, jobWorksheet *JobWorksheet
 	}
 
 	alloc.recorder.SnapshotSubJobStatus(job, jobWorksheet)
+	if alloc.options.fitBound {
+		// The trials work on clones of the worksheet, which keep what is
+		// counted here instead of counting the tasks in every HyperNode.
+		for _, subJobWorksheet := range jobWorksheet.subJobWorksheets {
+			subJobWorksheet.fitDemand()
+		}
+	}
 
+	alloc.leftOut = leftOutTasks{}
 	var failedCandidateRejections []unschedulable.Rejection
 	hyperNodeGradients, gradientStats := ssn.HyperNodeGradientForJobFn(job, hyperNodeToAllocate, api.PurposeAllocate)
 	hyperNodeGradients, resourceStats := FilterGradientsByMinResource(
@@ -534,6 +558,7 @@ func (alloc *Action) allocateForJob(job *api.JobInfo, jobWorksheet *JobWorksheet
 			if ranked, ok := alloc.rankHyperNodesForJob(job, defaultSubJob, hyperNodes, unfitLayers); ok {
 				stmt := alloc.verifyRankedForJob(job, jobWorksheet, ranked, jobHyperNodeFitErrorBaseline, &failedCandidateRejections)
 				if stmt != nil {
+					alloc.placedWithLeftOut(job)
 					return stmt
 				}
 				unfitLayers = append(unfitLayers, hyperNodes)
@@ -597,11 +622,12 @@ func (alloc *Action) allocateForJob(job *api.JobInfo, jobWorksheet *JobWorksheet
 		// inherit the remains worksheet after allocate to the best hyperNode
 		jobWorksheet.ShallowCopyFrom(jobWorksheetsBackup[bestHyperNode])
 		alloc.adoptJobWinner(job, bestHyperNode, candidateRejectionsByHyperNode)
+		alloc.placedWithLeftOut(job)
 
 		return finalStmt
 	}
 
-	recordJobRejections(ssn, job.UID, failedCandidateRejections)
+	recordJobRejections(ssn, job.UID, alloc.withLeftOut(failedCandidateRejections))
 	klog.V(5).InfoS("Cannot find any solution for job", "job", job.UID)
 	return nil
 }
@@ -840,11 +866,12 @@ func (alloc *Action) adoptSubJobWinner(
 type subJobTrial struct {
 	// statement holds the tasks that were placed. It is still applied to the
 	// session: the caller keeps or discards it. It is nil when the HyperNode has
-	// no node, or when the trial left the subJob neither ready nor pipelined, in
-	// which case the tasks it placed are discarded already. It has no operation
-	// when no task was placed.
+	// no node, when its resources rule it out, or when the trial left the
+	// subJob neither ready nor pipelined, in which case the tasks it placed are
+	// discarded already. It has no operation when no task was placed.
 	statement *framework.Statement
-	// worksheet holds the tasks that remain after the trial.
+	// worksheet holds the tasks that remain after the trial. It is nil when the
+	// resources of the HyperNode rule it out.
 	worksheet *SubJobWorksheet
 	// rejections are the rejections that were recorded during the trial.
 	rejections []unschedulable.Rejection
@@ -857,6 +884,9 @@ type subJobTrial struct {
 // the HyperNode. Placing tasks changes the HyperNode placement of the job and
 // the subJob: the caller restores it from the trial, after discarding the
 // statement if it discards it.
+//
+// With the fit bound, a HyperNode whose resources cannot hold the tasks the
+// subJob needs placed is not tried: the trial fails without placing a task.
 func (alloc *Action) trySubJobInHyperNode(
 	job *api.JobInfo,
 	subJob *api.SubJobInfo,
@@ -868,12 +898,16 @@ func (alloc *Action) trySubJobInHyperNode(
 	trial.rejections = alloc.session.CollectJobRejections(job.UID, func() {
 		// Clone subJobWorksheet and rest subJob's fit err to make sure it's a clean cache when everytime filter a hyperNode and do not affect each other between hyperNodes.
 		job.ResetSubJobFitErr(subJob.UID)
+		if alloc.options.fitBound && alloc.ruledOutByResources(job, subJob, subJobWorksheet, hyperNode) {
+			return
+		}
 		trial.worksheet = subJobWorksheet.Clone()
 
 		klog.V(3).InfoS("Try to allocate resource for tasks in subJob", "job", subJob.Job,
 			"subJob", subJob.UID, "taskNum", trial.worksheet.tasks.Len(), "hyperNode", hyperNode.Name)
 		trial.statement = alloc.allocateResourcesForTasks(subJob, trial.worksheet.tasks, hyperNode.Name)
 	})
+	alloc.noteTrial(trial)
 	return trial
 }
 
