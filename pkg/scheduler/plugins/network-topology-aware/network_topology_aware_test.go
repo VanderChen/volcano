@@ -19,10 +19,12 @@ package networktopologyaware
 import (
 	"fmt"
 	"math"
+	"slices"
 	"testing"
 	"time"
 
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 	corev1 "k8s.io/api/core/v1"
 	"k8s.io/apimachinery/pkg/util/sets"
 	"k8s.io/client-go/tools/record"
@@ -2789,8 +2791,14 @@ func TestHyperNodeOrderFn(t *testing.T) {
 		name             string
 		testCommonStruct uthelper.TestCommonStruct
 		arguments        framework.Arguments
-		expectedScores   map[string]float64
-		expectErr        bool
+		// leftOutNodes are the nodes the caller leaves out of the nodes of the
+		// hypernodes: the subjob cannot use them.
+		leftOutNodes sets.Set[string]
+		// placedTasks are tasks of other jobs that the session has on the
+		// nodes when the hypernodes are scored, by node.
+		placedTasks    map[string]*api.TaskInfo
+		expectedScores map[string]float64
+		expectErr      bool
 	}{
 		{
 			name: "score hypernodes for a subjob with default plugin arguments",
@@ -3087,6 +3095,52 @@ func TestHyperNodeOrderFn(t *testing.T) {
 			expectErr: false,
 		},
 	}
+	// The cluster of the first case, of which the subjob cannot use one node of
+	// each of the racks s4 and s6. The subjob requests 8 CPUs and 8G. What is
+	// left of s4 and s6 has 4 CPUs each, too few for it. s1 is left with 8 CPUs
+	// and 12G, s2 with 8 CPUs and 24G, and the cluster with 16 CPUs and 36G.
+	fewerNodes := tests[0]
+	fewerNodes.name = "score hypernodes by the nodes that are given"
+	fewerNodes.leftOutNodes = sets.New("s4-n2", "s6-n2")
+	fewerNodes.expectedScores = map[string]float64{
+		"s0":                          36.1,
+		"s1":                          83.3,
+		"s2":                          66.7,
+		"s3":                          0.0,
+		"s4":                          0.0,
+		"s5":                          0.0,
+		"s6":                          0.0,
+		framework.ClusterTopHyperNode: 36.1,
+	}
+	tests = append(tests, fewerNodes)
+
+	// As above, with a task of 1 CPU and 4G that runs in s5 and another one
+	// that waits for resources in s3. Either one leaves s2 and s1 fewer than
+	// the 8 CPUs of the subjob. The cluster has 2 of 16 CPUs and 8G of 36G in
+	// use: the subjob fills it to 10/16 and 16G/36G.
+	usedNodes := fewerNodes
+	usedNodes.name = "score hypernodes by what is in use and promised on the nodes that are given"
+	placedTask := func(name string, status api.TaskStatus) *api.TaskInfo {
+		task := api.NewTaskInfo(util.BuildPod("ns1", name, "", corev1.PodPending, api.BuildResourceList("1", "4G"), "pg2", nil, nil))
+		task.Status = status
+		return task
+	}
+	usedNodes.placedTasks = map[string]*api.TaskInfo{
+		"s5-n1": placedTask("running", api.Running),
+		"s3-n1": placedTask("waiting", api.Pipelined),
+	}
+	usedNodes.expectedScores = map[string]float64{
+		"s0":                          53.5,
+		"s1":                          0.0,
+		"s2":                          0.0,
+		"s3":                          0.0,
+		"s4":                          0.0,
+		"s5":                          0.0,
+		"s6":                          0.0,
+		framework.ClusterTopHyperNode: 53.5,
+	}
+	tests = append(tests, usedNodes)
+
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			trueValue := true
@@ -3106,7 +3160,19 @@ func TestHyperNodeOrderFn(t *testing.T) {
 			defer tt.testCommonStruct.Close()
 
 			subJob := parseSubJob(ssn.Jobs)
-			actualScores, actualErr := ssn.HyperNodeOrderMapFn(subJob, ssn.RealNodesList)
+			for node, task := range tt.placedTasks {
+				require.NoError(t, ssn.Nodes[node].AddTask(task))
+			}
+			hyperNodes := ssn.RealNodesList
+			if tt.leftOutNodes.Len() > 0 {
+				hyperNodes = make(map[string][]*api.NodeInfo, len(ssn.RealNodesList))
+				for hyperNode, nodes := range ssn.RealNodesList {
+					hyperNodes[hyperNode] = slices.DeleteFunc(slices.Clone(nodes), func(node *api.NodeInfo) bool {
+						return tt.leftOutNodes.Has(node.Name)
+					})
+				}
+			}
+			actualScores, actualErr := ssn.HyperNodeOrderMapFn(subJob, hyperNodes)
 			if tt.expectErr {
 				assert.NotNil(t, actualErr, fmt.Sprintf("subjob %s expects to get an error, but got nil", subJob.UID))
 				return

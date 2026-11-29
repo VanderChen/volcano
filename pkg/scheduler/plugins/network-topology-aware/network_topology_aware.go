@@ -384,7 +384,7 @@ func (nta *networkTopologyAwarePlugin) OnSessionOpen(ssn *framework.Session) {
 }
 
 func (nta *networkTopologyAwarePlugin) HyperNodeOrderFn(ssn *framework.Session, subJob *api.SubJobInfo, hyperNodes map[string][]*api.NodeInfo) (map[string]float64, error) {
-	hyperNodeScores := nta.getSubJobHyperNodeBinPackingScore(subJob, hyperNodes)
+	hyperNodeScores := nta.getSubJobHyperNodeBinPackingScore(ssn, subJob, hyperNodes)
 
 	scoreToHyperNodes := map[float64][]string{}
 	var maxScore float64 = -1
@@ -409,7 +409,31 @@ func (nta *networkTopologyAwarePlugin) HyperNodeOrderFn(ssn *framework.Session, 
 	return hyperNodeScores, nil
 }
 
-func (nta *networkTopologyAwarePlugin) getSubJobHyperNodeBinPackingScore(subJob *api.SubJobInfo, hyperNodes map[string][]*api.NodeInfo) map[string]float64 {
+// resourceStatusOf returns what the given nodes of the HyperNode have
+// allocatable and in use. The caller gives the nodes of the HyperNode that the
+// subJob can use: all of them, or fewer when something keeps the subJob off
+// some of them. Nodes are only ever left out, so as many nodes as the HyperNode
+// has are all of them, and the status that is kept for the HyperNode is theirs.
+//
+// The status of fewer nodes is added up from the nodes. What is in use on a
+// node includes what tasks that wait for resources on it were promised, as the
+// status that is kept includes the tasks that were pipelined in this session.
+// The resources of tasks that this session evicts stay in use on the node until
+// they are released, while the status that is kept gives them up at once.
+func (nta *networkTopologyAwarePlugin) resourceStatusOf(ssn *framework.Session, hyperNode string, nodes []*api.NodeInfo) (*resourceStatus, bool) {
+	status, ok := nta.hyperNodeResourceCache[hyperNode]
+	if !ok || len(nodes) >= ssn.RealNodesSet[hyperNode].Len() {
+		return status, ok
+	}
+	status = &resourceStatus{allocatable: api.EmptyResource(), used: api.EmptyResource()}
+	for _, node := range nodes {
+		status.allocatable.Add(node.Allocatable)
+		status.used.Add(node.Used).Add(node.Pipelined)
+	}
+	return status, true
+}
+
+func (nta *networkTopologyAwarePlugin) getSubJobHyperNodeBinPackingScore(ssn *framework.Session, subJob *api.SubJobInfo, hyperNodes map[string][]*api.NodeInfo) map[string]float64 {
 	tasksRequest := make(map[corev1.ResourceName]float64)
 	// currently, the subJob can only be fully scheduled (minAvailable == taskNum)
 	for _, task := range subJob.Tasks {
@@ -422,10 +446,11 @@ func (nta *networkTopologyAwarePlugin) getSubJobHyperNodeBinPackingScore(subJob 
 	}
 
 	hyperNodeBinPackingScores := make(map[string]float64)
-	for hyperNode := range hyperNodes {
+	for hyperNode, nodes := range hyperNodes {
 		totalScore := 0.0
 		totalWeight := 0
 		overused := false
+		status, found := nta.resourceStatusOf(ssn, hyperNode, nodes)
 
 		for resourceName, request := range tasksRequest {
 			weight, ok := nta.weight.getBinPackWeight(resourceName)
@@ -433,8 +458,7 @@ func (nta *networkTopologyAwarePlugin) getSubJobHyperNodeBinPackingScore(subJob 
 				continue
 			}
 
-			status, ok := nta.hyperNodeResourceCache[hyperNode]
-			if !ok {
+			if !found {
 				klog.Warningf("plugin %s failed to find the resource status cache of hyperNode %s, which should not happen", PluginName, hyperNode)
 				continue
 			}
