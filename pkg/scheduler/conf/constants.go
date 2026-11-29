@@ -34,4 +34,8 @@ const (
 	// them and keeps the first trial that works. It needs
 	// EnableHyperNodeRankVerifyKey
 	EnableSubGroupJobRankVerifyKey = "subGroupJobRankVerifyEnable"
+	// EnableHyperNodeQueueNodeFilterKey is the key whether the allocate action
+	// compares candidate HyperNodes by the nodes the queue can use instead of
+	// by all their nodes
+	EnableHyperNodeQueueNodeFilterKey = "hyperNodeQueueNodeFilterEnable"
 )

@@ -131,7 +131,8 @@ type leftOutTasks struct {
 	byFitBound sets.Set[api.TaskID]
 	// byMinResource are the tasks of the units for which the check of the
 	// total resources removed a HyperNode from the search. They are noted only
-	// with the fit bound.
+	// with the fit bound, or with the queueNodeFilter option for a job whose
+	// HyperNodes it narrowed.
 	byMinResource sets.Set[api.TaskID]
 	// unexplained tells that a trial placed no task and left no rejection:
 	// something the unschedulable job cache is not told keeps the job from
@@ -170,10 +171,24 @@ func noteTasks(noted sets.Set[api.TaskID], tasks []api.TaskID) sets.Set[api.Task
 
 // noteLeftOutByMinResource notes, for the unschedulable job cache, the tasks of
 // a unit when the check of the total resources removed candidate HyperNodes
-// from its search. Without the fit bound it notes nothing, and the check leaves
-// no trace in the cache, as before.
+// from its search.
+//
+// It notes them with the fit bound, and with the queueNodeFilter option for a
+// job of which fewer nodes of a HyperNode count than the HyperNode has. With
+// that option the check counts the nodes the queue can use, so it removes a
+// HyperNode whose free resources are on other nodes. Without the option such
+// a HyperNode is tried, and the trial records the nodes of it that the queue
+// can use; the job would no longer be looked at again when resources are
+// released on them.
+//
+// Otherwise it notes nothing, and the check leaves no trace in the cache, as
+// before: the option changes nothing for a job whose queue can use every node.
 func (alloc *Action) noteLeftOutByMinResource(stats *api.HyperNodeMinResourceFilterStats, tasks func() []api.TaskID) {
-	if !alloc.options.fitBound || !alloc.session.RejectionTrackingEnabled() || stats == nil || len(stats.ExcludedByReason) == 0 {
+	narrowed := alloc.options.queueNodeFilter && alloc.view != nil && alloc.view.narrowed
+	if !alloc.options.fitBound && !narrowed {
+		return
+	}
+	if !alloc.session.RejectionTrackingEnabled() || stats == nil || len(stats.ExcludedByReason) == 0 {
 		return
 	}
 	alloc.leftOut.byMinResource = noteTasks(alloc.leftOut.byMinResource, tasks())

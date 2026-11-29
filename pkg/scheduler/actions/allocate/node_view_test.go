@@ -49,7 +49,8 @@ func sameNodeSlice(l, r []*api.NodeInfo) bool {
 
 // The view of a search returns the nodes of a HyperNode as the session holds
 // them, and narrows them for a trial by the node filter of the queue, which it
-// asks once for a queue and a HyperNode.
+// asks once for a queue and a HyperNode. With the queueNodeFilter option the
+// nodes that rank a HyperNode are narrowed as well.
 func TestNodeView(t *testing.T) {
 	const nodesPerRack = 2
 	var (
@@ -66,7 +67,10 @@ func TestNodeView(t *testing.T) {
 		// it the queue has no node filter.
 		usable    []string
 		hyperNode string
-		wantRank  []string
+		// queueNodeFilter is the option of the action that ranks HyperNodes by
+		// the nodes the queue can use.
+		queueNodeFilter bool
+		wantRank        []string
 		// wantVerify are the nodes of a trial, and wantNarrowed tells whether
 		// they are fewer than the nodes of the HyperNode.
 		wantVerify      []string
@@ -115,6 +119,33 @@ func TestNodeView(t *testing.T) {
 			wantFilterCalls: 1,
 		},
 		{
+			name:            "with the option the nodes that rank a rack are those of a trial",
+			usable:          []string{firstNode},
+			hyperNode:       rack,
+			queueNodeFilter: true,
+			wantRank:        []string{firstNode},
+			wantVerify:      []string{firstNode},
+			wantNarrowed:    true,
+			wantFilterCalls: 1,
+		},
+		{
+			name:            "with the option a rack the queue cannot use has no nodes that rank it",
+			usable:          []string{},
+			hyperNode:       rack,
+			queueNodeFilter: true,
+			wantRank:        []string{},
+			wantVerify:      []string{},
+			wantNarrowed:    true,
+			wantFilterCalls: 1,
+		},
+		{
+			name:            "with the option a queue without node filter still uses the nodes as they are",
+			hyperNode:       rack,
+			queueNodeFilter: true,
+			wantRank:        rackNodes,
+			wantVerify:      rackNodes,
+		},
+		{
 			name:       "a HyperNode that is not in the session is not shown to the node filter",
 			usable:     []string{firstNode},
 			hyperNode:  "missing",
@@ -150,6 +181,7 @@ func TestNodeView(t *testing.T) {
 				}
 			}
 			ssn, action := newQueueCandidateAllocation(t, common, filter, nil)
+			action.options.queueNodeFilter = tt.queueNodeFilter
 			inSession := ssn.RealNodesList[tt.hyperNode]
 
 			// Two searches for the job ask for the nodes of the HyperNode.
@@ -158,7 +190,7 @@ func TestNodeView(t *testing.T) {
 
 				rank := view.rankNodes(tt.hyperNode)
 				assert.ElementsMatch(t, tt.wantRank, nodeNames(rank))
-				assert.True(t, sameNodeSlice(inSession, rank), "the nodes that rank a HyperNode are those of the session, not a copy")
+				assert.Equal(t, len(tt.wantRank) == len(inSession), sameNodeSlice(inSession, rank), "the nodes that rank a HyperNode are copied only when they are narrowed")
 
 				verify := view.verifyNodes(tt.hyperNode)
 				assert.ElementsMatch(t, tt.wantVerify, nodeNames(verify))

@@ -142,6 +142,12 @@ type searchOptions struct {
 	// tries them in rank order and keeps the first trial that works. It is on
 	// only together with rankVerify.
 	subGroupJobRank bool
+	// queueNodeFilter compares the candidate HyperNodes by the nodes the queue
+	// of the job can use, which a trial places tasks on, instead of by all
+	// their nodes: for the check of the total resources, for the fit bound
+	// and for the scores. A candidate of which the queue can use no node is
+	// not tried.
+	queueNodeFilter bool
 }
 
 type Action struct {
@@ -201,10 +207,12 @@ func (alloc *Action) parseArguments(ssn *framework.Session) {
 		}
 	}
 	alloc.subGroupJobRankIgnored = ignored
+	arguments.GetBool(&options.queueNodeFilter, conf.EnableHyperNodeQueueNodeFilterKey)
 	if options != alloc.options {
 		klog.V(3).InfoS("Search options of the allocate action changed",
 			"deterministicTieBreak", options.deterministicTieBreak, "hyperNodeRankVerify", options.rankVerify,
-			"hyperNodeFitBound", options.fitBound, "subGroupJobRankVerify", options.subGroupJobRank)
+			"hyperNodeFitBound", options.fitBound, "subGroupJobRankVerify", options.subGroupJobRank,
+			"hyperNodeQueueNodeFilter", options.queueNodeFilter)
 	}
 	alloc.options = options
 }
@@ -1101,8 +1109,9 @@ func (alloc *Action) allocateFromNomination(subJob *api.SubJobInfo, subJobWorksh
 		return nil, 0, false
 	}
 
-	// The nominated nodes must be nodes of the nominated HyperNode. The node
-	// filter of the queue is not asked about them here: the predicates are.
+	// The nominated nodes must be nodes of the nominated HyperNode that the job
+	// can use. The node filter of the queue is asked about them only with the
+	// queueNodeFilter option; otherwise the predicates are, as before.
 	leafNodes := alloc.nodeViewFor(job.UID).rankNodes(pinned)
 	if len(leafNodes) == 0 {
 		klog.V(3).InfoS("NominatedHyperNode no longer in topology, falling back to normal allocation process",

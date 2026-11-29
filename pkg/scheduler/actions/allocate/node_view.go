@@ -43,7 +43,8 @@ const queueNodeFilterReason = "queueNodeFilter"
 //
 // Both leave out the nodes that the job node filters of the plugins remove for
 // the job. They differ by the node filter of the queue, which narrows the nodes
-// of a trial and is not looked at before.
+// of a trial and is not looked at before, unless the queueNodeFilter option of
+// the action is on: rankNodes are then the nodes of a trial.
 //
 // A view returns the slices it reads as they are whenever nothing is removed
 // from them. They belong to the session and must not be modified.
@@ -65,16 +66,17 @@ type nodeView struct {
 	asked   bool
 	leftOut map[string]string
 	// narrowed tells that the search asked about a HyperNode of which the job
-	// cannot use every node.
+	// cannot use every node, or of which not every node counts when it is
+	// compared with other HyperNodes.
 	narrowed bool
 	// usable keeps, by HyperNode, the nodes of it that the job can use, and
 	// usableInQueue those of them that the queue can use.
 	usable        map[string]usableNodes
-	usableInQueue map[string][]*api.NodeInfo
+	usableInQueue map[string]usableNodes
 }
 
 // usableNodes are the nodes of a HyperNode a job can use, with the reasons of
-// the job node filters that left nodes out.
+// the filters that left nodes out.
 type usableNodes struct {
 	nodes   []*api.NodeInfo
 	reasons []string
@@ -188,38 +190,16 @@ func (v *nodeView) whyNotUsed(node string) string {
 	return queueNodeFilterReason
 }
 
-// rankNodes returns the nodes of the HyperNode that count when it is compared
-// with other HyperNodes before a trial.
-func (v *nodeView) rankNodes(hyperNode string) []*api.NodeInfo {
-	return v.usableOf(hyperNode).nodes
-}
-
-// leftOutOf tells whether the job can use fewer nodes than the HyperNode has,
-// and for which reasons. excluded tells whether it can use none of them.
-func (v *nodeView) leftOutOf(hyperNode string) (reason string, excluded, leftOut bool) {
-	usable := v.usableOf(hyperNode)
-	if len(usable.reasons) == 0 {
-		return "", false, false
-	}
-	return strings.Join(usable.reasons, " and "), len(usable.nodes) == 0, true
-}
-
-// partlyUsable tells whether the job can use some, and not all, of the nodes
-// of the HyperNode.
-func (v *nodeView) partlyUsable(hyperNode string) bool {
-	_, excluded, leftOut := v.leftOutOf(hyperNode)
-	return leftOut && !excluded
-}
-
-// verifyNodes returns the nodes of the HyperNode that a trial places tasks on.
+// usableInQueueOf returns the nodes of the HyperNode that the queue of the job
+// and the job can use, with the reasons of the filters that left nodes out.
 //
 // The node filter of a queue is the same for a whole session, so what it leaves
 // of a HyperNode is kept for the jobs of the queue that come later, also when
 // it leaves nothing. A HyperNode without nodes is not shown to the filter.
-func (v *nodeView) verifyNodes(hyperNode string) []*api.NodeInfo {
+func (v *nodeView) usableInQueueOf(hyperNode string) usableNodes {
 	nodes := v.allNodes(hyperNode)
 	if len(nodes) == 0 || v.queue == nil {
-		return v.rankNodes(hyperNode)
+		return v.usableOf(hyperNode)
 	}
 	key := queueNodeCacheKey{queueID: v.queue.UID, hyperNode: hyperNode}
 	inQueue, found := v.alloc.queueNodes[key]
@@ -227,23 +207,83 @@ func (v *nodeView) verifyNodes(hyperNode string) []*api.NodeInfo {
 		inQueue = v.ssn.QueueNodeFilterFn(v.queue, nodes)
 		v.alloc.queueNodes[key] = inQueue
 	}
-	if !v.filtered || len(inQueue) == 0 {
-		return inQueue
+	if !v.filtered {
+		if len(inQueue) == len(nodes) {
+			return usableNodes{nodes: inQueue}
+		}
+		return usableNodes{nodes: inQueue, reasons: queueNodeFilterReasons}
 	}
 	if len(inQueue) == len(nodes) {
-		// The queue can use every node, so the nodes of a trial are the nodes
+		// The queue can use every node, so the nodes it can use are the nodes
 		// the job can use.
-		return v.rankNodes(hyperNode)
+		return v.usableOf(hyperNode)
+	}
+	if len(inQueue) == 0 {
+		return usableNodes{nodes: inQueue, reasons: queueNodeFilterReasons}
 	}
 	if kept, found := v.usableInQueue[hyperNode]; found {
 		return kept
 	}
-	kept := v.withoutLeftOut(inQueue).nodes
+	kept := v.withoutLeftOut(inQueue)
+	kept.reasons = append(slices.Clone(kept.reasons), queueNodeFilterReason)
+	slices.Sort(kept.reasons)
 	if v.usableInQueue == nil {
-		v.usableInQueue = make(map[string][]*api.NodeInfo)
+		v.usableInQueue = make(map[string]usableNodes)
 	}
 	v.usableInQueue[hyperNode] = kept
 	return kept
+}
+
+// queueNodeFilterReasons are the reasons for nodes that only the node filter of
+// the queue left out. They are shared and must not be modified.
+var queueNodeFilterReasons = []string{queueNodeFilterReason}
+
+// verifyNodes returns the nodes of the HyperNode that a trial places tasks on.
+func (v *nodeView) verifyNodes(hyperNode string) []*api.NodeInfo {
+	return v.usableInQueueOf(hyperNode).nodes
+}
+
+// rankedOf returns the nodes of the HyperNode that count when it is compared
+// with other HyperNodes before a trial: the nodes the job can use and, with
+// the queueNodeFilter option, of them those the queue can use.
+func (v *nodeView) rankedOf(hyperNode string) usableNodes {
+	if !v.alloc.options.queueNodeFilter {
+		return v.usableOf(hyperNode)
+	}
+	ranked := v.usableInQueueOf(hyperNode)
+	if len(ranked.reasons) > 0 {
+		v.narrowed = true
+	}
+	return ranked
+}
+
+// rankNodes returns the nodes of the HyperNode that count when it is compared
+// with other HyperNodes before a trial.
+func (v *nodeView) rankNodes(hyperNode string) []*api.NodeInfo {
+	return v.rankedOf(hyperNode).nodes
+}
+
+// narrows tells whether anything can take nodes from the HyperNodes that are
+// compared before a trial.
+func (v *nodeView) narrows() bool {
+	return v.filtered || (v.alloc.options.queueNodeFilter && v.queue != nil)
+}
+
+// leftOutOf tells whether fewer nodes count for the HyperNode than it has,
+// and for which reasons. excluded tells whether none of them counts.
+func (v *nodeView) leftOutOf(hyperNode string) (reason string, excluded, leftOut bool) {
+	ranked := v.rankedOf(hyperNode)
+	if len(ranked.reasons) == 0 {
+		return "", false, false
+	}
+	return strings.Join(ranked.reasons, " and "), len(ranked.nodes) == 0, true
+}
+
+// partlyUsable tells whether some, and not all, of the nodes of the HyperNode
+// count for the job.
+func (v *nodeView) partlyUsable(hyperNode string) bool {
+	_, excluded, leftOut := v.leftOutOf(hyperNode)
+	return leftOut && !excluded
 }
 
 // withoutExcludedHyperNodes removes from the gradients of a unit of the job the
@@ -252,13 +292,16 @@ func (v *nodeView) verifyNodes(hyperNode string) []*api.NodeInfo {
 // returns. A HyperNode without usable nodes is not tried: a trial would find no
 // node in it and report nothing about why.
 //
+// With the queueNodeFilter option the same holds for the HyperNodes of which
+// the queue of the job can use no node, or some of the nodes.
+//
 // Nothing is removed, and the gradients and stats are returned as they are,
-// when no plugin narrows the nodes of jobs.
+// when no plugin narrows the nodes of jobs and the option is off.
 func (v *nodeView) withoutExcludedHyperNodes(
 	gradients [][]*api.HyperNodeInfo,
 	stats *api.HyperNodeGradientStats,
 ) ([][]*api.HyperNodeInfo, *api.HyperNodeGradientStats) {
-	if !v.filtered {
+	if !v.narrows() {
 		return gradients, stats
 	}
 	var nodeFilter *api.HyperNodeNodeFilterStats

@@ -137,13 +137,16 @@ func TestParseArgs(t *testing.T) {
 		{
 			name: "every search option is read",
 			arguments: map[string]interface{}{
-				conf.EnableDeterministicTieBreakKey: true,
-				conf.EnableHyperNodeRankVerifyKey:   true,
-				conf.EnableHyperNodeFitBoundKey:     true,
-				conf.EnableSubGroupJobRankVerifyKey: true,
+				conf.EnableDeterministicTieBreakKey:    true,
+				conf.EnableHyperNodeRankVerifyKey:      true,
+				conf.EnableHyperNodeFitBoundKey:        true,
+				conf.EnableSubGroupJobRankVerifyKey:    true,
+				conf.EnableHyperNodeQueueNodeFilterKey: true,
 			},
 			wantPredicateErrorCache: true,
-			wantOptions:             searchOptions{deterministicTieBreak: true, rankVerify: true, fitBound: true, subGroupJobRank: true},
+			wantOptions: searchOptions{
+				deterministicTieBreak: true, rankVerify: true, fitBound: true, subGroupJobRank: true, queueNodeFilter: true,
+			},
 		},
 		{
 			name:                    "one search option does not turn on another",
@@ -156,6 +159,12 @@ func TestParseArgs(t *testing.T) {
 			arguments:               map[string]interface{}{conf.EnableHyperNodeFitBoundKey: true},
 			wantPredicateErrorCache: true,
 			wantOptions:             searchOptions{fitBound: true},
+		},
+		{
+			name:                    "nor does a third one",
+			arguments:               map[string]interface{}{conf.EnableHyperNodeQueueNodeFilterKey: true},
+			wantPredicateErrorCache: true,
+			wantOptions:             searchOptions{queueNodeFilter: true},
 		},
 		{
 			name:                    "the rank for jobs with SubGroups is ignored without the rank of HyperNodes",
@@ -6937,6 +6946,10 @@ func TestAllocateNodeGroupCandidates(t *testing.T) {
 		disableNodeGroup bool
 		queueNodeFilter  *bool
 		omitNodeGroup    bool
+		// rankByQueueNodes turns on the option of the action that compares
+		// HyperNodes by the nodes the queue can use. These jobs select no
+		// HyperNode, so it changes nothing for them.
+		rankByQueueNodes bool
 	}{
 		{name: "group members only", allowedGroup: "group1", requestCPU: "1", requestMemory: "4Gi", wantVisits: 90, wantAllocated: 3},
 		{name: "small tasks still use group filter", allowedGroup: "group1", requestCPU: "100m", requestMemory: "1Gi", wantVisits: 90, wantAllocated: 3},
@@ -6948,6 +6961,9 @@ func TestAllocateNodeGroupCandidates(t *testing.T) {
 		{name: "disabled predicate uses all nodes", allowedGroup: "missing", requestCPU: "1", requestMemory: "4Gi", disableNodeGroup: true, wantVisits: -1, wantAllocated: 3},
 		{name: "absent plugin uses all nodes", allowedGroup: "missing", requestCPU: "1", requestMemory: "4Gi", omitNodeGroup: true, wantVisits: -1, wantAllocated: 3},
 		{name: "no matching group", allowedGroup: "missing", requestCPU: "1", requestMemory: "4Gi"},
+		{name: "group members only, ranking by the nodes of the queue", allowedGroup: "group1", requestCPU: "1", requestMemory: "4Gi", rankByQueueNodes: true, wantVisits: 90, wantAllocated: 3},
+		{name: "matching nominated node, ranking by the nodes of the queue", allowedGroup: "group1", requestCPU: "1", requestMemory: "4Gi", nominatedNode: "node-000", rankByQueueNodes: true, wantVisits: 3, wantAllocated: 3},
+		{name: "no matching group, ranking by the nodes of the queue", allowedGroup: "missing", requestCPU: "1", requestMemory: "4Gi", rankByQueueNodes: true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			queue := util.MakeQueue("q1").Affinity(&schedulingv1.Affinity{
@@ -6984,7 +7000,11 @@ func TestAllocateNodeGroupCandidates(t *testing.T) {
 			if !tc.omitNodeGroup {
 				plugins = append(plugins, conf.PluginOption{Name: nodegroup.PluginName, EnabledPredicate: ptr.To(!tc.disableNodeGroup), EnabledQueueNodeFilter: tc.queueNodeFilter})
 			}
-			ssn := common.RegisterSession([]conf.Tier{{Plugins: plugins}}, nil)
+			var configurations []conf.Configuration
+			if tc.rankByQueueNodes {
+				configurations = searchConfiguration(conf.EnableHyperNodeQueueNodeFilterKey)
+			}
+			ssn := common.RegisterSession([]conf.Tier{{Plugins: plugins}}, configurations)
 			defer common.Close()
 			var visits atomic.Int32
 			ssn.AddPredicateFn(nodeorder.PluginName, func(task *api.TaskInfo, node *api.NodeInfo) error {

@@ -340,6 +340,8 @@ type searchFixture struct {
 	plugins map[string]framework.PluginBuilder
 	// sessionOptions are passed when the session is opened.
 	sessionOptions []framework.SessionOption
+	// queue, when set, is the queue of the jobs instead of a plain one.
+	queue *schedulingv1beta1.Queue
 }
 
 // execute runs the allocate action once, with the given arguments of the
@@ -371,11 +373,15 @@ func (f searchFixture) open(callbacks *searchCallbacks, keys ...string) (*framew
 	if tiers == nil {
 		tiers = searchTestTiers()
 	}
+	queue := f.queue
+	if queue == nil {
+		queue = util.BuildQueue(searchTestQueue, 1, nil)
+	}
 	test := uthelper.TestCommonStruct{
 		Plugins:   plugins,
 		PodGroups: append(f.podGroups, searchTestOccupantGroup()),
 		Pods:      f.pods,
-		Queues:    []*schedulingv1beta1.Queue{util.BuildQueue(searchTestQueue, 1, nil)},
+		Queues:    []*schedulingv1beta1.Queue{queue},
 	}
 	f.tree.applyTo(&test)
 	ssn := test.RegisterSession(tiers, searchConfiguration(keys...), f.sessionOptions...)
