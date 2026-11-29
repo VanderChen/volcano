@@ -120,6 +120,32 @@ kubectl describe hypernode <hypernode-name>
 
 Pods from `inference-a` and `inference-b` should not share a supernode. If there are no domains satisfying the required rules and resource requests, the affected Pods remain Pending.
 
+### Let a PodGroup use several free domains
+
+By default a PodGroup with a required term is placed inside one free domain of the tier of the term. In the example, the Pods of `inference-b` must all fit one supernode that `inference-a` does not occupy. If no single free supernode has room for them, they remain Pending, even when two free supernodes together have room.
+
+The term only asks the PodGroup to stay out of the occupied domains. To let the scheduler place it across several free domains, turn on the usable region of the plugin:
+
+```yaml
+- name: group-topology-affinity
+  arguments:
+    weight: 10
+    antiaffinity.usable-region.enable: true
+```
+
+The scheduler then also considers the HyperNodes that hold several domains, and uses only their Nodes outside the occupied domains. A PodGroup that fits one free domain, looked at on its own, is placed on the same Nodes as without the argument. To keep a PodGroup inside one domain, use `networkTopology` as in the next section; the argument does not change that.
+
+What to expect with the argument:
+
+- **Other PodGroups in the same scheduling cycle.** A PodGroup that is now placed across the free domains uses them. A PodGroup that the scheduler turns to later in the same cycle can then stay Pending where it was placed before: another PodGroup with a required term that needs one of those domains, the Pods an elastic PodGroup has beyond `minMember`, or a PodGroup without a term that would have used those Nodes. Of two PodGroups that exclude each other, the one the scheduler turns to first is placed.
+- **Actions.** The argument takes effect for the `allocate` action. Preemption and reclaim do not make room for a PodGroup that needs several free domains.
+- **Topology.** If the HyperNodes do not form a regular tree, for example because Node selectors of HyperNodes overlap, the scheduler behaves as without the argument. It logs an error when it first finds such a topology, and again only after the topology was regular, or the argument off, in between.
+- **Pod reasons.** Pods of a PodGroup that is not placed can report `Schedulable` where they reported `Unschedulable` before, because the PodGroup is now tried in larger HyperNodes in which some of its Pods fit. A cluster autoscaler that acts on `Unschedulable` Pods does not see those Pods.
+- **Unschedulable job cache.** With the `UnschedulableJobCache` feature gate, a PodGroup that a required term keeps off Nodes is not cached and is looked at in every scheduling cycle, so that it is placed as soon as the PodGroup that occupies the other Nodes goes away.
+- **Nominated Nodes.** A Node that preemption nominated for a Pod is not used when it lies in an occupied domain. The Pod keeps its `nominatedNodeName`; the scheduler logs the Pod, the Node and the reason at verbosity 3.
+- **Recorded placement.** A PodGroup that is placed across HyperNodes of the highest tier, which have no common HyperNode, gets the annotation `volcano.sh/job-allocated-hypernode: <cluster-top-hypernode>`, the name the scheduler uses for the cluster as a whole. This is a known limitation.
+- **Turning the argument off.** A PodGroup that was placed across several free domains keeps running. A Pod of it that is recreated is placed in its free domain again. When Pods are missing in two domains at once, a PodGroup that is below `minMember` without them stays Pending until the argument is on again; a PodGroup whose running Pods still meet `minMember` gets them back one after the other.
+
 ### Combine anti-affinity with network topology affinity
 
 To also keep all members of each PodGroup within one supernode, add `networkTopology` to the PodGroup specification before creating the workloads:
@@ -198,4 +224,5 @@ kubectl describe pod -n default inference-a-0
 
 - If rules have no effect, check the scheduler name, plugin configuration, PodGroup labels, and the limitations above.
 - If Pods remain Pending, check the HyperNode tier, Node membership, available resources, and whether matching PodGroups already occupy all eligible domains.
+- The message of a Pending PodGroup lists, per tier, how many HyperNodes are available and why the others are not. `1 podGroupAntiAffinity` counts HyperNodes that a required term rules out. With `antiaffinity.usable-region.enable`, `1 excluded by podGroupAntiAffinity` counts HyperNodes of which the PodGroup may use no Node, and `1 partly excluded by podGroupAntiAffinity` counts available HyperNodes of which it may use only the Nodes outside the occupied domains. Both count the HyperNodes that nothing else rules out: a HyperNode that the `networkTopology` of the PodGroup excludes is listed under `networkTopology` only, and a partly excluded HyperNode whose usable Nodes lack the requested resources is listed under `minResource` as well.
 - For cross-namespace rules, check the Namespace labels used by `namespaceSelector`.

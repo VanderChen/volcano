@@ -403,7 +403,12 @@ The tier fields align with the existing `networkTopology` API:
 
 Rules compare **topology domain names**, not Kubernetes Node hostnames. For a candidate HyperNode and a term comparison tier, the scheduler considers the candidate itself and then walks toward the root until it finds a HyperNode at that tier. That HyperNode's name is the domain identifier, denoted `Domain_T`.
 
-A candidate at or below the comparison tier maps to one `Domain_T` if its ancestor chain contains that tier. A coarser candidate spans multiple domains and is not a legal final candidate for a required term. A required term fails closed if its tier cannot be resolved or the candidate has no ancestor at that tier.
+A candidate at or below the comparison tier maps to one `Domain_T` if its ancestor chain contains that tier. A coarser candidate spans multiple domains. What a required term means for it depends on the plugin argument `antiaffinity.usable-region.enable` (Section 6.9):
+
+- Without the argument, which is the default, a coarser candidate is not a legal final candidate for a required term. A Job is placed inside one `Domain_T` that no applicable peer occupies. A Job that fits no single free domain stays Pending, also when several free domains together could hold it.
+- With the argument, a coarser candidate is a legal container, of which only the part that is not excluded may be used. The term then excludes the Nodes of the occupied domains instead of every HyperNode that does not lie inside a free domain. A Job that needs several free domains is placed in the coarser HyperNode, on Nodes of its free domains. This is the usable region of the term; see "Usable region of required PodGroup anti-affinity" below.
+
+A required term fails closed if its tier cannot be resolved, or if the candidate has no ancestor at that tier. With the argument the same holds for a Node whose finest HyperNode has no ancestor at that tier: the Node is excluded.
 
 Required PodGroup anti-affinity excludes every domain occupied by an applicable peer. Under the proposed SubGroup affinity semantics, required affinity must match every established peer anchor. If peer SubJobs already occupy more than one domain at the affinity tier, no new candidate could satisfy the rule; existing Pods would continue running, while new placement would remain Pending.
 
@@ -428,6 +433,41 @@ flowchart BT
 ```
 
 `topologyTier` maps to HyperNode `spec.tier`: a larger value denotes a coarser domain closer to the root. In the reference topology, `supernode > rack`.
+
+#### Usable region of required PodGroup anti-affinity
+
+A required PodGroup anti-affinity term says which domains a Job must stay out of. It does not say that the Job must be in one HyperNode; that is what `networkTopology` says. Excluding HyperNodes by name cannot tell the two apart: a HyperNode that holds a free and an occupied domain is dropped as a whole, although the Job could use its free part. In the reference topology, with `supernode-sn1` occupied by a peer and two further free supernodes under `rdma-domain-1`, a Job that needs both free supernodes is not placed, because `rdma-domain-1` is no candidate.
+
+With `antiaffinity.usable-region.enable: true` the plugin separates the two kinds of constraint for the `allocate` action:
+
+- **Containers** are the HyperNodes a unit must fit into. The gradient callbacks of the plugin no longer remove HyperNodes on account of required terms; they only keep a Job or SubJob that is partly placed in the domain it is in. The containers of a Job are then decided by the other gradient plugins, such as `network-topology-aware`.
+- **The usable region** is the set of Nodes the Job may use. The plugin registers a Job node filter (`JobNodeFilterFn`) that removes the Nodes of the domains that are occupied at the tier of a required term. A Node is judged as its finest HyperNode is judged by name.
+
+`allocate` reads the Nodes of every candidate through this filter. A candidate with usable Nodes stays a candidate, and only those Nodes count: for the aggregate resource pre-filter, for the HyperNode score and for placing tasks. A candidate without usable Nodes is removed before any dry-run.
+
+The filter is asked once in the search for a Job, about all Nodes of the Session, and every candidate is narrowed by that answer. The occupied domains are therefore worked out once for a Job and not once for every candidate. A filter may only leave Nodes out. If a plugin returns anything else than the Nodes it was given with Nodes left out, in their order, the Framework keeps the Nodes that were given and returned, never adds a Node, and logs the breach as an error of the plugin.
+
+The usable region must not change where a Job is placed that can be placed without it, as long as the Job is looked at on its own. The HyperNodes that are legal by name stay candidates with all their Nodes, and the candidates that the usable region adds are coarser than the comparison tier, so that in the fine-to-coarse order of allocation they come after all of them. This holds in a regular tree: every HyperNode has a lower tier than its parent, and the HyperNodes that hold a Node are its finest HyperNode and the ancestors of that HyperNode. The plugin checks both when a Session opens. If the topology is not regular, for example because Node selectors of HyperNodes in different subtrees overlap, it logs an error and excludes HyperNodes by name for that Session, as without the argument. The error is logged in the first Session that finds the topology not regular, and again only after the topology was regular, or the argument off, in between.
+
+What the guarantee does not cover is the rest of the Session. A Job that is now placed across the free domains uses them, so Jobs that come after it in the same Session can find less room than without the argument, where the first Job is not placed:
+
+- A Job with a required term that would have had a free domain can stay Pending. Of two Jobs that exclude each other, one that needs two free domains and one that fits a single domain, the one that is turned to first is placed, and the other stays Pending.
+- The Pods that an elastic Job has beyond its minimum are placed after the other Jobs had their turn, and can stay Pending for the same reason.
+- A Job without a required term that would have used those Nodes can stay Pending or be placed on other Nodes.
+
+The order of the Jobs decides, as for any two Jobs that compete for the same Nodes.
+
+The usable region applies to `allocate` only:
+
+- Gang preemption and reclaim (`PurposeEvict`) still get the HyperNodes that are legal by name. They do not make room for a Job that needs several free domains.
+- The validation of a nominated HyperNode still compares names (Section 6.6).
+- Backfill and the per-Pod `preempt` and `reclaim` actions do not evaluate the rule at all, as before.
+
+A Job that was placed across several free domains keeps running when the argument is turned off again. Pods of it that are recreated are then placed by name. One missing Pod finds its free domain. When Pods are missing in two domains at once, a gang that is below its minimum without them stays Pending, because no single free domain holds them together; a Job whose running Pods still meet `minAvailable` gets them back one after the other.
+
+A Job that is placed across top-level HyperNodes, which have no common HyperNode, is recorded as allocated to the virtual root of the Session, `<cluster-top-hypernode>`, and that name is written to the PodGroup annotation `volcano.sh/job-allocated-hypernode`. This is a known limitation, and not one of the usable region alone: without the argument a Job with soft `networkTopology` that is placed across top-level HyperNodes is recorded in the same way. The next Session derives the placement from the running Pods again.
+
+A Job with a required term is kept out of the unschedulable job cache in every Session in which the term keeps it off a Node of a HyperNode the search asks about. The rejections that a search records name the Nodes that were tried, so a record would not wake the Job when the peer that occupies the other Nodes goes away. Such a Job is searched in every Session.
 
 ### 6.3 Occupancy and Placement State
 
@@ -544,7 +584,7 @@ The following rules apply:
 4. The Framework intersects complete plugin results, orders them from coarse to fine, and only then applies `maxDomains`.
 5. Statement operations applied to victims are transactional. A victim in `Releasing` no longer occupies a domain during that simulation; discarding the simulation restores the occupancy.
 6. Preferred policies do not make a domain illegal and are not, by themselves, a reason to select eviction victims.
-7. `NominatedHyperNode` is a planning hint, not an authorization to bypass current constraints. Allocation validates only domains that cover the nominated Nodes, requiring a common eligible domain across plugins. The topology plugins provide an optional candidate-filter fast path equivalent to their allocation gradients; other plugins retain full-gradient evaluation. The existing Job and SubJob gradient callbacks are unchanged. A stale nomination is cleared before normal gradient search resumes.
+7. `NominatedHyperNode` is a planning hint, not an authorization to bypass current constraints. Allocation validates only domains that cover the nominated Nodes, requiring a common eligible domain across plugins. The topology plugins provide an optional candidate-filter fast path equivalent to their allocation gradients; other plugins retain full-gradient evaluation. The existing Job and SubJob gradient callbacks are unchanged. A stale nomination is cleared before normal gradient search resumes. With `antiaffinity.usable-region.enable` the fast path of `group-topology-affinity` still excludes HyperNodes by name, so it is stricter than the allocation gradients: a nominated HyperNode that holds an occupied domain is not accepted, also when the nominated Nodes lie in its free part, and the Job is searched for normally. In addition, nominated Nodes are used only if they are among the Nodes the Job may use. A nominated Node that is not used for that reason is logged at verbosity 3 with the Pod and with what keeps the Job off the Node (`podGroupAntiAffinity`, or `queueNodeFilter` for the Node filter of the Queue); the Pod keeps its `nominatedNodeName`, and no event or metric is written. When the Job may not use every Node of the HyperNodes that were asked about, a nomination that places only some of its tasks, because a nominated Node has no room for all the tasks nominated to it, is given up as well, and the SubJob is searched for normally. Without a narrowed Node such a nomination is kept as before.
 8. A successful nomination path updates task, SubJob, and Job placement consistently and clears the fulfilled nomination.
 
 ### 6.7 Failure Handling and Diagnostics
@@ -572,6 +612,23 @@ The HyperNode summary records candidate counts by plugin and tier, the post-inte
 - `podGroupAntiAffinity` for `group-topology-affinity`
 - `networkTopology` for `network-topology-aware`
 - `minResource` for aggregate resource filtering
+
+With the usable region, a HyperNode is counted as available when the Job may use at least one of its Nodes, and the summary tells three cases apart:
+
+- `<n> excluded by podGroupAntiAffinity`: the Job may use no Node of these HyperNodes. They are not available and are not tried.
+- `<n> partly excluded by podGroupAntiAffinity`: the Job may use some of the Nodes of these HyperNodes. They are available, and the Job is placed on the Nodes that are left.
+- HyperNodes that are available and not reported as partly excluded can be used as a whole.
+
+The two cases are counted among the HyperNodes that no other plugin removed. A HyperNode that the `networkTopology` of the Job rules out is reported under `networkTopology` only, so a summary can show no anti-affinity entry at a tier where it showed `1 podGroupAntiAffinity, 1 networkTopology` without the argument. A partly excluded HyperNode whose usable Nodes lack the resources the Job asks for is listed under `minResource` as well, in the same tier, and is then not available. When several filters keep a Job off Nodes of one HyperNode, their reasons are joined with ` and `.
+
+Because a Job is now tried in the coarser HyperNodes, the Pods of a Job that is not placed can report `Schedulable`, with the Node of a trial, where they reported `Unschedulable` without the argument, and the count in the condition of the PodGroup follows. A cluster autoscaler that acts on `Unschedulable` Pods does not see those Pods.
+
+For example, with one of three supernodes occupied:
+
+```text
+HyperNode: 7/10 hyperNodes available: rdmaDomain 1/1 (1 partly excluded by podGroupAntiAffinity);
+supernode 2/3 (1 excluded by podGroupAntiAffinity); rack 4/6 (2 excluded by podGroupAntiAffinity)
+```
 
 Unknown plugins fall back to their plugin name. Reasons and tiers are sorted to keep messages deterministic. The proposed SubGroup behavior would require distinct `subGroupAffinity` and `subGroupAntiAffinity` exclusion labels; these are not currently emitted.
 
@@ -651,6 +708,21 @@ tiers:
 
 The optional plugin-level `arguments.weight` defaults to `1`; the example uses `10` to increase these plugins' contribution to scoring. This setting is distinct from the mandatory `weight` on each preferred affinity term and does not affect required constraints.
 
+`group-topology-affinity` accepts one more argument:
+
+| Argument | Default | Description |
+| --- | --- | --- |
+| `antiaffinity.usable-region.enable` | `false` | Let a required PodGroup anti-affinity term exclude the Nodes of the occupied domains instead of every HyperNode that does not lie inside a free domain, so that a Job can be placed across several free domains of a coarser HyperNode. See "Usable region of required PodGroup anti-affinity" in Section 6.2. |
+
+```yaml
+  - name: group-topology-affinity
+    arguments:
+      weight: 10
+      antiaffinity.usable-region.enable: true
+```
+
+The argument is read when a Session opens, so a change takes effect in the first Session after the scheduler has loaded the changed configuration. A Session without a Job that has a required term is not affected at all. In other Sessions, a Job without a required term is placed as before unless a Job with a required term that is turned to earlier is now placed on Nodes it would have used (Section 6.2).
+
 This fragment only shows plugin configuration and does not change the scheduler's action list. PodGroup anti-affinity is enforced for Pods placed through `allocate`, but not for BestEffort Pods placed through backfill. In a PodGroup with members using both paths, whole-group isolation cannot be guaranteed. Backfill can still serve workloads that do not depend on these rules; see the [user guide's supported scope and limitations](../user-guide/how_to_use_podgroup_anti_affinity.md#supported-scope-and-limitations).
 
 The default scheduler configuration does not include `group-topology-affinity`. Installing the API alone does not enable enforcement; the scheduler serving these workloads must include the plugin. CRDs, admission components, and scheduler configuration must be deployed consistently.
@@ -683,6 +755,7 @@ The validation strategy covers API behavior, scheduling semantics, plugin compos
 | PodGroup rules | Same namespace; `namespaceSelector: {}`; Namespace-label selection; self-exclusion; directional rules; required fail-closed behavior; preferred scoring; preferred-only routing; HyperNode cache readiness |
 | SubGroup rules (proposed) | Policy references, duplicates, and term cardinality; affinity/anti-affinity tier compatibility; single-name intra-policy spreading; multi-name cross-policy isolation; combined terms; affinity anchors; partial placement; deterministic SubJob order; dry-run rollback |
 | Plugin composition | Unconstrained plus constrained; all-unconstrained subtree fallback; multiple constrained plugins; zero-value and empty rejection; invalid result rejection; no-callback root fallback; empty intersection; stable ordering; Job and SubJob gradients; exact preferred scores |
+| Usable region | Argument off keeps exclusion by name; allocation gradient without required-term filtering and eviction gradient by name; Node filter for occupied domains, missing ancestors and unresolvable tiers; candidates legal by name come first with all their Nodes; irregular topology falls back to names; Jobs that need several free domains are placed and stay out of the occupied domain; resource pre-filter, score and nominated Nodes use only usable Nodes; placement recorded where the tasks are; nomination fast path stricter than the gradients; two Jobs that exclude each other in both orders, and the leftover Pods of an elastic Job; the filter is asked once in the search for a Job; summary together with `networkTopology` and `minResource`; a nominated Node that is not used is logged; a nomination that places some of its tasks is given up; the fallback for an irregular topology is logged once |
 | Resource pre-filter | Explicit Job minimum; absent Job minimum; Pending SubJob requests; rescheduling after membership changes; idle and future-idle; existing placement bypass; missing real-Node membership; statistics |
 | Diagnostics | Job baseline plus SubJob summaries; HyperNode and Node dimensions; stable labels and tier order; PodGroup and Pod Events; status-update deduplication; log levels |
 | Placement lifecycle | Task add and delete; annotation write-back; Pipelined task with NodeName; releasing and terminal tasks; Statement rollback; restart fallback; sibling-domain occupancy |
