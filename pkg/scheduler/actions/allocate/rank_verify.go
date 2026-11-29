@@ -236,7 +236,9 @@ func (alloc *Action) untriedHyperNodeInside(
 		}
 		// The same candidates as allocateForSubJob finds inside the HyperNode.
 		gradients, _ := ssn.HyperNodeGradientForSubJobFn(subJob, hyperNode, api.PurposeAllocate)
-		gradients, _ = alloc.nodeViewFor(subJob.Job).filterGradientsByMinResource(gradients, minResource, subJob.AllocatedHyperNode)
+		view := alloc.nodeViewFor(subJob.Job)
+		gradients, _ = view.withoutExcludedHyperNodes(gradients, nil)
+		gradients, _ = view.filterGradientsByMinResource(gradients, minResource, subJob.AllocatedHyperNode)
 		for _, layer := range gradients {
 			for _, smaller := range layer {
 				if smaller.Name != hyperNode.Name && !unfit.Has(smaller.Name) {

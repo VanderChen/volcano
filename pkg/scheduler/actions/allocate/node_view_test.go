@@ -22,9 +22,12 @@ import (
 	"github.com/stretchr/testify/assert"
 	v1 "k8s.io/api/core/v1"
 	"k8s.io/apimachinery/pkg/util/sets"
+	"k8s.io/utils/ptr"
 
 	schedulingv1beta1 "volcano.sh/apis/pkg/apis/scheduling/v1beta1"
 	"volcano.sh/volcano/pkg/scheduler/api"
+	"volcano.sh/volcano/pkg/scheduler/conf"
+	"volcano.sh/volcano/pkg/scheduler/framework"
 	"volcano.sh/volcano/pkg/scheduler/uthelper"
 	"volcano.sh/volcano/pkg/scheduler/util"
 )
@@ -164,4 +167,72 @@ func TestNodeView(t *testing.T) {
 			assert.Equal(t, tt.wantFilterCalls, filterCalls, "the node filter is asked once for a queue and a HyperNode")
 		})
 	}
+}
+
+// The view asks the plugins once in a search which nodes the job can use, about
+// all nodes of the session, and narrows every HyperNode by what they answered.
+// The reasons of a HyperNode do not depend on the order of its nodes.
+func TestNodeViewJobNodeFilters(t *testing.T) {
+	const jobID = api.JobID("ns/job")
+	n1, n2, n3, n4 := &api.NodeInfo{Name: "n1"}, &api.NodeInfo{Name: "n2"}, &api.NodeInfo{Name: "n3"}, &api.NodeInfo{Name: "n4"}
+	// The first plugin keeps the job off n2, the second one off n1.
+	asked := map[string]int{}
+	without := func(plugin, name, reason string) api.JobNodeFilterFn {
+		return func(_ *api.JobInfo, nodes []*api.NodeInfo) ([]*api.NodeInfo, string) {
+			asked[plugin]++
+			var usable []*api.NodeInfo
+			for _, node := range nodes {
+				if node.Name != name {
+					usable = append(usable, node)
+				}
+			}
+			return usable, reason
+		}
+	}
+	ssn := &framework.Session{
+		Tiers: []conf.Tier{{Plugins: []conf.PluginOption{
+			{Name: "first", EnabledHyperNodeGradient: ptr.To(true)},
+			{Name: "second", EnabledHyperNodeGradient: ptr.To(true)},
+		}}},
+		Jobs:     map[api.JobID]*api.JobInfo{jobID: {UID: jobID}},
+		NodeList: []*api.NodeInfo{n1, n2, n3, n4},
+		RealNodesList: map[string][]*api.NodeInfo{
+			"both": {n1, n2, n3}, "reversed": {n3, n2, n1}, "one": {n2, n4}, "free": {n3, n4}, "none": {n2, n1},
+		},
+	}
+	ssn.AddJobNodeFilterFn("first", without("first", "n2", "rule of the first"))
+	ssn.AddJobNodeFilterFn("second", without("second", "n1", "a rule of the second"))
+	view := (&Action{session: ssn}).newNodeView(jobID)
+
+	tests := []struct {
+		hyperNode    string
+		want         []string
+		wantReason   string
+		wantExcluded bool
+	}{
+		{hyperNode: "free", want: []string{"n3", "n4"}},
+		{hyperNode: "one", want: []string{"n4"}, wantReason: "rule of the first"},
+		{hyperNode: "both", want: []string{"n3"}, wantReason: "a rule of the second and rule of the first"},
+		{hyperNode: "reversed", want: []string{"n3"}, wantReason: "a rule of the second and rule of the first"},
+		{hyperNode: "none", want: []string{}, wantReason: "a rule of the second and rule of the first", wantExcluded: true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.hyperNode, func(t *testing.T) {
+			if tt.hyperNode == "free" {
+				assert.False(t, view.narrowed, "no HyperNode that was asked about is narrowed yet")
+			}
+
+			nodes := view.rankNodes(tt.hyperNode)
+			reason, excluded, leftOut := view.leftOutOf(tt.hyperNode)
+
+			assert.Equal(t, tt.want, nodeNames(nodes), "the nodes the job can use, in their order")
+			assert.Equal(t, tt.want, nodeNames(view.verifyNodes(tt.hyperNode)))
+			assert.Equal(t, tt.wantReason, reason)
+			assert.Equal(t, tt.wantReason != "", leftOut)
+			assert.Equal(t, tt.wantExcluded, excluded)
+			assert.Equal(t, tt.wantReason == "", sameNodeSlice(ssn.RealNodesList[tt.hyperNode], nodes), "nodes are copied only when they are narrowed")
+			assert.Equal(t, tt.wantReason != "", view.narrowed)
+		})
+	}
+	assert.Equal(t, map[string]int{"first": 1, "second": 1}, asked, "times the plugins are asked in the search")
 }

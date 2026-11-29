@@ -18,6 +18,8 @@ package api
 
 import (
 	"fmt"
+	"maps"
+	"slices"
 	"sort"
 	"strings"
 
@@ -88,6 +90,52 @@ type HyperNodeGradientStats struct {
 	IntersectedByTier    map[int]int
 	// ExcludedByReason maps excluded HyperNode name to plugin exclusion labels (comma-separated).
 	ExcludedByReason map[string]string
+	// NodeFilter is set by an action that narrowed the nodes of the intersected
+	// HyperNodes to those the unit can use, when that took nodes from HyperNodes.
+	NodeFilter *HyperNodeNodeFilterStats
+}
+
+// HyperNodeNodeFilterStats captures what narrowing the nodes of the intersected
+// HyperNodes to those a unit can use leaves of the HyperNodes.
+type HyperNodeNodeFilterStats struct {
+	// FinalByTier counts the HyperNodes in which the unit can use nodes.
+	FinalByTier map[int]int
+	// ExcludedByTier counts, by tier and reason, the HyperNodes in which the
+	// unit can use no node.
+	ExcludedByTier map[int]map[string]int
+	// ExcludedByReason maps the name of such a HyperNode to the reason.
+	ExcludedByReason map[string]string
+	// PartlyExcludedByTier counts, by tier and reason, the HyperNodes in which
+	// the unit can use some of the nodes. They are among those of FinalByTier.
+	PartlyExcludedByTier map[int]map[string]int
+}
+
+// Exclude counts a HyperNode of the tier in which the unit can use no node.
+func (s *HyperNodeNodeFilterStats) Exclude(hyperNode string, tier int, reason string) {
+	if s.ExcludedByTier[tier] == nil {
+		s.ExcludedByTier[tier] = make(map[string]int)
+	}
+	s.ExcludedByTier[tier][reason]++
+	s.ExcludedByReason[hyperNode] = reason
+}
+
+// ExcludePartly counts a HyperNode of the tier in which the unit can use some
+// of the nodes.
+func (s *HyperNodeNodeFilterStats) ExcludePartly(tier int, reason string) {
+	if s.PartlyExcludedByTier[tier] == nil {
+		s.PartlyExcludedByTier[tier] = make(map[string]int)
+	}
+	s.PartlyExcludedByTier[tier][reason]++
+}
+
+// NewHyperNodeNodeFilterStats returns stats that count nothing yet.
+func NewHyperNodeNodeFilterStats() *HyperNodeNodeFilterStats {
+	return &HyperNodeNodeFilterStats{
+		FinalByTier:          make(map[int]int),
+		ExcludedByTier:       make(map[int]map[string]int),
+		ExcludedByReason:     make(map[string]string),
+		PartlyExcludedByTier: make(map[int]map[string]int),
+	}
 }
 
 // HyperNodePluginGradient carries one plugin's HyperNode gradient result for intersection.
@@ -110,6 +158,17 @@ var hyperNodeExclusionLabels = map[string]string{
 }
 
 const hyperNodeMinResourceExclusionLabel = "minResource"
+
+// A node filter takes nodes from HyperNodes. A HyperNode in which a unit can
+// use no node is excluded and not available. A HyperNode in which it can use
+// some of the nodes is partly excluded: it is available, and the unit is placed
+// on the nodes that are left. Both are reported with the reason the node filter
+// gave. A HyperNode that is available and not reported as partly excluded can
+// be used as a whole.
+const (
+	hyperNodeNodeFilterExclusionFormat       = "%d excluded by %s"
+	hyperNodeNodeFilterPartlyExclusionFormat = "%d partly excluded by %s"
+)
 
 // HyperNodeNamesInGradients flattens gradient layers into a set of HyperNode names.
 func HyperNodeNamesInGradients(gradients [][]*HyperNodeInfo) sets.Set[string] {
@@ -174,6 +233,9 @@ func FormatHyperNodeFitSummary(
 	}
 
 	finalByTier := stats.IntersectedByTier
+	if stats.NodeFilter != nil {
+		finalByTier = stats.NodeFilter.FinalByTier
+	}
 	if resourceStats != nil {
 		finalByTier = resourceStats.FinalByTier
 	}
@@ -207,7 +269,7 @@ func FormatHyperNodeFitSummary(
 		totalAll += total
 		finalAll += final
 
-		exclusions := hyperNodeTierExclusions(stats.PluginEligibleByTier, resourceStats, tier, total)
+		exclusions := hyperNodeTierExclusions(stats, resourceStats, tier, total)
 		if resourceStats != nil && resourceStats.ExcludedByTier[tier] > 0 {
 			hasResourceExclusion = true
 		}
@@ -247,11 +309,12 @@ func MergeHyperNodeFitSummary(baseline, subJobScope, subSummary string) string {
 }
 
 func hyperNodeTierExclusions(
-	pluginEligibleByTier map[string]map[int]int,
+	stats *HyperNodeGradientStats,
 	resourceStats *HyperNodeMinResourceFilterStats,
 	tier int,
 	total int,
 ) []string {
+	pluginEligibleByTier := stats.PluginEligibleByTier
 	pluginNames := make([]string, 0, len(pluginEligibleByTier))
 	for name := range pluginEligibleByTier {
 		pluginNames = append(pluginNames, name)
@@ -270,6 +333,16 @@ func hyperNodeTierExclusions(
 				label = pluginName
 			}
 			exclusions = append(exclusions, fmt.Sprintf("%d %s", excluded, label))
+		}
+	}
+	if stats.NodeFilter != nil {
+		excludedByReason := stats.NodeFilter.ExcludedByTier[tier]
+		for _, reason := range slices.Sorted(maps.Keys(excludedByReason)) {
+			exclusions = append(exclusions, fmt.Sprintf(hyperNodeNodeFilterExclusionFormat, excludedByReason[reason], reason))
+		}
+		partlyExcludedByReason := stats.NodeFilter.PartlyExcludedByTier[tier]
+		for _, reason := range slices.Sorted(maps.Keys(partlyExcludedByReason)) {
+			exclusions = append(exclusions, fmt.Sprintf(hyperNodeNodeFilterPartlyExclusionFormat, partlyExcludedByReason[reason], reason))
 		}
 	}
 	if resourceStats != nil {

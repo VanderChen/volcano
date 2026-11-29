@@ -561,7 +561,9 @@ func (alloc *Action) allocateForJob(job *api.JobInfo, jobWorksheet *JobWorksheet
 	alloc.leftOut = leftOutTasks{}
 	var failedCandidateRejections []unschedulable.Rejection
 	hyperNodeGradients, gradientStats := ssn.HyperNodeGradientForJobFn(job, hyperNodeToAllocate, api.PurposeAllocate)
-	hyperNodeGradients, resourceStats := alloc.nodeViewFor(job.UID).filterGradientsByMinResource(
+	view := alloc.nodeViewFor(job.UID)
+	hyperNodeGradients, gradientStats = view.withoutExcludedHyperNodes(hyperNodeGradients, gradientStats)
+	hyperNodeGradients, resourceStats := view.filterGradientsByMinResource(
 		hyperNodeGradients, job.GetMinResources(), job.AllocatedHyperNode,
 	)
 	alloc.noteLeftOutByMinResource(resourceStats, func() []api.TaskID {
@@ -798,8 +800,10 @@ func (alloc *Action) allocateForSubJob(
 
 	var failedCandidateRejections []unschedulable.Rejection
 	hyperNodeGradients, gradientStats := ssn.HyperNodeGradientForSubJobFn(subJob, hyperNodeForJob, api.PurposeAllocate)
+	view := alloc.nodeViewFor(job.UID)
+	hyperNodeGradients, gradientStats = view.withoutExcludedHyperNodes(hyperNodeGradients, gradientStats)
 	minResource := subJob.GetMinResources()
-	hyperNodeGradients, resourceStats := alloc.nodeViewFor(job.UID).filterGradientsByMinResource(
+	hyperNodeGradients, resourceStats := view.filterGradientsByMinResource(
 		hyperNodeGradients, minResource, subJob.AllocatedHyperNode,
 	)
 	alloc.noteLeftOutByMinResource(resourceStats, subJobWorksheet.taskIDs)
@@ -1114,6 +1118,18 @@ func (alloc *Action) allocateFromNomination(subJob *api.SubJobInfo, subJobWorksh
 			return nil, 0, false
 		}
 	}
+	// A nominated node that has no room for a task leaves the task as it is,
+	// without an error. When the job cannot use every node of the HyperNodes
+	// it asked about, the nomination that places some of its tasks only is
+	// given up, and the subJob is searched for as without it: no HyperNode
+	// that the job cannot use is tried before this one and gives the
+	// nomination up, as happens when every HyperNode is tried.
+	if placed := len(stmt.Operations()); placed < len(plan) && alloc.nodeViewFor(job.UID).narrowed {
+		klog.V(3).InfoS("Nomination placed some of the tasks only, falling back to normal allocation process",
+			"subJob", subJob.UID, "nominatedHyperNode", pinned, "tasks", len(plan), "placed", placed)
+		stmt.Discard()
+		return nil, 0, false
+	}
 
 	// Validation ran on a clone of tasks; drain the real worksheet so
 	// allocateForSubJob's caller observes Empty() and does not re-enqueue
@@ -1178,6 +1194,12 @@ func (alloc *Action) validateNomination(subJob *api.SubJobInfo, subJobWorksheet 
 			return nil, false
 		}
 		if !leafNodeNames.Has(nominated) {
+			if _, known := ssn.Nodes[nominated]; known && ssn.RealNodesSet[pinned].Has(nominated) {
+				klog.V(3).InfoS("Nominated node is not among the nodes the job can use, falling back to normal allocation process",
+					"pod", klog.KObj(task.Pod), "node", nominated, "nominatedHyperNode", pinned,
+					"reason", alloc.nodeViewFor(subJob.Job).whyNotUsed(nominated))
+				return nil, false
+			}
 			klog.V(3).InfoS("Task NominatedNodeName outside NominatedHyperNode leaf set, falling back to normal allocation process",
 				"subJob", subJob.UID, "task", task.UID, "nominated", nominated, "nominatedHyperNode", pinned)
 			return nil, false
@@ -1312,6 +1334,12 @@ func (alloc *Action) allocateResourcesForTasks(subJob *api.SubJobInfo, tasks *ut
 				if nominatedNodeInfo, ok := ssn.Nodes[nominated]; ok && task.InitResreq.LessEqual(nominatedNodeInfo.FutureIdle(), api.Zero) {
 					predicateNodes, fitErrors = ph.PredicateNodes(task, []*api.NodeInfo{nominatedNodeInfo}, alloc.predicate, alloc.enablePredicateErrorCache, ssn.NodesInShard)
 				}
+			} else if _, known := ssn.Nodes[nominated]; known && ssn.RealNodesSet[hyperNode].Has(nominated) {
+				// The node is in the HyperNode, and the job or its queue is
+				// kept off it. The pod keeps the nomination, which says
+				// nothing about where it is placed.
+				klog.V(3).InfoS("Nominated node is not among the nodes the job can use, not trying it first",
+					"pod", klog.KObj(task.Pod), "node", nominated, "hyperNode", hyperNode, "reason", view.whyNotUsed(nominated))
 			}
 		}
 
