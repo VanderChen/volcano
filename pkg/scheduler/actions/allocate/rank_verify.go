@@ -42,6 +42,15 @@ import (
 // Both searches choose the best-scored candidate in which the unit can be
 // placed. They differ in the work they do: the ranked search stops at the
 // first candidate that works, and the winner is not discarded and replayed.
+//
+// A job with SubGroup policy is the exception. The search that tries all
+// scores it in a candidate by the HyperNodes its subJobs select there, which
+// is known only after they were placed. It is ranked only when the
+// configuration asks for that, by a score that is known before (see
+// rankHyperNodesForSubGroupJob), and can then get another candidate of the
+// layer than the search that tries all gives it. Among the candidates of a
+// layer it then prefers one that leaves it ready to one in which it can only
+// wait (see verifyRankedForJob).
 
 // rankedHyperNode is a candidate HyperNode and the score that ranks it.
 type rankedHyperNode struct {
@@ -364,11 +373,24 @@ func (alloc *Action) verifyRankedForSubJob(
 	return nil, 0
 }
 
-// verifyRankedForJob tries to place a job that has no SubGroup policy in the
-// ranked candidates of one layer in rank order and keeps the first trial that
-// works: the tasks it placed stay allocated in the returned
-// statement. It returns nil when the job fits none of the candidates. The
-// rejections of the candidates that failed are added to failed.
+// verifyRankedForJob tries to place the job in the ranked candidates of one
+// layer in rank order and keeps the first trial that works: the tasks it
+// placed stay allocated in the returned statement, which holds the statements
+// of all subJobs the trial placed. It returns nil when the job fits none of
+// the candidates. The rejections of the candidates that failed are added to
+// failed.
+//
+// A trial works when it leaves the job ready, or pipelined: waiting for
+// resources that are being released. A job without SubGroup policy is ranked
+// by the score the search that tries all chooses by, so its first trial that
+// works is the one that search chooses, ready or not. A job with SubGroup
+// policy is ranked by another score (see rankHyperNodesForSubGroupJob), which
+// can put a candidate in which the job can only wait before one in which it
+// is ready, where the search that tries all chooses the latter. Such a job
+// therefore keeps the first trial that leaves it ready. A trial that leaves
+// it waiting is discarded while the layer has other candidates, and the
+// candidates in which it could wait are tried again, in rank order, once no
+// candidate of the layer made it ready.
 func (alloc *Action) verifyRankedForJob(
 	job *api.JobInfo,
 	jobWorksheet *JobWorksheet,
@@ -376,32 +398,45 @@ func (alloc *Action) verifyRankedForJob(
 	jobHyperNodeFitErrorBaseline string,
 	failed *[]unschedulable.Rejection,
 ) *framework.Statement {
+	// The candidate has its rank, so the score of its trial is not read. The
+	// only subJob of a job without SubGroup policy then needs no score where it
+	// has a single candidate (see rankHyperNodesForSubJob). The subJobs of a
+	// job with SubGroup policy are scored there as in the search that tries
+	// all: the rank of the candidate says nothing about the HyperNodes they
+	// select inside it, and one without a usable score must not be used.
+	needScore := job.ContainsSubJobPolicy()
+	preferReady := job.ContainsSubJobPolicy() && len(ranked) > 1
 	diagnosis := newTrialDiagnosis(job, maps.Keys(job.Tasks), ranked)
 	var rejectionsByHyperNode map[string][]unschedulable.Rejection
-	for i, candidate := range ranked {
-		// The candidate has its rank, so the score of its trial is not needed.
-		trial := alloc.tryJobInHyperNode(job, jobWorksheet, candidate.hyperNode, jobHyperNodeFitErrorBaseline, false)
+
+	// try runs the trial of the job in the candidate and tells whether it
+	// works. The rejections of a candidate that is tried again replace those
+	// of its first trial.
+	try := func(candidate rankedHyperNode) (jobTrial, bool) {
+		trial := alloc.tryJobInHyperNode(job, jobWorksheet, candidate.hyperNode, jobHyperNodeFitErrorBaseline, needScore)
+		delete(rejectionsByHyperNode, candidate.hyperNode.Name)
 		if len(trial.rejections) > 0 {
 			if rejectionsByHyperNode == nil {
 				rejectionsByHyperNode = make(map[string][]unschedulable.Rejection)
 			}
 			rejectionsByHyperNode[candidate.hyperNode.Name] = trial.rejections
 		}
-
-		if !alloc.jobTrialSucceeded(job, trial) {
-			*failed = append(*failed, trial.rejections...)
-			// The only subJob of the job is ready or pipelined exactly when the
-			// job is, so a failed trial has nothing to discard. The statements
-			// are discarded all the same: this function must not depend on it.
-			for _, stmt := range trial.statements {
-				stmt.Discard()
-			}
-			diagnosis.observeJob(candidate.hyperNode.Name)
-			continue
+		return trial, alloc.jobTrialSucceeded(job, trial)
+	}
+	// A job with SubGroup policy can have placed some of its subJobs and
+	// still be neither ready nor pipelined. The only subJob of a job without
+	// it is ready or pipelined exactly when the job is, so its failed trial
+	// has nothing left to discard.
+	discard := func(candidate rankedHyperNode, trial jobTrial) {
+		for _, stmt := range trial.statements {
+			stmt.Discard()
 		}
-
+		diagnosis.observeJob(candidate.hyperNode.Name)
+	}
+	// untried are the candidates of the layer that were not tried.
+	keep := func(candidate rankedHyperNode, trial jobTrial, untried []rankedHyperNode) *framework.Statement {
 		hardMode, highestAllowedTier := job.IsHardTopologyMode()
-		alloc.markUncacheableForUntried(job.UID, candidate.hyperNode.Name, ranked[i+1:], hardMode, highestAllowedTier)
+		alloc.markUncacheableForUntried(job.UID, candidate.hyperNode.Name, untried, hardMode, highestAllowedTier)
 		keepJobWinner(job)
 		finalStmt := framework.NewStatement(alloc.session)
 		finalStmt.Merge(trial.statements...)
@@ -409,8 +444,89 @@ func (alloc *Action) verifyRankedForJob(
 		alloc.adoptJobWinner(job, candidate.hyperNode.Name, rejectionsByHyperNode)
 		return finalStmt
 	}
+
+	// waiting are the candidates in which the job could only wait, with the
+	// nominations their trials began with.
+	type waitingCandidate struct {
+		rankedHyperNode
+		nominations nominations
+	}
+	var waiting []waitingCandidate
+	for i, candidate := range ranked {
+		var before nominations
+		if preferReady {
+			before = captureNominations(jobWorksheet)
+		}
+		trial, works := try(candidate)
+		if !works {
+			*failed = append(*failed, trial.rejections...)
+			discard(candidate, trial)
+			continue
+		}
+		// The trial in the last candidate is kept when it is the only one in
+		// which the job can wait: there is nothing left to prefer to it.
+		if preferReady && !alloc.session.JobReady(job) && (i+1 < len(ranked) || len(waiting) > 0) {
+			waiting = append(waiting, waitingCandidate{rankedHyperNode: candidate, nominations: before})
+			discard(candidate, trial)
+			continue
+		}
+		return keep(candidate, trial, ranked[i+1:])
+	}
+	// The trials in between can have dropped a nomination the first trial of
+	// the candidate placed tasks by. Trying the candidate again starts from
+	// what that trial started from, so that it places the job the same way.
+	for _, candidate := range waiting {
+		candidate.nominations.restore()
+		trial, works := try(candidate.rankedHyperNode)
+		if works {
+			return keep(candidate.rankedHyperNode, trial, nil)
+		}
+		*failed = append(*failed, trial.rejections...)
+		discard(candidate.rankedHyperNode, trial)
+	}
 	diagnosis.restoreJob()
 	return nil
+}
+
+// nominations holds what preemption nominated for the subJobs of a job that
+// have tasks left to place: a HyperNode for a subJob and a node for each of its
+// tasks. A trial of a subJob that cannot use its nomination drops it for good
+// (see allocateFromNomination).
+type nominations struct {
+	hyperNodes map[*api.SubJobInfo]string
+	nodes      map[*api.TaskInfo]string
+}
+
+// captureNominations returns the nominations of the subJobs of the worksheet.
+func captureNominations(jobWorksheet *JobWorksheet) nominations {
+	var captured nominations
+	for item := range jobWorksheet.subJobs.All() {
+		subJob := item.(*api.SubJobInfo)
+		if subJob.NominatedHyperNode == "" {
+			continue
+		}
+		if captured.hyperNodes == nil {
+			captured.hyperNodes = make(map[*api.SubJobInfo]string)
+			captured.nodes = make(map[*api.TaskInfo]string)
+		}
+		captured.hyperNodes[subJob] = subJob.NominatedHyperNode
+		for item := range jobWorksheet.subJobWorksheets[subJob.UID].tasks.All() {
+			if task := item.(*api.TaskInfo); task.Pod != nil && task.Pod.Status.NominatedNodeName != "" {
+				captured.nodes[task] = task.Pod.Status.NominatedNodeName
+			}
+		}
+	}
+	return captured
+}
+
+// restore gives the subJobs and their tasks the nominations that were captured.
+func (n nominations) restore() {
+	for subJob, hyperNode := range n.hyperNodes {
+		subJob.NominatedHyperNode = hyperNode
+	}
+	for task, node := range n.nodes {
+		task.Pod.Status.NominatedNodeName = node
+	}
 }
 
 // markUncacheableForUntried keeps the job out of the unschedulable job cache

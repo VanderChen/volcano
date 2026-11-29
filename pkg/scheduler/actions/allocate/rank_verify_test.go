@@ -419,6 +419,9 @@ func TestAllocateRankVerifyLeftoverTasks(t *testing.T) {
 		// and a part of its message, by whether the HyperNodes are ranked.
 		leftover string
 		want     map[bool]report
+		// wantRankedForJob is what it reports when the HyperNodes are ranked
+		// for a job with SubGroups as well, where that is something else.
+		wantRankedForJob *report
 	}{
 		{
 			// The chosen rack is the fullest. No node of any rack has room
@@ -518,11 +521,51 @@ func TestAllocateRankVerifyLeftoverTasks(t *testing.T) {
 				true:  {api.PodReasonSchedulable, placedOn(2)},
 			},
 		},
+		{
+			// The job needs one of its two SubGroups. In the first rack the
+			// large SubGroup places its first task and has no room for the
+			// second one, and the small SubGroup is placed. The other racks
+			// are full. The task that was placed and discarded reports the
+			// node of that trial unless the trial of the job is kept: then it
+			// did not fit the chosen rack.
+			name:         "a job with SubGroups is placed without the SubGroup of the task",
+			nodesPerRack: 2,
+			usedCPU:      [racks][]int{{0, 4}, {8, 8}, {8, 8}},
+			podGroup: util.BuildPodGroupWithSubGroupPolicy(searchTestJob, searchTestNamespace, "", searchTestQueue, 2, nil,
+				schedulingv1beta1.PodGroupInqueue, "hard", searchTestZoneTier, []schedulingv1beta1.SubGroupPolicySpec{
+					util.BuildSubGroupPolicyWithMinSubGroups("worker", []string{tieTestGroupLabel}, "hard", searchTestRackTier, 2, 1)}),
+			pods: []*v1.Pod{
+				searchTestTask("task-0", "6", "large", map[string]string{tieTestGroupLabel: "0"}, nil),
+				searchTestTask("task-1", "6", "large", map[string]string{tieTestGroupLabel: "0"}, nil),
+				searchTestTask("task-2", "1", "small", map[string]string{tieTestGroupLabel: "1"}, nil),
+				searchTestTask("task-3", "1", "small", map[string]string{tieTestGroupLabel: "1"}, nil),
+			},
+			wantPlaced:    map[string]string{searchTestJob + "-task-2": rackTreeRack(0, 0), searchTestJob + "-task-3": rackTreeRack(0, 0)},
+			wantHyperNode: rackTreeRack(0, 0),
+			leftover:      task0,
+			want: map[bool]report{
+				false: {api.PodReasonSchedulable, placedOn(0)},
+				true:  {api.PodReasonSchedulable, placedOn(0)},
+			},
+			wantRankedForJob: &report{api.PodReasonUnschedulable, "HyperNode: 4/5 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 1/1; tier-1 3/3"},
+		},
+	}
+	searches := []struct {
+		name string
+		// rankVerify ranks the HyperNodes, and subGroupJobRank ranks them for
+		// a job with SubGroups as well.
+		rankVerify      bool
+		subGroupJobRank bool
+	}{
+		{name: "trying all"},
+		{name: "rankVerify", rankVerify: true},
+		{name: "subGroupJobRank", rankVerify: true, subGroupJobRank: true},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			results := map[bool]string{}
-			for _, rankVerify := range []bool{false, true} {
+			for _, search := range searches {
+				rankVerify := search.rankVerify
 				tree := newRackTree([]int{racks}, tt.nodesPerRack, nodeResources)
 				pods := make([]*v1.Pod, 0, len(tt.pods))
 				for _, pod := range tt.pods {
@@ -542,6 +585,13 @@ func TestAllocateRankVerifyLeftoverTasks(t *testing.T) {
 				if rankVerify {
 					keys = append(keys, conf.EnableHyperNodeRankVerifyKey)
 				}
+				want := tt.want[rankVerify]
+				if search.subGroupJobRank {
+					keys = append(keys, conf.EnableSubGroupJobRankVerifyKey)
+					if tt.wantRankedForJob != nil {
+						want = *tt.wantRankedForJob
+					}
+				}
 				fixture := searchFixture{tree: tree, podGroups: []*schedulingv1beta1.PodGroup{tt.podGroup.DeepCopy()}, pods: pods}
 				ssn := fixture.execute(t, &searchCallbacks{}, keys...)
 
@@ -551,11 +601,11 @@ func TestAllocateRankVerifyLeftoverTasks(t *testing.T) {
 					placed[task] = tree.rackOfNode[node]
 				}
 				if len(tt.wantPlaced) == 0 {
-					assert.Empty(t, placed, "rankVerify=%t", rankVerify)
+					assert.Empty(t, placed, search.name)
 				} else {
-					assert.Equal(t, tt.wantPlaced, placed, "rankVerify=%t", rankVerify)
+					assert.Equal(t, tt.wantPlaced, placed, search.name)
 				}
-				assert.Equal(t, tt.wantHyperNode, job.AllocatedHyperNode, "rankVerify=%t", rankVerify)
+				assert.Equal(t, tt.wantHyperNode, job.AllocatedHyperNode, search.name)
 				reported := false
 				for _, task := range job.Tasks {
 					if task.Name != tt.leftover {
@@ -563,11 +613,13 @@ func TestAllocateRankVerifyLeftoverTasks(t *testing.T) {
 					}
 					reported = true
 					reason, message, _ := job.TaskSchedulingReason(task.UID)
-					assert.Equal(t, tt.want[rankVerify].reason, reason, "rankVerify=%t", rankVerify)
-					assert.Contains(t, message, tt.want[rankVerify].message, "rankVerify=%t", rankVerify)
+					assert.Equal(t, want.reason, reason, search.name)
+					assert.Contains(t, message, want.message, search.name)
 				}
 				require.True(t, reported, "the job has no task %s", tt.leftover)
-				results[rankVerify] = describeSearchResult(ssn)
+				if !search.subGroupJobRank {
+					results[rankVerify] = describeSearchResult(ssn)
+				}
 			}
 			if tt.want[false] == tt.want[true] {
 				assert.Equal(t, results[false], results[true], "the two searches report the same for every task")
@@ -856,10 +908,848 @@ func TestAllocateRankVerifySubGroupsInOneRack(t *testing.T) {
 	}
 }
 
+// A job with SubGroups that needs a zone is tried in every zone, and the trial
+// in the best zone is discarded and replayed. When the zones are ranked for the
+// job, the first zone that works is the only one tried, and its trial is kept.
+func TestAllocateRankVerifySubGroupJobCallbacks(t *testing.T) {
+	const (
+		subGroups        = 2
+		tasksPerSubGroup = 2
+		tasks            = subGroups * tasksPerSubGroup
+		racksPerZone     = 2
+		nodesPerRack     = 2
+		taskCPU          = "4"
+	)
+	// A node has room for one task, so a SubGroup fills a rack. A node hosting
+	// a task rejects the next one before any plugin predicate runs, so the
+	// tasks of a SubGroup call the plugins on 2 nodes and on 1.
+	const predicatesPerZone = subGroups * (2 + 1)
+
+	tests := []struct {
+		name  string
+		zones int
+		// tainted makes every node reject the tasks in the predicates.
+		tainted bool
+		// subGroupJobRank ranks the zones for the job.
+		subGroupJobRank bool
+		want            searchCallbackCounts
+		placed          int
+	}{
+		{
+			name:  "the only zone is tried and replayed",
+			zones: 1,
+			want: searchCallbackCounts{
+				taskAttempts: tasks, predicates: predicatesPerZone,
+				// The racks are scored once for every SubGroup.
+				allocates: tasks + tasks, deallocates: tasks, hyperNodeOrders: subGroups,
+			},
+			placed: tasks,
+		},
+		{
+			name:  "the trials grow with the number of zones",
+			zones: 8,
+			want: searchCallbackCounts{
+				taskAttempts: 8 * tasks, predicates: 8 * predicatesPerZone,
+				allocates: 8*tasks + tasks, deallocates: 8 * tasks, hyperNodeOrders: 8 * subGroups,
+			},
+			placed: tasks,
+		},
+		{
+			name:    "zones that fit no task are tried",
+			zones:   4,
+			tainted: true,
+			// The first task of a SubGroup fails on the two nodes of either
+			// rack, which ends the trial of the SubGroup in the rack.
+			want: searchCallbackCounts{
+				taskAttempts: 4 * subGroups * racksPerZone, predicates: 4 * subGroups * racksPerZone * nodesPerRack,
+				hyperNodeOrders: 4 * subGroups,
+			},
+		},
+		{
+			name:            "ranked for the job: the trial in the only zone is kept",
+			zones:           1,
+			subGroupJobRank: true,
+			want: searchCallbackCounts{
+				taskAttempts: tasks, predicates: predicatesPerZone,
+				// Nothing is discarded or replayed. A single zone is not scored
+				// for the job.
+				allocates: tasks, hyperNodeOrders: subGroups,
+			},
+			placed: tasks,
+		},
+		{
+			name:            "ranked for the job: the first zone that fits is the only one tried",
+			zones:           2,
+			subGroupJobRank: true,
+			want: searchCallbackCounts{
+				taskAttempts: tasks, predicates: predicatesPerZone,
+				// Every zone is scored once for every SubGroup.
+				allocates: tasks, hyperNodeOrders: 2*subGroups + subGroups,
+			},
+			placed: tasks,
+		},
+		{
+			name:            "ranked for the job: the trials do not grow with the number of zones",
+			zones:           8,
+			subGroupJobRank: true,
+			want: searchCallbackCounts{
+				taskAttempts: tasks, predicates: predicatesPerZone,
+				allocates: tasks, hyperNodeOrders: 8*subGroups + subGroups,
+			},
+			placed: tasks,
+		},
+		{
+			name:            "ranked for the job: zones that fit no task are scored and tried",
+			zones:           4,
+			tainted:         true,
+			subGroupJobRank: true,
+			// As without the rank of the zones, which are scored in addition.
+			want: searchCallbackCounts{
+				taskAttempts: 4 * subGroups * racksPerZone, predicates: 4 * subGroups * racksPerZone * nodesPerRack,
+				hyperNodeOrders: 4*subGroups + 4*subGroups,
+			},
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			tree := newRackTree(slices.Repeat([]int{racksPerZone}, tt.zones), nodesPerRack,
+				api.BuildResourceList(taskCPU, "8Gi", api.ScalarResource{Name: "pods", Value: "10"}))
+			if tt.tainted {
+				tree.taintNodes()
+			}
+			podGroup, pods := searchTestSubGroupJob(subGroups, tasksPerSubGroup, api.BuildResourceList(taskCPU, "1Gi"))
+			// The Job controller sets minResources to the sum of the requests,
+			// which is more than a rack has, so the job is tried in zones only.
+			minResources := api.BuildResourceList("16", "4Gi")
+			podGroup.Spec.MinResources = &minResources
+			keys := []string{conf.EnableHyperNodeRankVerifyKey}
+			if tt.subGroupJobRank {
+				keys = append(keys, conf.EnableSubGroupJobRankVerifyKey)
+			}
+			callbacks := &searchCallbacks{}
+			fixture := searchFixture{tree: tree, podGroups: []*schedulingv1beta1.PodGroup{podGroup}, pods: pods}
+
+			ssn := fixture.execute(t, callbacks, keys...)
+
+			assert.Equal(t, tt.want, callbacks.counts())
+			placed := placedNodes(ssn.Jobs[searchTestJobID()])
+			require.Len(t, placed, tt.placed)
+			zones := sets.New[string]()
+			for _, node := range placed {
+				zones.Insert(tree.zoneOfNode(node))
+			}
+			assert.LessOrEqual(t, zones.Len(), 1, "the tasks must share one zone")
+		})
+	}
+}
+
+// searchTestPlacement tells where the tasks of a job are bound.
+type searchTestPlacement struct {
+	// tasks is the number of tasks that are bound.
+	tasks int
+	zones sets.Set[string]
+	// racks are the racks of the bound tasks of every subJob.
+	racks map[api.SubJobID]sets.Set[string]
+}
+
+// describeSubGroupPlacement tells, for every job of the session with tasks
+// that the action placed and handed over to be bound, where they are.
+func describeSubGroupPlacement(ssn *framework.Session, tree *rackTree) map[api.JobID]searchTestPlacement {
+	placements := map[api.JobID]searchTestPlacement{}
+	for id, job := range ssn.Jobs {
+		placement := searchTestPlacement{zones: sets.New[string](), racks: map[api.SubJobID]sets.Set[string]{}}
+		for _, task := range job.TaskStatusIndex[api.Binding] {
+			placement.tasks++
+			placement.zones.Insert(tree.zoneOfNode(task.NodeName))
+			subJob := job.TaskToSubJob[task.UID]
+			if placement.racks[subJob] == nil {
+				placement.racks[subJob] = sets.New[string]()
+			}
+			placement.racks[subJob].Insert(tree.rackOfNode[task.NodeName])
+		}
+		if placement.tasks > 0 {
+			placements[id] = placement
+		}
+	}
+	return placements
+}
+
+// Ranking the zones for a job with SubGroups can choose another zone than
+// trying all of them, but it places the jobs that trying all places, and no
+// others: as many tasks are bound, every SubGroup in one rack and every job in
+// one zone.
+// A zone that ranks first and in which the job turns out not to fit is left
+// for the next one.
+func TestAllocateRankVerifySubGroupJobPlacesTheSameJobs(t *testing.T) {
+	nodeResources := api.BuildResourceList("8", "16Gi", api.ScalarResource{Name: "pods", Value: "10"})
+	// run runs the action once and returns the session with its tree.
+	type run func(t *testing.T, keys ...string) (*framework.Session, *rackTree)
+	benchmark := func(shape searchBenchShape, workload searchBenchWorkload) run {
+		return func(t *testing.T, keys ...string) (*framework.Session, *rackTree) {
+			fixture := newSearchBenchFixture(t, shape, workload)
+			ssn := framework.OpenSession(fixture.cache, fixture.tiers, searchConfiguration(keys...))
+			t.Cleanup(func() {
+				framework.CloseSession(ssn)
+				cache.ShutdownMockSchedulerCache(fixture.cache)
+			})
+			New().Execute(ssn)
+			return ssn, fixture.tree
+		}
+	}
+	// zoneJob returns a job of two SubGroups of two tasks that request 6 CPUs.
+	// Racks have two nodes, so a SubGroup needs a rack to itself and the job
+	// needs a zone.
+	zoneJob := func(tree *rackTree, selector map[string]string, occupants []*v1.Pod) run {
+		return func(t *testing.T, keys ...string) (*framework.Session, *rackTree) {
+			podGroup, pods := searchTestSubGroupJob(2, 2, api.BuildResourceList("6", "1Gi"))
+			for _, pod := range pods {
+				pod.Spec.NodeSelector = selector
+			}
+			fixture := searchFixture{tree: tree, podGroups: []*schedulingv1beta1.PodGroup{podGroup}, pods: append(pods, occupants...)}
+			return fixture.execute(t, &searchCallbacks{}, keys...), tree
+		}
+	}
+
+	type test struct {
+		name string
+		run  run
+		// wantTasks is the number of tasks that are bound, and wantZone the
+		// zone of the job when the scenario decides it.
+		wantTasks int
+		wantZone  string
+	}
+	var tests []test
+	for _, tt := range searchBenchTestCases() {
+		if tt.workload.subGroups > 0 {
+			tests = append(tests, test{name: tt.name, run: benchmark(tt.shape, tt.workload), wantTasks: tt.workload.placeableTasks()})
+		}
+	}
+	// The first zone is the fuller one, so it ranks first: 2 CPUs are in use
+	// on each of its nodes, which leaves room for a task. The pods select the
+	// nodes of the second zone.
+	selected := newRackTree([]int{2, 2}, 2, nodeResources)
+	pool := map[string]string{"pool": "a"}
+	selected.labelRack(1, 0, pool)
+	selected.labelRack(1, 1, pool)
+	var selectedOccupants []*v1.Pod
+	for rack := 0; rack < 2; rack++ {
+		selectedOccupants = append(selectedOccupants, searchTestOccupants(0, rack, []int{2, 2})...)
+	}
+	tests = append(tests, test{
+		name:      "the nodes of the best-ranked zone reject the pods",
+		run:       zoneJob(selected, pool, selectedOccupants),
+		wantTasks: 4,
+		wantZone:  rackTreeZone(1),
+	})
+	// The first zone ranks first: 3 CPUs are in use on each node of its three
+	// racks. It has 30 CPUs left, more than the 24 the job requests, but no
+	// rack has the 12 CPUs of a SubGroup.
+	fragmented := newRackTree([]int{3, 2}, 2, nodeResources)
+	var fragmentedOccupants []*v1.Pod
+	for rack := 0; rack < 3; rack++ {
+		fragmentedOccupants = append(fragmentedOccupants, searchTestOccupants(0, rack, []int{3, 3})...)
+	}
+	tests = append(tests, test{
+		name:      "the best-ranked zone has room in total and in no rack",
+		run:       zoneJob(fragmented, nil, fragmentedOccupants),
+		wantTasks: 4,
+		wantZone:  rackTreeZone(1),
+	})
+
+	// Both SubGroups fit the only rack, which a plugin scores negative
+	// infinity: a SubGroup is not placed in such a rack, whether or not the
+	// rack is ranked for the job.
+	tests = append(tests, test{
+		name: "the only rack scores negative infinity",
+		run: func(t *testing.T, keys ...string) (*framework.Session, *rackTree) {
+			tree := newRackTree([]int{1}, 2, nodeResources)
+			podGroup, pods := searchTestSubGroupJob(2, 1, api.BuildResourceList("1", "1Gi"))
+			fixture := searchFixture{tree: tree, podGroups: []*schedulingv1beta1.PodGroup{podGroup}, pods: pods}
+			callbacks := &searchCallbacks{scores: map[string]float64{rackTreeRack(0, 0): math.Inf(-1)}}
+			return fixture.execute(t, callbacks, keys...), tree
+		},
+	})
+
+	for _, tt := range tests {
+		for _, fitBound := range []bool{false, true} {
+			t.Run(fmt.Sprintf("%s/fitBound=%t", tt.name, fitBound), func(t *testing.T) {
+				tasks := map[bool]map[api.JobID]int{}
+				results := map[bool]string{}
+				for _, subGroupJobRank := range []bool{false, true} {
+					keys := fitTestOptions(fitBound, conf.EnableHyperNodeRankVerifyKey)
+					if subGroupJobRank {
+						keys = append(keys, conf.EnableSubGroupJobRankVerifyKey)
+					}
+					ssn, tree := tt.run(t, keys...)
+
+					tasks[subGroupJobRank] = map[api.JobID]int{}
+					placed := 0
+					for id, placement := range describeSubGroupPlacement(ssn, tree) {
+						tasks[subGroupJobRank][id] = placement.tasks
+						placed += placement.tasks
+						assert.Len(t, placement.zones, 1, "zones of job %s, subGroupJobRank=%t", id, subGroupJobRank)
+						if tt.wantZone != "" {
+							assert.Equal(t, []string{tt.wantZone}, sets.List(placement.zones), "subGroupJobRank=%t", subGroupJobRank)
+						}
+						for subJob, racks := range placement.racks {
+							assert.Len(t, racks, 1, "racks of SubGroup %s, subGroupJobRank=%t", subJob, subGroupJobRank)
+						}
+					}
+					require.Equal(t, tt.wantTasks, placed, "subGroupJobRank=%t", subGroupJobRank)
+					results[subGroupJobRank] = describeSearchResult(ssn)
+				}
+				assert.Equal(t, tasks[false], tasks[true])
+				if tt.wantTasks == 0 {
+					// What is reported for jobs that are not placed is the same.
+					assert.Equal(t, results[false], results[true])
+				}
+			})
+		}
+	}
+}
+
+// What a job with SubGroups that fits no zone reports does not depend on
+// whether the zones are ranked for the job: it is what trying the zones in the
+// order of their names leaves, whatever order they were tried in. That is the
+// fit errors of the last zone by name and, for a task that was placed in the
+// trial of a zone, the Schedulable reason and the node of the last such zone
+// by name.
+func TestAllocateRankVerifySubGroupJobFitErrors(t *testing.T) {
+	const (
+		nodesPerRack = 4
+		group0Task0  = searchTestJob + "-group-0-task-0"
+		group0Task1  = searchTestJob + "-group-0-task-1"
+		group1Task0  = searchTestJob + "-group-1-task-0"
+		group1Task1  = searchTestJob + "-group-1-task-1"
+	)
+	const hyperNodeSummary = "HyperNode: 9/10 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 3/3; tier-1 6/6"
+	schedulable := func(task, node string) string {
+		return "Pod " + searchTestNamespace + "/" + task + " can possibly be assigned to " + node + ", once minAvailable is satisfied; " + hyperNodeSummary
+	}
+	inLastRack := "In hyperNode " + rackTreeRack(2, 1) + ": "
+
+	tests := []struct {
+		name string
+		// usedCPU lists the CPUs in use on the four 8-CPU nodes of the two
+		// racks of every zone. A task requests 4 CPUs, a SubGroup has two
+		// tasks and the job two SubGroups.
+		usedCPU [3][2][nodesPerRack]int
+		want    searchTestReport
+		// wantWithFitBound is what the job reports with the fit bound.
+		wantWithFitBound searchTestReport
+	}{
+		{
+			// The first zone is the least full, so ranking the zones tries it
+			// last, after the two others in either order.
+			//  - The first zone has a rack whose first node has room for a
+			//    SubGroup and a rack without room for a task: the first
+			//    SubGroup is placed.
+			//  - The racks of the second zone have room for one task: the
+			//    first task of either SubGroup is placed.
+			//  - The racks of the last zone have no room for a task.
+			name: "the first zone by name is tried last, and the zones fail for different tasks",
+			usedCPU: [3][2][nodesPerRack]int{
+				{{0, 8, 8, 8}, {5, 5, 5, 5}},
+				{{4, 6, 6, 8}, {4, 6, 6, 8}},
+				{{6, 6, 6, 6}, {6, 6, 6, 6}},
+			},
+			want: searchTestReport{
+				fitError: "pod group is not ready, 4 Pending, 4 minAvailable; Pending: 1 Unschedulable, 3 Schedulable. " + hyperNodeSummary +
+					"; Node: " + group0Task0 + ": " + inLastRack + "0/4 nodes are unavailable: 4 Insufficient cpu.",
+				reasons: map[string]string{
+					group0Task0: api.PodReasonSchedulable, group0Task1: api.PodReasonSchedulable,
+					group1Task0: api.PodReasonSchedulable, group1Task1: api.PodReasonUnschedulable,
+				},
+				messages: map[string]string{
+					group0Task0: schedulable(group0Task0, rackTreeNode(1, 1, 0)),
+					group0Task1: schedulable(group0Task1, rackTreeNode(0, 0, 0)),
+					group1Task0: schedulable(group1Task0, rackTreeNode(1, 1, 0)),
+					group1Task1: hyperNodeSummary,
+				},
+			},
+			// The racks without room for a SubGroup are left out, so tasks
+			// are placed in the first rack of the first zone only.
+			wantWithFitBound: searchTestReport{
+				fitError: "pod group is not ready, 4 Pending, 4 minAvailable; Pending: 2 Schedulable, 2 Unschedulable. " + hyperNodeSummary +
+					"; Node: " + group0Task0 + ": " + inLastRack + "resources fit at most 0 of 2 required pods: Insufficient cpu.",
+				reasons: map[string]string{
+					group0Task0: api.PodReasonSchedulable, group0Task1: api.PodReasonSchedulable,
+					group1Task0: api.PodReasonUnschedulable, group1Task1: api.PodReasonUnschedulable,
+				},
+				messages: map[string]string{
+					group0Task0: schedulable(group0Task0, rackTreeNode(0, 0, 0)),
+					group0Task1: schedulable(group0Task1, rackTreeNode(0, 0, 0)),
+					group1Task0: hyperNodeSummary + "; Node: " + inLastRack + "resources fit at most 0 of 2 required pods: Insufficient cpu.",
+					group1Task1: hyperNodeSummary,
+				},
+			},
+		},
+		{
+			// Every rack has room for the first task of a SubGroup, so the
+			// zones score the same and are ranked in random order.
+			name: "equally full zones fail for the same task",
+			usedCPU: [3][2][nodesPerRack]int{
+				{{4, 6, 6, 8}, {4, 6, 6, 8}},
+				{{4, 6, 6, 8}, {4, 6, 6, 8}},
+				{{4, 6, 6, 8}, {4, 6, 6, 8}},
+			},
+			want: searchTestReport{
+				fitError: "pod group is not ready, 4 Pending, 4 minAvailable; Pending: 2 Schedulable, 2 Unschedulable. " + hyperNodeSummary +
+					"; Node: " + group0Task1 + ": " + inLastRack + "0/4 nodes are unavailable: 4 Insufficient cpu.",
+				reasons: map[string]string{
+					group0Task0: api.PodReasonSchedulable, group0Task1: api.PodReasonUnschedulable,
+					group1Task0: api.PodReasonSchedulable, group1Task1: api.PodReasonUnschedulable,
+				},
+				messages: map[string]string{
+					group0Task0: schedulable(group0Task0, rackTreeNode(2, 1, 0)),
+					group0Task1: hyperNodeSummary + "; Node: " + inLastRack + "0/4 nodes are unavailable: 4 Insufficient cpu.",
+					group1Task0: schedulable(group1Task0, rackTreeNode(2, 1, 0)),
+					group1Task1: hyperNodeSummary + "; Node: " + inLastRack + "0/4 nodes are unavailable: 4 Insufficient cpu.",
+				},
+			},
+			wantWithFitBound: searchTestReport{
+				fitError: "pod group is not ready, 4 Pending, 4 minAvailable; Pending: 4 Unschedulable. " + hyperNodeSummary +
+					"; Node: " + group0Task0 + ": " + inLastRack + "resources fit at most 1 of 2 required pods: Insufficient cpu.",
+				reasons: map[string]string{
+					group0Task0: api.PodReasonUnschedulable, group0Task1: api.PodReasonUnschedulable,
+					group1Task0: api.PodReasonUnschedulable, group1Task1: api.PodReasonUnschedulable,
+				},
+				messages: map[string]string{
+					group0Task0: hyperNodeSummary + "; Node: " + inLastRack + "resources fit at most 1 of 2 required pods: Insufficient cpu.",
+					group0Task1: hyperNodeSummary,
+					group1Task0: hyperNodeSummary + "; Node: " + inLastRack + "resources fit at most 1 of 2 required pods: Insufficient cpu.",
+					group1Task1: hyperNodeSummary,
+				},
+			},
+		},
+	}
+	for _, tt := range tests {
+		for _, subGroupJobRank := range []bool{false, true} {
+			for _, fitBound := range []bool{false, true} {
+				t.Run(fmt.Sprintf("%s/subGroupJobRank=%t/fitBound=%t", tt.name, subGroupJobRank, fitBound), func(t *testing.T) {
+					tree := newRackTree([]int{2, 2, 2}, nodesPerRack, api.BuildResourceList("8", "16Gi", api.ScalarResource{Name: "pods", Value: "10"}))
+					podGroup, pods := searchTestSubGroupJob(2, 2, api.BuildResourceList("4", "1Gi"))
+					for zone := range tt.usedCPU {
+						for rack := range tt.usedCPU[zone] {
+							pods = append(pods, searchTestOccupants(zone, rack, tt.usedCPU[zone][rack][:])...)
+						}
+					}
+					keys := []string{conf.EnableHyperNodeRankVerifyKey}
+					if subGroupJobRank {
+						keys = append(keys, conf.EnableSubGroupJobRankVerifyKey)
+					}
+					want := tt.want
+					if fitBound {
+						keys = append(keys, conf.EnableHyperNodeFitBoundKey)
+						want = tt.wantWithFitBound
+					}
+					fixture := searchFixture{tree: tree, podGroups: []*schedulingv1beta1.PodGroup{podGroup}, pods: pods}
+
+					ssn := fixture.execute(t, &searchCallbacks{}, keys...)
+
+					job := ssn.Jobs[searchTestJobID()]
+					require.Empty(t, placedNodes(job))
+					assert.Equal(t, want.fitError, job.FitError())
+					for _, task := range job.Tasks {
+						reason, message, _ := job.TaskSchedulingReason(task.UID)
+						assert.Equal(t, want.reasons[task.Name], reason, "reason of %s", task.Name)
+						assert.Equal(t, want.messages[task.Name], message, "message of %s", task.Name)
+					}
+				})
+			}
+		}
+	}
+}
+
+// searchTestTerminating returns a pod that is terminating on the node. It uses
+// the CPUs, and as many Gi of memory, until it has gone: no task can be bound
+// to them, and a task can wait for them.
+func searchTestTerminating(node string, cpu int) *v1.Pod {
+	pod := util.BuildPod(searchTestNamespace, "terminating-"+node, node, v1.PodRunning,
+		api.BuildResourceList(fmt.Sprintf("%d", cpu), fmt.Sprintf("%dGi", cpu)), searchTestOccupantJob, nil, nil)
+	pod.DeletionTimestamp = ptr.To(metav1.Now())
+	return pod
+}
+
+// zoneOffer is what a zone of two racks with one node of 8 CPUs each offers a
+// job of two SubGroups, each of which requests 6 CPUs and needs a rack.
+type zoneOffer int
+
+const (
+	// zoneFree: the nodes are empty, so the job can be bound.
+	zoneFree zoneOffer = iota
+	// zoneReleasing: a pod that is terminating uses 4 CPUs of either node, so
+	// the job can only wait for them.
+	zoneReleasing
+	// zoneRejecting: the nodes do not match the node selector of the pods.
+	zoneRejecting
+)
+
+// waitTestFixture returns a job with SubGroups that must fit into one zone, in
+// a tree that has a zone for every offer. The tasks of a SubGroup share its 6
+// CPUs. The Job controller sets minResources to the sum of the requests, which
+// is more than a rack has, so the job is tried in zones only.
+func waitTestFixture(tasksPerSubGroup int, offers ...zoneOffer) searchFixture {
+	tree := newRackTree(slices.Repeat([]int{2}, len(offers)), 1, api.BuildResourceList("8", "16Gi", api.ScalarResource{Name: "pods", Value: "10"}))
+	podGroup, pods := searchTestSubGroupJob(2, tasksPerSubGroup, api.BuildResourceList(fmt.Sprintf("%d", 6/tasksPerSubGroup), "1Gi"))
+	minResources := api.BuildResourceList("12", fmt.Sprintf("%dGi", 2*tasksPerSubGroup))
+	podGroup.Spec.MinResources = &minResources
+	pool := map[string]string{"pool": "a"}
+	for _, pod := range pods {
+		pod.Spec.NodeSelector = pool
+	}
+	for zone, offer := range offers {
+		for rack := 0; rack < 2; rack++ {
+			if offer != zoneRejecting {
+				tree.labelRack(zone, rack, pool)
+			}
+			if offer == zoneReleasing {
+				pods = append(pods, searchTestTerminating(rackTreeNode(zone, rack, 0), 4))
+			}
+		}
+	}
+	return searchFixture{tree: tree, podGroups: []*schedulingv1beta1.PodGroup{podGroup}, pods: pods}
+}
+
+// waitTestRank returns the scores by which the plugin of the callbacks makes
+// the zones rank for a job in the given order, whatever the other plugins
+// score them.
+func waitTestRank(zones ...int) map[string]float64 {
+	scores := map[string]float64{}
+	for i, zone := range zones {
+		scores[rackTreeZone(zone)] = float64(1000 * (len(zones) - i))
+	}
+	return scores
+}
+
+// The zones are ranked for a job with SubGroups by what the plugins make of a
+// zone as a whole. network-topology-aware counts what a pod that is terminating
+// uses as in use, so a zone in which the job can only wait for such resources
+// can rank before a zone in which it can be bound now. The search that tries
+// all scores a SubGroup in the rack it selects, where one that waits scores
+// nothing, and binds the job.
+//
+// The job is therefore placed in the first zone, in rank order, that makes it
+// ready. A zone in which it can only wait is given up while other zones
+// remain, and tried again when none of them made the job ready.
+func TestAllocateRankVerifySubGroupJobPrefersReady(t *testing.T) {
+	// A SubGroup is one task.
+	const tasks = 2
+	searches := []struct {
+		name string
+		keys []string
+		// rankedForJob tells that the zones are ranked for the job.
+		rankedForJob bool
+	}{
+		{name: "no argument"},
+		{name: "trying all", keys: []string{conf.EnableDeterministicTieBreakKey}},
+		{name: "rankVerify", keys: []string{conf.EnableDeterministicTieBreakKey, conf.EnableHyperNodeRankVerifyKey}},
+		{
+			name:         "subGroupJobRank",
+			keys:         []string{conf.EnableDeterministicTieBreakKey, conf.EnableHyperNodeRankVerifyKey, conf.EnableSubGroupJobRankVerifyKey},
+			rankedForJob: true,
+		},
+		{
+			name: "subGroupJobRank and fitBound",
+			keys: []string{conf.EnableDeterministicTieBreakKey, conf.EnableHyperNodeRankVerifyKey, conf.EnableSubGroupJobRankVerifyKey,
+				conf.EnableHyperNodeFitBoundKey},
+			rankedForJob: true,
+		},
+	}
+	tests := []struct {
+		name   string
+		offers []zoneOffer
+		// rank lists the zones in the order a plugin ranks them for the job.
+		// Without it the rank is that of network-topology-aware.
+		rank []int
+		// wantZone is the zone of the job and wantStatus the status of its
+		// tasks, with every search.
+		wantZone   int
+		wantStatus api.TaskStatus
+		// tied tells that the search that tries all scores the zones the same,
+		// so that it places the job in either.
+		tied bool
+		// want counts the callbacks when the zones are ranked for the job.
+		want searchCallbackCounts
+	}{
+		{
+			// The first zone is the fuller one and ranks first. Its trial is
+			// discarded for the second zone.
+			name:       "the best-ranked zone waits and the other binds",
+			offers:     []zoneOffer{zoneReleasing, zoneFree},
+			wantZone:   1,
+			wantStatus: api.Binding,
+			want:       searchCallbackCounts{taskAttempts: 2 * tasks, allocates: 2 * tasks, deallocates: tasks},
+		},
+		{
+			// The trial that makes the job ready is kept at once.
+			name:       "the best-ranked zone binds and the other waits",
+			offers:     []zoneOffer{zoneFree, zoneReleasing},
+			rank:       []int{0, 1},
+			wantZone:   0,
+			wantStatus: api.Binding,
+			want:       searchCallbackCounts{taskAttempts: tasks, allocates: tasks},
+		},
+		{
+			// A zone that ranks after one that binds the job is not tried.
+			name:       "the best-ranked zone waits, the next one binds and the last one is not tried",
+			offers:     []zoneOffer{zoneReleasing, zoneFree, zoneFree},
+			rank:       []int{0, 1, 2},
+			wantZone:   1,
+			wantStatus: api.Binding,
+			tied:       true,
+			want:       searchCallbackCounts{taskAttempts: 2 * tasks, allocates: 2 * tasks, deallocates: tasks},
+		},
+		{
+			// Both trials are discarded, and the job is tried again in the
+			// zone that ranks first.
+			name:       "both zones wait",
+			offers:     []zoneOffer{zoneReleasing, zoneReleasing},
+			rank:       []int{1, 0},
+			wantZone:   1,
+			wantStatus: api.Pipelined,
+			tied:       true,
+			want:       searchCallbackCounts{taskAttempts: 3 * tasks, allocates: 3 * tasks, deallocates: 2 * tasks},
+		},
+		{
+			// A SubGroup is tried in either rack of the zone that rejects it.
+			name:       "the best-ranked zone waits and the other fails",
+			offers:     []zoneOffer{zoneReleasing, zoneRejecting},
+			rank:       []int{0, 1},
+			wantZone:   0,
+			wantStatus: api.Pipelined,
+			want:       searchCallbackCounts{taskAttempts: 2*tasks + 2*tasks, allocates: 2 * tasks, deallocates: tasks},
+		},
+		{
+			// The trial in the last zone is kept at once: no zone is left that
+			// could be preferred to it.
+			name:       "the best-ranked zone fails and the other waits",
+			offers:     []zoneOffer{zoneRejecting, zoneReleasing},
+			rank:       []int{0, 1},
+			wantZone:   1,
+			wantStatus: api.Pipelined,
+			want:       searchCallbackCounts{taskAttempts: 2*tasks + tasks, allocates: tasks},
+		},
+	}
+	for _, tt := range tests {
+		for _, search := range searches {
+			t.Run(tt.name+"/"+search.name, func(t *testing.T) {
+				fixture := waitTestFixture(1, tt.offers...)
+				callbacks := &searchCallbacks{scoresAlone: waitTestRank(tt.rank...)}
+
+				ssn := fixture.execute(t, callbacks, search.keys...)
+
+				job := ssn.Jobs[searchTestJobID()]
+				require.Len(t, job.Tasks, tasks)
+				zones := sets.New[string]()
+				for _, task := range job.Tasks {
+					assert.Equal(t, tt.wantStatus, task.Status, "status of %s", task.Name)
+					zones.Insert(fixture.tree.zoneOfNode(task.NodeName))
+				}
+				assert.Equal(t, tt.wantStatus == api.Binding, ssn.JobReady(job))
+				if search.rankedForJob || !tt.tied {
+					assert.Equal(t, []string{rackTreeZone(tt.wantZone)}, sets.List(zones))
+				} else {
+					assert.Len(t, zones, 1)
+				}
+				if search.rankedForJob {
+					counts := callbacks.counts()
+					counts.predicates, counts.hyperNodeOrders = 0, 0
+					assert.Equal(t, tt.want, counts)
+				}
+			})
+		}
+	}
+}
+
+// describeWaitTestJob lists what the search left on the job of the search
+// tests besides what describeSearchResult tells: where the job and its
+// SubGroups are allocated and nominated to, and for every task its status, its
+// node, the node it is nominated to and whether a trial that was discarded
+// left a transaction on it.
+func describeWaitTestJob(ssn *framework.Session) string {
+	job := ssn.Jobs[searchTestJobID()]
+	lines := []string{fmt.Sprintf("job allocated to %q", job.AllocatedHyperNode)}
+	for _, id := range sets.List(sets.KeySet(job.SubJobs)) {
+		subJob := job.SubJobs[id]
+		lines = append(lines, fmt.Sprintf("subJob %s allocated to %q, nominated to %q", id, subJob.AllocatedHyperNode, subJob.NominatedHyperNode))
+	}
+	var tasks []string
+	for _, task := range job.Tasks {
+		tasks = append(tasks, fmt.Sprintf("task %s is %s on %q, nominated to %q, last transaction: %t",
+			task.Name, task.Status, task.NodeName, task.Pod.Status.NominatedNodeName, task.LastTransaction != nil))
+	}
+	sort.Strings(tasks)
+	return strings.Join(append(lines, tasks...), "\n")
+}
+
+// A zone in which the job waits is tried again when no other zone made the job
+// ready. What that leaves on the job is what a single trial in the zone leaves:
+// the same tasks wait for the same nodes and report the same, and nothing
+// tells of the trial that was discarded. The single trial is that of the zone
+// when it ranks last, which is kept at once.
+func TestAllocateRankVerifySubGroupJobTriedAgain(t *testing.T) {
+	for _, fitBound := range []bool{false, true} {
+		t.Run(fmt.Sprintf("fitBound=%t", fitBound), func(t *testing.T) {
+			keys := fitTestOptions(fitBound, conf.EnableDeterministicTieBreakKey, conf.EnableHyperNodeRankVerifyKey, conf.EnableSubGroupJobRankVerifyKey)
+			results := map[string]string{}
+			deallocates := map[string]int64{}
+			for name, rank := range map[string][]int{"tried again": {0, 1}, "tried once": {1, 0}} {
+				callbacks := &searchCallbacks{scoresAlone: waitTestRank(rank...)}
+				ssn := waitTestFixture(1, zoneReleasing, zoneRejecting).execute(t, callbacks, keys...)
+
+				job := ssn.Jobs[searchTestJobID()]
+				require.Len(t, job.TaskStatusIndex[api.Pipelined], 2, name)
+				results[name] = describeSearchResult(ssn) + "\n" + describeWaitTestJob(ssn)
+				deallocates[name] = callbacks.counts().deallocates
+			}
+			assert.Equal(t, results["tried once"], results["tried again"])
+			// The trial that is tried again was discarded once.
+			assert.Equal(t, map[string]int64{"tried once": 0, "tried again": 2}, deallocates)
+		})
+	}
+}
+
+// A job that waits where preemption nominated it finds its zone ranked first,
+// as that zone is the fuller one. Its trial there, which uses the nomination,
+// is discarded for the other zone, whose trial drops the nomination: the
+// nominated HyperNodes are not in that zone. When the other zone binds the job,
+// the job is placed there and the nomination stays dropped, as with the search
+// that tries all. Otherwise the job is tried again with its nomination, waits
+// on the nodes it was nominated to and keeps the nomination for the next
+// session.
+func TestAllocateRankVerifySubGroupJobWaitsOnNomination(t *testing.T) {
+	const subGroups = 2
+	tests := []struct {
+		name string
+		// tasksPerSubGroup is the number of tasks that share the 6 CPUs of a
+		// SubGroup. On their nominated node, which has 4 CPUs free, two tasks
+		// are placed and wait, and a single one waits.
+		tasksPerSubGroup int
+		// other is what the zone offers that the job is not nominated to.
+		other zoneOffer
+		// wantNominated tells whether the job waits on the nodes it was
+		// nominated to, with its nomination. Otherwise it is bound in the
+		// other zone, without one.
+		wantNominated bool
+	}{
+		{name: "the other zone binds the job", tasksPerSubGroup: 2, other: zoneFree},
+		{name: "the other zone rejects the job", tasksPerSubGroup: 2, other: zoneRejecting, wantNominated: true},
+		{
+			// A SubGroup loses its nominated HyperNode when its last task
+			// leaves it, which a change of the status of its only task does
+			// for a moment. The first trial has it; the trials after it, and
+			// the next session, do not.
+			name:             "the other zone rejects the job, whose SubGroups have one task",
+			tasksPerSubGroup: 1,
+			other:            zoneRejecting,
+			wantNominated:    true,
+		},
+	}
+	// The search of a SubGroup without a nomination tries the racks in an
+	// order of its own, so either way of nominating the two SubGroups to the
+	// two racks is tried: one of them is not that order.
+	for _, tt := range tests {
+		for _, crossed := range []bool{false, true} {
+			t.Run(fmt.Sprintf("%s/crossed=%t", tt.name, crossed), func(t *testing.T) {
+				fixture := waitTestFixture(tt.tasksPerSubGroup, zoneReleasing, tt.other)
+				nominated := map[string]string{}
+				for _, pod := range fixture.pods {
+					if pod.Spec.NodeName != "" {
+						continue
+					}
+					rack := len(nominated) / tt.tasksPerSubGroup
+					if crossed {
+						rack = subGroups - 1 - rack
+					}
+					nominated[pod.Name] = rackTreeNode(0, rack, 0)
+					pod.Status.NominatedNodeName = nominated[pod.Name]
+				}
+				require.Len(t, nominated, subGroups*tt.tasksPerSubGroup)
+				fixture.prepare = func(ssn *framework.Session) {
+					job := ssn.Jobs[searchTestJobID()]
+					for _, task := range job.Tasks {
+						job.SubJobs[job.TaskToSubJob[task.UID]].NominatedHyperNode = fixture.tree.rackOfNode[nominated[task.Name]]
+					}
+				}
+
+				ssn := fixture.execute(t, &searchCallbacks{}, conf.EnableDeterministicTieBreakKey, conf.EnableHyperNodeRankVerifyKey,
+					conf.EnableSubGroupJobRankVerifyKey)
+
+				job := ssn.Jobs[searchTestJobID()]
+				require.Len(t, job.Tasks, subGroups*tt.tasksPerSubGroup)
+				assert.Equal(t, !tt.wantNominated, ssn.JobReady(job))
+				for _, task := range job.Tasks {
+					subJob := job.SubJobs[job.TaskToSubJob[task.UID]]
+					if !tt.wantNominated {
+						assert.Equal(t, api.Binding, task.Status, "status of %s", task.Name)
+						assert.Equal(t, rackTreeZone(1), fixture.tree.zoneOfNode(task.NodeName), "zone of %s", task.Name)
+						assert.Empty(t, task.Pod.Status.NominatedNodeName, "nominated node of %s", task.Name)
+						assert.Empty(t, subJob.NominatedHyperNode, "nominated HyperNode of %s", subJob.UID)
+						continue
+					}
+					assert.Contains(t, []api.TaskStatus{api.Allocated, api.Pipelined}, task.Status, "status of %s", task.Name)
+					assert.Equal(t, nominated[task.Name], task.NodeName, "node of %s", task.Name)
+					assert.Equal(t, nominated[task.Name], task.Pod.Status.NominatedNodeName, "nominated node of %s", task.Name)
+					if tt.tasksPerSubGroup > 1 {
+						assert.Equal(t, fixture.tree.rackOfNode[nominated[task.Name]], subJob.NominatedHyperNode, "nominated HyperNode of %s", subJob.UID)
+					}
+				}
+			})
+		}
+	}
+}
+
+// A job that needs fewer SubGroups than it has is searched again in the same
+// session for the others. It is ready then, so any trial that places a task
+// leaves it ready and is kept: a SubGroup that can only wait in the best-ranked
+// rack waits there, and no other rack is tried for it.
+func TestAllocateRankVerifySubGroupJobReadyAlready(t *testing.T) {
+	const (
+		releasingRack = 0
+		freeRack      = 1
+	)
+	// The job is not held to a HyperNode, so every search of it has both racks
+	// to choose from. A SubGroup is one task of 6 CPUs that needs a rack, and
+	// the job needs one of its two SubGroups.
+	tree := newRackTree([]int{2}, 1, api.BuildResourceList("8", "16Gi", api.ScalarResource{Name: "pods", Value: "10"}))
+	policy := util.BuildSubGroupPolicyWithMinSubGroups("worker", []string{searchTestRoleLabel}, "hard", searchTestRackTier, 1, 1)
+	podGroup := util.BuildPodGroupWithSubGroupPolicy(searchTestJob, searchTestNamespace, "", searchTestQueue, 1, nil,
+		schedulingv1beta1.PodGroupInqueue, "", 0, []schedulingv1beta1.SubGroupPolicySpec{policy})
+	pods := []*v1.Pod{
+		searchTestTask("task-0", "6", "worker-0", nil, nil),
+		searchTestTask("task-1", "6", "worker-1", nil, nil),
+		searchTestTerminating(rackTreeNode(0, releasingRack, 0), 4),
+	}
+	fixture := searchFixture{tree: tree, podGroups: []*schedulingv1beta1.PodGroup{podGroup}, pods: pods}
+	callbacks := &searchCallbacks{scoresAlone: map[string]float64{rackTreeRack(0, releasingRack): 1000}}
+
+	ssn := fixture.execute(t, callbacks, conf.EnableDeterministicTieBreakKey, conf.EnableHyperNodeRankVerifyKey, conf.EnableSubGroupJobRankVerifyKey)
+
+	// The first search finds the job waiting in the rack that ranks first, with
+	// one SubGroup: the rack has too little left for the other one, which is
+	// not tried there. That trial is discarded for the other rack, which binds
+	// a SubGroup. The second search places the SubGroup that is left in the
+	// rack that ranks first, where it waits.
+	job := ssn.Jobs[searchTestJobID()]
+	status := map[string]api.TaskStatus{}
+	for _, task := range job.Tasks {
+		status[tree.rackOfNode[task.NodeName]] = task.Status
+	}
+	assert.Equal(t, map[string]api.TaskStatus{
+		rackTreeRack(0, freeRack):      api.Binding,
+		rackTreeRack(0, releasingRack): api.Pipelined,
+	}, status)
+	counts := callbacks.counts()
+	counts.predicates, counts.hyperNodeOrders = 0, 0
+	assert.Equal(t, searchCallbackCounts{taskAttempts: 1 + 1 + 1, allocates: 1 + 1 + 1, deallocates: 1}, counts)
+}
+
 // A job that waits for resources to be released keeps the trial that placed it,
 // and its tasks report the nodes of that trial: the task that is placed and the
 // task that waits. The trials that were discarded before it leave no trace on
-// them.
+// them, and the HyperNode summary in their messages is that of the job alone:
+// no trial that was not kept adds to it.
 func TestAllocateRankVerifyPipelinedJob(t *testing.T) {
 	const (
 		placed  = searchTestJob + "-task-0"
@@ -867,11 +1757,7 @@ func TestAllocateRankVerifyPipelinedJob(t *testing.T) {
 	)
 	nodeResources := api.BuildResourceList("8", "16Gi", api.ScalarResource{Name: "pods", Value: "10"})
 	// terminating returns a pod that uses 4 CPUs of the node until it has gone.
-	terminating := func(node string) *v1.Pod {
-		pod := util.BuildPod(searchTestNamespace, "terminating", node, v1.PodRunning, api.BuildResourceList("4", "4Gi"), searchTestOccupantJob, nil, nil)
-		pod.DeletionTimestamp = ptr.To(metav1.Now())
-		return pod
-	}
+	terminating := func(node string) *v1.Pod { return searchTestTerminating(node, 4) }
 
 	tests := []struct {
 		name         string
@@ -884,6 +1770,8 @@ func TestAllocateRankVerifyPipelinedJob(t *testing.T) {
 		usedCPU [][]int
 		// others are further pods that use resources.
 		others []*v1.Pod
+		// subGroupJobRank ranks the racks for the job with a SubGroup as well.
+		subGroupJobRank bool
 		// waitingRack is the rack the job waits for: its first node has room
 		// for one task, its second node for the other one when the pod that is
 		// terminating there has gone.
@@ -904,6 +1792,25 @@ func TestAllocateRankVerifyPipelinedJob(t *testing.T) {
 			waitingRack: 1,
 		},
 		{
+			// The first rack scores highest: it holds the 8 CPUs of the job
+			// beside what is in use. Its first node has room for a task, and
+			// its second node once the pod that is terminating there has gone.
+			// The second rack is empty and could bind both tasks. The racks of
+			// such a job are ranked by the score the search that tries all
+			// chooses by, so the job waits in the first rack, as with that
+			// search. A job with SubGroups whose HyperNodes are ranked for the
+			// job is bound instead, see
+			// TestAllocateRankVerifySubGroupJobPrefersReady.
+			name:         "a job without SubGroups, in the best-scored rack although another rack would bind it",
+			racks:        2,
+			nodesPerRack: 3,
+			podGroup: util.BuildPodGroupWithNetWorkTopologies(searchTestJob, searchTestNamespace, "", searchTestQueue, 2, nil,
+				schedulingv1beta1.PodGroupInqueue, "hard", searchTestRackTier),
+			usedCPU:     [][]int{{4, 2, 6}, {}},
+			others:      []*v1.Pod{terminating(rackTreeNode(0, 0, 1))},
+			waitingRack: 0,
+		},
+		{
 			// A job with SubGroups is tried in every rack, in the order of
 			// their names. The first rack is empty and holds both tasks. The
 			// second rack has room for one task. The last rack scores highest
@@ -919,6 +1826,26 @@ func TestAllocateRankVerifyPipelinedJob(t *testing.T) {
 			others:      []*v1.Pod{terminating(rackTreeNode(0, 2, 1))},
 			waitingRack: 2,
 		},
+		{
+			// The first rack scores highest: it has the 8 CPUs of the job
+			// left, but only its first node has room for a task, so the second
+			// task fails in it. The job can only wait in the second rack, so
+			// that trial is discarded for the last rack, whose 2 CPUs are too
+			// few for the SubGroup, and the job is tried again in the second
+			// rack. What the trial in the last rack left on the job is gone
+			// with that; the search that tries all leaves it there.
+			name:         "a job with a SubGroup whose racks are ranked, after a better-scored rack failed",
+			racks:        3,
+			nodesPerRack: 4,
+			podGroup: util.BuildPodGroupWithSubGroupPolicy(searchTestJob, searchTestNamespace, "", searchTestQueue, 2, nil,
+				schedulingv1beta1.PodGroupInqueue, "hard", searchTestRackTier, []schedulingv1beta1.SubGroupPolicySpec{
+					util.BuildSubGroupPolicyWithSubGroupSize("worker", []string{tieTestGroupLabel}, "hard", searchTestRackTier, 2)}),
+			labels:          map[string]string{tieTestGroupLabel: "0"},
+			usedCPU:         [][]int{{4, 6, 6, 8}, {4, 4, 6, 5}, {8, 8, 8, 6}},
+			others:          []*v1.Pod{terminating(rackTreeNode(0, 1, 1))},
+			subGroupJobRank: true,
+			waitingRack:     1,
+		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -932,21 +1859,31 @@ func TestAllocateRankVerifyPipelinedJob(t *testing.T) {
 			}
 			pods = append(pods, tt.others...)
 			fixture := searchFixture{tree: tree, podGroups: []*schedulingv1beta1.PodGroup{tt.podGroup}, pods: pods}
-			ssn := fixture.execute(t, &searchCallbacks{}, conf.EnableHyperNodeRankVerifyKey)
+			keys := []string{conf.EnableHyperNodeRankVerifyKey}
+			if tt.subGroupJobRank {
+				keys = append(keys, conf.EnableSubGroupJobRankVerifyKey)
+			}
+			ssn := fixture.execute(t, &searchCallbacks{}, keys...)
 
 			job := ssn.Jobs[searchTestJobID()]
 			wantNodes := map[string]string{placed: rackTreeNode(0, tt.waitingRack, 0), waiting: rackTreeNode(0, tt.waitingRack, 1)}
 			wantStatus := map[string]api.TaskStatus{placed: api.Allocated, waiting: api.Pipelined}
+			// The job is limited to tier 1, so the zone and the cluster are
+			// excluded by the network topology and the racks remain.
+			hyperNodeSummary := fmt.Sprintf("HyperNode: %d/%d hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 %d/%d",
+				tt.racks, tt.racks+2, tt.racks, tt.racks)
 			wantMessages := map[string]string{
-				placed:  "can possibly be assigned to " + wantNodes[placed] + ", once minAvailable is satisfied",
-				waiting: "can possibly be assigned to " + wantNodes[waiting] + ", once resource is released and minAvailable is satisfied",
+				placed: "Pod " + searchTestNamespace + "/" + placed + " can possibly be assigned to " + wantNodes[placed] +
+					", once minAvailable is satisfied; " + hyperNodeSummary,
+				waiting: "Pod " + searchTestNamespace + "/" + waiting + " can possibly be assigned to " + wantNodes[waiting] +
+					", once resource is released and minAvailable is satisfied; " + hyperNodeSummary,
 			}
 			require.Len(t, job.Tasks, len(wantNodes))
 			for _, task := range job.Tasks {
 				assert.Equal(t, wantStatus[task.Name], task.Status, "status of %s", task.Name)
 				assert.Equal(t, wantNodes[task.Name], task.NodeName, "node of %s", task.Name)
 				_, message, _ := job.TaskSchedulingReason(task.UID)
-				assert.Contains(t, message, wantMessages[task.Name], "message of %s", task.Name)
+				assert.Equal(t, wantMessages[task.Name], message, "message of %s", task.Name)
 			}
 		})
 	}
@@ -1177,7 +2114,13 @@ func TestAllocateRankVerifyLayers(t *testing.T) {
 
 // A task with a resource claim is placed in the best-scored rack whether or not
 // that rack is the last one by name: the trial that placed it is kept, so the
-// device it allocated is the one that is bound.
+// device it allocated is the one that is bound. A job with SubGroups keeps the
+// trial of its SubGroup in any case, and the trial of the job only when the
+// racks are ranked for the job as well.
+//
+// A trial of such a job that is discarded, because the job can only wait in
+// the rack, gives the device back: the task is bound in the rack that is tried
+// after it, or is placed in the same rack once more when that is tried again.
 func TestAllocateRankVerifyWithResourceClaim(t *testing.T) {
 	featuregatetesting.SetFeatureGateDuringTest(t, utilfeature.DefaultFeatureGate, features.DynamicResourceAllocation, true)
 
@@ -1186,6 +2129,9 @@ func TestAllocateRankVerifyWithResourceClaim(t *testing.T) {
 		driver      = "gpu.example.com"
 		claim       = "claim"
 		claimedTask = searchTestJob + "-task-0"
+		// A task without a claim joins the claimed one in the jobs that wait.
+		// It is placed after it.
+		waitingTask = searchTestJob + "-task-1"
 	)
 	tiers := searchTestTiers()
 	for i := range tiers {
@@ -1195,42 +2141,124 @@ func TestAllocateRankVerifyWithResourceClaim(t *testing.T) {
 			}
 		}
 	}
+	// subGroupJob returns a job of one SubGroup that needs a rack.
+	subGroupJob := func(tasks int32) *schedulingv1beta1.PodGroup {
+		return util.BuildPodGroupWithSubGroupPolicy(searchTestJob, searchTestNamespace, "", searchTestQueue, tasks, nil,
+			schedulingv1beta1.PodGroupInqueue, "hard", searchTestRackTier, []schedulingv1beta1.SubGroupPolicySpec{
+				util.BuildSubGroupPolicyWithSubGroupSize("worker", []string{searchTestRoleLabel}, "hard", searchTestRackTier, tasks)})
+	}
+	rankedForJob := []string{conf.EnableHyperNodeRankVerifyKey, conf.EnableSubGroupJobRankVerifyKey}
 
-	for bestRack := 0; bestRack < racks; bestRack++ {
-		t.Run(fmt.Sprintf("the best rack is %s", rackTreeRack(0, bestRack)), func(t *testing.T) {
-			// Every rack has one node with one device. The best rack is the fuller one.
-			tree := newRackTree([]int{racks}, 1, api.BuildResourceList("8", "16Gi", api.ScalarResource{Name: "pods", Value: "10"}))
-			podGroup := util.BuildPodGroupWithNetWorkTopologies(searchTestJob, searchTestNamespace, "", searchTestQueue, 1, nil,
-				schedulingv1beta1.PodGroupInqueue, "hard", searchTestRackTier)
-			pod := util.BuildPodWithResourceClaim(searchTestNamespace, claimedTask, "", v1.PodPending, api.BuildResourceList("4", "8Gi"),
-				searchTestJob, map[string]string{searchTestRoleLabel: "worker"}, nil,
-				[]v1.ResourceClaim{{Name: "gpu", Request: "gpu"}}, []v1.PodResourceClaim{{Name: "gpu", ResourceClaimName: ptr.To(claim)}})
-			bestNode := rackTreeNode(0, bestRack, 0)
-			test := uthelper.TestCommonStruct{
-				Plugins:   searchPluginBuilders(&searchCallbacks{}),
-				PodGroups: []*schedulingv1beta1.PodGroup{podGroup, searchTestOccupantGroup()},
-				Pods:      append([]*v1.Pod{pod}, searchTestOccupant(bestNode, api.BuildResourceList("2", "1Gi"))),
-				Queues:    []*schedulingv1beta1.Queue{util.BuildQueue(searchTestQueue, 1, nil)},
-				ResourceClaims: []*resourcev1.ResourceClaim{util.BuildResourceClaim(searchTestNamespace, claim,
-					[]resourcev1.DeviceRequest{util.BuildDeviceRequest("gpu", driver, nil, nil, nil)}, nil, nil)},
-				DeviceClasses: []*resourcev1.DeviceClass{util.BuildDeviceClass(driver,
-					[]resourcev1.DeviceSelector{{CEL: &resourcev1.CELDeviceSelector{Expression: fmt.Sprintf("device.driver == '%s'", driver)}}}, nil)},
-				ExpectBindsNum: 1,
-				ExpectBindMap:  map[string]string{searchTestNamespace + "/" + claimedTask: bestNode},
-			}
-			tree.applyTo(&test)
-			for _, node := range test.Nodes {
-				test.ResourceSlices = append(test.ResourceSlices, util.BuildResourceSlice("slice-"+node.Name, driver, node.Name,
-					resourcev1.ResourcePool{Name: "pool-" + node.Name, Generation: 1, ResourceSliceCount: 1},
-					[]resourcev1.Device{util.BuildDevice("gpu-1", nil, nil)}))
-			}
-			test.RegisterSession(tiers, searchConfiguration(conf.EnableHyperNodeRankVerifyKey))
-			defer test.Close()
+	tests := []struct {
+		name     string
+		podGroup *schedulingv1beta1.PodGroup
+		keys     []string
+		// waits gives the job a second task, which can only wait in the best
+		// rack: a pod that is terminating there uses the CPUs it needs. The
+		// rack would then score lowest, so a plugin makes it rank first for
+		// the job.
+		waits bool
+		// otherFull leaves the job no room in the other rack.
+		otherFull bool
+		// wantOther tells that the job is bound in the other rack, and
+		// wantWaiting that it waits in the best rack.
+		wantOther   bool
+		wantWaiting bool
+	}{
+		{
+			name: "a job without SubGroups",
+			podGroup: util.BuildPodGroupWithNetWorkTopologies(searchTestJob, searchTestNamespace, "", searchTestQueue, 1, nil,
+				schedulingv1beta1.PodGroupInqueue, "hard", searchTestRackTier),
+			keys: []string{conf.EnableHyperNodeRankVerifyKey},
+		},
+		{
+			name:     "a job with a SubGroup",
+			podGroup: subGroupJob(1),
+			keys:     rankedForJob,
+		},
+		{
+			// The trial in the best rack allocated the device of that rack
+			// and was discarded.
+			name:      "a job with a SubGroup that can only wait in the best rack",
+			podGroup:  subGroupJob(2),
+			keys:      rankedForJob,
+			waits:     true,
+			wantOther: true,
+		},
+		{
+			// The trial in the best rack is discarded for the other rack and
+			// tried again: the device is allocated a second time.
+			name:        "a job with a SubGroup that can only wait in the best rack and fits no other",
+			podGroup:    subGroupJob(2),
+			keys:        rankedForJob,
+			waits:       true,
+			otherFull:   true,
+			wantWaiting: true,
+		},
+	}
+	for _, tt := range tests {
+		for bestRack := 0; bestRack < racks; bestRack++ {
+			t.Run(fmt.Sprintf("%s/the best rack is %s", tt.name, rackTreeRack(0, bestRack)), func(t *testing.T) {
+				// Every rack has one node with one device. The best rack is the fuller one.
+				tree := newRackTree([]int{racks}, 1, api.BuildResourceList("8", "16Gi", api.ScalarResource{Name: "pods", Value: "10"}))
+				pod := util.BuildPodWithResourceClaim(searchTestNamespace, claimedTask, "", v1.PodPending, api.BuildResourceList("4", "8Gi"),
+					searchTestJob, map[string]string{searchTestRoleLabel: "worker"}, nil,
+					[]v1.ResourceClaim{{Name: "gpu", Request: "gpu"}}, []v1.PodResourceClaim{{Name: "gpu", ResourceClaimName: ptr.To(claim)}})
+				bestNode, otherNode := rackTreeNode(0, bestRack, 0), rackTreeNode(0, racks-1-bestRack, 0)
+				pods := []*v1.Pod{pod, searchTestOccupant(bestNode, api.BuildResourceList("2", "1Gi"))}
+				callbacks := &searchCallbacks{}
+				wantBinds := map[string]string{searchTestNamespace + "/" + claimedTask: bestNode}
+				if tt.waits {
+					// The best rack has 4 CPUs free, which the claimed task
+					// takes, and 2 more once the pod that is terminating has
+					// gone.
+					pods = append(pods, searchTestTask("task-1", "2", "worker", nil, nil), searchTestTerminating(bestNode, 2))
+					callbacks.scoresAlone = map[string]float64{rackTreeRack(0, bestRack): 1000}
+					wantBinds = map[string]string{}
+				}
+				if tt.otherFull {
+					pods = append(pods, searchTestOccupant(otherNode, api.BuildResourceList("6", "1Gi")))
+				}
+				if tt.wantOther {
+					wantBinds = map[string]string{
+						searchTestNamespace + "/" + claimedTask: otherNode,
+						searchTestNamespace + "/" + waitingTask: otherNode,
+					}
+				}
+				test := uthelper.TestCommonStruct{
+					Plugins:   searchPluginBuilders(callbacks),
+					PodGroups: []*schedulingv1beta1.PodGroup{tt.podGroup, searchTestOccupantGroup()},
+					Pods:      pods,
+					Queues:    []*schedulingv1beta1.Queue{util.BuildQueue(searchTestQueue, 1, nil)},
+					ResourceClaims: []*resourcev1.ResourceClaim{util.BuildResourceClaim(searchTestNamespace, claim,
+						[]resourcev1.DeviceRequest{util.BuildDeviceRequest("gpu", driver, nil, nil, nil)}, nil, nil)},
+					DeviceClasses: []*resourcev1.DeviceClass{util.BuildDeviceClass(driver,
+						[]resourcev1.DeviceSelector{{CEL: &resourcev1.CELDeviceSelector{Expression: fmt.Sprintf("device.driver == '%s'", driver)}}}, nil)},
+					ExpectBindsNum: len(wantBinds),
+					ExpectBindMap:  wantBinds,
+				}
+				tree.applyTo(&test)
+				for _, node := range test.Nodes {
+					test.ResourceSlices = append(test.ResourceSlices, util.BuildResourceSlice("slice-"+node.Name, driver, node.Name,
+						resourcev1.ResourcePool{Name: "pool-" + node.Name, Generation: 1, ResourceSliceCount: 1},
+						[]resourcev1.Device{util.BuildDevice("gpu-1", nil, nil)}))
+				}
+				ssn := test.RegisterSession(tiers, searchConfiguration(tt.keys...))
+				defer test.Close()
 
-			test.Run([]framework.Action{New()})
+				test.Run([]framework.Action{New()})
 
-			require.NoError(t, test.CheckBind(0))
-		})
+				require.NoError(t, test.CheckBind(0))
+				if tt.wantWaiting {
+					status := map[string]api.TaskStatus{}
+					for _, task := range ssn.Jobs[searchTestJobID()].Tasks {
+						status[task.Name] = task.Status
+						assert.Equal(t, bestNode, task.NodeName, "node of %s", task.Name)
+					}
+					assert.Equal(t, map[string]api.TaskStatus{claimedTask: api.Allocated, waitingTask: api.Pipelined}, status)
+				}
+			})
+		}
 	}
 }
 
@@ -1238,18 +2266,18 @@ func TestAllocateRankVerifyWithResourceClaim(t *testing.T) {
 // job is tried in, and a job placed on them scores nothing there. The search
 // that tries all tries the first rack by name first and prefers any other rack
 // the job fits to it; the ranked search tries the best-scored rack first and
-// keeps it.
+// keeps it. The racks of a job with SubGroups are ranked only when they are
+// ranked for such jobs as well.
 func TestAllocateRankVerifyNomination(t *testing.T) {
-	const task = searchTestJob + "-task-0"
 	tests := []struct {
 		name string
 		// fullerRack is the rack that scores highest, and nominatedRack the
 		// rack of the node the task is nominated to.
 		fullerRack    int
 		nominatedRack int
-		// wantRack is the rack the task is placed in, by whether the racks are
-		// ranked, and wantNominated tells whether the nomination places it:
-		// it is then on the node it was nominated to.
+		// wantRack is the rack the task is placed in, by whether the racks of
+		// the job are ranked, and wantNominated tells whether the nomination
+		// places it: it is then on the node it was nominated to.
 		wantRack      map[bool]int
 		wantNominated map[bool]bool
 	}{
@@ -1273,34 +2301,73 @@ func TestAllocateRankVerifyNomination(t *testing.T) {
 			wantNominated: map[bool]bool{false: false, true: true},
 		},
 	}
+	// The job has one task: in a rack, or in a SubGroup that needs a rack.
+	jobs := []struct {
+		name  string
+		build func(request v1.ResourceList) (*schedulingv1beta1.PodGroup, []*v1.Pod)
+		// ranked tells whether the search ranks the racks of the job.
+		ranked func(rankVerify, subGroupJobRank bool) bool
+	}{
+		{
+			name: "a job without SubGroups",
+			build: func(request v1.ResourceList) (*schedulingv1beta1.PodGroup, []*v1.Pod) {
+				return searchTestRackJob(1, request)
+			},
+			ranked: func(rankVerify, _ bool) bool { return rankVerify },
+		},
+		{
+			name: "a job with a SubGroup",
+			build: func(request v1.ResourceList) (*schedulingv1beta1.PodGroup, []*v1.Pod) {
+				return searchTestSubGroupJob(1, 1, request)
+			},
+			ranked: func(rankVerify, subGroupJobRank bool) bool { return rankVerify && subGroupJobRank },
+		},
+	}
+	searches := []struct {
+		name            string
+		rankVerify      bool
+		subGroupJobRank bool
+	}{
+		{name: "trying all"},
+		{name: "rankVerify", rankVerify: true},
+		{name: "subGroupJobRank", rankVerify: true, subGroupJobRank: true},
+	}
 	for _, tt := range tests {
-		for _, rankVerify := range []bool{false, true} {
-			t.Run(fmt.Sprintf("%s/rankVerify=%t", tt.name, rankVerify), func(t *testing.T) {
-				tree := newRackTree([]int{2}, 2, api.BuildResourceList("8", "16Gi", api.ScalarResource{Name: "pods", Value: "10"}))
-				podGroup, pods := searchTestRackJob(1, api.BuildResourceList("1", "1Gi"))
-				nominatedNode := rackTreeNode(0, tt.nominatedRack, 1)
-				pods[0].Status.NominatedNodeName = nominatedNode
-				pods = append(pods, searchTestOccupants(0, tt.fullerRack, []int{4})...)
-				fixture := searchFixture{
-					tree: tree, podGroups: []*schedulingv1beta1.PodGroup{podGroup}, pods: pods,
-					prepare: func(ssn *framework.Session) {
-						job := ssn.Jobs[searchTestJobID()]
-						job.SubJobs[job.DefaultSubJobID()].NominatedHyperNode = rackTreeRack(0, tt.nominatedRack)
-					},
-				}
-				keys := []string{conf.EnableDeterministicTieBreakKey}
-				if rankVerify {
-					keys = append(keys, conf.EnableHyperNodeRankVerifyKey)
-				}
-				ssn := fixture.execute(t, &searchCallbacks{}, keys...)
+		for _, job := range jobs {
+			for _, search := range searches {
+				t.Run(tt.name+"/"+job.name+"/"+search.name, func(t *testing.T) {
+					tree := newRackTree([]int{2}, 2, api.BuildResourceList("8", "16Gi", api.ScalarResource{Name: "pods", Value: "10"}))
+					podGroup, pods := job.build(api.BuildResourceList("1", "1Gi"))
+					task := pods[0].Name
+					nominatedNode := rackTreeNode(0, tt.nominatedRack, 1)
+					pods[0].Status.NominatedNodeName = nominatedNode
+					pods = append(pods, searchTestOccupants(0, tt.fullerRack, []int{4})...)
+					fixture := searchFixture{
+						tree: tree, podGroups: []*schedulingv1beta1.PodGroup{podGroup}, pods: pods,
+						prepare: func(ssn *framework.Session) {
+							for _, subJob := range ssn.Jobs[searchTestJobID()].SubJobs {
+								subJob.NominatedHyperNode = rackTreeRack(0, tt.nominatedRack)
+							}
+						},
+					}
+					keys := []string{conf.EnableDeterministicTieBreakKey}
+					if search.rankVerify {
+						keys = append(keys, conf.EnableHyperNodeRankVerifyKey)
+					}
+					if search.subGroupJobRank {
+						keys = append(keys, conf.EnableSubGroupJobRankVerifyKey)
+					}
+					ranked := job.ranked(search.rankVerify, search.subGroupJobRank)
+					ssn := fixture.execute(t, &searchCallbacks{}, keys...)
 
-				placed := placedNodes(ssn.Jobs[searchTestJobID()])
-				require.Contains(t, placed, task)
-				assert.Equal(t, rackTreeRack(0, tt.wantRack[rankVerify]), tree.rackOfNode[placed[task]])
-				if tt.wantNominated[rankVerify] {
-					assert.Equal(t, nominatedNode, placed[task])
-				}
-			})
+					placed := placedNodes(ssn.Jobs[searchTestJobID()])
+					require.Contains(t, placed, task)
+					assert.Equal(t, rackTreeRack(0, tt.wantRack[ranked]), tree.rackOfNode[placed[task]])
+					if tt.wantNominated[ranked] {
+						assert.Equal(t, nominatedNode, placed[task])
+					}
+				})
+			}
 		}
 	}
 }
@@ -1313,6 +2380,21 @@ func TestAllocateRankVerifyNomination(t *testing.T) {
 func TestAllocateRankVerifyUnschedulableJobCache(t *testing.T) {
 	featuregatetesting.SetFeatureGateDuringTest(t, utilfeature.DefaultFeatureGate, volcanofeatures.UnschedulableJobCache, true)
 
+	// The searches try all HyperNodes, rank them, or rank them for a job with
+	// SubGroups as well.
+	const (
+		tryingAll    = "trying all"
+		ranked       = "rankVerify"
+		rankedForJob = "subGroupJobRank"
+	)
+	searches := []struct {
+		name string
+		keys []string
+	}{
+		{name: tryingAll},
+		{name: ranked, keys: []string{conf.EnableHyperNodeRankVerifyKey}},
+		{name: rankedForJob, keys: []string{conf.EnableHyperNodeRankVerifyKey, conf.EnableSubGroupJobRankVerifyKey}},
+	}
 	nodeResources := api.BuildResourceList("8", "16Gi", api.ScalarResource{Name: "pods", Value: "10"})
 	tests := []struct {
 		name  string
@@ -1321,9 +2403,8 @@ func TestAllocateRankVerifyUnschedulableJobCache(t *testing.T) {
 		// scenario decides it.
 		placed   string
 		wantRack string
-		// wantRecorded tells, by whether the HyperNodes are ranked, whether
-		// the job is recorded.
-		wantRecorded map[bool]bool
+		// wantRecorded tells, by the search, whether the job is recorded.
+		wantRecorded map[string]bool
 	}{
 		{
 			// The first SubGroup may use the second and the third rack. The
@@ -1352,7 +2433,52 @@ func TestAllocateRankVerifyUnschedulableJobCache(t *testing.T) {
 			},
 			placed:       searchTestJob + "-first",
 			wantRack:     rackTreeRack(0, 1),
-			wantRecorded: map[bool]bool{false: true, true: false},
+			wantRecorded: map[string]bool{tryingAll: true, ranked: false, rankedForJob: false},
+		},
+		{
+			// Both SubGroups fit one rack together, so the job chooses among
+			// the racks of its zone. Its pods select the nodes of the second
+			// and the third rack. The first rack is the fullest and its nodes
+			// do not match, which is the rejection of the session; the second
+			// rack is fuller than the third one.
+			name: "a job with SubGroups that may use the racks of its zone",
+			build: func() searchFixture {
+				tree := newRackTree([]int{3}, 2, nodeResources)
+				pool := map[string]string{"pool": "a"}
+				tree.labelRack(0, 1, pool)
+				tree.labelRack(0, 2, pool)
+				podGroup, pods := searchTestSubGroupJob(2, 1, api.BuildResourceList("1", "1Gi"))
+				for _, pod := range pods {
+					pod.Spec.NodeSelector = pool
+				}
+				pods = append(pods, searchTestOccupants(0, 0, []int{4})...)
+				pods = append(pods, searchTestOccupants(0, 1, []int{2})...)
+				return searchFixture{tree: tree, podGroups: []*schedulingv1beta1.PodGroup{podGroup}, pods: pods}
+			},
+			placed:       searchTestJob + "-group-0-task-0",
+			wantRack:     rackTreeRack(0, 1),
+			wantRecorded: map[string]bool{tryingAll: true, ranked: true, rankedForJob: false},
+		},
+		{
+			// The job needs one of its two SubGroups and has a single rack to
+			// use. The task of the first SubGroup fits no node, which is the
+			// rejection of the session; the second SubGroup is placed. No
+			// HyperNode is left untried, so the job is recorded with every
+			// search: the rejection is one of the trial that was kept.
+			name: "a job with SubGroups that is placed without one of them",
+			build: func() searchFixture {
+				tree := newRackTree([]int{1}, 2, nodeResources)
+				policy := util.BuildSubGroupPolicyWithMinSubGroups("worker", []string{tieTestGroupLabel}, "hard", searchTestRackTier, 1, 1)
+				podGroup := util.BuildPodGroupWithSubGroupPolicy(searchTestJob, searchTestNamespace, "", searchTestQueue, 1, nil,
+					schedulingv1beta1.PodGroupInqueue, "hard", searchTestZoneTier, []schedulingv1beta1.SubGroupPolicySpec{policy})
+				pods := []*v1.Pod{
+					searchTestTask("large", "16", "large", map[string]string{tieTestGroupLabel: "0"}, nil),
+					searchTestTask("small", "1", "small", map[string]string{tieTestGroupLabel: "1"}, nil),
+				}
+				return searchFixture{tree: tree, podGroups: []*schedulingv1beta1.PodGroup{podGroup}, pods: pods}
+			},
+			placed:       searchTestJob + "-small",
+			wantRecorded: map[string]bool{tryingAll: true, ranked: true, rankedForJob: true},
 		},
 		{
 			// The job prefers to stay away from another PodGroup. The rule
@@ -1379,12 +2505,12 @@ func TestAllocateRankVerifyUnschedulableJobCache(t *testing.T) {
 				return searchFixture{tree: tree, podGroups: []*schedulingv1beta1.PodGroup{podGroup}, pods: pods}
 			},
 			placed:       searchTestJob + "-task-1",
-			wantRecorded: map[bool]bool{false: true, true: true},
+			wantRecorded: map[string]bool{tryingAll: true, ranked: true, rankedForJob: true},
 		},
 	}
 	for _, tt := range tests {
-		for _, rankVerify := range []bool{false, true} {
-			t.Run(fmt.Sprintf("%s/rankVerify=%t", tt.name, rankVerify), func(t *testing.T) {
+		for _, search := range searches {
+			t.Run(tt.name+"/"+search.name, func(t *testing.T) {
 				fixture := tt.build()
 				plugins := searchPluginBuilders(&searchCallbacks{})
 				plugins[grouptopologyaffinity.PluginName] = grouptopologyaffinity.New
@@ -1399,10 +2525,7 @@ func TestAllocateRankVerifyUnschedulableJobCache(t *testing.T) {
 					Queues:    []*schedulingv1beta1.Queue{util.BuildQueue(searchTestQueue, 1, nil)},
 				}
 				fixture.tree.applyTo(&test)
-				keys := []string{conf.EnableDeterministicTieBreakKey}
-				if rankVerify {
-					keys = append(keys, conf.EnableHyperNodeRankVerifyKey)
-				}
+				keys := append([]string{conf.EnableDeterministicTieBreakKey}, search.keys...)
 				unschedulableJobs := &fakeUnschedulableCacheForAllocate{}
 				ssn := test.RegisterSession(tiers, searchConfiguration(keys...), framework.WithUnschedulableJobCache(unschedulableJobs))
 
@@ -1415,7 +2538,7 @@ func TestAllocateRankVerifyUnschedulableJobCache(t *testing.T) {
 					require.Equal(t, tt.wantRack, fixture.tree.rackOfNode[placed[tt.placed]])
 				}
 				_, recorded := unschedulableJobs.recorded[searchTestJobID()]
-				assert.Equal(t, tt.wantRecorded[rankVerify], recorded)
+				assert.Equal(t, tt.wantRecorded[search.name], recorded)
 			})
 		}
 	}

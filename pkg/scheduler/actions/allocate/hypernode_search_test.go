@@ -18,6 +18,7 @@ package allocate
 
 import (
 	"fmt"
+	"math"
 	"slices"
 	"strings"
 	"sync/atomic"
@@ -876,7 +877,9 @@ func TestAllocateForJobFitErrors(t *testing.T) {
 
 // A job with SubGroups is placed in the zone where its SubGroups reach the
 // highest scores in the racks they select, not in the zone that would be the
-// fullest as a whole.
+// fullest as a whole. When the zones are ranked for the job, it is placed in
+// the zone that scores highest as a whole, which is the fullest one. Zones that
+// cannot be ranked are all tried, as without the rank.
 func TestAllocateForJobSubGroupScores(t *testing.T) {
 	const (
 		subGroups        = 2
@@ -886,59 +889,97 @@ func TestAllocateForJobSubGroupScores(t *testing.T) {
 	// Racks have 16 CPUs and a SubGroup requests 4. No rack has 8 CPUs left, so
 	// the job needs a zone.
 	//  - The tight zone has two racks with 6 CPUs left each: a SubGroup fills a
-	//    rack to 14/16 and the job fills the zone to 28/32.
+	//    rack to 14/16 and the job fills the zone to 28/32. A SubGroup alone
+	//    fills the zone to 24/32.
 	//  - The loose zone has two racks with 4 CPUs left, which a SubGroup fills
-	//    to 16/16, and two racks with 7 CPUs left: the job fills the zone to 50/64.
+	//    to 16/16, and two racks with 7 CPUs left: the job fills the zone to
+	//    50/64. A SubGroup alone fills the zone to 46/64.
 	tightZone := [][]int{{5, 5}, {5, 5}}
 	looseZone := [][]int{{6, 6}, {6, 6}, {5, 4}, {5, 4}}
 
 	tests := []struct {
-		name     string
-		zones    [][][]int
-		wantZone string
+		name  string
+		zones [][][]int
+		// unscorable lists zones that the plugins fail to score, and
+		// scoresAlone are scores a plugin adds for a zone it is asked about
+		// on its own. The racks are scored as without them.
+		unscorable  []string
+		scoresAlone map[string]float64
+		// wantZone is the zone of the job, and wantZoneRanked its zone when
+		// the zones are ranked for the job.
+		wantZone       string
+		wantZoneRanked string
 	}{
-		{name: "the loose zone is listed last", zones: [][][]int{tightZone, looseZone}, wantZone: rackTreeZone(1)},
-		{name: "the loose zone is listed first", zones: [][][]int{looseZone, tightZone}, wantZone: rackTreeZone(0)},
+		{
+			name:           "the loose zone is listed last",
+			zones:          [][][]int{tightZone, looseZone},
+			wantZone:       rackTreeZone(1),
+			wantZoneRanked: rackTreeZone(0),
+		},
+		{
+			name:           "the loose zone is listed first",
+			zones:          [][][]int{looseZone, tightZone},
+			wantZone:       rackTreeZone(0),
+			wantZoneRanked: rackTreeZone(1),
+		},
+		{
+			name:           "the tight zone cannot be scored",
+			zones:          [][][]int{tightZone, looseZone},
+			unscorable:     []string{rackTreeZone(0)},
+			wantZone:       rackTreeZone(1),
+			wantZoneRanked: rackTreeZone(1),
+		},
+		{
+			name:           "the tight zone scores negative infinity",
+			zones:          [][][]int{tightZone, looseZone},
+			scoresAlone:    map[string]float64{rackTreeZone(0): math.Inf(-1)},
+			wantZone:       rackTreeZone(1),
+			wantZoneRanked: rackTreeZone(1),
+		},
+	}
+	// Ranking the racks of the SubGroups alone does not change the zone.
+	searches := []struct {
+		name          string
+		keys          []string
+		jobZoneRanked bool
+	}{
+		{name: "trying all"},
+		{name: "ranking for the SubGroups", keys: []string{conf.EnableHyperNodeRankVerifyKey}},
+		{
+			name:          "ranking for the job",
+			keys:          []string{conf.EnableHyperNodeRankVerifyKey, conf.EnableSubGroupJobRankVerifyKey},
+			jobZoneRanked: true,
+		},
 	}
 	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			racksInZone := make([]int, 0, len(tt.zones))
-			var pods []*v1.Pod
-			for zone, racks := range tt.zones {
-				racksInZone = append(racksInZone, len(racks))
-				for rack, usedCPU := range racks {
-					pods = append(pods, searchTestOccupants(zone, rack, usedCPU)...)
+		for _, search := range searches {
+			t.Run(tt.name+"/"+search.name, func(t *testing.T) {
+				racksInZone := make([]int, 0, len(tt.zones))
+				var occupants []*v1.Pod
+				for zone, racks := range tt.zones {
+					racksInZone = append(racksInZone, len(racks))
+					for rack, usedCPU := range racks {
+						occupants = append(occupants, searchTestOccupants(zone, rack, usedCPU)...)
+					}
 				}
-			}
-			tree := newRackTree(racksInZone, nodesPerRack, api.BuildResourceList("8", "8Gi", api.ScalarResource{Name: "pods", Value: "10"}))
-			policy := util.BuildSubGroupPolicyWithSubGroupSize("worker", []string{searchTestRoleLabel}, "hard", searchTestRackTier, tasksPerSubGroup)
-			podGroup := util.BuildPodGroupWithSubGroupPolicy(searchTestJob, searchTestNamespace, "", searchTestQueue, subGroups*tasksPerSubGroup, nil,
-				schedulingv1beta1.PodGroupInqueue, "hard", searchTestZoneTier, []schedulingv1beta1.SubGroupPolicySpec{policy})
-			for g := 0; g < subGroups; g++ {
-				for i := 0; i < tasksPerSubGroup; i++ {
-					pods = append(pods, util.BuildPod(searchTestNamespace, fmt.Sprintf("%s-group-%d-task-%d", searchTestJob, g, i), "", v1.PodPending,
-						api.BuildResourceList("2", "2Gi"), searchTestJob, map[string]string{searchTestRoleLabel: fmt.Sprintf("worker-%d", g)}, nil))
+				tree := newRackTree(racksInZone, nodesPerRack, api.BuildResourceList("8", "8Gi", api.ScalarResource{Name: "pods", Value: "10"}))
+				podGroup, pods := searchTestSubGroupJob(subGroups, tasksPerSubGroup, api.BuildResourceList("2", "2Gi"))
+				fixture := searchFixture{tree: tree, podGroups: []*schedulingv1beta1.PodGroup{podGroup}, pods: append(pods, occupants...)}
+				callbacks := &searchCallbacks{unscorable: sets.New(tt.unscorable...), scoresAlone: tt.scoresAlone}
+
+				ssn := fixture.execute(t, callbacks, search.keys...)
+
+				wantZone := tt.wantZone
+				if search.jobZoneRanked {
+					wantZone = tt.wantZoneRanked
 				}
-			}
-			test := uthelper.TestCommonStruct{
-				Name:      tt.name,
-				Plugins:   searchPluginBuilders(&searchCallbacks{}),
-				PodGroups: []*schedulingv1beta1.PodGroup{podGroup, searchTestOccupantGroup()},
-				Pods:      pods,
-				Queues:    []*schedulingv1beta1.Queue{util.BuildQueue(searchTestQueue, 1, nil)},
-			}
-			tree.applyTo(&test)
-			ssn := test.RegisterSession(searchTestTiers(), nil)
-			defer test.Close()
-
-			test.Run([]framework.Action{New()})
-
-			placed := placedNodes(ssn.Jobs[searchTestJobID()])
-			require.Len(t, placed, subGroups*tasksPerSubGroup)
-			for task, node := range placed {
-				assert.Equal(t, tt.wantZone, tree.zoneOfNode(node), "zone of %s", task)
-			}
-		})
+				placed := placedNodes(ssn.Jobs[searchTestJobID()])
+				require.Len(t, placed, subGroups*tasksPerSubGroup)
+				for task, node := range placed {
+					assert.Equal(t, wantZone, tree.zoneOfNode(node), "zone of %s", task)
+				}
+			})
+		}
 	}
 }
 

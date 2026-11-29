@@ -1023,6 +1023,9 @@ func TestAllocateFitBoundUnschedulableJobCache(t *testing.T) {
 		// of a SubGroup at the first rack that works and then does not record
 		// the job.
 		tryAllOnly bool
+		// subGroups tells that the job has SubGroups: it is also searched
+		// with its HyperNodes ranked for the job.
+		subGroups bool
 		// wantTasks and wantKeys are those of the rejection by the resources,
 		// with and without the fit bound. Without tasks there is no rejection.
 		wantTasks map[bool][]api.TaskID
@@ -1101,8 +1104,9 @@ func TestAllocateFitBoundUnschedulableJobCache(t *testing.T) {
 			// zone every node has 4 CPUs left: the SubGroup of small tasks is
 			// placed, the one of large tasks finds the rack left out, or, when
 			// it is tried, no node for its first task.
-			name:    "a zone that the total resources remove for the job and a rack that is left out for a SubGroup",
-			usedCPU: [2][]int{{4, 6, 6, 6}, {4, 4, 4, 4}},
+			name:      "a zone that the total resources remove for the job and a rack that is left out for a SubGroup",
+			usedCPU:   [2][]int{{4, 6, 6, 6}, {4, 4, 4, 4}},
+			subGroups: true,
 			build: func() (*rackTree, *schedulingv1beta1.PodGroup, []*v1.Pod) {
 				policy := util.BuildSubGroupPolicyWithSubGroupSize("worker", []string{tieTestGroupLabel}, "hard", searchTestRackTier, 2)
 				podGroup := util.BuildPodGroupWithSubGroupPolicy(searchTestJob, searchTestNamespace, "", searchTestQueue, 4, nil,
@@ -1173,15 +1177,29 @@ func TestAllocateFitBoundUnschedulableJobCache(t *testing.T) {
 		},
 	}
 	for _, tt := range tests {
-		for _, options := range []struct{ rankVerify, fitBound bool }{{false, false}, {false, true}, {true, false}, {true, true}} {
+		searches := []struct{ rankVerify, subGroupJobRank, fitBound bool }{
+			{false, false, false}, {false, false, true}, {true, false, false}, {true, false, true},
+		}
+		if tt.subGroups {
+			searches = append(searches, struct{ rankVerify, subGroupJobRank, fitBound bool }{true, true, false},
+				struct{ rankVerify, subGroupJobRank, fitBound bool }{true, true, true})
+		}
+		for _, options := range searches {
 			if tt.tryAllOnly && options.rankVerify {
 				continue
 			}
-			t.Run(fmt.Sprintf("%s/rankVerify=%t/fitBound=%t", tt.name, options.rankVerify, options.fitBound), func(t *testing.T) {
+			name := fmt.Sprintf("%s/rankVerify=%t/fitBound=%t", tt.name, options.rankVerify, options.fitBound)
+			if options.subGroupJobRank {
+				name += "/subGroupJobRank"
+			}
+			t.Run(name, func(t *testing.T) {
 				fitBound := options.fitBound
 				var others []string
 				if options.rankVerify {
 					others = append(others, conf.EnableHyperNodeRankVerifyKey)
+				}
+				if options.subGroupJobRank {
+					others = append(others, conf.EnableSubGroupJobRankVerifyKey)
 				}
 				tree := newRackTree([]int{2}, 4, fitTestNodeResources())
 				if tt.emptyRack {
@@ -1295,6 +1313,10 @@ func TestAllocateFitBoundPlacedJobCache(t *testing.T) {
 		// overused makes the queue overused once the job has the tasks it
 		// needs, so that the tasks that remain are not searched again.
 		overused bool
+		// subGroups makes the tasks that request the same a SubGroup of two
+		// tasks that must share a rack. The job needs one of its SubGroups,
+		// and is also searched with its racks ranked for the job.
+		subGroups bool
 		// wantRecorded tells whether the job is recorded without the fit
 		// bound, by the search that tries all and by the search that ranks.
 		wantRecorded map[bool]bool
@@ -1322,16 +1344,44 @@ func TestAllocateFitBoundPlacedJobCache(t *testing.T) {
 			usedCPU:      [2][]int{{0, 8, 8, 7}, {4, 6, 6, 8}},
 			wantRecorded: map[bool]bool{false: true, true: true},
 		},
+		{
+			// The first rack holds the small SubGroup and one task of the
+			// large one. The second rack has room for one small task. Without
+			// the fit bound the tasks that found no node are recorded with
+			// the nodes of their racks. With it, the first rack is left out
+			// for the large SubGroup once the small one is placed, which
+			// would be recorded for the number of tasks it needed.
+			name:         "a SubGroup remains that no rack holds",
+			taskCPU:      []string{"4", "4", "5", "5"},
+			usedCPU:      [2][]int{{0, 4, 4, 6}, {4, 6, 6, 8}},
+			subGroups:    true,
+			wantRecorded: map[bool]bool{false: true, true: true},
+		},
 	}
 	for _, tt := range tests {
-		for _, options := range []struct{ rankVerify, fitBound bool }{{false, false}, {false, true}, {true, false}, {true, true}} {
-			t.Run(fmt.Sprintf("%s/rankVerify=%t/fitBound=%t", tt.name, options.rankVerify, options.fitBound), func(t *testing.T) {
+		searches := []struct{ rankVerify, subGroupJobRank, fitBound bool }{
+			{false, false, false}, {false, false, true}, {true, false, false}, {true, false, true},
+		}
+		if tt.subGroups {
+			searches = append(searches, struct{ rankVerify, subGroupJobRank, fitBound bool }{true, true, false},
+				struct{ rankVerify, subGroupJobRank, fitBound bool }{true, true, true})
+		}
+		for _, options := range searches {
+			name := fmt.Sprintf("%s/rankVerify=%t/fitBound=%t", tt.name, options.rankVerify, options.fitBound)
+			if options.subGroupJobRank {
+				name += "/subGroupJobRank"
+			}
+			t.Run(name, func(t *testing.T) {
 				// The job needs two of its tasks and may use the zone. The
 				// second rack scores higher, so the search that ranks tries it
 				// first.
 				tree := newRackTree([]int{2}, 4, fitTestNodeResources())
 				podGroup := util.BuildPodGroupWithNetWorkTopologies(searchTestJob, searchTestNamespace, "", searchTestQueue, 2, nil,
 					schedulingv1beta1.PodGroupInqueue, "hard", searchTestZoneTier)
+				if tt.subGroups {
+					podGroup.Spec.SubGroupPolicy = []schedulingv1beta1.SubGroupPolicySpec{
+						util.BuildSubGroupPolicyWithMinSubGroups("worker", []string{searchTestRoleLabel}, "hard", searchTestRackTier, 2, 1)}
+				}
 				var pods []*v1.Pod
 				for i, cpu := range tt.taskCPU {
 					pods = append(pods, searchTestTask(fmt.Sprintf("task-%d", i), cpu, "cpu-"+cpu, nil, nil))
@@ -1355,6 +1405,9 @@ func TestAllocateFitBoundPlacedJobCache(t *testing.T) {
 				var others []string
 				if options.rankVerify {
 					others = append(others, conf.EnableHyperNodeRankVerifyKey)
+				}
+				if options.subGroupJobRank {
+					others = append(others, conf.EnableSubGroupJobRankVerifyKey)
 				}
 				callbacks := &searchCallbacks{scores: map[string]float64{rackTreeRack(0, 1): 100}}
 				ssn, closeSession := fixture.run(callbacks, fitTestOptions(options.fitBound, others...)...)

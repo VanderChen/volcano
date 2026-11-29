@@ -137,6 +137,11 @@ type searchOptions struct {
 	// fitBound leaves out, without trying, the candidate HyperNodes whose
 	// resources cannot hold the tasks a subJob needs placed.
 	fitBound bool
+	// subGroupJobRank ranks the candidate HyperNodes of a job with SubGroup
+	// policy as well, by the scores its subJobs give the candidate itself,
+	// tries them in rank order and keeps the first trial that works. It is on
+	// only together with rankVerify.
+	subGroupJobRank bool
 }
 
 type Action struct {
@@ -145,6 +150,9 @@ type Action struct {
 	// configured flag for error cache
 	enablePredicateErrorCache bool
 	options                   searchOptions
+	// subGroupJobRankIgnored tells that the configuration of the last session
+	// asked for subGroupJobRank without rankVerify.
+	subGroupJobRankIgnored bool
 	// tieRounds is kept across sessions while deterministicTieBreak is on.
 	tieRounds tieRounds
 	// leftOut holds, while a job is searched with the fit bound, the tasks
@@ -176,10 +184,24 @@ func (alloc *Action) parseArguments(ssn *framework.Session) {
 	arguments.GetBool(&options.deterministicTieBreak, conf.EnableDeterministicTieBreakKey)
 	arguments.GetBool(&options.rankVerify, conf.EnableHyperNodeRankVerifyKey)
 	arguments.GetBool(&options.fitBound, conf.EnableHyperNodeFitBoundKey)
+	arguments.GetBool(&options.subGroupJobRank, conf.EnableSubGroupJobRankVerifyKey)
+	// A job with SubGroup policy is ranked by the search that ranks its
+	// subJobs. Without that search the option is off: turning the other one on
+	// would change more than was asked for. The warning is logged when the
+	// configuration begins to ask for the option alone, not in every session.
+	ignored := options.subGroupJobRank && !options.rankVerify
+	if ignored {
+		options.subGroupJobRank = false
+		if !alloc.subGroupJobRankIgnored {
+			klog.Warningf("Argument %s of action %s is ignored: it needs %s, which is off",
+				conf.EnableSubGroupJobRankVerifyKey, alloc.Name(), conf.EnableHyperNodeRankVerifyKey)
+		}
+	}
+	alloc.subGroupJobRankIgnored = ignored
 	if options != alloc.options {
 		klog.V(3).InfoS("Search options of the allocate action changed",
 			"deterministicTieBreak", options.deterministicTieBreak, "hyperNodeRankVerify", options.rankVerify,
-			"hyperNodeFitBound", options.fitBound)
+			"hyperNodeFitBound", options.fitBound, "subGroupJobRankVerify", options.subGroupJobRank)
 	}
 	alloc.options = options
 }
@@ -553,25 +575,34 @@ func (alloc *Action) allocateForJob(job *api.JobInfo, jobWorksheet *JobWorksheet
 	}
 	klog.V(4).InfoS("HyperNode screening for job", "job", job.UID, "screeningSummary", job.JobFitErrors)
 	// The score of a job with SubGroups in a candidate is known only after its
-	// subJobs were placed there, so such a job is not ranked beforehand.
+	// subJobs were placed there, so such a job is not ranked beforehand unless
+	// the configuration asks for the rank by what the subJobs give the
+	// candidate itself.
 	defaultSubJob, hasDefaultSubJob := job.SubJobs[job.DefaultSubJobID()]
 	rankJobCandidates := alloc.options.rankVerify && !job.ContainsSubJobPolicy() && hasDefaultSubJob
+	rankSubGroupJobCandidates := alloc.options.subGroupJobRank && job.ContainsSubJobPolicy()
 	// unfitLayers are the layers that were ranked: the job fits none of their
 	// candidates, or the search would have ended there.
 	var unfitLayers [][]*api.HyperNodeInfo
 	for gradient, hyperNodes := range hyperNodeGradients {
-		if rankJobCandidates {
-			// A layer that cannot be ranked is searched the way that tries all.
-			if ranked, ok := alloc.rankHyperNodesForJob(job, defaultSubJob, hyperNodes, unfitLayers); ok {
-				stmt := alloc.verifyRankedForJob(job, jobWorksheet, ranked, jobHyperNodeFitErrorBaseline, &failedCandidateRejections)
-				if stmt != nil {
-					alloc.placedWithLeftOut(job)
-					return stmt
-				}
-				unfitLayers = append(unfitLayers, hyperNodes)
-				klog.V(5).InfoS("Find solution for job fail", "job", job.UID, "gradient", gradient)
-				continue // try next gradient
+		var ranked []rankedHyperNode
+		var isRanked bool
+		switch {
+		case rankJobCandidates:
+			ranked, isRanked = alloc.rankHyperNodesForJob(job, defaultSubJob, hyperNodes, unfitLayers)
+		case rankSubGroupJobCandidates:
+			ranked, isRanked = alloc.rankHyperNodesForSubGroupJob(job, jobWorksheet, hyperNodes)
+		}
+		// A layer that cannot be ranked is searched the way that tries all.
+		if isRanked {
+			stmt := alloc.verifyRankedForJob(job, jobWorksheet, ranked, jobHyperNodeFitErrorBaseline, &failedCandidateRejections)
+			if stmt != nil {
+				alloc.placedWithLeftOut(job)
+				return stmt
 			}
+			unfitLayers = append(unfitLayers, hyperNodes)
+			klog.V(5).InfoS("Find solution for job fail", "job", job.UID, "gradient", gradient)
+			continue // try next gradient
 		}
 
 		stmtBackup := make(map[string]*framework.Statement)   // backup the statement after the job is allocated to a hyperNode
@@ -684,9 +715,11 @@ type jobTrial struct {
 // of the job and of its subJobs from it. The trial replaces the fit errors of
 // the job by those of this HyperNode.
 //
-// needScore tells whether the caller reads the score of the trial. A caller
-// that ranked the HyperNode before trying it does not, and a subJob is then
-// not scored where it has a single candidate.
+// needScore tells whether a subJob is scored where it has a single candidate.
+// A caller that reads the score of the trial needs that. A caller that ranked
+// the HyperNode before trying it does not read the score, and asks for it only
+// when its rank says nothing about the HyperNodes the subJobs select (see
+// verifyRankedForJob).
 func (alloc *Action) tryJobInHyperNode(
 	job *api.JobInfo,
 	jobWorksheet *JobWorksheet,

@@ -29,4 +29,9 @@ const (
 	// without trying, the candidate HyperNodes whose resources cannot hold the
 	// tasks that have to be placed
 	EnableHyperNodeFitBoundKey = "hyperNodeFitBoundEnable"
+	// EnableSubGroupJobRankVerifyKey is the key whether the allocate action also
+	// ranks the candidate HyperNodes of a job with SubGroup policy before trying
+	// them and keeps the first trial that works. It needs
+	// EnableHyperNodeRankVerifyKey
+	EnableSubGroupJobRankVerifyKey = "subGroupJobRankVerifyEnable"
 )

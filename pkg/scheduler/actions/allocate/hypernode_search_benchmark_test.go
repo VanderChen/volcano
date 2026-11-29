@@ -87,6 +87,11 @@ type searchBenchWorkload struct {
 	roomFor int
 	// unmatchedSelector makes every node fail the node affinity predicate.
 	unmatchedSelector bool
+	// releasingZones is the number of zones, the first ones, in which a pod
+	// that is terminating uses the CPUs of one task on every node: a SubGroup
+	// that fills a rack can only wait there. The other zones must have room
+	// for the jobs.
+	releasingZones int
 }
 
 func (w searchBenchWorkload) tasksPerJob() int {
@@ -137,6 +142,9 @@ func (w searchBenchWorkload) String() string {
 	}
 	if w.subGroups == 0 {
 		return fmt.Sprintf("jobs=%d/tasks=%d%s", w.jobs, w.tasks, room)
+	}
+	if w.releasingZones > 0 {
+		room = fmt.Sprintf("/releasing-zones=%d", w.releasingZones)
 	}
 	return fmt.Sprintf("jobs=%d/subgroups=%d/tasks=%d%s", w.jobs, w.subGroups, w.tasks, room)
 }
@@ -196,6 +204,18 @@ func newSearchBenchFixture(tb testing.TB, shape searchBenchShape, workload searc
 			for rack := 0; rack < shape.racksPerZone; rack++ {
 				for _, pod := range searchTestOccupants(zone, rack, occupied) {
 					sc.AddPod(pod)
+				}
+			}
+		}
+	}
+
+	if workload.releasingZones > 0 {
+		require.False(tb, workload.fragmented, "a zone with terminating pods must have room for nothing else")
+		sc.AddPodGroupV1beta1(searchTestOccupantGroup())
+		for zone := 0; zone < workload.releasingZones; zone++ {
+			for rack := 0; rack < shape.racksPerZone; rack++ {
+				for node := 0; node < shape.nodesPerRack; node++ {
+					sc.AddPod(searchTestTerminating(rackTreeNode(zone, rack, node), searchBenchTaskCPU))
 				}
 			}
 		}
@@ -307,6 +327,14 @@ func searchBenchTestCases() []searchBenchTestCase {
 			wantRacks: 2,
 		},
 		{
+			// The first zone is the fuller one. Its racks have room for a
+			// SubGroup only once the pods that are terminating have gone.
+			name:      "a job whose SubGroups fill a rack each is bound beside a zone in which it can only wait",
+			shape:     oneNodeRacks,
+			workload:  searchBenchWorkload{jobs: 1, subGroups: 2, tasks: 8, releasingZones: 1},
+			wantRacks: 2,
+		},
+		{
 			name:     "fragmented nodes fail every rack",
 			shape:    twoNodeRacks,
 			workload: searchBenchWorkload{jobs: 2, tasks: 1, fragmented: true},
@@ -384,6 +412,11 @@ func BenchmarkAllocateWithHyperNodeSearch(b *testing.B) {
 		// room for every job, which keeps the size of the search the same
 		// whichever of them the earlier jobs took.
 		{name: "success/subgroup-jobs", shape: searchBenchShape{zones: 2, racksPerZone: 32, nodesPerRack: 1}, workload: searchBenchWorkload{jobs: 8, subGroups: 4, tasks: 8}},
+		// As above, with sixteen zones that have room for two jobs each.
+		{name: "success/subgroup-jobs", shape: searchBenchShape{zones: 16, racksPerZone: 8, nodesPerRack: 1}, workload: searchBenchWorkload{jobs: 8, subGroups: 4, tasks: 8}},
+		// As above, with a zone in which the jobs can only wait. It is the
+		// fullest zone until another one holds a job.
+		{name: "success/subgroup-jobs", shape: searchBenchShape{zones: 16, racksPerZone: 8, nodesPerRack: 1}, workload: searchBenchWorkload{jobs: 8, subGroups: 4, tasks: 8, releasingZones: 1}},
 		{name: "failure/fragmented", shape: searchBenchShape{zones: 4, racksPerZone: 16, nodesPerRack: 16}, workload: searchBenchWorkload{jobs: 20, tasks: 8, fragmented: true}},
 		{name: "failure/fragmented", shape: searchBenchShape{zones: 8, racksPerZone: 40, nodesPerRack: 16}, workload: searchBenchWorkload{jobs: 20, tasks: 8, fragmented: true}},
 		{name: "failure/fragmented", shape: searchBenchShape{zones: 4, racksPerZone: 16, nodesPerRack: 16}, workload: searchBenchWorkload{jobs: 8, subGroups: 4, tasks: 4, fragmented: true}},

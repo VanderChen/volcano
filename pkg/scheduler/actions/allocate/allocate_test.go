@@ -22,8 +22,11 @@ limitations under the License.
 package allocate
 
 import (
+	"bytes"
 	"fmt"
 	"os"
+	"strings"
+	"sync"
 	"sync/atomic"
 	"testing"
 
@@ -38,6 +41,7 @@ import (
 	"k8s.io/apimachinery/pkg/util/sets"
 	utilfeature "k8s.io/apiserver/pkg/util/feature"
 	featuregatetesting "k8s.io/component-base/featuregate/testing"
+	"k8s.io/klog/v2"
 	"k8s.io/kubernetes/pkg/features"
 	"k8s.io/utils/ptr"
 
@@ -71,6 +75,27 @@ func TestMain(m *testing.M) {
 	os.Exit(m.Run())
 }
 
+// collectedLogs holds what is logged while a test runs. Other goroutines of
+// the test binary can log at the same time.
+type collectedLogs struct {
+	mu   sync.Mutex
+	logs bytes.Buffer
+}
+
+func (c *collectedLogs) Write(p []byte) (int, error) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return c.logs.Write(p)
+}
+
+// take returns what was logged since the last call.
+func (c *collectedLogs) take() string {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	defer c.logs.Reset()
+	return c.logs.String()
+}
+
 func TestParseArgs(t *testing.T) {
 	// The scheduler keeps one action while its configuration is reloaded, so
 	// the steps run on the same action, each with the arguments of a new session.
@@ -80,6 +105,9 @@ func TestParseArgs(t *testing.T) {
 		arguments               map[string]interface{}
 		wantPredicateErrorCache bool
 		wantOptions             searchOptions
+		// wantIgnored tells that the action warns that it ignores the
+		// argument that ranks the HyperNodes of jobs with SubGroups.
+		wantIgnored bool
 	}{
 		{
 			name:                    "set cache false",
@@ -112,9 +140,10 @@ func TestParseArgs(t *testing.T) {
 				conf.EnableDeterministicTieBreakKey: true,
 				conf.EnableHyperNodeRankVerifyKey:   true,
 				conf.EnableHyperNodeFitBoundKey:     true,
+				conf.EnableSubGroupJobRankVerifyKey: true,
 			},
 			wantPredicateErrorCache: true,
-			wantOptions:             searchOptions{deterministicTieBreak: true, rankVerify: true, fitBound: true},
+			wantOptions:             searchOptions{deterministicTieBreak: true, rankVerify: true, fitBound: true, subGroupJobRank: true},
 		},
 		{
 			name:                    "one search option does not turn on another",
@@ -129,6 +158,45 @@ func TestParseArgs(t *testing.T) {
 			wantOptions:             searchOptions{fitBound: true},
 		},
 		{
+			name:                    "the rank for jobs with SubGroups is ignored without the rank of HyperNodes",
+			arguments:               map[string]interface{}{conf.EnableSubGroupJobRankVerifyKey: true},
+			wantPredicateErrorCache: true,
+			wantIgnored:             true,
+		},
+		{
+			name:                    "and is reported once while the arguments stay",
+			arguments:               map[string]interface{}{conf.EnableSubGroupJobRankVerifyKey: true},
+			wantPredicateErrorCache: true,
+		},
+		{
+			name: "nor is it reported again when another argument changes",
+			arguments: map[string]interface{}{
+				conf.EnableDeterministicTieBreakKey: true,
+				conf.EnableSubGroupJobRankVerifyKey: true,
+			},
+			wantPredicateErrorCache: true,
+			wantOptions:             searchOptions{deterministicTieBreak: true},
+		},
+		{
+			name: "it takes effect with the rank of HyperNodes",
+			arguments: map[string]interface{}{
+				conf.EnableHyperNodeRankVerifyKey:   true,
+				conf.EnableSubGroupJobRankVerifyKey: true,
+			},
+			wantPredicateErrorCache: true,
+			wantOptions:             searchOptions{rankVerify: true, subGroupJobRank: true},
+		},
+		{
+			name: "and is reported again when it is ignored again",
+			arguments: map[string]interface{}{
+				conf.EnableHyperNodeFitBoundKey:     true,
+				conf.EnableSubGroupJobRankVerifyKey: true,
+			},
+			wantPredicateErrorCache: true,
+			wantOptions:             searchOptions{fitBound: true},
+			wantIgnored:             true,
+		},
+		{
 			name:                    "set a search option once more",
 			arguments:               map[string]interface{}{conf.EnableDeterministicTieBreakKey: true},
 			wantPredicateErrorCache: true,
@@ -140,14 +208,24 @@ func TestParseArgs(t *testing.T) {
 			wantPredicateErrorCache: true,
 		},
 	}
+	logs := &collectedLogs{}
+	klog.LogToStderr(false)
+	klog.SetOutput(logs)
+	defer func() {
+		klog.LogToStderr(true)
+		klog.SetOutput(nil)
+	}()
 	for _, step := range steps {
 		t.Run(step.name, func(t *testing.T) {
 			test := uthelper.TestCommonStruct{Name: step.name}
 			test.RegisterSession(nil, []conf.Configuration{{Name: action.Name(), Arguments: step.arguments}})
 			defer test.Close()
+			// Only what the action logs counts.
+			logs.take()
 			test.Run([]framework.Action{action})
 			assert.Equal(t, step.wantPredicateErrorCache, action.enablePredicateErrorCache)
 			assert.Equal(t, step.wantOptions, action.options)
+			assert.Equal(t, step.wantIgnored, strings.Contains(logs.take(), conf.EnableSubGroupJobRankVerifyKey+" of action allocate is ignored"))
 		})
 	}
 }
