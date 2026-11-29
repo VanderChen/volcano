@@ -112,6 +112,73 @@ func TestUpdateDecisionToJob(t *testing.T) {
 	}
 }
 
+// A job is recorded in the HyperNode that was decided for it or, when its
+// tasks are noted to be in a HyperNode inside that one, there. What was noted
+// for one decision does not outlast it.
+func TestUpdateDecisionToJobWithPlacement(t *testing.T) {
+	const jobID = api.JobID("job1")
+	hyperNode := func(name, parent string, children ...string) *api.HyperNodeInfo {
+		return &api.HyperNodeInfo{Name: name, HyperNode: &topologyv1alpha1.HyperNode{}, Parent: parent, Children: sets.New(children...)}
+	}
+	hyperNodes := api.HyperNodeInfoMap{
+		"region":  hyperNode("region", "", "zone-a", "zone-b"),
+		"zone-a":  hyperNode("zone-a", "region", "rack-a1", "rack-a2"),
+		"zone-b":  hyperNode("zone-b", "region"),
+		"rack-a1": hyperNode("rack-a1", "zone-a"),
+		"rack-a2": hyperNode("rack-a2", "zone-a"),
+	}
+	tests := []struct {
+		name string
+		// save records what the search found for the job.
+		save func(recorder *Recorder)
+		want string
+	}{
+		{
+			name: "the HyperNode decided for the job",
+			save: func(recorder *Recorder) { recorder.SaveJobDecision(jobID, "zone-a") },
+			want: "zone-a",
+		},
+		{
+			name: "the HyperNode inside it that holds the tasks",
+			save: func(recorder *Recorder) {
+				recorder.SaveJobDecision(jobID, "zone-a")
+				recorder.SaveJobPlacement(jobID, "rack-a1")
+			},
+			want: "rack-a1",
+		},
+		{
+			name: "no HyperNode is noted for the tasks",
+			save: func(recorder *Recorder) {
+				recorder.SaveJobDecision(jobID, "zone-a")
+				recorder.SaveJobPlacement(jobID, "")
+			},
+			want: "zone-a",
+		},
+		{
+			name: "a later decision is not narrowed by what was noted for an earlier one",
+			save: func(recorder *Recorder) {
+				recorder.SaveJobDecision(jobID, "zone-a")
+				recorder.SaveJobPlacement(jobID, "rack-a1")
+				recorder.SaveJobDecision(jobID, "zone-b")
+			},
+			want: "zone-b",
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			recorder := NewRecorder()
+			job := &api.JobInfo{UID: jobID}
+
+			tt.save(recorder)
+			recorder.UpdateDecisionToJob(job, hyperNodes)
+
+			if job.AllocatedHyperNode != tt.want {
+				t.Errorf("job is recorded in %q, want %q", job.AllocatedHyperNode, tt.want)
+			}
+		})
+	}
+}
+
 func TestUpdateDecisionToJobInvalidatesSubJobOnlyChange(t *testing.T) {
 	job := &api.JobInfo{
 		UID: "job", AllocatedHyperNode: "root",

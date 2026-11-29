@@ -204,6 +204,13 @@ func (v *nodeView) leftOutOf(hyperNode string) (reason string, excluded, leftOut
 	return strings.Join(usable.reasons, " and "), len(usable.nodes) == 0, true
 }
 
+// partlyUsable tells whether the job can use some, and not all, of the nodes
+// of the HyperNode.
+func (v *nodeView) partlyUsable(hyperNode string) bool {
+	_, excluded, leftOut := v.leftOutOf(hyperNode)
+	return leftOut && !excluded
+}
+
 // verifyNodes returns the nodes of the HyperNode that a trial places tasks on.
 //
 // The node filter of a queue is the same for a whole session, so what it leaves

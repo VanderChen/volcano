@@ -689,6 +689,11 @@ func (alloc *Action) adoptJobWinner(job *api.JobInfo, bestHyperNode string, reje
 	}
 
 	alloc.recorder.SaveJobDecision(job.UID, bestHyperNode)
+	if alloc.nodeViewFor(job.UID).partlyUsable(bestHyperNode) {
+		// The job is on the nodes of the HyperNode it can use. It is recorded
+		// where its tasks are, not as occupying the HyperNode as a whole.
+		alloc.recorder.SaveJobPlacement(job.UID, alloc.session.HyperNodeIndex().JobAllocatedHyperNode(job))
+	}
 	klog.V(3).InfoS("Allocate job to hyperNode success", "job", job.UID, "hyperNode", bestHyperNode)
 }
 
@@ -888,9 +893,10 @@ func (alloc *Action) allocateForSubJob(
 // the job. The tasks placed by the trial in that HyperNode must be allocated in
 // the session, the caller must have taken over the worksheet the trial left,
 // and the HyperNode placement must be the one from before the trial: the
-// HyperNode is combined with it. rejectionsByHyperNode are the rejections of
-// the trials in the gradient of the winner. It returns the HyperNode the subJob
-// is allocated to from now on.
+// HyperNode is combined with it, or the HyperNode inside it that holds the
+// tasks of the subJob when the job can use only some of its nodes.
+// rejectionsByHyperNode are the rejections of the trials in the gradient of
+// the winner. It returns the HyperNode the subJob is allocated to from now on.
 func (alloc *Action) adoptSubJobWinner(
 	job *api.JobInfo,
 	subJob *api.SubJobInfo,
@@ -899,7 +905,16 @@ func (alloc *Action) adoptSubJobWinner(
 	rejectionsByHyperNode map[string][]unschedulable.Rejection,
 ) string {
 	ssn := alloc.session
-	newAllocatedHyperNode := ssn.HyperNodes.GetLCAHyperNode(subJob.AllocatedHyperNode, bestHyperNode)
+	placedIn := bestHyperNode
+	if alloc.nodeViewFor(job.UID).partlyUsable(bestHyperNode) {
+		// The subJob is on the nodes of the HyperNode the job can use. It is
+		// recorded where its tasks are, not as occupying the HyperNode as a
+		// whole.
+		if common := ssn.HyperNodeIndex().SubJobAllocatedHyperNode(subJob); common != "" {
+			placedIn = common
+		}
+	}
+	newAllocatedHyperNode := ssn.HyperNodes.GetLCAHyperNode(subJob.AllocatedHyperNode, placedIn)
 	subJob.AllocatedHyperNode = newAllocatedHyperNode
 	updateJobAllocatedHyperNodeFromSubJob(ssn, job, subJob, newAllocatedHyperNode)
 

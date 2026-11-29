@@ -25,6 +25,9 @@ import (
 type Recorder struct {
 	jobDecisions    map[api.JobID]string
 	subJobDecisions map[api.JobID]map[string]map[api.SubJobID]string
+	// jobPlacements holds, for a job that was placed on a part of the
+	// HyperNode decided for it, the HyperNode that holds its tasks.
+	jobPlacements map[api.JobID]string
 
 	jobAllocatedHyperNodeSnapshot map[api.JobID]jobHyperNodeStatus
 	subJobStatusSnapshot          map[api.JobID]map[api.SubJobID]*SubJobStatus
@@ -43,6 +46,7 @@ func NewRecorder() *Recorder {
 	return &Recorder{
 		jobDecisions:                  make(map[api.JobID]string),
 		subJobDecisions:               make(map[api.JobID]map[string]map[api.SubJobID]string),
+		jobPlacements:                 make(map[api.JobID]string),
 		jobAllocatedHyperNodeSnapshot: make(map[api.JobID]jobHyperNodeStatus),
 		subJobStatusSnapshot:          make(map[api.JobID]map[api.SubJobID]*SubJobStatus),
 	}
@@ -50,6 +54,21 @@ func NewRecorder() *Recorder {
 
 func (d *Recorder) SaveJobDecision(job api.JobID, hyperNodeForJob string) {
 	d.jobDecisions[job] = hyperNodeForJob
+	delete(d.jobPlacements, job)
+}
+
+// SaveJobPlacement notes, after the decision for the job was saved, that the
+// tasks of the job are in placedIn, a HyperNode inside the one decided for the
+// job. The job is then recorded as allocated to placedIn. Without it the job
+// is recorded as allocated to the HyperNode decided for it.
+func (d *Recorder) SaveJobPlacement(job api.JobID, placedIn string) {
+	if placedIn == "" {
+		return
+	}
+	if d.jobPlacements == nil {
+		d.jobPlacements = make(map[api.JobID]string)
+	}
+	d.jobPlacements[job] = placedIn
 }
 
 func (d *Recorder) SaveSubJobDecision(job api.JobID, hyperNodeForJob string, subJob api.SubJobID, hyperNodeForSubJob string) {
@@ -68,7 +87,11 @@ func (d *Recorder) UpdateDecisionToJob(job *api.JobInfo, hyperNodes api.HyperNod
 		return
 	}
 
-	jobAllocatedHyperNode := hyperNodes.GetLCAHyperNode(job.AllocatedHyperNode, hyperNodeForJob)
+	placedIn := hyperNodeForJob
+	if narrower := d.jobPlacements[job.UID]; narrower != "" {
+		placedIn = narrower
+	}
+	jobAllocatedHyperNode := hyperNodes.GetLCAHyperNode(job.AllocatedHyperNode, placedIn)
 	if job.AllocatedHyperNode != jobAllocatedHyperNode {
 		klog.V(3).InfoS("update allocated hyperNode for job", "job", job.UID,
 			"old", job.AllocatedHyperNode, "new", jobAllocatedHyperNode)

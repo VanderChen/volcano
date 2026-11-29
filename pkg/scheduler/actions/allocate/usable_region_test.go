@@ -720,6 +720,70 @@ func TestAllocateUsableRegionPlacesTheSame(t *testing.T) {
 	}
 }
 
+// A job that is placed in a HyperNode of which it can use a part is recorded
+// where its tasks are.
+func TestAllocateUsableRegionPlacementRecord(t *testing.T) {
+	tests := []struct {
+		name  string
+		build func() searchFixture
+		// wantRecord returns the HyperNode the job must be recorded in.
+		wantRecord func(tree *rackTree, placed map[string]string) string
+	}{
+		{
+			// The job is placed in the region, of which it uses the zones B and C.
+			name:       "tasks in two zones of a region are recorded in the region",
+			build:      func() searchFixture { return antiAffinityScenario{tasks: 4}.fixture(true) },
+			wantRecord: func(*rackTree, map[string]string) string { return searchTestRegion },
+		},
+		{
+			// The job has to stay out of the rack in which another PodGroup of
+			// its application runs. Its PodGroup asks for more resources than a
+			// rack has, so the job is placed in the zone, of which it uses the
+			// two other racks. Its two tasks fit one node: they are in one rack.
+			name: "tasks in one rack of a zone are recorded in the rack",
+			build: func() searchFixture {
+				tree := newRackTree([]int{3}, 2, api.BuildResourceList("8", "16Gi", api.ScalarResource{Name: "pods", Value: "10"}))
+				application := map[string]string{antiAffinityTestLabel: antiAffinityTestApp}
+				occupant := util.BuildPodGroup(antiAffinityOccupant, searchTestNamespace, searchTestQueue, 1, nil, schedulingv1beta1.PodGroupRunning)
+				occupant.Labels = application
+				podGroup := util.BuildPodGroup(searchTestJob, searchTestNamespace, searchTestQueue, 2, nil, schedulingv1beta1.PodGroupInqueue)
+				podGroup.Spec.TopologyAffinity = requiredZoneAntiAffinity()
+				podGroup.Spec.TopologyAffinity.PodGroupAntiAffinity.Required[0].TopologyTier = ptr.To(int32(searchTestRackTier))
+				moreThanARack := api.BuildResourceList("20", "2Gi")
+				podGroup.Spec.MinResources = &moreThanARack
+				return searchFixture{
+					tree:      tree,
+					podGroups: []*schedulingv1beta1.PodGroup{occupant, podGroup},
+					pods: []*v1.Pod{
+						util.BuildPod(searchTestNamespace, antiAffinityOccupant+"-0", rackTreeNode(0, 0, 0), v1.PodRunning, api.BuildResourceList("1", "1Gi"), antiAffinityOccupant, nil, nil),
+						searchTestTask("task-0", "4", "worker", nil, nil),
+						searchTestTask("task-1", "4", "worker", nil, nil),
+					},
+					tiers:   antiAffinityTestTiers(true),
+					plugins: antiAffinityTestPlugins(),
+				}
+			},
+			wantRecord: func(tree *rackTree, placed map[string]string) string {
+				return tree.rackOfNode[placed[searchTestJob+"-task-0"]]
+			},
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			fixture := tt.build()
+
+			ssn := fixture.execute(t, &searchCallbacks{})
+
+			job := ssn.Jobs[searchTestJobID()]
+			placed := placedNodes(job)
+			require.Len(t, placed, len(job.Tasks), describeSearchResult(ssn))
+			assert.Equal(t, tt.wantRecord(fixture.tree, placed), job.AllocatedHyperNode)
+			// The job has no SubGroups: its only SubJob holds the same tasks.
+			assert.Equal(t, tt.wantRecord(fixture.tree, placed), job.SubJobs[job.DefaultSubJobID()].AllocatedHyperNode)
+		})
+	}
+}
+
 // Nodes that preemption nominated for the tasks of a job are used only when
 // the job can use them. The job has four tasks and no SubGroups, and is placed
 // in the region, of which it uses the zones B and C.
