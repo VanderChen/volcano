@@ -36,19 +36,26 @@ const testGroupLabel = "topology.volcano.sh/group"
 
 func TestNew(t *testing.T) {
 	tests := []struct {
-		name           string
-		args           framework.Arguments
-		expectedWeight int
+		name                 string
+		args                 framework.Arguments
+		expectedWeight       int
+		expectedUsableRegion bool
 	}{
 		{name: "default weight", args: framework.Arguments{}, expectedWeight: DefaultWeight},
 		{name: "custom weight", args: framework.Arguments{PluginWeight: 3}, expectedWeight: 3},
 		{name: "negative weight falls back", args: framework.Arguments{PluginWeight: -1}, expectedWeight: DefaultWeight},
+		{name: "usable region", args: framework.Arguments{UsableRegionEnable: true}, expectedWeight: DefaultWeight, expectedUsableRegion: true},
+		{name: "usable region off", args: framework.Arguments{UsableRegionEnable: false}, expectedWeight: DefaultWeight},
+		{name: "usable region that is no boolean falls back", args: framework.Arguments{UsableRegionEnable: 1}, expectedWeight: DefaultWeight},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			plugin := New(tt.args).(*groupTopologyAffinityPlugin)
 			if plugin.weight != tt.expectedWeight {
 				t.Fatalf("expected weight %d, got %d", tt.expectedWeight, plugin.weight)
+			}
+			if plugin.usableRegion != tt.expectedUsableRegion {
+				t.Fatalf("expected usable region %t, got %t", tt.expectedUsableRegion, plugin.usableRegion)
 			}
 			if plugin.Name() != PluginName {
 				t.Fatalf("unexpected plugin name %s", plugin.Name())

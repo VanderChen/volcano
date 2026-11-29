@@ -293,74 +293,135 @@ func TestCompiledPodGroupSelectors(t *testing.T) {
 	}
 }
 
+// The check of a nominated HyperNode asks the plugins for the HyperNodes that
+// hold the nominated nodes, by name, instead of for all their gradients.
+//
+// Without the usable region the check accepts a nominated HyperNode exactly
+// when a candidate of the gradients holds its nodes.
+//
+// With the usable region the gradients offer more candidates, of which the job
+// uses only the nodes outside the occupied domains, while the check still goes
+// by name. It then accepts a nominated HyperNode only when a candidate holds
+// its nodes among the nodes the job can use, and rejects some it could accept:
+// the nominated HyperNodes of stricterWithUsableRegion. A rejected nomination
+// is searched as without it.
 func TestNominationFastPathMatchesPluginGradients(t *testing.T) {
-	for _, networkEnabled := range []bool{false, true} {
-		for _, hardJob := range []bool{false, true} {
-			for _, hardSubJob := range []bool{false, true} {
-				for _, placed := range []bool{false, true} {
-					t.Run(fmt.Sprintf("network=%t/job=%t/subJob=%t/placed=%t", networkEnabled, hardJob, hardSubJob, placed), func(t *testing.T) {
-						sc := cache.NewCustomMockSchedulerCache("nomination-test", util.NewFakeBinder(0), util.NewFakeEvictor(0), &util.FakeStatusUpdater{}, nil, nil)
-						ssn := framework.OpenSession(sc, nil, nil)
-						defer framework.CloseSession(ssn)
-						ssn.HyperNodes = buildRackUnderSupernodeTree()
-						ssn.HyperNodesSetByTier = rackSupernodeSetByTier()
-						ssn.HyperNodesTiers = []int{1, 2, 3}
-						ssn.HyperNodeTierNameMap = defaultTierNameMap()
-						ssn.RealNodesSet = map[string]sets.Set[string]{
-							"root": sets.New("node-a", "node-b"), "sn-a": sets.New("node-a"), "sn-b": sets.New("node-b"),
-							"cab-a": sets.New("node-a"), "cab-b": sets.New("node-b"),
-						}
-						for _, name := range []string{"node-a", "node-b"} {
-							ssn.Nodes[name] = api.NewNodeInfo(util.BuildNode(name, api.BuildResourceList("4", "8Gi"), nil))
-						}
-						job := jobWithTopologyAffinity([]scheduling.PodGroupAffinityTerm{{TopologyTierName: "supernode", PodGroupSelector: &metav1.LabelSelector{}}}, nil)
-						subJob := &api.SubJobInfo{Job: job.UID, UID: "sub"}
-						if hardJob {
-							job.NetworkTopology = &scheduling.NetworkTopologySpec{Mode: scheduling.HardNetworkTopologyMode, HighestTierAllowed: ptr.To(2)}
-						}
-						if hardSubJob {
-							subJob.NetworkTopology = &scheduling.NetworkTopologySpec{Mode: scheduling.HardNetworkTopologyMode, HighestTierAllowed: ptr.To(1)}
-						}
-						if placed {
-							job.AllocatedHyperNode = "sn-b"
-							subJob.AllocatedHyperNode = "cab-b"
-						}
-						ssn.Jobs = map[api.JobID]*api.JobInfo{job.UID: job, "peer": otherJobWithTaskOnNode("peer", "node-a", "prod")}
-						ssn.Tiers = []conf.Tier{{Plugins: []conf.PluginOption{
-							{Name: PluginName, EnabledHyperNodeGradient: ptr.To(true)},
-							{Name: networktopologyaware.PluginName, EnabledHyperNodeGradient: ptr.To(networkEnabled)},
-						}}}
-						plugin := New(framework.Arguments{})
-						plugin.OnSessionOpen(ssn)
-						if networkEnabled {
-							networktopologyaware.New(framework.Arguments{}).OnSessionOpen(ssn)
-						}
-						for _, sub := range []*api.SubJobInfo{nil, subJob} {
-							for _, rootName := range []string{"root", "sn-a", "sn-b"} {
-								root := ssn.HyperNodes[rootName]
-								var gradients [][]*api.HyperNodeInfo
-								if sub == nil {
-									gradients, _ = ssn.HyperNodeGradientForJobFn(job, root, api.PurposeAllocate)
-								} else {
-									gradients, _ = ssn.HyperNodeGradientForSubJobFn(sub, root, api.PurposeAllocate)
+	// stricterWithUsableRegion lists, by the case, the nominated HyperNodes
+	// that the check rejects although the search could place the unit in them,
+	// as root/nominated. They are all of one kind: the nominated HyperNode lies
+	// outside the occupied supernode, and the only candidate that holds it is
+	// the root, which holds the occupied supernode as well and which the check
+	// therefore rejects by name. That is so for a SubJob without hard topology,
+	// for which network-topology-aware offers only the HyperNode the job is
+	// tried in.
+	stricterWithUsableRegion := map[string][]string{
+		"network=true/job=false/subJob=false/placed=false": {"root/cab-b", "root/sn-b"},
+		"network=true/job=false/subJob=false/placed=true":  {"root/cab-b", "root/sn-b"},
+		"network=true/job=true/subJob=false/placed=false":  {"root/cab-b", "root/sn-b"},
+		"network=true/job=true/subJob=false/placed=true":   {"root/cab-b", "root/sn-b"},
+	}
+	for _, usableRegion := range []bool{false, true} {
+		for _, networkEnabled := range []bool{false, true} {
+			for _, hardJob := range []bool{false, true} {
+				for _, hardSubJob := range []bool{false, true} {
+					for _, placed := range []bool{false, true} {
+						name := fmt.Sprintf("network=%t/job=%t/subJob=%t/placed=%t", networkEnabled, hardJob, hardSubJob, placed)
+						t.Run(fmt.Sprintf("%s/usableRegion=%t", name, usableRegion), func(t *testing.T) {
+							sc := cache.NewCustomMockSchedulerCache("nomination-test", util.NewFakeBinder(0), util.NewFakeEvictor(0), &util.FakeStatusUpdater{}, nil, nil)
+							ssn := framework.OpenSession(sc, nil, nil)
+							defer framework.CloseSession(ssn)
+							ssn.HyperNodes = buildRackUnderSupernodeTree()
+							ssn.HyperNodesSetByTier = rackSupernodeSetByTier()
+							ssn.HyperNodesTiers = []int{1, 2, 3}
+							ssn.HyperNodeTierNameMap = defaultTierNameMap()
+							ssn.RealNodesSet = map[string]sets.Set[string]{
+								"root": sets.New("node-a", "node-b"), "sn-a": sets.New("node-a"), "sn-b": sets.New("node-b"),
+								"cab-a": sets.New("node-a"), "cab-b": sets.New("node-b"),
+							}
+							for _, name := range []string{"node-a", "node-b"} {
+								ssn.Nodes[name] = api.NewNodeInfo(util.BuildNode(name, api.BuildResourceList("4", "8Gi"), nil))
+							}
+							job := jobWithTopologyAffinity([]scheduling.PodGroupAffinityTerm{{TopologyTierName: "supernode", PodGroupSelector: &metav1.LabelSelector{}}}, nil)
+							subJob := &api.SubJobInfo{Job: job.UID, UID: "sub"}
+							if hardJob {
+								job.NetworkTopology = &scheduling.NetworkTopologySpec{Mode: scheduling.HardNetworkTopologyMode, HighestTierAllowed: ptr.To(2)}
+							}
+							if hardSubJob {
+								subJob.NetworkTopology = &scheduling.NetworkTopologySpec{Mode: scheduling.HardNetworkTopologyMode, HighestTierAllowed: ptr.To(1)}
+							}
+							if placed {
+								job.AllocatedHyperNode = "sn-b"
+								subJob.AllocatedHyperNode = "cab-b"
+							}
+							ssn.Jobs = map[api.JobID]*api.JobInfo{job.UID: job, "peer": otherJobWithTaskOnNode("peer", "node-a", "prod")}
+							ssn.Tiers = []conf.Tier{{Plugins: []conf.PluginOption{
+								{Name: PluginName, EnabledHyperNodeGradient: ptr.To(true)},
+								{Name: networktopologyaware.PluginName, EnabledHyperNodeGradient: ptr.To(networkEnabled)},
+							}}}
+							if usableRegion {
+								// The usable region needs a topology that is ready. The
+								// placement of the job is that of the case: it is not
+								// derived from tasks, of which the job has none.
+								ssn.HyperNodesReadyToSchedule = true
+								ssn.HyperNodeGeneration = 1
+								job.AllocatedHyperNodeGeneration = ssn.HyperNodeGeneration
+							}
+							plugin := New(framework.Arguments{UsableRegionEnable: usableRegion})
+							plugin.OnSessionOpen(ssn)
+							require.Equal(t, usableRegion, ssn.JobNodeFilterEnabled())
+							if networkEnabled {
+								networktopologyaware.New(framework.Arguments{}).OnSessionOpen(ssn)
+							}
+							// usableIn returns the nodes of the candidate the job can use.
+							usableIn := func(candidate string) sets.Set[string] {
+								var nodes []*api.NodeInfo
+								for _, name := range sets.List(ssn.RealNodesSet[candidate]) {
+									nodes = append(nodes, ssn.Nodes[name])
 								}
-								for name, nodes := range ssn.RealNodesSet {
-									want := false
-									for _, layer := range gradients {
-										for _, candidate := range layer {
-											if ssn.RealNodesSet[candidate.Name].IsSuperset(nodes) {
-												want = true
+								usable := sets.New[string]()
+								left, _ := ssn.JobNodeFilterFn(job, nodes)
+								for _, node := range left {
+									usable.Insert(node.Name)
+								}
+								return usable
+							}
+							var stricter []string
+							for _, sub := range []*api.SubJobInfo{nil, subJob} {
+								for _, rootName := range []string{"root", "sn-a", "sn-b"} {
+									root := ssn.HyperNodes[rootName]
+									var gradients [][]*api.HyperNodeInfo
+									if sub == nil {
+										gradients, _ = ssn.HyperNodeGradientForJobFn(job, root, api.PurposeAllocate)
+									} else {
+										gradients, _ = ssn.HyperNodeGradientForSubJobFn(sub, root, api.PurposeAllocate)
+									}
+									for _, name := range sets.List(sets.KeySet(ssn.RealNodesSet)) {
+										nodes := ssn.RealNodesSet[name]
+										want := false
+										for _, layer := range gradients {
+											for _, candidate := range layer {
+												if usableIn(candidate.Name).IsSuperset(nodes) {
+													want = true
+												}
 											}
 										}
-									}
-									if got := ssn.HyperNodeContainsNomination(job, sub, root, name); got != want {
-										t.Fatalf("root %s pinned %s sub=%t: fast=%t full=%t", rootName, name, sub != nil, got, want)
+										got := ssn.HyperNodeContainsNomination(job, sub, root, name)
+										switch {
+										case got == want:
+										case usableRegion && want && sub != nil:
+											stricter = append(stricter, rootName+"/"+name)
+										default:
+											t.Fatalf("root %s pinned %s sub=%t: fast=%t full=%t", rootName, name, sub != nil, got, want)
+										}
 									}
 								}
 							}
-						}
-						plugin.OnSessionClose(ssn)
-					})
+							if usableRegion {
+								require.Equal(t, stricterWithUsableRegion[name], stricter)
+							}
+							plugin.OnSessionClose(ssn)
+						})
+					}
 				}
 			}
 		}

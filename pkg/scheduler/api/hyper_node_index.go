@@ -115,6 +115,13 @@ func (index *HyperNodeIndex) DomainsContaining(nodes sets.Set[string]) []*HyperN
 	return domains
 }
 
+// HasOverlappingNodes tells whether a Node is a member of HyperNodes that do
+// not lie on one ancestor chain. The HyperNodes above the finest HyperNode of
+// such a Node are then not all the HyperNodes that hold it.
+func (index *HyperNodeIndex) HasOverlappingNodes() bool {
+	return index.overlappingNodes.Len() > 0
+}
+
 // Ancestors returns the domain followed by its ancestors, finest first.
 // The returned slice belongs to the index and must not be modified.
 func (index *HyperNodeIndex) Ancestors(name string) []string {

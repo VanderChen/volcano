@@ -20,6 +20,7 @@ import (
 	"fmt"
 	"sort"
 	"strings"
+	"sync/atomic"
 
 	"k8s.io/apimachinery/pkg/util/sets"
 	corelisters "k8s.io/client-go/listers/core/v1"
@@ -37,13 +38,39 @@ const (
 	DefaultWeight = 1
 	FullScore     = 1.0
 	ZeroScore     = 0.0
+	// UsableRegionEnable is the argument that makes a required PodGroup
+	// anti-affinity term exclude the nodes of the occupied domains instead of
+	// every HyperNode that is not inside a free domain. See usableRegion.
+	UsableRegionEnable = "antiaffinity.usable-region.enable"
+	// antiAffinityReason names the required PodGroup anti-affinity where the
+	// HyperNodes it excludes are reported.
+	antiAffinityReason = "podGroupAntiAffinity"
 )
+
+// irregularTopologyReported tells that the last session that asked for the
+// usable region found the HyperNodes not to be a regular tree and that this was
+// logged. A plugin lives for one session, so what is kept from one session to
+// the next is kept here.
+var irregularTopologyReported atomic.Bool
 
 type groupTopologyAffinityPlugin struct {
 	pluginArguments   framework.Arguments
 	weight            int
 	constraintSession *framework.Session
 	compiled          map[constraintKey]compiledTerms
+	// usableRegion is the argument UsableRegionEnable.
+	//
+	// A required PodGroup anti-affinity term says which domains a job must stay
+	// out of. It does not say that the job must be in one HyperNode. Without the
+	// argument the plugin offers the allocate action only the HyperNodes that lie
+	// inside a free domain, so a HyperNode that holds free and occupied domains
+	// is no candidate, and a job that needs more than one free domain is not
+	// placed. With the argument the HyperNodes stay candidates, and the plugin
+	// tells the action which nodes the job can use: those outside the occupied
+	// domains.
+	usableRegion bool
+	// usableRegionSession is the session in which the usable region applies.
+	usableRegionSession *framework.Session
 }
 
 func New(arguments framework.Arguments) framework.Plugin {
@@ -52,9 +79,12 @@ func New(arguments framework.Arguments) framework.Plugin {
 	if weight < 0 {
 		weight = DefaultWeight
 	}
+	usableRegion := false
+	arguments.GetBool(&usableRegion, UsableRegionEnable)
 	return &groupTopologyAffinityPlugin{
 		pluginArguments: arguments,
 		weight:          weight,
+		usableRegion:    usableRegion,
 	}
 }
 
@@ -64,6 +94,7 @@ func (gta *groupTopologyAffinityPlugin) Name() string {
 
 func (gta *groupTopologyAffinityPlugin) OnSessionOpen(ssn *framework.Session) {
 	gta.enablePlacementTracking(ssn)
+	gta.enableUsableRegion(ssn)
 	ssn.AddHyperNodeCandidateFn(gta.Name(), func(job *api.JobInfo, subJob *api.SubJobInfo, root *api.HyperNodeInfo, candidates []*api.HyperNodeInfo) api.HyperNodeGradientResult {
 		placement := job.AllocatedHyperNode
 		if subJob != nil {
@@ -89,16 +120,16 @@ func (gta *groupTopologyAffinityPlugin) OnSessionOpen(ssn *framework.Session) {
 		}
 		return api.HyperNodeGradientResult{Gradients: [][]*api.HyperNodeInfo{eligible}}
 	})
-	ssn.AddHyperNodeGradientForJobFn(gta.Name(), func(job *api.JobInfo, hyperNode *api.HyperNodeInfo, _ api.SearchPurpose) api.HyperNodeGradientResult {
-		return gta.hyperNodeGradientForJob(ssn, job, hyperNode)
+	ssn.AddHyperNodeGradientForJobFn(gta.Name(), func(job *api.JobInfo, hyperNode *api.HyperNodeInfo, purpose api.SearchPurpose) api.HyperNodeGradientResult {
+		return gta.hyperNodeGradient(ssn, job, hyperNode, job.AllocatedHyperNode, purpose)
 	})
 
-	ssn.AddHyperNodeGradientForSubJobFn(gta.Name(), func(subJob *api.SubJobInfo, hyperNode *api.HyperNodeInfo, _ api.SearchPurpose) api.HyperNodeGradientResult {
+	ssn.AddHyperNodeGradientForSubJobFn(gta.Name(), func(subJob *api.SubJobInfo, hyperNode *api.HyperNodeInfo, purpose api.SearchPurpose) api.HyperNodeGradientResult {
 		job, ok := ssn.Jobs[subJob.Job]
 		if !ok {
 			return api.HyperNodeGradientResult{}
 		}
-		return gta.hyperNodeGradientForSubJob(ssn, job, subJob, hyperNode)
+		return gta.hyperNodeGradient(ssn, job, hyperNode, subJob.AllocatedHyperNode, purpose)
 	})
 
 	ssn.AddHyperNodeOrderFn(gta.Name(), func(subJob *api.SubJobInfo, hyperNodes map[string][]*api.NodeInfo) (map[string]float64, error) {
@@ -113,6 +144,7 @@ func (gta *groupTopologyAffinityPlugin) OnSessionOpen(ssn *framework.Session) {
 func (gta *groupTopologyAffinityPlugin) OnSessionClose(ssn *framework.Session) {
 	gta.constraintSession = nil
 	gta.compiled = nil
+	gta.usableRegionSession = nil
 }
 
 // hyperNodeGradientForJob returns HyperNode candidates for podGroupAntiAffinity.
@@ -123,7 +155,7 @@ func (gta *groupTopologyAffinityPlugin) hyperNodeGradientForJob(
 	job *api.JobInfo,
 	root *api.HyperNodeInfo,
 ) api.HyperNodeGradientResult {
-	return gta.hyperNodeGradient(ssn, job, root, job.AllocatedHyperNode)
+	return gta.hyperNodeGradient(ssn, job, root, job.AllocatedHyperNode, api.PurposeAllocate)
 }
 
 func (gta *groupTopologyAffinityPlugin) hyperNodeGradientForSubJob(
@@ -132,17 +164,35 @@ func (gta *groupTopologyAffinityPlugin) hyperNodeGradientForSubJob(
 	subJob *api.SubJobInfo,
 	root *api.HyperNodeInfo,
 ) api.HyperNodeGradientResult {
-	return gta.hyperNodeGradient(ssn, job, root, subJob.AllocatedHyperNode)
+	return gta.hyperNodeGradient(ssn, job, root, subJob.AllocatedHyperNode, api.PurposeAllocate)
 }
 
+// hyperNodeGradient returns the HyperNodes under root that the job, or the
+// subJob whose placement allocatedHyperNode is, may be placed in.
+//
+// The hard terms exclude HyperNodes by name, except from a search for a
+// placement while the usable region applies: there they exclude nodes (see
+// usableNodes), and the gradient only keeps the unit in the domain it is
+// placed in already. A search for victims still gets the HyperNodes by name:
+// evicting tasks in a HyperNode of which the job can use only a part does not
+// tell that the part is what becomes free.
 func (gta *groupTopologyAffinityPlugin) hyperNodeGradient(
 	ssn *framework.Session,
 	job *api.JobInfo,
 	root *api.HyperNodeInfo,
 	allocatedHyperNode string,
+	purpose api.SearchPurpose,
 ) api.HyperNodeGradientResult {
 	maxTier := maxHyperNodeTier(ssn.HyperNodesSetByTier)
 	hardTerms := job.RequiredPodGroupAntiAffinityTerms()
+	if len(hardTerms) > 0 && purpose == api.PurposeAllocate && gta.usableRegionSession == ssn {
+		// Terms that cannot be read exclude everything, as they do by name.
+		if err := gta.compiledTermsFor(ssn, job, false).err; err != nil {
+			klog.Errorf("compile podGroup anti-affinity terms failed, job=%s, err=%v", job.UID, err)
+			return api.HyperNodeGradientResult{}
+		}
+		hardTerms = nil
+	}
 	if len(hardTerms) > 0 {
 		klog.V(5).Infof("podGroup anti-affinity: evaluate gradient, job=%s, rootHyperNode=%s, allocatedHyperNode=%s",
 			klog.KRef(job.Namespace, job.Name), root.Name, allocatedHyperNode)
@@ -240,6 +290,123 @@ func (gta *groupTopologyAffinityPlugin) buildPodGroupAntiAffinityGradient(
 			"searchRoot", searchRoot.Name, "eligibleHyperNodes", hyperNodeNamesByTier(eligible))
 	}
 	return groupHyperNodesByTierAsc(eligible), nil
+}
+
+// enableUsableRegion registers the nodes the jobs of the session can use, when
+// the argument asks for the usable region and a job has a required term.
+//
+// Nodes instead of HyperNodes must not change where a job is placed that fits
+// one of the HyperNodes that lie inside a free domain: that job must find the
+// same HyperNodes with the same nodes first. This holds when
+//   - the HyperNodes that hold a node are the finest one and its ancestors, so
+//     that excluding the nodes of an occupied domain takes nothing from a
+//     HyperNode in another domain, and
+//   - a HyperNode has a lower tier than its parent, so that the HyperNodes that
+//     are candidates only by their nodes, which hold more than one domain,
+//     come after those inside one domain in a search from fine to coarse.
+//
+// A topology for which either does not hold is not regular. The usable region
+// is then not applied in the session, and the terms exclude HyperNodes by name
+// as without the argument.
+func (gta *groupTopologyAffinityPlugin) enableUsableRegion(ssn *framework.Session) {
+	gta.usableRegionSession = nil
+	if !gta.usableRegion {
+		irregularTopologyReported.Store(false)
+		return
+	}
+	if !ssn.HyperNodesReadyToSchedule {
+		return
+	}
+	required := false
+	for _, job := range ssn.Jobs {
+		if job != nil && job.ContainsHardPodGroupAntiAffinity() {
+			required = true
+			break
+		}
+	}
+	if !required {
+		return
+	}
+	if reason := irregularTopology(ssn); reason != "" {
+		// The error is logged when the topology is first found not to be
+		// regular, not in every session in which it still is not.
+		if !irregularTopologyReported.Swap(true) {
+			klog.ErrorS(nil, "The usable region of required podGroup anti-affinity is not applied: the HyperNodes are not a regular tree",
+				"argument", UsableRegionEnable, "reason", reason)
+		}
+		return
+	}
+	irregularTopologyReported.Store(false)
+	gta.usableRegionSession = ssn
+	ssn.AddJobNodeFilterFn(gta.Name(), func(job *api.JobInfo, nodes []*api.NodeInfo) ([]*api.NodeInfo, string) {
+		return gta.usableNodes(ssn, job, nodes)
+	})
+}
+
+// irregularTopology returns why the HyperNodes of the session are not a tree in
+// which tiers and membership agree, or nothing when they are.
+func irregularTopology(ssn *framework.Session) string {
+	index := ssn.HyperNodeIndex()
+	if index.HasOverlappingNodes() {
+		return "a node is a member of HyperNodes that are not ancestors of one another"
+	}
+	for name, hyperNode := range ssn.HyperNodes {
+		ancestors := index.Ancestors(name)
+		if len(ancestors) < 2 {
+			continue
+		}
+		if parent := ssn.HyperNodes[ancestors[1]]; parent != nil && parent.Tier() <= hyperNode.Tier() {
+			return fmt.Sprintf("the tier of HyperNode %s is not below the tier of its parent %s", name, parent.Name)
+		}
+	}
+	return ""
+}
+
+// usableNodes returns the nodes the required PodGroup anti-affinity terms of
+// the job let it use, and the name of the rule when they exclude nodes.
+//
+// A node is judged as its finest HyperNode is judged by name: it is excluded
+// when, at the tier of a term, the domain of that HyperNode is occupied by a
+// matching PodGroup or does not exist. In a regular tree the nodes of a
+// HyperNode that lies inside one domain are thus all excluded or all usable,
+// as the HyperNode is when it is judged by name.
+func (gta *groupTopologyAffinityPlugin) usableNodes(ssn *framework.Session, job *api.JobInfo, nodes []*api.NodeInfo) ([]*api.NodeInfo, string) {
+	if len(job.RequiredPodGroupAntiAffinityTerms()) == 0 {
+		return nodes, ""
+	}
+	constraints, err := gta.constraintsFor(ssn, job, false)
+	if err != nil {
+		// Terms that cannot be read exclude everything, as they do by name.
+		klog.Errorf("evaluate podGroup anti-affinity terms failed, job=%s, err=%v", job.UID, err)
+		return nil, antiAffinityReason
+	}
+	index := ssn.HyperNodeIndex()
+	// usableIn keeps the answer for the finest HyperNodes that were judged.
+	usableIn := make(map[string]bool)
+	// usable holds the nodes that are kept, from the first node that is left
+	// out on. Until then the nodes are kept as they were given.
+	var usable []*api.NodeInfo
+	leftOut := false
+	for i, node := range nodes {
+		finest := index.NodeToHyperNode[node.Name]
+		keep, judged := usableIn[finest]
+		if !judged {
+			hyperNode := ssn.HyperNodes[finest]
+			keep = hyperNode != nil && satisfiesAntiAffinity(index, hyperNode, constraints)
+			usableIn[finest] = keep
+		}
+		switch {
+		case keep && leftOut:
+			usable = append(usable, node)
+		case !keep && !leftOut:
+			leftOut = true
+			usable = append(make([]*api.NodeInfo, 0, len(nodes)-1), nodes[:i]...)
+		}
+	}
+	if !leftOut {
+		return nodes, ""
+	}
+	return usable, antiAffinityReason
 }
 
 // groupHyperNodesByTierAsc groups HyperNodes by tier and returns tiers in ascending order.
