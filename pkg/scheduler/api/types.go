@@ -348,6 +348,31 @@ type PredicateFn func(*TaskInfo, *NodeInfo) error
 // Callers must not modify the returned slice, which may be shared within a session.
 type QueueNodeFilterFn func(*QueueInfo, []*NodeInfo) []*NodeInfo
 
+// JobNodeFilterFn narrows nodes to those a job can use, for a rule about where
+// the job as a whole may be placed that does not ask for the job to be in one
+// HyperNode. A rule of that kind cannot be expressed by the HyperNodes a
+// gradient offers: a HyperNode of which the job can use a part stays a
+// candidate, and the job is placed on that part.
+//
+// It returns the nodes the job can use and, when it leaves nodes out, the
+// reason in a few words that name the rule, which is reported with the
+// HyperNodes the rule excludes.
+//
+// Implementations must only leave nodes out: they must keep the order of the
+// nodes, must not add nodes and must not modify the input. When no node is
+// left out they return the input. Of an answer that does not keep to this,
+// the nodes that were passed and returned are the ones the job can use, and
+// the breach is logged as an error of the plugin.
+//
+// Whether a node can be used must not depend on the other nodes it is passed
+// with, and must not change while an action searches a placement for the job:
+// the action asks once in a search, about all nodes of the session, and uses
+// the answer for every HyperNode.
+//
+// Only the allocate action asks. A rule that has to hold wherever a task is
+// placed also needs a predicate.
+type JobNodeFilterFn func(job *JobInfo, nodes []*NodeInfo) (usable []*NodeInfo, reason string)
+
 // PrePredicateFn is the func declaration used to pre-predicate node for task.
 type PrePredicateFn func(*TaskInfo) error
 

@@ -105,6 +105,15 @@ func (ssn *Session) AddQueueNodeFilterFn(name string, fn api.QueueNodeFilterFn) 
 	ssn.queueNodeFilterFns[name] = fn
 }
 
+// AddJobNodeFilterFn adds a filter of the nodes a job can use. See
+// JobNodeFilterFn for when it is asked.
+func (ssn *Session) AddJobNodeFilterFn(name string, fn api.JobNodeFilterFn) {
+	if ssn.jobNodeFilterFns == nil {
+		ssn.jobNodeFilterFns = make(map[string]api.JobNodeFilterFn)
+	}
+	ssn.jobNodeFilterFns[name] = fn
+}
+
 // AddPrePredicateFn add PrePredicate function
 func (ssn *Session) AddPrePredicateFn(name string, pf api.PrePredicateFn) {
 	ssn.prePredicateFns[name] = pf
@@ -941,6 +950,117 @@ func (ssn *Session) QueueNodeFilterFn(queue *api.QueueInfo, nodes []*api.NodeInf
 		}
 	}
 	return nodes
+}
+
+// JobNodeFilterEnabled tells whether a plugin of the session narrows the nodes
+// of jobs, so that JobNodeFilterFn can return fewer nodes than it is given.
+func (ssn *Session) JobNodeFilterEnabled() bool {
+	if len(ssn.jobNodeFilterFns) == 0 {
+		return false
+	}
+	for _, tier := range ssn.Tiers {
+		for _, plugin := range tier.Plugins {
+			if _, found := ssn.jobNodeFilterFns[plugin.Name]; found && isEnabled(plugin.EnabledHyperNodeGradient) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// JobNodeFilterFn narrows nodes to those the job can use according to the
+// plugins. It returns them with the nodes that were left out, by name, each
+// with the reason of the plugin that left it out. A plugin that gives no
+// reason is named instead. When no plugin leaves a node out the nodes are
+// returned as they were given, and nothing is returned as left out.
+//
+// A plugin is asked while its HyperNode gradient is enabled: the gradient and
+// the filter together say where a job may be placed. It is asked about the
+// nodes the plugins before it left.
+//
+// A node is never used against the answer of a plugin. Of an answer that is
+// not the nodes it was given with nodes left out, in their order, the nodes
+// that were given and returned are kept: a node the plugin did not return is
+// left out, a node it was not given is not added, and the breach is logged as
+// an error of the plugin.
+func (ssn *Session) JobNodeFilterFn(job *api.JobInfo, nodes []*api.NodeInfo) (usable []*api.NodeInfo, leftOut map[string]string) {
+	if len(ssn.jobNodeFilterFns) == 0 {
+		return nodes, nil
+	}
+	for _, tier := range ssn.Tiers {
+		for _, plugin := range tier.Plugins {
+			if !isEnabled(plugin.EnabledHyperNodeGradient) {
+				continue
+			}
+			fn, found := ssn.jobNodeFilterFns[plugin.Name]
+			if !found {
+				continue
+			}
+			returned, reason := fn(job, nodes)
+			kept, asAgreed := nodesKeptOf(nodes, returned)
+			if !asAgreed {
+				klog.ErrorS(nil, "Job node filter did not return its input with nodes left out; keeping the nodes it was given and returned",
+					"plugin", plugin.Name, "job", job.UID, "given", len(nodes), "returned", len(returned), "kept", len(kept))
+			}
+			if len(kept) == len(nodes) {
+				continue
+			}
+			if reason == "" {
+				reason = plugin.Name
+			}
+			if leftOut == nil {
+				leftOut = make(map[string]string)
+			}
+			next := 0
+			for _, node := range nodes {
+				if next < len(kept) && kept[next] == node {
+					next++
+					continue
+				}
+				leftOut[node.Name] = reason
+			}
+			nodes = kept
+		}
+	}
+	return nodes, leftOut
+}
+
+// nodesKeptOf returns the nodes that a job node filter keeps of the nodes it
+// was given, in the order they were given, and whether what it returned is
+// what was agreed: the nodes it was given with none, some or all of them left
+// out, in the same order, and no other node. Of any other answer the nodes
+// that were given and whose names were returned are kept.
+func nodesKeptOf(nodes, returned []*api.NodeInfo) (kept []*api.NodeInfo, asAgreed bool) {
+	if len(returned) == len(nodes) && (len(nodes) == 0 || &returned[0] == &nodes[0]) {
+		return nodes, true // the input itself
+	}
+	asAgreed = len(returned) <= len(nodes)
+	next := 0
+	for _, node := range returned {
+		if !asAgreed {
+			break
+		}
+		for next < len(nodes) && nodes[next] != node {
+			next++
+		}
+		asAgreed = next < len(nodes)
+		next++
+	}
+	if asAgreed {
+		return returned, true
+	}
+	names := sets.New[string]()
+	for _, node := range returned {
+		if node != nil {
+			names.Insert(node.Name)
+		}
+	}
+	for _, node := range nodes {
+		if names.Has(node.Name) {
+			kept = append(kept, node)
+		}
+	}
+	return kept, false
 }
 
 // PredicateFn invoke predicate function of the plugins

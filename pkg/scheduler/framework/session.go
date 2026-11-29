@@ -130,6 +130,7 @@ type Session struct {
 	taskOrderFns        map[string]api.CompareFn
 	clusterOrderFns     map[string]api.CompareFn
 	queueNodeFilterFns  map[string]api.QueueNodeFilterFn
+	jobNodeFilterFns    map[string]api.JobNodeFilterFn
 	predicateFns        map[string]api.PredicateFn
 	prePredicateFns     map[string]api.PrePredicateFn
 	bestNodeFns         map[string]api.BestNodeFn
@@ -557,6 +558,7 @@ func closeSession(ssn *Session) {
 	ssn.queueOrderFns = nil
 	ssn.clusterOrderFns = nil
 	ssn.queueNodeFilterFns = nil
+	ssn.jobNodeFilterFns = nil
 	ssn.NodeList = nil
 	ssn.TotalResource = nil
 

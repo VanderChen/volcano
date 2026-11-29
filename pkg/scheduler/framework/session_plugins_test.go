@@ -17,13 +17,17 @@ limitations under the License.
 package framework
 
 import (
+	"bytes"
 	"fmt"
+	"strings"
+	"sync"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
 	v1 "k8s.io/api/core/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/util/sets"
+	"k8s.io/klog/v2"
 	"k8s.io/utils/ptr"
 
 	"volcano.sh/apis/pkg/apis/scheduling"
@@ -828,6 +832,191 @@ func TestQueueNodeFilterEnablement(t *testing.T) {
 			})
 			ssn.QueueNodeFilterFn(&api.QueueInfo{}, []*api.NodeInfo{{Name: "n1"}})
 			assert.Equal(t, tc.wantCalls, calls)
+		})
+	}
+}
+
+// The job node filters of the plugins narrow nodes one after the other, in the
+// order of the plugins. A filter may only leave nodes out.
+// collectedLogs holds what is logged while a test runs. Other goroutines of
+// the test binary can log at the same time.
+type collectedLogs struct {
+	mu   sync.Mutex
+	logs bytes.Buffer
+}
+
+func (c *collectedLogs) Write(p []byte) (int, error) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return c.logs.Write(p)
+}
+
+// take returns what was logged since the last call.
+func (c *collectedLogs) take() string {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	defer c.logs.Reset()
+	return c.logs.String()
+}
+
+func TestJobNodeFilterFn(t *testing.T) {
+	n1, n2, n3 := &api.NodeInfo{Name: "n1"}, &api.NodeInfo{Name: "n2"}, &api.NodeInfo{Name: "n3"}
+	nodes := []*api.NodeInfo{n1, n2, n3}
+	// without returns a filter that leaves the named node out.
+	without := func(name, reason string) api.JobNodeFilterFn {
+		return func(_ *api.JobInfo, input []*api.NodeInfo) ([]*api.NodeInfo, string) {
+			var usable []*api.NodeInfo
+			for _, node := range input {
+				if node.Name != name {
+					usable = append(usable, node)
+				}
+			}
+			return usable, reason
+		}
+	}
+	// returning returns a filter that answers with the given nodes whatever
+	// it is asked.
+	returning := func(usable ...*api.NodeInfo) api.JobNodeFilterFn {
+		return func(*api.JobInfo, []*api.NodeInfo) ([]*api.NodeInfo, string) { return usable, "rule" }
+	}
+	const first, second = "first", "second"
+
+	tests := []struct {
+		name string
+		// filters are the filters of the plugins first and second.
+		filters map[string]api.JobNodeFilterFn
+		// gradientDisabled names a plugin whose HyperNode gradient is off.
+		gradientDisabled string
+		want             []*api.NodeInfo
+		// wantLeftOut are the nodes that are left out, with the reason.
+		wantLeftOut map[string]string
+		// wantBreach tells that the answer of a filter is logged as an error.
+		wantBreach  bool
+		wantEnabled bool
+	}{
+		{
+			name: "without filters the nodes are returned as they are",
+			want: nodes,
+		},
+		{
+			name:        "a filter leaves nodes out and gives the reason",
+			filters:     map[string]api.JobNodeFilterFn{first: without("n2", "rule of the first")},
+			want:        []*api.NodeInfo{n1, n3},
+			wantLeftOut: map[string]string{"n2": "rule of the first"},
+			wantEnabled: true,
+		},
+		{
+			name: "a later filter narrows what the earlier one left, and a filter without reason is named",
+			filters: map[string]api.JobNodeFilterFn{
+				first:  without("n2", "rule of the first"),
+				second: without("n3", ""),
+			},
+			want:        []*api.NodeInfo{n1},
+			wantLeftOut: map[string]string{"n2": "rule of the first", "n3": second},
+			wantEnabled: true,
+		},
+		{
+			name: "a node is left out for the first filter that leaves it out",
+			filters: map[string]api.JobNodeFilterFn{
+				first:  without("n2", "rule of the first"),
+				second: returning(n1),
+			},
+			want:        []*api.NodeInfo{n1},
+			wantLeftOut: map[string]string{"n2": "rule of the first", "n3": "rule"},
+			wantEnabled: true,
+		},
+		{
+			name:        "a filter that leaves no node out gives no reason",
+			filters:     map[string]api.JobNodeFilterFn{first: without("other", "rule of the first")},
+			want:        nodes,
+			wantEnabled: true,
+		},
+		{
+			name:        "a filter may leave every node out",
+			filters:     map[string]api.JobNodeFilterFn{first: returning()},
+			want:        nil,
+			wantLeftOut: map[string]string{"n1": "rule", "n2": "rule", "n3": "rule"},
+			wantEnabled: true,
+		},
+		{
+			name:             "the filter of a plugin whose HyperNode gradient is disabled is not asked",
+			filters:          map[string]api.JobNodeFilterFn{first: without("n2", "rule of the first")},
+			gradientDisabled: first,
+			want:             nodes,
+		},
+		// A filter that does not return its input with nodes left out is in
+		// error. The nodes it did not return are left out all the same.
+		{
+			name: "a node that a filter returns and was not given is not added",
+			filters: map[string]api.JobNodeFilterFn{
+				first:  returning(n1, &api.NodeInfo{Name: "n4"}),
+				second: without("n3", "rule of the second"),
+			},
+			want:        []*api.NodeInfo{n1},
+			wantLeftOut: map[string]string{"n2": "rule", "n3": "rule"},
+			wantBreach:  true,
+			wantEnabled: true,
+		},
+		{
+			name:        "of a filter that changes the order the nodes it returns are kept, in the order they were given",
+			filters:     map[string]api.JobNodeFilterFn{first: returning(n3, n1)},
+			want:        []*api.NodeInfo{n1, n3},
+			wantLeftOut: map[string]string{"n2": "rule"},
+			wantBreach:  true,
+			wantEnabled: true,
+		},
+		{
+			name:        "of a filter that returns a node twice the nodes it returns are kept once",
+			filters:     map[string]api.JobNodeFilterFn{first: returning(n1, n1)},
+			want:        []*api.NodeInfo{n1},
+			wantLeftOut: map[string]string{"n2": "rule", "n3": "rule"},
+			wantBreach:  true,
+			wantEnabled: true,
+		},
+		{
+			name:        "a filter that returns more nodes than it was given leaves no node out",
+			filters:     map[string]api.JobNodeFilterFn{first: returning(n1, n2, n3, n3)},
+			want:        nodes,
+			wantBreach:  true,
+			wantEnabled: true,
+		},
+		{
+			name:        "of a filter that returns copies of the nodes the nodes of these names are kept",
+			filters:     map[string]api.JobNodeFilterFn{first: returning(&api.NodeInfo{Name: "n2"}, &api.NodeInfo{Name: "n3"})},
+			want:        []*api.NodeInfo{n2, n3},
+			wantLeftOut: map[string]string{"n1": "rule"},
+			wantBreach:  true,
+			wantEnabled: true,
+		},
+	}
+	logs := &collectedLogs{}
+	klog.LogToStderr(false)
+	klog.SetOutput(logs)
+	defer func() {
+		klog.LogToStderr(true)
+		klog.SetOutput(nil)
+	}()
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			ssn := &Session{Tiers: []conf.Tier{{Plugins: []conf.PluginOption{
+				{Name: first, EnabledHyperNodeGradient: ptr.To(tt.gradientDisabled != first)},
+				{Name: second, EnabledHyperNodeGradient: ptr.To(tt.gradientDisabled != second)},
+			}}}}
+			for name, filter := range tt.filters {
+				ssn.AddJobNodeFilterFn(name, filter)
+			}
+
+			logs.take()
+			got, leftOut := ssn.JobNodeFilterFn(&api.JobInfo{UID: "ns/job"}, nodes)
+
+			assert.Equal(t, tt.want, got)
+			assert.Equal(t, tt.wantLeftOut, leftOut)
+			assert.Equal(t, tt.wantBreach, strings.Contains(logs.take(), "Job node filter did not return its input with nodes left out"))
+			if len(tt.want) == len(nodes) {
+				assert.Same(t, &nodes[0], &got[0], "nodes of which none is left out are not copied")
+			}
+			assert.Equal(t, tt.wantEnabled, ssn.JobNodeFilterEnabled())
+			assert.Equal(t, []*api.NodeInfo{n1, n2, n3}, nodes, "the nodes that were given are not modified")
 		})
 	}
 }
