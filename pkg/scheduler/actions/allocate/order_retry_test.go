@@ -1991,6 +1991,48 @@ func TestAllocateOrderRetryInUsableRegion(t *testing.T) {
 	}
 }
 
+// The workloads of the benchmark in which every zone is one rack short for a
+// job, on a small tree: the job has four SubGroups, of two policies, and is
+// placed nowhere. The retry goes through the orders that begin with each of
+// the other SubGroups in turn, in both zones, and leaves the job with the
+// reports of the search.
+func TestAllocateOrderRetryOfBenchmarkWorkloads(t *testing.T) {
+	tests := []struct {
+		name  string
+		shape searchBenchShape
+		short string
+	}{
+		{name: "a rack is not of the pool the pods select", shape: searchBenchShape{zones: 2, racksPerZone: 4, nodesPerRack: 1}, short: shortOfRackByPool},
+		{name: "two racks have room for all tasks of a SubGroup but one", shape: searchBenchShape{zones: 2, racksPerZone: 5, nodesPerRack: 1}, short: shortOfRackByRoom},
+	}
+	for _, tt := range tests {
+		for _, search := range retryTestSearches {
+			t.Run(tt.name+"/"+search.name, func(t *testing.T) {
+				workload := searchBenchWorkload{jobs: 1, policies: 2, subGroups: 2, tasks: 8, shortOfRack: tt.short}
+				// run runs the action and returns what the jobs report.
+				run := func(keys ...string) string {
+					fixture := newSearchBenchFixture(t, tt.shape, workload)
+					defer cache.ShutdownMockSchedulerCache(fixture.cache)
+					ssn := framework.OpenSession(fixture.cache, fixture.tiers, searchConfiguration(keys...))
+					defer framework.CloseSession(ssn)
+					New().Execute(ssn)
+					require.Zero(t, countPlacedTasks(fixture.placedNodes(ssn)))
+					return describeSearchResult(ssn)
+				}
+				logs := collectLogs(t, "4")
+				without := run(search.keys...)
+				logs.take()
+
+				with := run(append([]string{conf.EnableSubJobOrderRetryKey}, search.keys...)...)
+
+				assert.Equal(t, without, with)
+				tried := orderRetryEnd{retries: workload.subGroupsPerJob() - 1, end: metrics.SubJobOrderRetryStepBound}
+				assert.Equal(t, map[string]orderRetryEnd{rackTreeZone(0): tried, rackTreeZone(1): tried}, readOrderRetryReport(t, logs.take()).ends)
+			})
+		}
+	}
+}
+
 // A trial works when it leaves the job ready, or waiting for resources that
 // are being released, and the retry keeps the first trial that works: the
 // candidates after it are not tried again.

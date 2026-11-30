@@ -18,6 +18,7 @@ package allocate
 
 import (
 	"fmt"
+	"maps"
 	"strconv"
 	"sync/atomic"
 	"testing"
@@ -56,6 +57,20 @@ const (
 	searchBenchFragmentCPU = 30
 	// No node carries this label.
 	searchBenchUnmatchedLabel = "benchmark.volcano.sh/unavailable"
+	// The racks that are short for a job, in the way of shortOfRackByPool, do
+	// not carry this label.
+	searchBenchPoolLabel = "benchmark.volcano.sh/pool"
+)
+
+// The ways in which every zone is one rack short for a job whose SubGroups
+// fill a rack each (see searchBenchWorkload.shortOfRack).
+const (
+	// shortOfRackByPool: the zone has a rack for every SubGroup, and one of
+	// them is not of the pool the pods select.
+	shortOfRackByPool = "pool"
+	// shortOfRackByRoom: the zone has a rack more than the job has SubGroups,
+	// and two of them have room for all tasks of a SubGroup but one.
+	shortOfRackByRoom = "room"
 )
 
 // searchBenchShape is a regular tree of zones holding racks holding nodes.
@@ -103,18 +118,34 @@ type searchBenchWorkload struct {
 	// peers is the number of further PodGroups the term selects. Each of them
 	// runs four pods in the first zone.
 	peers int
+	// policies is the number of SubGroup policies of a job with SubGroups,
+	// each of which has subGroups SubGroups. Zero stands for one policy.
+	policies int
+	// shortOfRack leaves every zone one rack short for a job whose SubGroups
+	// fill a rack each, in one of the ways above. The zone passes the check
+	// of the total resources, every SubGroup but the last one is placed in it,
+	// and the last one has no room: the job is placed nowhere, in any order of
+	// its SubGroups.
+	shortOfRack string
+}
+
+// subGroupsPerJob is the number of SubGroups of a job.
+func (w searchBenchWorkload) subGroupsPerJob() int {
+	return max(w.policies, 1) * w.subGroups
 }
 
 func (w searchBenchWorkload) tasksPerJob() int {
 	if w.subGroups > 0 {
-		return w.subGroups * w.tasks
+		return w.subGroupsPerJob() * w.tasks
 	}
 	return w.tasks
 }
 
 func (w searchBenchWorkload) pendingTasks() int { return w.jobs * w.tasksPerJob() }
 
-func (w searchBenchWorkload) fails() bool { return w.fragmented || w.unmatchedSelector }
+func (w searchBenchWorkload) fails() bool {
+	return w.fragmented || w.unmatchedSelector || w.shortOfRack != ""
+}
 
 // placeableTasks is the number of pending tasks the allocate action must place.
 func (w searchBenchWorkload) placeableTasks() int {
@@ -162,6 +193,12 @@ func (w searchBenchWorkload) String() string {
 	}
 	if w.releasingZones > 0 {
 		room = fmt.Sprintf("/releasing-zones=%d", w.releasingZones)
+	}
+	if w.shortOfRack != "" {
+		room = fmt.Sprintf("/short-of-rack=%s", w.shortOfRack)
+	}
+	if w.policies > 0 {
+		return fmt.Sprintf("jobs=%d/policies=%d/subgroups=%d/tasks=%d%s", w.jobs, w.policies, w.subGroups, w.tasks, room)
 	}
 	return fmt.Sprintf("jobs=%d/subgroups=%d/tasks=%d%s", w.jobs, w.subGroups, w.tasks, room)
 }
@@ -242,6 +279,37 @@ func newSearchBenchFixture(tb testing.TB, shape searchBenchShape, workload searc
 	if workload.unmatchedSelector {
 		selector = map[string]string{searchBenchUnmatchedLabel: "true"}
 	}
+
+	if workload.shortOfRack != "" {
+		require.Equal(tb, 1, shape.nodesPerRack, "a SubGroup must fill a rack")
+		require.Equal(tb, searchBenchNodeCPU, workload.tasks*searchBenchTaskCPU, "a SubGroup must fill a rack")
+		short := workload.subGroupsPerJob() - 1
+		switch workload.shortOfRack {
+		case shortOfRackByPool:
+			require.Equal(tb, short+1, shape.racksPerZone, "a zone must have a rack for every SubGroup")
+			selector = map[string]string{searchBenchPoolLabel: "true"}
+			for zone := 0; zone < shape.zones; zone++ {
+				for rack := 0; rack < short; rack++ {
+					fixture.tree.labelRack(zone, rack, selector)
+				}
+			}
+			for _, node := range fixture.tree.nodes {
+				require.NoError(tb, sc.AddOrUpdateNode(node))
+			}
+		case shortOfRackByRoom:
+			require.Equal(tb, short+2, shape.racksPerZone, "a zone must have a rack more than the job has SubGroups")
+			sc.AddPodGroupV1beta1(searchTestOccupantGroup())
+			for zone := 0; zone < shape.zones; zone++ {
+				for rack := short; rack < shape.racksPerZone; rack++ {
+					for _, pod := range searchTestOccupants(zone, rack, []int{searchBenchTaskCPU}) {
+						sc.AddPod(pod)
+					}
+				}
+			}
+		default:
+			require.Fail(tb, "unknown way to be short of a rack", workload.shortOfRack)
+		}
+	}
 	request := searchBenchRequest(1)
 	minResources := searchBenchRequest(workload.tasksPerJob())
 	for j := 0; j < workload.jobs; j++ {
@@ -256,13 +324,28 @@ func newSearchBenchFixture(tb testing.TB, shape searchBenchShape, workload searc
 					map[string]string{searchTestRoleLabel: "worker"}, selector))
 			}
 		} else {
-			policy := util.BuildSubGroupPolicyWithSubGroupSize("worker", []string{searchTestRoleLabel}, "hard", searchTestRackTier, int32(workload.tasks))
+			policies := []schedulingv1beta1.SubGroupPolicySpec{
+				util.BuildSubGroupPolicyWithSubGroupSize("worker", []string{searchTestRoleLabel}, "hard", searchTestRackTier, int32(workload.tasks)),
+			}
+			// With several policies, a pod belongs to the one it names.
+			policyOf := func(group int) map[string]string { return nil }
+			if workload.policies > 0 {
+				policies = policies[:0]
+				for p := 0; p < workload.policies; p++ {
+					policies = append(policies, retryTestPolicy(fmt.Sprintf("worker-%d", p), searchTestRackTier, int32(workload.tasks), int32(workload.subGroups)))
+				}
+				policyOf = func(group int) map[string]string {
+					return map[string]string{retryTestPolicyLabel: policies[group/workload.subGroups].Name, tieTestGroupLabel: strconv.Itoa(group)}
+				}
+			}
 			podGroup = util.BuildPodGroupWithSubGroupPolicy(name, searchTestNamespace, "", searchTestQueue, minMember, nil,
-				schedulingv1beta1.PodGroupInqueue, "hard", searchTestZoneTier, []schedulingv1beta1.SubGroupPolicySpec{policy})
-			for g := 0; g < workload.subGroups; g++ {
+				schedulingv1beta1.PodGroupInqueue, "hard", searchTestZoneTier, policies)
+			for g := 0; g < workload.subGroupsPerJob(); g++ {
 				for t := 0; t < workload.tasks; t++ {
+					labels := map[string]string{searchTestRoleLabel: fmt.Sprintf("worker-%d", g)}
+					maps.Copy(labels, policyOf(g))
 					sc.AddPod(util.BuildPod(searchTestNamespace, fmt.Sprintf("%s-group-%d-task-%d", name, g, t), "", v1.PodPending, request, name,
-						map[string]string{searchTestRoleLabel: fmt.Sprintf("worker-%d", g)}, selector))
+						labels, selector))
 				}
 			}
 		}
@@ -512,6 +595,14 @@ func BenchmarkAllocateWithHyperNodeSearch(b *testing.B) {
 		{name: "failure/unmatched-selector", shape: searchBenchShape{zones: 4, racksPerZone: 16, nodesPerRack: 16}, workload: searchBenchWorkload{jobs: 20, tasks: 8, unmatchedSelector: true}},
 		// A gang of a thousand tasks, in racks that could hold it.
 		{name: "failure/unmatched-selector", shape: searchBenchShape{zones: 2, racksPerZone: 16, nodesPerRack: 128}, workload: searchBenchWorkload{jobs: 2, tasks: 1000, unmatchedSelector: true}},
+		// A job of two policies whose SubGroups fill a rack each, in zones
+		// that are one rack short for it: every SubGroup but one is placed in
+		// each zone before the job is given up, which is what the retry with
+		// other orders of the SubGroups begins from.
+		{name: "failure/short-of-rack", shape: searchBenchShape{zones: 2, racksPerZone: 32, nodesPerRack: 1}, workload: searchBenchWorkload{jobs: 1, policies: 2, subGroups: 16, tasks: 8, shortOfRack: shortOfRackByPool}},
+		{name: "failure/short-of-rack", shape: searchBenchShape{zones: 2, racksPerZone: 33, nodesPerRack: 1}, workload: searchBenchWorkload{jobs: 1, policies: 2, subGroups: 16, tasks: 8, shortOfRack: shortOfRackByRoom}},
+		{name: "failure/short-of-rack", shape: searchBenchShape{zones: 2, racksPerZone: 128, nodesPerRack: 1}, workload: searchBenchWorkload{jobs: 1, policies: 2, subGroups: 64, tasks: 8, shortOfRack: shortOfRackByPool}},
+		{name: "failure/short-of-rack", shape: searchBenchShape{zones: 2, racksPerZone: 129, nodesPerRack: 1}, workload: searchBenchWorkload{jobs: 1, policies: 2, subGroups: 64, tasks: 8, shortOfRack: shortOfRackByRoom}},
 	}
 	for _, bm := range benchmarks {
 		b.Run(fmt.Sprintf("%s/racks=%d/nodes=%d/%s", bm.name, bm.shape.racks(), bm.shape.nodes(), bm.workload), func(b *testing.B) {
@@ -532,7 +623,9 @@ func BenchmarkAllocateWithHyperNodeSearch(b *testing.B) {
 					b.StopTimer()
 					counts := fixture.callbacks.counts()
 					require.Equal(b, bm.workload.placeableTasks(), countPlacedTasks(fixture.placedNodes(ssn)))
-					if bm.workload.fails() {
+					// A job that is short of a rack places SubGroups in its
+					// trials: how many tasks they try depends on the search.
+					if bm.workload.fails() && bm.workload.shortOfRack == "" {
 						require.Equal(b, bm.workload.failedTaskAttempts(bm.shape, action.options.fitBound), counts.taskAttempts)
 					}
 					total.taskAttempts += counts.taskAttempts
