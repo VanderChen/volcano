@@ -148,6 +148,10 @@ type searchOptions struct {
 	// and for the scores. A candidate of which the queue can use no node is
 	// not tried.
 	queueNodeFilter bool
+	// orderRetry tries a job again that the search found no HyperNode for, in
+	// the candidates in which a subJob could not be placed after another one
+	// was, with other orders of its subJobs (see order_retry.go).
+	orderRetry bool
 }
 
 type Action struct {
@@ -208,11 +212,12 @@ func (alloc *Action) parseArguments(ssn *framework.Session) {
 	}
 	alloc.subGroupJobRankIgnored = ignored
 	arguments.GetBool(&options.queueNodeFilter, conf.EnableHyperNodeQueueNodeFilterKey)
+	arguments.GetBool(&options.orderRetry, conf.EnableSubJobOrderRetryKey)
 	if options != alloc.options {
 		klog.V(3).InfoS("Search options of the allocate action changed",
 			"deterministicTieBreak", options.deterministicTieBreak, "hyperNodeRankVerify", options.rankVerify,
 			"hyperNodeFitBound", options.fitBound, "subGroupJobRankVerify", options.subGroupJobRank,
-			"hyperNodeQueueNodeFilter", options.queueNodeFilter)
+			"hyperNodeQueueNodeFilter", options.queueNodeFilter, "subJobOrderRetry", options.orderRetry)
 	}
 	alloc.options = options
 }
@@ -568,6 +573,12 @@ func (alloc *Action) allocateForJob(job *api.JobInfo, jobWorksheet *JobWorksheet
 
 	alloc.leftOut = leftOutTasks{}
 	var failedCandidateRejections []unschedulable.Rejection
+	// retryNotes are noted only for the retry with other orders of the
+	// subJobs, which a job without SubGroup policy has none of.
+	var retryNotes *orderRetryNotes
+	if alloc.notesForOrderRetry(job) {
+		retryNotes = &orderRetryNotes{}
+	}
 	hyperNodeGradients, gradientStats := ssn.HyperNodeGradientForJobFn(job, hyperNodeToAllocate, api.PurposeAllocate)
 	view := alloc.nodeViewFor(job.UID)
 	hyperNodeGradients, gradientStats = view.withoutExcludedHyperNodes(hyperNodeGradients, gradientStats)
@@ -600,6 +611,7 @@ func (alloc *Action) allocateForJob(job *api.JobInfo, jobWorksheet *JobWorksheet
 	// candidates, or the search would have ended there.
 	var unfitLayers [][]*api.HyperNodeInfo
 	for gradient, hyperNodes := range hyperNodeGradients {
+		retryNotes.beginLayer(gradient)
 		var ranked []rankedHyperNode
 		var isRanked bool
 		switch {
@@ -610,7 +622,7 @@ func (alloc *Action) allocateForJob(job *api.JobInfo, jobWorksheet *JobWorksheet
 		}
 		// A layer that cannot be ranked is searched the way that tries all.
 		if isRanked {
-			stmt := alloc.verifyRankedForJob(job, jobWorksheet, ranked, jobHyperNodeFitErrorBaseline, &failedCandidateRejections)
+			stmt := alloc.verifyRankedForJob(job, jobWorksheet, ranked, jobHyperNodeFitErrorBaseline, &failedCandidateRejections, retryNotes)
 			if stmt != nil {
 				alloc.placedWithLeftOut(job)
 				return stmt
@@ -626,7 +638,7 @@ func (alloc *Action) allocateForJob(job *api.JobInfo, jobWorksheet *JobWorksheet
 		var candidateRejectionsByHyperNode map[string][]unschedulable.Rejection
 
 		for _, hyperNode := range hyperNodes {
-			trial := alloc.tryJobInHyperNode(job, jobWorksheet, hyperNode, jobHyperNodeFitErrorBaseline, true)
+			trial := alloc.tryJobInHyperNode(job, jobWorksheet, hyperNode, jobHyperNodeFitErrorBaseline, true, nil)
 			if len(trial.rejections) > 0 {
 				if candidateRejectionsByHyperNode == nil {
 					candidateRejectionsByHyperNode = make(map[string][]unschedulable.Rejection)
@@ -637,6 +649,7 @@ func (alloc *Action) allocateForJob(job *api.JobInfo, jobWorksheet *JobWorksheet
 			mergedStmt := framework.SaveOperations(trial.statements...)
 			if len(mergedStmt.Operations()) == 0 {
 				failedCandidateRejections = append(failedCandidateRejections, trial.rejections...)
+				retryNotes.failedTrial(hyperNode, trial)
 				continue // skip recording this empty solution
 			}
 			if alloc.jobTrialSucceeded(job, trial) {
@@ -645,6 +658,7 @@ func (alloc *Action) allocateForJob(job *api.JobInfo, jobWorksheet *JobWorksheet
 				subJobsAllocationScores[hyperNode.Name] = trial.score // save the subJobs allocation score of the job
 			} else {
 				failedCandidateRejections = append(failedCandidateRejections, trial.rejections...)
+				retryNotes.failedTrial(hyperNode, trial)
 			}
 
 			// dry run in every hyperNode
@@ -680,9 +694,24 @@ func (alloc *Action) allocateForJob(job *api.JobInfo, jobWorksheet *JobWorksheet
 		return finalStmt
 	}
 
+	// The search found no HyperNode for the job. The candidates in which a
+	// subJob had no room after another one was placed are tried again with
+	// other orders of the subJobs.
+	if stmt := alloc.retryWithOtherOrders(job, jobWorksheet, retryNotes, jobHyperNodeFitErrorBaseline, &failedCandidateRejections); stmt != nil {
+		alloc.placedWithLeftOut(job)
+		return stmt
+	}
+
 	recordJobRejections(ssn, job.UID, alloc.withLeftOut(failedCandidateRejections))
 	klog.V(5).InfoS("Cannot find any solution for job", "job", job.UID)
 	return nil
+}
+
+// notesForOrderRetry tells whether the trials of the job note what the retry
+// with other orders of the subJobs starts from. Only a job with SubGroup
+// policy has subJobs to order: for any other job the option costs nothing.
+func (alloc *Action) notesForOrderRetry(job *api.JobInfo) bool {
+	return alloc.options.orderRetry && job.ContainsSubJobPolicy()
 }
 
 // adoptJobWinner makes the HyperNode the result of the search for the job. The
@@ -724,11 +753,30 @@ type jobTrial struct {
 	worksheet *JobWorksheet
 	// rejections are the rejections that were recorded during the trial.
 	rejections []unschedulable.Rejection
+	// blocked are the subJobs the trial could not place after it had placed
+	// another one, in the order it handled them. A subJob that was placed and
+	// has tasks left is among them when the trial could not place more of
+	// them. They are noted for the retry with other orders of the subJobs
+	// (see notesForOrderRetry).
+	blocked []api.SubJobID
+	// otherSequence tells that the trial, which was given no order, handed
+	// the subJobs out in another sequence than a trial in the order of the
+	// worksheet does: such a trial hands a subJob out again, for the tasks
+	// it has left, after every subJob that was not handed out yet and after
+	// the subJobs that were taken back before it. This trial does then not
+	// stand for it. It is noted like blocked.
+	otherSequence bool
+	// frontUnplaced tells that the trial was given an order of the subJobs and
+	// ended at the first of them, which it could not place (see subJobOrder).
+	frontUnplaced bool
 }
 
 // tryJobInHyperNode tries to place the subJobs of the job in the HyperNode
 // until the job is ready or no subJob is left. The placed tasks stay allocated
 // in the returned statements.
+//
+// The subJobs are handled in the order of the worksheet, or in the given
+// order when the retry with other orders of the subJobs asks for one.
 //
 // The caller must have taken the snapshot of the recorder for the job
 // (SnapshotSubJobStatus): the trial ends by restoring the HyperNode placement
@@ -746,6 +794,7 @@ func (alloc *Action) tryJobInHyperNode(
 	hyperNode *api.HyperNodeInfo,
 	jobHyperNodeFitErrorBaseline string,
 	needScore bool,
+	order *subJobOrder,
 ) jobTrial {
 	ssn := alloc.session
 	var trial jobTrial
@@ -757,8 +806,10 @@ func (alloc *Action) tryJobInHyperNode(
 		trial.worksheet = jobWorksheet.Clone()
 		klog.V(3).InfoS("Try to allocate resource for job in hyperNode", "job", job.UID, "hyperNode", hyperNode.Name)
 
-		for !trial.worksheet.subJobs.Empty() {
-			subJob := trial.worksheet.subJobs.Pop().(*api.SubJobInfo)
+		noted := alloc.notesForOrderRetry(job)
+		subJobs := order.subJobsOf(trial.worksheet, noted)
+		for !subJobs.empty() {
+			subJob := subJobs.pop()
 			subJobWorksheet := trial.worksheet.subJobWorksheets[subJob.UID]
 
 			stmt, allocationScore := alloc.allocateForSubJob(subJob, subJobWorksheet, hyperNode, jobHyperNodeFitErrorBaseline, needScore)
@@ -768,14 +819,26 @@ func (alloc *Action) tryJobInHyperNode(
 				trial.score += allocationScore
 				// push back when subJob is ready and remain pending task
 				if !subJobWorksheet.Empty() {
-					trial.worksheet.subJobs.Push(subJob)
+					subJobs.push(subJob)
 				}
 
 				if ssn.JobReady(job) {
 					break
 				}
+				continue
+			}
+			if !noted {
+				continue
+			}
+			if len(trial.statements) > 0 {
+				trial.blocked = append(trial.blocked, subJob.UID)
+			} else if order.endsAtUnplacedFront() {
+				trial.frontUnplaced = true
+				break
 			}
 		}
+		subJobs.leaveIn(trial.worksheet)
+		trial.otherSequence = subJobs.diverged
 		// reset the subJobs to initial status
 		alloc.recorder.RecoverSubJobStatus(job)
 	})

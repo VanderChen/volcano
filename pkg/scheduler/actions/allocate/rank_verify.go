@@ -402,6 +402,7 @@ func (alloc *Action) verifyRankedForJob(
 	ranked []rankedHyperNode,
 	jobHyperNodeFitErrorBaseline string,
 	failed *[]unschedulable.Rejection,
+	retryNotes *orderRetryNotes,
 ) *framework.Statement {
 	// The candidate has its rank, so the score of its trial is not read. The
 	// only subJob of a job without SubGroup policy then needs no score where it
@@ -418,7 +419,7 @@ func (alloc *Action) verifyRankedForJob(
 	// works. The rejections of a candidate that is tried again replace those
 	// of its first trial.
 	try := func(candidate rankedHyperNode) (jobTrial, bool) {
-		trial := alloc.tryJobInHyperNode(job, jobWorksheet, candidate.hyperNode, jobHyperNodeFitErrorBaseline, needScore)
+		trial := alloc.tryJobInHyperNode(job, jobWorksheet, candidate.hyperNode, jobHyperNodeFitErrorBaseline, needScore, nil)
 		delete(rejectionsByHyperNode, candidate.hyperNode.Name)
 		if len(trial.rejections) > 0 {
 			if rejectionsByHyperNode == nil {
@@ -465,6 +466,7 @@ func (alloc *Action) verifyRankedForJob(
 		trial, works := try(candidate)
 		if !works {
 			*failed = append(*failed, trial.rejections...)
+			retryNotes.failedTrial(candidate.hyperNode, trial)
 			discard(candidate, trial)
 			continue
 		}
@@ -487,6 +489,7 @@ func (alloc *Action) verifyRankedForJob(
 			return keep(candidate.rankedHyperNode, trial, nil)
 		}
 		*failed = append(*failed, trial.rejections...)
+		retryNotes.failedTrial(candidate.hyperNode, trial)
 		discard(candidate.rankedHyperNode, trial)
 	}
 	diagnosis.restoreJob()

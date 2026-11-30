@@ -142,10 +142,11 @@ func TestParseArgs(t *testing.T) {
 				conf.EnableHyperNodeFitBoundKey:        true,
 				conf.EnableSubGroupJobRankVerifyKey:    true,
 				conf.EnableHyperNodeQueueNodeFilterKey: true,
+				conf.EnableSubJobOrderRetryKey:         true,
 			},
 			wantPredicateErrorCache: true,
 			wantOptions: searchOptions{
-				deterministicTieBreak: true, rankVerify: true, fitBound: true, subGroupJobRank: true, queueNodeFilter: true,
+				deterministicTieBreak: true, rankVerify: true, fitBound: true, subGroupJobRank: true, queueNodeFilter: true, orderRetry: true,
 			},
 		},
 		{
@@ -165,6 +166,12 @@ func TestParseArgs(t *testing.T) {
 			arguments:               map[string]interface{}{conf.EnableHyperNodeQueueNodeFilterKey: true},
 			wantPredicateErrorCache: true,
 			wantOptions:             searchOptions{queueNodeFilter: true},
+		},
+		{
+			name:                    "nor does a fourth one",
+			arguments:               map[string]interface{}{conf.EnableSubJobOrderRetryKey: true},
+			wantPredicateErrorCache: true,
+			wantOptions:             searchOptions{orderRetry: true},
 		},
 		{
 			name:                    "the rank for jobs with SubGroups is ignored without the rank of HyperNodes",

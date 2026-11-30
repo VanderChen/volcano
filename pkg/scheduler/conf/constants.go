@@ -38,4 +38,9 @@ const (
 	// compares candidate HyperNodes by the nodes the queue can use instead of
 	// by all their nodes
 	EnableHyperNodeQueueNodeFilterKey = "hyperNodeQueueNodeFilterEnable"
+	// EnableSubJobOrderRetryKey is the key whether the allocate action, after it
+	// found no HyperNode for a job with SubGroup policy, tries the candidates
+	// again in which a SubGroup had no room after another one was placed, with
+	// other orders of the SubGroups
+	EnableSubJobOrderRetryKey = "subJobOrderRetryEnable"
 )
