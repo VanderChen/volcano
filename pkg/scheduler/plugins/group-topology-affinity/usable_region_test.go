@@ -197,11 +197,20 @@ func TestUsableRegionGradient(t *testing.T) {
 			peer := otherJobWithTaskOnNode("peer", "node-a1", "prod")
 			ssn, plugin := openUsableRegionTestSession(t, framework.Arguments{UsableRegionEnable: tt.usableRegion}, tt.change, job, peer)
 
-			result := plugin.hyperNodeGradient(ssn, job, ssn.HyperNodes["root"], job.AllocatedHyperNode, tt.purpose)
+			result := plugin.hyperNodeGradientForJob(ssn, job, ssn.HyperNodes["root"], tt.purpose)
 
 			assert.Equal(t, tt.wantUnconstrained, result.Unconstrained)
 			assert.ElementsMatch(t, tt.wantHyperNodes, hyperNodeNamesFromGradients(result.Gradients))
 			assert.Equal(t, tt.wantNodeFilter, ssn.JobNodeFilterEnabled())
+			if tt.wantUnconstrained {
+				return
+			}
+			// The session is told the same for the job and for a subJob of
+			// it, with the purpose it asks for.
+			forJob, _ := ssn.HyperNodeGradientForJobFn(job, ssn.HyperNodes["root"], tt.purpose)
+			assert.ElementsMatch(t, tt.wantHyperNodes, hyperNodeNamesFromGradients(forJob), "for the job")
+			forSubJob, _ := ssn.HyperNodeGradientForSubJobFn(&api.SubJobInfo{Job: job.UID}, ssn.HyperNodes["root"], tt.purpose)
+			assert.ElementsMatch(t, tt.wantHyperNodes, hyperNodeNamesFromGradients(forSubJob), "for a subJob")
 		})
 	}
 }

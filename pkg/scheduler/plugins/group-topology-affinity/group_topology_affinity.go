@@ -124,7 +124,7 @@ func (gta *groupTopologyAffinityPlugin) OnSessionOpen(ssn *framework.Session) {
 		return api.HyperNodeGradientResult{Gradients: [][]*api.HyperNodeInfo{eligible}}
 	})
 	ssn.AddHyperNodeGradientForJobFn(gta.Name(), func(job *api.JobInfo, hyperNode *api.HyperNodeInfo, purpose api.SearchPurpose) api.HyperNodeGradientResult {
-		return gta.hyperNodeGradient(ssn, job, hyperNode, job.AllocatedHyperNode, purpose)
+		return gta.hyperNodeGradientForJob(ssn, job, hyperNode, purpose)
 	})
 
 	ssn.AddHyperNodeGradientForSubJobFn(gta.Name(), func(subJob *api.SubJobInfo, hyperNode *api.HyperNodeInfo, purpose api.SearchPurpose) api.HyperNodeGradientResult {
@@ -132,7 +132,7 @@ func (gta *groupTopologyAffinityPlugin) OnSessionOpen(ssn *framework.Session) {
 		if !ok {
 			return api.HyperNodeGradientResult{}
 		}
-		return gta.hyperNodeGradient(ssn, job, hyperNode, subJob.AllocatedHyperNode, purpose)
+		return gta.hyperNodeGradientForSubJob(ssn, job, subJob, hyperNode, purpose)
 	})
 
 	ssn.AddHyperNodeOrderFn(gta.Name(), func(subJob *api.SubJobInfo, hyperNodes map[string][]*api.NodeInfo) (map[string]float64, error) {
@@ -157,8 +157,9 @@ func (gta *groupTopologyAffinityPlugin) hyperNodeGradientForJob(
 	ssn *framework.Session,
 	job *api.JobInfo,
 	root *api.HyperNodeInfo,
+	purpose api.SearchPurpose,
 ) api.HyperNodeGradientResult {
-	return gta.hyperNodeGradient(ssn, job, root, job.AllocatedHyperNode, api.PurposeAllocate)
+	return gta.hyperNodeGradient(ssn, job, root, job.AllocatedHyperNode, purpose)
 }
 
 func (gta *groupTopologyAffinityPlugin) hyperNodeGradientForSubJob(
@@ -166,8 +167,9 @@ func (gta *groupTopologyAffinityPlugin) hyperNodeGradientForSubJob(
 	job *api.JobInfo,
 	subJob *api.SubJobInfo,
 	root *api.HyperNodeInfo,
+	purpose api.SearchPurpose,
 ) api.HyperNodeGradientResult {
-	return gta.hyperNodeGradient(ssn, job, root, subJob.AllocatedHyperNode, api.PurposeAllocate)
+	return gta.hyperNodeGradient(ssn, job, root, subJob.AllocatedHyperNode, purpose)
 }
 
 // hyperNodeGradient returns the HyperNodes under root that the job, or the

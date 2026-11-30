@@ -304,7 +304,7 @@ func TestHyperNodeGradientForPodGroupAntiAffinity(t *testing.T) {
 			}
 			plugin := New(framework.Arguments{}).(*groupTopologyAffinityPlugin)
 
-			result := plugin.hyperNodeGradientForJob(ssn, tt.selfJob, tt.hn[tt.root])
+			result := plugin.hyperNodeGradientForJob(ssn, tt.selfJob, tt.hn[tt.root], api.PurposeAllocate)
 			if result.Unconstrained != tt.wantUnconstrained {
 				t.Fatalf("unconstrained: want %v, got %v", tt.wantUnconstrained, result.Unconstrained)
 			}
@@ -356,7 +356,7 @@ func TestHyperNodeGradientForSubJobPreferredOnly(t *testing.T) {
 	}
 	plugin := New(framework.Arguments{}).(*groupTopologyAffinityPlugin)
 
-	result := plugin.hyperNodeGradientForSubJob(ssn, selfJob, subJob, hn["root"])
+	result := plugin.hyperNodeGradientForSubJob(ssn, selfJob, subJob, hn["root"], api.PurposeAllocate)
 	if !result.Unconstrained || len(result.Gradients) != 0 {
 		t.Fatalf("expected an unconstrained result without materialized gradients, got %+v", result)
 	}

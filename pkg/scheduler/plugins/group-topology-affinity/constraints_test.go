@@ -103,8 +103,8 @@ func TestPlacementTrackingSelectsPeers(t *testing.T) {
 			}
 			if tc.want && tc.required {
 				compiled := plugin.compiled[constraintKey{job: job}]
-				plugin.hyperNodeGradientForJob(ssn, job, ssn.HyperNodes["root"])
-				plugin.hyperNodeGradientForSubJob(ssn, job, &api.SubJobInfo{Job: job.UID}, ssn.HyperNodes["root"])
+				plugin.hyperNodeGradientForJob(ssn, job, ssn.HyperNodes["root"], api.PurposeAllocate)
+				plugin.hyperNodeGradientForSubJob(ssn, job, &api.SubJobInfo{Job: job.UID}, ssn.HyperNodes["root"], api.PurposeAllocate)
 				if tc.invalid {
 					require.Error(t, compiled.err)
 				} else {
