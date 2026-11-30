@@ -1089,6 +1089,19 @@ evicted, so the next `allocate` may keep rejecting those tasks until their resou
 are freed. Caching the Job as unschedulable would suppress the retries that let the
 preemption finish.
 
+An action can also keep a Job out of the cache for the Session with
+`Session.MarkJobUncacheable`: the record of such a Job is dropped, whatever was
+rejected. An action calls it when the rejections it recorded do not cover every
+reason for which the Job might still be unschedulable, so that a record could miss
+the event that makes the Job schedulable. `allocate` does so, with the arguments
+described in [Action Arguments](../user-guide/how_to_configure_scheduler.md#action-arguments),
+for a Job whose search stopped at a HyperNode before trying others that the Job can
+still use, for a Job that is placed while a HyperNode was left out for its resources,
+for a Job that a plugin keeps off some of the Nodes of the HyperNodes it is searched
+in, for a Job that was tried again with other orders of its SubGroups and is still
+not placed, and for a Job that waits where a first trial placed it after a second
+trial in the same HyperNode did not.
+
 ### 6. kube-scheduler QueueingHint Adapter
 
 Most of the value in the first release comes from reusing kube-scheduler's

@@ -570,6 +570,8 @@ eligible if minResource <= idle OR minResource <= futureIdle
 
 The filter is skipped when placement is already established, when `minResource` is absent, or when no reliable real-Node membership is available. In the last case, the candidate is conservatively retained. The Node dry-run remains the final authority.
 
+The exported function takes the Nodes of a HyperNode from its caller: `allocate.FilterGradientsByMinResource(gradients, minResource, allocatedHyperNode, nodesOf)`, where `nodesOf` returns the Nodes that count for a HyperNode. It used to take the Session as its first argument and to read the Nodes of `RealNodesSet` itself. An action outside this repository that calls it has to pass such a function; `allocate` passes the Nodes of the HyperNode that the Job, and with `hyperNodeQueueNodeFilterEnable` its Queue, can use.
+
 This filter applies only to `PurposeAllocate`. Gang preemption and reclaim use total allocatable capacity for `PurposeEvict`, because those actions are evaluating whether resources could become available after eviction.
 
 ### 6.6 Gang Preemption, Reclaim, and Nomination

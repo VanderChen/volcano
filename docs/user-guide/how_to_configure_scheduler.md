@@ -191,6 +191,12 @@ Notes on `hyperNodeRankVerifyEnable`:
   in. That is the best-scored one, where it used to be the first one by name; a nomination to any other HyperNode is
   dropped, as before. A job that is placed on its nominated nodes stays there, where any other HyperNode in which the
   job fits used to be preferred to them.
+* `e2e_job_scheduling_latency_milliseconds` gets a sample, and `e2e_job_scheduling_duration` and
+  `e2e_job_scheduling_last_time` get a value, for every pod that a trial places, also in a trial that is released again;
+  allocating the pods again in the chosen HyperNode adds none. With the argument a job is no longer placed in every
+  HyperNode it fits, so it adds fewer samples: a job of two pods that fits each of four racks adds eight samples in the
+  session that places it without the argument, and two with it. A dashboard on the count or the distribution of that
+  histogram shifts when the argument is turned on.
 * With the `UnschedulableJobCache` feature gate, a job is not cached when a search for it, or for one of its SubGroups,
   stopped at a HyperNode before trying others that it can still use, because nothing is known about why its pods would
   not fit there.
@@ -279,9 +285,11 @@ Notes on `subGroupJobRankVerifyEnable`:
   narrower tier than without the argument.
 * A job that is placed without the argument is placed with it, given the same state of the cluster when the job is
   searched; placed means that its pods are bound or wait for resources that are being released. Whether the job fits a
-  HyperNode is found out in the same way, by placing it there. This holds for one job, not for the jobs that are
-  searched after it in the same session. They find another HyperNode taken: they can be placed in another HyperNode
-  than without the argument, and one of them can be left without a place that had one, or get one that had none.
+  HyperNode is found out in the same way, by placing it there. A job that can only wait is released and tried a second
+  time (see below); when the second trial does not place it, it is left as the first one placed it, so this holds for it
+  as well. This holds for one job, not for the jobs that are searched after it in the same session. They find another
+  HyperNode taken: they can be placed in another HyperNode than without the argument, and one of them can be left
+  without a place that had one, or get one that had none.
 * A job that needs fewer SubGroups than it has, by `minSubGroups`, gets the SubGroups it needs either way; how many of
   the others are placed depends on the HyperNode that was chosen, and can be more or fewer. A job with a hard topology
   stays in the chosen HyperNode, so SubGroups for which that HyperNode has no room stay pending for as long as it has
@@ -303,6 +311,16 @@ Notes on `subGroupJobRankVerifyEnable`:
   bound once the pod is scheduled (`WaitForFirstConsumer`). Candidates that score higher than the chosen one, and in
   which the job turned out not to fit or could only wait, are still tried and released. A candidate in which the job
   waits in the end, after the others were tried, is tried a second time; that allocation is the one that is kept.
+* The second trial of a candidate does not always place the job as the first one did: equally scored HyperNodes and
+  nodes are chosen at random unless `deterministicTieBreakEnable` is on, and a pod evaluates only a part of the nodes of
+  a large HyperNode (see the last note on `deterministicTieBreakEnable`). The candidates in which the job could wait are
+  tried a second time in the order of their scores, and the first one that places it again is kept. When none does, the
+  pods are allocated again on the nodes of the first trial in the best-scored of these candidates, as without the
+  argument the pods are allocated again in the chosen HyperNode: the plugins see the pods allocated and are not asked
+  again whether they fit, and a plugin that keeps state per allocation has what it has without the argument. No pod is
+  bound by it, because the job waits. Should a plugin refuse one of the pods then, none of them stays allocated and the
+  job has no HyperNode in that tier. The scheduler logs the case at verbosity 3 (`Job waits as its first trial in
+  hyperNode left it`), and with the `UnschedulableJobCache` feature gate the job is not cached in that session.
 * The candidates of a tier are all tried, as without the argument, when a plugin fails to score one of them for a
   SubGroup or gives it a score of negative infinity or not a number. In such a tier the pods are allocated again in the
   chosen HyperNode, and reasons are reported as without the argument.
@@ -331,7 +349,11 @@ Notes on `subGroupJobRankVerifyEnable`:
 * In exchange for the scoring, a job that can be bound in the best-scored candidate is tried in that one only, so the
   work to place a job no longer grows with the number of HyperNodes in which it fits. A job that fits no HyperNode is
   tried in all candidates as before, which are scored in addition. So is a job that can only wait, which is tried once
-  more in the candidate it waits in.
+  more in the candidate it waits in, and in the others in which it could wait when that trial does not place it again.
+* The metrics `e2e_job_scheduling_latency_milliseconds`, `e2e_job_scheduling_duration` and
+  `e2e_job_scheduling_last_time` get fewer samples for a job with SubGroups that is bound, as described in the notes on
+  `hyperNodeRankVerifyEnable`: its pods are placed in the candidates that are tried, and no longer in every candidate.
+  Each second trial of a job that can only wait adds the samples of its pods once more.
 * With the `UnschedulableJobCache` feature gate, a job with SubGroups is also not cached when the search for the job
   stopped at a HyperNode before trying others that its hard topology still allows. Far fewer jobs that are placed are
   cached than without the argument. The pods such a job has left over are tried again in every session, where a cached
@@ -428,9 +450,11 @@ Notes on `subJobOrderRetryEnable`:
   each do not fit a zone with 12 CPUs free of which two racks have 4 and two have 2. The pods that must be placed are
   all pending pods of a job that needs every pod, and otherwise as many pods of each SubGroup as it needs to be ready,
   counted as those that request least. The checks look at resources only, so a candidate that passes them need not hold
-  the job. A job that is ready without one of its SubGroups is tried again in every candidate. So is a job that has no
-  network topology and of which preemption nominated a SubGroup to nodes outside the candidate: that SubGroup is placed
-  on those nodes, and what the others need in the candidate is not checked.
+  the job. A job that is ready without one of its SubGroups is tried again in every candidate. The two checks of the
+  free resources are not made for a job that is held to no HyperNode, having no hard network topology, also not for one
+  of its SubGroups, and no required PodGroup anti-affinity, when preemption nominated one of its SubGroups to nodes
+  outside the candidate: that SubGroup is placed on those nodes, and what the others need in the candidate is not known.
+  A candidate with the same usable nodes as one before it is still left to that one.
 * In the next order the SubGroups that had no room in the last trial are handled first, and the others follow in the
   order they had. Among those that were moved to the front, a SubGroup that must fit a narrower tier is handled before
   one that may use a wider tier, and of two with the same tier the one that had no room last. A SubGroup that was moved
@@ -441,15 +465,18 @@ Notes on `subJobOrderRetryEnable`:
 * SubGroups of the same kind are taken to be interchangeable. Two SubGroups are of the same kind when they come from the
   same SubGroup policy, have as many pods to place, and their pods are the same to the scheduler, one for one in the
   order in which they are handled: the same requests, role (`volcano.sh/task-spec`), priority, node selector, node
-  affinity, tolerations, host ports, images and volumes. The pods of a SubGroup are handled in the order of the
-  scheduler, which for pods of one priority follows the number at the end of their names. Of the labels and annotations
-  of a pod only those count that something reads: the label keys in the label selectors of the pod affinity terms and
-  topology spread constraints of any pod, and of the Services, ReplicationControllers, ReplicaSets and StatefulSets, by
-  which pods are spread when they have no constraint of their own, and the keys a plugin reads. A label that nothing
-  reads, such as the index a controller writes to every pod (`volcano.sh/task-index`), the name of a pod and its owner
-  do not tell two SubGroups apart. A SubGroup is a kind of its own when one of its pods has pod affinity, pod
-  anti-affinity or a topology spread constraint, uses a PersistentVolumeClaim or a ResourceClaim, or was nominated to a
-  node by preemption, and when the SubGroup has pods that run already or was nominated to a HyperNode.
+  affinity, tolerations, host network and host ports, images, volumes, scheduling gates and scheduler name, and the same
+  in what Volcano reads of a pod besides: whether it can be preempted, its revocable zone, its NUMA policy and whether
+  it asks for the queue allocation gate. The pods of a SubGroup are handled in the order of the scheduler, which for
+  pods of one priority follows the number at the end of their names and, where two pods have the same number or one has
+  none, the time they were created and then their UIDs. Of the labels and annotations of a pod only those count that
+  something reads: the label keys in the label selectors of the pod affinity terms and topology spread constraints of
+  any pod, and of the Services, ReplicationControllers, ReplicaSets and StatefulSets, by which pods are spread when they
+  have no constraint of their own, and the keys a plugin reads. A label that nothing reads, such as the index a
+  controller writes to every pod (`volcano.sh/task-index`), the name of a pod and its owner do not tell two SubGroups
+  apart. A SubGroup is a kind of its own when one of its pods has pod affinity, pod anti-affinity or a topology spread
+  constraint, uses a PersistentVolumeClaim or a ResourceClaim, or was nominated to a node by preemption, and when the
+  SubGroup has pods that run already or was nominated to a HyperNode.
 * Kinds make the retry cheaper in two ways. When a kind has SubGroups at the front and another SubGroup of it has no
   room, as many more of its SubGroups move to the front as are there already, taken from the end of the order, so the
   SubGroups of a kind at the front double from trial to trial instead of growing by one. And an order that differs from
@@ -467,12 +494,13 @@ Notes on `subJobOrderRetryEnable`:
   SubGroups of a kind at the front go from two to four, the order with three of them at the front is never made, and a
   job that fits only with such a number of them first is missed, also when every SubGroup has one pod. Take a rack with
   two nodes that have 8 and 6 CPUs free, and a job of four SubGroups of one pod of 2 CPUs and two SubGroups of one pod
-  of 3 CPUs, handled in that order, which fills the rack and is placed only with three of the SubGroups of 2 CPUs first:
-  after the orders with one and with two of them first, all four go first, which is the order of the search, and the
-  retry ends. In random scenarios in which the SubGroups of a policy have the same pods, the retry with kinds placed 152
-  of the 188 jobs that the retry places when every SubGroup is a kind of its own: it missed 32 of the 116 whose
-  SubGroups have two pods of different sizes, and 4 of the 72 whose SubGroups have pods of one size. In scenarios in
-  which few SubGroups are of a kind it placed the same jobs.
+  of 3 CPUs, handled in that order, which fills the rack. The two nodes score the same for a pod, and with the nodes the
+  pods choose between them the job is placed only with three of the SubGroups of 2 CPUs first: after the orders with one
+  and with two of them first, all four go first, which is the order of the search, and the retry ends. In random
+  scenarios in which the SubGroups of a policy have the same pods, the retry with kinds placed 152 of the 188 jobs that
+  the retry places when every SubGroup is a kind of its own: it missed 32 of the 116 whose SubGroups have two pods of
+  different sizes, and 4 of the 72 whose SubGroups have pods of one size. In scenarios in which few SubGroups are of a
+  kind it placed the same jobs.
 * The plugins tell which labels and annotations of a pod they read when they decide where a pod is placed or whether its
   job counts as placed: when they filter or score nodes or HyperNodes, tell in which HyperNodes a job or a SubGroup is
   tried, tell whether a pod of a queue may be allocated, or tell whether a job or a SubGroup is ready or can wait. When
@@ -481,7 +509,8 @@ Notes on `subJobOrderRetryEnable`:
   `deviceshare`, `resource-strategy-fit`, `tdm`, `task-topology`, `numa-aware`, `usage`, and `extender` with a verb for
   predicates, for prioritizing or for the readiness of a job; a plugin of your own tells with `AddPodMetadataKeysFn` of
   the session. A plugin that does none of these is not asked, and what it tells is not read: a plugin that only orders
-  jobs, SubGroups or pods, also by a label of the pods, changes no kind.
+  jobs, SubGroups or pods, also by a label of the pods, makes no SubGroup a kind of its own by telling nothing. The
+  order it gives the pods of a SubGroup is part of the kind, as said above.
 * There is no number of retries to configure. The retry in a candidate ends when a trial works; when the SubGroup that
   is handled first has no room in the candidate although nothing else of the job is placed there, for a job that cannot
   be ready without every one of its SubGroups; when a trial fails and no SubGroup was left without room after another
@@ -493,14 +522,14 @@ Notes on `subJobOrderRetryEnable`:
   its pods, or when every policy of the SubGroups that have pods to place has as many SubGroups as its `minSubGroups`
   and none of these SubGroups is ready already with the pods of it that run.
 * For one class of jobs the retry places the job whenever one of its candidates has room for it, whatever the order of
-  its SubGroups: all its pods request the same resources and may use the same nodes, nothing but the free resources of
-  the nodes limits where they run, every SubGroup has the same number of pods and is placed with all of them at once
-  (its `subGroupSize` is the number of its pods), and the job needs all of them; the SubGroups may differ in the tier
-  they must fit. For other jobs there is no such guarantee: jobs whose SubGroups differ in size or in what their pods
-  request, whose pods select different nodes, that need fewer SubGroups than they have, or whose SubGroups are placed
-  with fewer pods than they have. The orders that are tried are those the failures lead to, not all orders, and only the
-  order changes: a SubGroup still chooses its HyperNode as it does in the search, for the pods it is placed with. That
-  the job is not placed says that no placement was found, not that there is none.
+  its SubGroups, also with kinds: all its pods request the same resources and may use the same nodes, nothing but the
+  free resources of the nodes limits where they run, every SubGroup has the same number of pods and is placed with all
+  of them at once (its `subGroupSize` is the number of its pods), and the job needs all of them; the SubGroups may
+  differ in the tier they must fit. For other jobs there is no such guarantee: jobs whose SubGroups differ in size or in
+  what their pods request, whose pods select different nodes, that need fewer SubGroups than they have, or whose
+  SubGroups are placed with fewer pods than they have. The orders that are tried are those the failures lead to, not all
+  orders, and only the order changes: a SubGroup still chooses its HyperNode as it does in the search, for the pods it
+  is placed with. That the job is not placed says that no placement was found, not that there is none.
 * The retry rests on two assumptions. It reads `minMember` and `minSubGroups` as the `gang` plugin does: where another
   plugin decides in a tier before `gang` whether a job is ready or can wait, the retry can give a candidate up in which
   the job could have waited. And it takes a SubGroup that has no room while nothing else of the job is placed to have

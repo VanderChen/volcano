@@ -54,6 +54,19 @@
   `In hyperNode <name>: resources fit at most <n> of <m> required pods: Insufficient <resource>.` See
   [Action Arguments](../user-guide/how_to_configure_scheduler.md#action-arguments).
 
+- Four more arguments change in which HyperNodes a job is tried, and with that which of its tasks are `Schedulable`.
+  With `hyperNodeRankVerifyEnable` and `subGroupJobRankVerifyEnable` of the `allocate` action, a task that is left
+  over of a job that is placed, or that waits, is `Unschedulable` and reports why it does not fit the chosen
+  HyperNode, where it could be `Schedulable` on a node of a trial that was released. With
+  `hyperNodeQueueNodeFilterEnable`, a job is not tried in a HyperNode of which its queue can use no node, so its tasks
+  can be `Unschedulable` where they were `Schedulable`. With `antiaffinity.usable-region.enable` of the
+  `group-topology-affinity` plugin, a job is tried in HyperNodes that a required PodGroup anti-affinity term kept it
+  out of, so its tasks can be `Schedulable` where they were `Unschedulable`. With the last two, the part `HyperNode:`
+  of the message of the PodGroup also counts, by tier, the HyperNodes of which the job can use no node
+  (`<n> excluded by <reason>`) and those of which it can use some of the nodes (`<n> partly excluded by <reason>`).
+  See [Action Arguments](../user-guide/how_to_configure_scheduler.md#action-arguments) and
+  [PodGroup anti-affinity](../user-guide/how_to_use_podgroup_anti_affinity.md).
+
 - The message of a PodGroup that is placed by HyperNode ends with the parts `HyperNode:` and `Node:`: how many
   HyperNodes of each tier are available to the job, and the reason of one of its tasks. With the
   `hyperNodeDecisionRecordEnable` argument of the `allocate` action, a job for which no HyperNode is found reports a

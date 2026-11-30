@@ -1012,6 +1012,8 @@ func (alloc *Action) allocateForSubJob(subJob *api.SubJobInfo, subJobWorksheet *
 
 **Job-level**: For each candidate HyperNode, sum the best scores of the SubJob-level HyperNodes and pick the HyperNode with the highest score.
 
+The workflow above tries a Job or SubJob in every HyperNode of a gradient and then selects among those it fits. Arguments of the `allocate` action, which are off by default, change that: the HyperNodes can be scored first and tried from the best score down until one fits, HyperNodes whose free resources cannot hold the pods can be left untried, and a Job that fits no HyperNode can be tried again with other orders of its SubJobs. See [Action Arguments](../user-guide/how_to_configure_scheduler.md#action-arguments).
+
 # Feature Interaction
 
 ## Performance
