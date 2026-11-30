@@ -129,6 +129,7 @@ them returns to its default when it is removed from the configuration or when it
 | `hyperNodeFitBoundEnable`        | `false` | Do not try to place a job or SubGroup in a candidate HyperNode whose nodes do not have the free resources to hold the pods that still have to be placed. The pods are placed as without the argument; what a job that is not placed reports changes. See the notes below.                                                                                                                                                            |
 | `subGroupJobRankVerifyEnable`    | `false` | Together with `hyperNodeRankVerifyEnable`, score the candidate HyperNodes of a job with SubGroups as well before trying to place it in any of them, try them from the best score down and keep the first one in which it can be bound, or else the first one in which it can wait for resources that are being released. The job can be placed in another HyperNode of the same tier than without the argument. See the notes below. |
 | `hyperNodeQueueNodeFilterEnable` | `false` | Compare the candidate HyperNodes of a job by the nodes its queue can use instead of by all their nodes, and do not try a HyperNode of which the queue can use no node. A job of a queue that is limited to some nodes can be placed in another HyperNode than without the argument. See the notes below.                                                                                                                             |
+| `subJobOrderRetryEnable`         | `false` | When the search finds no HyperNode for a job with SubGroups, try the job again in the candidate HyperNodes in which a SubGroup had no room after others were placed, with other orders of its SubGroups, and place it by the first trial that works. A job for which the search finds a HyperNode is placed as without the argument. See the notes below. |
 
 Notes on `deterministicTieBreakEnable`:
 
@@ -386,6 +387,112 @@ Notes on `hyperNodeQueueNodeFilterEnable`:
   node leaves no record with or without the argument.
 * The node filter of a queue is still asked once for a queue and a HyperNode in a session. It is asked for every
   candidate HyperNode of a job, where without the argument it is asked for the HyperNodes the job is tried in.
+
+Notes on `subJobOrderRetryEnable`:
+
+* A job with SubGroups is placed SubGroup by SubGroup, in one order. A SubGroup that is handled early can take the only
+  place a later one can use, and the search then finds no HyperNode for the job although it fits with the later SubGroup
+  first. Take two racks, of which the first has room for one pod and the second is empty, and a job of two SubGroups of
+  one pod that needs a rack: the pod of the first SubGroup may use any node, the pod of the second one selects the nodes
+  of the first rack. The first SubGroup is placed in the first rack, which is the fuller one, and the second has no
+  room. Without the argument no other order is tried. With it the job is tried once more with the second SubGroup first,
+  which takes the first rack and leaves the second rack to the other.
+* The job is tried again only after the search ended without a HyperNode for it, in any tier. A job that the search
+  places, bound or waiting for resources that are being released, is placed exactly as without the argument: no other
+  order is tried for it, and the plugins see the same calls. This holds for the job itself. A job that is placed by
+  another order uses nodes that the jobs handled after it in the same session find taken, so one of them can stay
+  pending that is placed without the argument. That is also so when the other order only leaves the job waiting for
+  resources that are being released: the pods it has placed keep their nodes in every session until those resources are
+  free, and a job handled after it that would have run on these nodes without the argument stays pending meanwhile,
+  while neither of the two runs.
+* The candidates that are tried again are the candidate HyperNodes of the job in which the search placed at least one
+  SubGroup and then found no room for another one. They are tried from the narrowest tier to the widest, and within a
+  tier in the order in which the search tried them: by name, or by rank where the search ranks the HyperNodes of the
+  job (`subGroupJobRankVerifyEnable`). Each is tried until its orders are used up. The first trial that works places the
+  job; its pods stay allocated as that trial allocated them and are not released and allocated again. A trial works, as
+  in the search, when it leaves the job ready to be bound or waiting for resources that are being released.
+* The candidates after the one in which a trial works are not tried again, and the candidates are not compared: a job
+  that can wait in a HyperNode waits there, also when another order would bind it in a wider HyperNode, and also when it
+  would be bound in another HyperNode of the same tier. `subGroupJobRankVerifyEnable`, with which the search prefers
+  among the HyperNodes of a tier one in which the job is bound, does not change that for the retry. A job that waits
+  holds, in the session, the nodes of the pods it has placed, without running. Where the candidates of a tier are tried
+  by name, their scores do not choose among them: jobs that the retry places use the first candidates by name in which
+  an order works.
+* In the next order the SubGroups that had no room in the last trial are handled first, and the others follow in the
+  order they had. Among those that were moved to the front, a SubGroup that must fit a narrower tier is handled before
+  one that may use a wider tier, and of two with the same tier the one that had no room last. A SubGroup that was moved
+  to the front and has no room again is moved before the others that were. In a trial of the retry, the pods that a
+  SubGroup has beyond those it is placed with (`subGroupSize`) are handled after every other SubGroup, and the
+  SubGroups that have such pods take turns. An order that was tried in the candidate before is not tried again; the
+  trial of the search counts as the trial of its order when it handled the SubGroups in the same sequence.
+* There is no number of retries to configure. The retry in a candidate ends when a trial works; when the SubGroup that
+  is handled first has no room in the candidate although nothing else of the job is placed there, for a job that cannot
+  be ready without every one of its SubGroups; when a trial fails and no SubGroup was left without room after another
+  one was placed, which happens to jobs that need fewer SubGroups than they have and to jobs that have pods they do not
+  need, such as a pod that is left of a SubGroup which runs already; when a SubGroup that is handled first already has
+  no room again for the rest of its pods; or after as many orders as the job has SubGroups with pods to place. A job
+  cannot be ready without every SubGroup when its `minMember` is the number of its pods, or when every policy of the
+  SubGroups that have pods to place has as many SubGroups as its `minSubGroups` and none of these SubGroups is ready
+  already with the pods of it that run.
+* For one kind of job the retry places the job whenever one of its candidates has room for it, whatever the order of its
+  SubGroups: all its pods request the same resources and may use the same nodes, nothing but the free resources of the
+  nodes limits where they run, every SubGroup has the same number of pods and is placed with all of them at once (its
+  `subGroupSize` is the number of its pods), and the job needs all of them; the SubGroups may differ in the tier they
+  must fit. For other jobs there is no such guarantee: jobs whose SubGroups differ in size or in what their pods
+  request, whose pods select different nodes, that need fewer SubGroups than they have, or whose SubGroups are placed
+  with fewer pods than they have. The orders that are tried are those the failures lead to, not all orders, and only the
+  order changes: a SubGroup still chooses its HyperNode as it does in the search, for the pods it is placed with. That
+  the job is not placed says that no placement was found, not that there is none.
+* The retry rests on two assumptions. It reads `minMember` and `minSubGroups` as the `gang` plugin does: where another
+  plugin decides in a tier before `gang` whether a job is ready or can wait, the retry can give a candidate up in which
+  the job could have waited. And it takes a SubGroup that has no room while nothing else of the job is placed to have
+  no room in any order: that is not so for a SubGroup whose pods must run next to pods of another SubGroup of the job
+  (required pod affinity), and a placement of such a job can be missed.
+* A job that is still not placed reports what it reports without the argument: the reasons on its pods and on the
+  PodGroup are those the search left, nothing stays allocated, and the nodes that preemption nominated for its
+  SubGroups are kept as the search left them. The jobs handled after it in the session, and the next session, find
+  what they find without the argument. With the `UnschedulableJobCache` feature gate this holds for the session in
+  which the job is searched, and the sessions after it can differ: without the argument the job can be cached, and
+  while the cache leaves it out its pods and its PodGroup report that the pod group is not ready, without the reasons
+  of the HyperNodes and nodes; a job that was tried again is not cached (see below), is searched in every session and
+  keeps the reasons of the search.
+* The cost is paid only for jobs for which the search finds no HyperNode and in which a SubGroup had no room after
+  another one. Every retry is a trial of the whole job in the candidate, like the trial of the search, so a job of *n*
+  SubGroups can be tried up to *n* more times in every candidate in which a SubGroup had no room after another, and
+  that in every session while the job is pending, since a job that is not placed is searched again in every session.
+  A job of many SubGroups for which there is no room therefore takes many times the work it takes without the
+  argument. Measured for a job of SubGroups that fill a rack each, in two zones that are one rack short for it: with
+  the argument alone, the search of a job of 32 SubGroups took 15.2 s instead of 0.59 s; with
+  `hyperNodeRankVerifyEnable`, `hyperNodeFitBoundEnable` and `subGroupJobRankVerifyEnable` as well, 1.3 s instead of
+  0.05 s for 32 SubGroups, and 43 s instead of 0.4 s for 128 SubGroups, which are tried 127 more times in each zone.
+  With the argument alone the search of the job of 128 SubGroups takes 8.5 s without the retry; with it, it was not
+  measured, and by the same factor it is about 18 minutes.
+* The session handles its jobs one after the other, so while a job is tried again no other job is scheduled: the jobs
+  after it wait until its retries have ended, in every session while the job is pending. The trials of the retry log
+  what every trial of the search logs, so the log of the scheduler grows by the same factor: at verbosity 3, the
+  session of the job of 32 SubGroups above wrote 106,218 lines instead of 3,326 with the three other arguments, and
+  1,680,838 lines (230 MB) instead of 52,529 with the argument alone. Do not turn the argument on in a cluster that has
+  jobs of many SubGroups which can stay pending.
+* Candidates that are too small for the whole job, such as a rack for a job that needs a zone, are tried again as well
+  when the search tried them. The search does not try the candidates whose free resources (idle or being released)
+  are below the `minResources` of the PodGroup, so these are not tried again either.
+* Every candidate in which the job was tried again is logged at verbosity 3 with the number of retries, the SubGroups
+  that were moved to the front, the reason the retry ended (`endReason`), and `kinds` and `maxSteps`, which are both the
+  number of SubGroups with pods to place: no two SubGroups are taken to be interchangeable. A candidate in which the
+  retry ended without a trial, because there was no other order to try, is logged in the same way at verbosity 4, with
+  `retries=0`. Each retry is logged at verbosity 4. The counter `volcano_subjob_order_retry_candidates_total` counts the
+  candidates, with and without a trial, by `end_reason`: `succeeded`, `front_subgroup_unplaced`, `nothing_blocked`,
+  `promoted_subgroup_blocked_again` and `step_bound`. The counter `volcano_subjob_order_retry_trials_total` counts the
+  trials of a job that the retry made, which is what the retry costs; it is exported from the start of the scheduler
+  with the value 0, also without the argument.
+* The argument works without the other arguments: the trials of the retry are made by the search they are configured
+  for, on the nodes the job and its queue can use. The order of the candidates within a tier, and so the HyperNode the
+  job is placed in, follows the search that is configured.
+* With the `UnschedulableJobCache` feature gate, a job that was tried again and is still not placed is not cached, and
+  is searched in every session: the orders that were tried are not all orders, so the rejections that were recorded do
+  not tell which events can make the job schedulable. A job for which there was no other order to try is recorded as
+  without the argument. A job that another order places is recorded as a job the search places, with the rejections of
+  the trial that placed it and of the other candidates of its tier that it can still use.
 
 ## FAQ
 * How can I decide which plugins should be grouped into a tier? How many tiers should I set for my business?
