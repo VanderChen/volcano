@@ -84,6 +84,9 @@ metadata:
 func (sp *slaPlugin) OnSessionOpen(ssn *framework.Session) {
 	klog.V(4).Infof("Enter sla plugin ...")
 	defer klog.V(4).Infof("Leaving sla plugin.")
+	// Whether a job may be pipelined is told by how long the job has waited,
+	// and by no label and no annotation of a pod.
+	ssn.AddPodMetadataKeysFn(sp.Name(), func() (labels, annotations []string) { return nil, nil })
 
 	// read in sla waiting time for global cluster from sla plugin arguments
 	// if not set, job waiting time still can set in job yaml separately, otherwise job have no sla limits

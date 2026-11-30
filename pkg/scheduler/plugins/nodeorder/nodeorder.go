@@ -243,6 +243,12 @@ func (pp *NodeOrderPlugin) OnSessionOpen(ssn *framework.Session) {
 	pp.Handle = handle
 	pp.InitPlugin()
 
+	// The scores of the kube-scheduler this plugin runs read the labels of
+	// pods through the label selectors of pods and of the objects the default
+	// topology spread constraints count by, which are read from these, and no
+	// annotation of a pod.
+	ssn.AddPodMetadataKeysFn(pp.Name(), func() (labels, annotations []string) { return nil, nil })
+
 	ssn.AddNodeOrderFn(pp.Name(), func(task *api.TaskInfo, node *api.NodeInfo) (float64, error) {
 		nodeInfo := nodeMap[node.Name]
 		state := k8sframework.NewCycleState()

@@ -48,6 +48,7 @@ import (
 	"k8s.io/kubernetes/pkg/scheduler/framework/plugins/volumebinding"
 	"k8s.io/kubernetes/pkg/scheduler/framework/plugins/volumezone"
 
+	batch "volcano.sh/apis/pkg/apis/batch/v1alpha1"
 	"volcano.sh/volcano/pkg/scheduler/api"
 	"volcano.sh/volcano/pkg/scheduler/cache"
 	"volcano.sh/volcano/pkg/scheduler/framework"
@@ -278,6 +279,19 @@ func (pp *PredicatesPlugin) OnSessionOpen(ssn *framework.Session) {
 			}
 			klog.V(4).Infof("predicates, update pod %s/%s deallocate from node [%s]", pod.Namespace, pod.Name, nodeName)
 		},
+	})
+
+	// What the filters and the scores of this plugin read of the labels and
+	// annotations of a pod. The filters of the kube-scheduler it runs read
+	// the labels of pods through the label selectors of pods and of the
+	// objects the default topology spread constraints count by, which are
+	// read from these; the predicate cache keeps its results by the template
+	// annotation of the pod.
+	ssn.AddPodMetadataKeysFn(pp.Name(), func() (labels, annotations []string) {
+		if pp.enabledPredicates.cacheEnable {
+			annotations = []string{batch.PodTemplateKey}
+		}
+		return nil, annotations
 	})
 
 	ssn.AddPrePredicateFn(pp.Name(), func(task *api.TaskInfo) error {

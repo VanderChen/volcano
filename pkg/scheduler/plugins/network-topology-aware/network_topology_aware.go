@@ -275,6 +275,10 @@ func (nta *networkTopologyAwarePlugin) OnSessionOpen(ssn *framework.Session) {
 	}()
 	nta.hyperNodesTier.init(ssn.HyperNodesTiers)
 	nta.initHyperNodeResourceCache(ssn)
+	// The scores of this plugin read the requests of a task and where its
+	// job and its subJob are placed, and no label and no annotation of its
+	// pod.
+	ssn.AddPodMetadataKeysFn(nta.Name(), func() (labels, annotations []string) { return nil, nil })
 	ssn.AddHyperNodeCandidateFn(nta.Name(), func(job *api.JobInfo, subJob *api.SubJobInfo, root *api.HyperNodeInfo, candidates []*api.HyperNodeInfo) api.HyperNodeGradientResult {
 		highestAllowedTier := nta.hyperNodesTier.maxTier
 		placement := job.AllocatedHyperNode

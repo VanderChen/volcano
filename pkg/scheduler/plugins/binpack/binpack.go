@@ -183,6 +183,10 @@ func (bp *binpackPlugin) OnSessionOpen(ssn *framework.Session) {
 		klog.V(4).Infof("resources [%s] record in weight but not found on any node", strings.Join(notFoundResource, ", "))
 	}
 
+	// The score of this plugin reads the requests of a task, and no label
+	// and no annotation of its pod.
+	ssn.AddPodMetadataKeysFn(bp.Name(), func() (labels, annotations []string) { return nil, nil })
+
 	nodeOrderFn := func(task *api.TaskInfo, node *api.NodeInfo) (float64, error) {
 		binPackingScore := BinPackingScore(task, node, bp.weight)
 

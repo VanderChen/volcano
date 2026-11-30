@@ -392,6 +392,10 @@ func (pp *proportionPlugin) OnSessionOpen(ssn *framework.Session) {
 		return queueAllocatable(queue, candidates)
 	})
 
+	// The pre-predicate of this plugin reads no label and no annotation of
+	// a pod.
+	ssn.AddPodMetadataKeysFn(pp.Name(), func() (labels, annotations []string) { return nil, nil })
+
 	ssn.AddPrePredicateFn(pp.Name(), func(task *api.TaskInfo) error {
 		state := &proportionState{
 			queueAttrs: make(map[api.QueueID]*queueAttr),

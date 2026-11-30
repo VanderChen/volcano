@@ -95,6 +95,9 @@ func (gta *groupTopologyAffinityPlugin) Name() string {
 func (gta *groupTopologyAffinityPlugin) OnSessionOpen(ssn *framework.Session) {
 	gta.enablePlacementTracking(ssn)
 	gta.enableUsableRegion(ssn)
+	// The node filter and the score of this plugin read the labels of
+	// PodGroups and of namespaces, and no label and no annotation of a pod.
+	ssn.AddPodMetadataKeysFn(gta.Name(), func() (labels, annotations []string) { return nil, nil })
 	ssn.AddHyperNodeCandidateFn(gta.Name(), func(job *api.JobInfo, subJob *api.SubJobInfo, root *api.HyperNodeInfo, candidates []*api.HyperNodeInfo) api.HyperNodeGradientResult {
 		placement := job.AllocatedHyperNode
 		if subJob != nil {

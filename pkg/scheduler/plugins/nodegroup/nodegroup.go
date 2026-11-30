@@ -435,6 +435,9 @@ func (np *nodeGroupPlugin) groupPredicate(attr *queueAttr, group string, labeled
 
 func (np *nodeGroupPlugin) OnSessionOpen(ssn *framework.Session) {
 	np.initQueueAttrs(ssn)
+	// The filters and the score of this plugin read the queue of a task
+	// and the labels of nodes, and no label and no annotation of a pod.
+	ssn.AddPodMetadataKeysFn(np.Name(), func() (labels, annotations []string) { return nil, nil })
 	ssn.AddQueueNodeFilterFn(np.Name(), func(queue *api.QueueInfo, nodes []*api.NodeInfo) []*api.NodeInfo {
 		// Only static affinity is checked here; resources and quotas are checked per task.
 		candidates := make([]*api.NodeInfo, 0, len(nodes))

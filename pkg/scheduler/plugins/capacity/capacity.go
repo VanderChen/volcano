@@ -30,6 +30,7 @@ import (
 	kubefeatures "k8s.io/kubernetes/pkg/features"
 
 	"volcano.sh/apis/pkg/apis/scheduling"
+	schedulingv1beta1 "volcano.sh/apis/pkg/apis/scheduling/v1beta1"
 
 	"volcano.sh/volcano/pkg/features"
 	"volcano.sh/volcano/pkg/scheduler/api"
@@ -818,6 +819,13 @@ func (cp *capacityPlugin) OnSessionOpen(ssn *framework.Session) {
 			}
 		}
 		klog.V(5).Infof("job <%s/%s> enqueued", job.Namespace, job.Name)
+	})
+
+	// The pre-predicate of this plugin reads no label and no annotation of
+	// a pod. The plugin decides by the annotation of the queue allocation
+	// gate whether a task may be allocated.
+	ssn.AddPodMetadataKeysFn(cp.Name(), func() (labels, annotations []string) {
+		return nil, []string{schedulingv1beta1.QueueAllocationGateKey}
 	})
 
 	ssn.AddPrePredicateFn(cp.Name(), func(task *api.TaskInfo) error {

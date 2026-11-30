@@ -55,6 +55,10 @@ func (gp *gangPlugin) Name() string {
 }
 
 func (gp *gangPlugin) OnSessionOpen(ssn *framework.Session) {
+	// Whether a job or a SubJob is ready or pipelined is told by the number,
+	// the status and the role of its tasks, and by no label and no
+	// annotation of a pod beyond the role.
+	ssn.AddPodMetadataKeysFn(gp.Name(), func() (labels, annotations []string) { return nil, nil })
 	validJobFn := func(obj interface{}) *api.ValidateResult {
 		job, ok := obj.(*api.JobInfo)
 		if !ok {
