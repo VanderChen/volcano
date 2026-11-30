@@ -22,6 +22,45 @@ import (
 	"github.com/prometheus/client_golang/prometheus/testutil"
 )
 
+func TestRegisterSubJobOrderRetryCandidate(t *testing.T) {
+	endReasons := []string{
+		SubJobOrderRetrySucceeded,
+		SubJobOrderRetryFrontUnplaced,
+		SubJobOrderRetryNothingBlocked,
+		SubJobOrderRetryPromotedBlocked,
+		SubJobOrderRetryStepBound,
+	}
+
+	for _, endReason := range endReasons {
+		t.Run(endReason, func(t *testing.T) {
+			counter := subJobOrderRetryCandidates.WithLabelValues(endReason)
+			before := testutil.ToFloat64(counter)
+
+			RegisterSubJobOrderRetryCandidate(endReason)
+
+			if got := testutil.ToFloat64(counter); got != before+1 {
+				t.Fatalf("candidate counter = %v, want %v", got, before+1)
+			}
+		})
+	}
+
+	before := testutil.CollectAndCount(subJobOrderRetryCandidates)
+	RegisterSubJobOrderRetryCandidate("unsupported-reason")
+	if got := testutil.CollectAndCount(subJobOrderRetryCandidates); got != before {
+		t.Fatalf("metric count after unsupported end reason = %d, want %d", got, before)
+	}
+}
+
+func TestRegisterSubJobOrderRetryTrial(t *testing.T) {
+	before := testutil.ToFloat64(subJobOrderRetryTrials)
+
+	RegisterSubJobOrderRetryTrial()
+
+	if got := testutil.ToFloat64(subJobOrderRetryTrials); got != before+1 {
+		t.Fatalf("trial counter = %v, want %v", got, before+1)
+	}
+}
+
 func TestRegisterEvictionTransaction(t *testing.T) {
 	actions := []string{
 		evictionActionPreempt,

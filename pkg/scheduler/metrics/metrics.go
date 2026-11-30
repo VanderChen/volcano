@@ -41,6 +41,14 @@ const (
 	evictionActionGangPreempt = "gangpreempt"
 	evictionActionGangReclaim = "gangreclaim"
 
+	// How the retry of a job in one candidate HyperNode with other orders of
+	// its SubGroups ends (used for subJobOrderRetryCandidates).
+	SubJobOrderRetrySucceeded       = "succeeded"
+	SubJobOrderRetryFrontUnplaced   = "front_subgroup_unplaced"
+	SubJobOrderRetryNothingBlocked  = "nothing_blocked"
+	SubJobOrderRetryPromotedBlocked = "promoted_subgroup_blocked_again"
+	SubJobOrderRetryStepBound       = "step_bound"
+
 	// Task Scheduling Stages (used for taskSchedulingLatency)
 	TaskStageWatched  = "Watched"
 	TaskStageAssumed  = "Assumed"  // The time when a task is logically allocated to a node(in the memory but hasn't been bound yet)
@@ -178,6 +186,23 @@ var (
 			Help:      "Total number of committed eviction transactions, by action",
 		},
 		[]string{"action"},
+	)
+
+	subJobOrderRetryCandidates = promauto.NewCounterVec(
+		prometheus.CounterOpts{
+			Subsystem: VolcanoSubSystemName,
+			Name:      "subjob_order_retry_candidates_total",
+			Help:      "Number of candidate HyperNodes in which the search for a job found no room for a SubGroup after another one, and for which the job found no HyperNode, by how the retry with other orders of the SubGroups ended there; the retry can end without a trial",
+		},
+		[]string{"end_reason"},
+	)
+
+	subJobOrderRetryTrials = promauto.NewCounter(
+		prometheus.CounterOpts{
+			Subsystem: VolcanoSubSystemName,
+			Name:      "subjob_order_retry_trials_total",
+			Help:      "Number of trials of a job in a candidate HyperNode that the retry with other orders of its SubGroups made",
+		},
 	)
 
 	unscheduleTaskCount = promauto.NewGaugeVec(
@@ -339,6 +364,29 @@ func RegisterEvictionTransaction(action string) {
 		return
 	}
 	evictionTransactions.WithLabelValues(action).Inc()
+}
+
+// RegisterSubJobOrderRetryCandidate records that the retry of a job in one
+// candidate HyperNode with other orders of its SubGroups ended for the given
+// reason, with or without a trial. Unknown reasons are ignored to keep the
+// cardinality of the label bounded.
+func RegisterSubJobOrderRetryCandidate(endReason string) {
+	switch endReason {
+	case SubJobOrderRetrySucceeded,
+		SubJobOrderRetryFrontUnplaced,
+		SubJobOrderRetryNothingBlocked,
+		SubJobOrderRetryPromotedBlocked,
+		SubJobOrderRetryStepBound:
+	default:
+		return
+	}
+	subJobOrderRetryCandidates.WithLabelValues(endReason).Inc()
+}
+
+// RegisterSubJobOrderRetryTrial records a trial of a job in a candidate
+// HyperNode that the retry with other orders of its SubGroups made.
+func RegisterSubJobOrderRetryTrial() {
+	subJobOrderRetryTrials.Inc()
 }
 
 // UpdateUnscheduleTaskCount records total number of unscheduleable tasks
