@@ -22,6 +22,7 @@ import (
 	"slices"
 	"sort"
 	"strings"
+	"sync"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -1419,6 +1420,14 @@ const (
 	zoneReleasing
 	// zoneRejecting: the nodes do not match the node selector of the pods.
 	zoneRejecting
+	// zoneHalfFree: the nodes are empty, and only the node of the first rack
+	// matches the node selector of the pods: one SubGroup can be bound, and
+	// the node of the second rack rejects the other one.
+	zoneHalfFree
+	// zoneOneRack: the node of the first rack is empty, and a pod uses 4 CPUs
+	// of the other one: one SubGroup can be bound, and no rack has the
+	// resources of the other one.
+	zoneOneRack
 )
 
 // waitTestFixture returns a job with SubGroups that must fit into one zone, in
@@ -1436,11 +1445,14 @@ func waitTestFixture(tasksPerSubGroup int, offers ...zoneOffer) searchFixture {
 	}
 	for zone, offer := range offers {
 		for rack := 0; rack < 2; rack++ {
-			if offer != zoneRejecting {
+			if offer != zoneRejecting && !(offer == zoneHalfFree && rack > 0) {
 				tree.labelRack(zone, rack, pool)
 			}
 			if offer == zoneReleasing {
 				pods = append(pods, searchTestTerminating(rackTreeNode(zone, rack, 0), 4))
+			}
+			if offer == zoneOneRack && rack > 0 {
+				pods = append(pods, searchTestOccupant(rackTreeNode(zone, rack, 0), api.BuildResourceList("4", "1Gi")))
 			}
 		}
 	}
@@ -1601,8 +1613,9 @@ func TestAllocateRankVerifySubGroupJobPrefersReady(t *testing.T) {
 // describeWaitTestJob lists what the search left on the job of the search
 // tests besides what describeSearchResult tells: where the job and its
 // SubGroups are allocated and nominated to, and for every task its status, its
-// node, the node it is nominated to and whether a trial that was discarded
-// left a transaction on it.
+// node, the node in its pod, the HyperNode a trial wrote into it, the node it
+// is nominated to and whether a trial that was discarded left a transaction on
+// it.
 func describeWaitTestJob(ssn *framework.Session) string {
 	job := ssn.Jobs[searchTestJobID()]
 	lines := []string{fmt.Sprintf("job allocated to %q", job.AllocatedHyperNode)}
@@ -1612,37 +1625,271 @@ func describeWaitTestJob(ssn *framework.Session) string {
 	}
 	var tasks []string
 	for _, task := range job.Tasks {
-		tasks = append(tasks, fmt.Sprintf("task %s is %s on %q, nominated to %q, last transaction: %t",
-			task.Name, task.Status, task.NodeName, task.Pod.Status.NominatedNodeName, task.LastTransaction != nil))
+		tasks = append(tasks, fmt.Sprintf("task %s is %s on %q, pod on %q, in %q, nominated to %q, last transaction: %t",
+			task.Name, task.Status, task.NodeName, task.Pod.Spec.NodeName, task.JobAllocatedHyperNode, task.Pod.Status.NominatedNodeName,
+			task.LastTransaction != nil))
 	}
 	sort.Strings(tasks)
 	return strings.Join(append(lines, tasks...), "\n")
 }
 
-// A zone in which the job waits is tried again when no other zone made the job
-// ready. What that leaves on the job is what a single trial in the zone leaves:
-// the same tasks wait for the same nodes and report the same, and nothing
-// tells of the trial that was discarded. The single trial is that of the zone
-// when it ranks last, which is kept at once.
-func TestAllocateRankVerifySubGroupJobTriedAgain(t *testing.T) {
-	for _, fitBound := range []bool{false, true} {
-		t.Run(fmt.Sprintf("fitBound=%t", fitBound), func(t *testing.T) {
-			keys := fitTestOptions(fitBound, conf.EnableDeterministicTieBreakKey, conf.EnableHyperNodeRankVerifyKey, conf.EnableSubGroupJobRankVerifyKey)
-			results := map[string]string{}
-			deallocates := map[string]int64{}
-			for name, rank := range map[string][]int{"tried again": {0, 1}, "tried once": {1, 0}} {
-				callbacks := &searchCallbacks{scoresAlone: waitTestRank(rank...)}
-				ssn := waitTestFixture(1, zoneReleasing, zoneRejecting).execute(t, callbacks, keys...)
+// zonesTakenOnce is a plugin whose nodes take the tasks of a job until a task
+// is taken off a node of their zone again: a trial in a zone works once.
+type zonesTakenOnce struct {
+	tree  *rackTree
+	mutex sync.Mutex
+	given sets.Set[string]
+	// rejected is a prefix of the names of the pods that the nodes of such
+	// a zone take no more. Without it they take none.
+	rejected string
+	// refused is a pod that the plugin refuses when the pod is placed on a
+	// node of such a zone, which no trial does.
+	refused string
+}
 
-				job := ssn.Jobs[searchTestJobID()]
-				require.Len(t, job.TaskStatusIndex[api.Pipelined], 2, name)
-				results[name] = describeSearchResult(ssn) + "\n" + describeWaitTestJob(ssn)
-				deallocates[name] = callbacks.counts().deallocates
+func (p *zonesTakenOnce) Name() string { return "zones-taken-once" }
+
+func (p *zonesTakenOnce) OnSessionOpen(ssn *framework.Session) {
+	ssn.AddPredicateFn(p.Name(), func(task *api.TaskInfo, node *api.NodeInfo) error {
+		p.mutex.Lock()
+		defer p.mutex.Unlock()
+		if strings.HasPrefix(task.Name, p.rejected) && p.given.Has(p.tree.zoneOfNode(node.Name)) {
+			return api.NewFitErrWithStatus(task, node, &api.Status{Code: api.Unschedulable, Reason: "the zone was given up"})
+		}
+		return nil
+	})
+	ssn.AddEventHandler(&framework.EventHandler{
+		AllocateFunc: func(event *framework.Event) {
+			p.mutex.Lock()
+			defer p.mutex.Unlock()
+			if event.Task.Name == p.refused && p.given.Has(p.tree.zoneOfNode(event.Task.NodeName)) {
+				event.Err = fmt.Errorf("the zone of node %s was given up", event.Task.NodeName)
 			}
-			assert.Equal(t, results["tried once"], results["tried again"])
-			// The trial that is tried again was discarded once.
-			assert.Equal(t, map[string]int64{"tried once": 0, "tried again": 2}, deallocates)
-		})
+		},
+		DeallocateFunc: func(event *framework.Event) {
+			p.mutex.Lock()
+			defer p.mutex.Unlock()
+			p.given.Insert(p.tree.zoneOfNode(event.Task.NodeName))
+		},
+	})
+}
+
+func (p *zonesTakenOnce) OnSessionClose(*framework.Session) {}
+
+// withPlugin returns the fixture with the plugin as the last one of its
+// tiers, or as a tier before them. The plugin has the given callbacks on.
+func (f searchFixture) withPlugin(plugin framework.Plugin, option conf.PluginOption, tierBefore bool) searchFixture {
+	tiers := f.tiers
+	if tiers == nil {
+		tiers = searchTestTiers()
+	}
+	option.Name = plugin.Name()
+	if tierBefore {
+		f.tiers = append([]conf.Tier{{Plugins: []conf.PluginOption{option}}}, tiers...)
+	} else {
+		f.tiers = slices.Clone(tiers)
+		last := len(f.tiers) - 1
+		f.tiers[last].Plugins = append(slices.Clone(f.tiers[last].Plugins), option)
+	}
+	plugins := map[string]framework.PluginBuilder{plugin.Name(): func(framework.Arguments) framework.Plugin { return plugin }}
+	for name, builder := range f.plugins {
+		plugins[name] = builder
+	}
+	f.plugins = plugins
+	return f
+}
+
+// withZonesTakenOnce returns the fixture with a plugin by which a trial in a
+// zone works once (see zonesTakenOnce).
+func (f searchFixture) withZonesTakenOnce(rejected, refused string) searchFixture {
+	once := &zonesTakenOnce{tree: f.tree, given: sets.New[string](), rejected: rejected, refused: refused}
+	return f.withPlugin(once, conf.PluginOption{EnabledPredicate: ptr.To(true)}, false)
+}
+
+// A zone in which the job waits is tried again when no other zone made the job
+// ready. The second trial need not place the job as the first one did. When
+// it places no task, the tasks are placed again where the first trial placed
+// them, and the plugins are told so without being asked whether the tasks fit.
+//
+// Either way, what is left is what a single trial in the zone leaves: the same
+// tasks are on the same nodes and report the same, the same is decided for
+// the job and its SubGroups, and nothing tells of the trials that were
+// discarded. The single trial is that of the zone when it ranks last, which is
+// kept at once.
+func TestAllocateRankVerifySubGroupJobTriedAgain(t *testing.T) {
+	const (
+		subGroups = 2
+		// The tasks of a SubGroup share its 6 CPUs. Where the job waits, a
+		// node has 4 CPUs free for the first task of a SubGroup, and the
+		// second task waits for the others.
+		tasksPerSubGroup = 2
+		tasks            = subGroups * tasksPerSubGroup
+		secondSubGroup   = searchTestJob + "-group-1-"
+		// lastTask is the task that is placed last.
+		lastTask = secondSubGroup + "task-1"
+	)
+	tests := []struct {
+		name string
+		// best is what the zone offers that ranks first, in which the job
+		// waits, and other what the zone offers that ranks after it.
+		best, other zoneOffer
+		// once tells that a zone takes tasks in one trial only: all tasks, or
+		// those whose names begin with rejected. refused is a task that
+		// cannot be placed in the zone again either.
+		once     bool
+		rejected string
+		refused  string
+		// waitsWithAnyTask lets the job wait with whatever it has placed.
+		waitsWithAnyTask bool
+		// wantSingleTrial tells that the job is left as by the single trial.
+		// Otherwise wantBound and wantWaiting count its tasks.
+		wantSingleTrial        bool
+		wantBound, wantWaiting int
+		// wantAllocates and wantDeallocates count the events of the tasks.
+		wantAllocates, wantDeallocates int64
+	}{
+		{
+			// The first trial is discarded and the second one is kept.
+			name:            "the second trial places the job again",
+			best:            zoneReleasing,
+			other:           zoneRejecting,
+			wantSingleTrial: true,
+			wantAllocates:   2 * tasks, wantDeallocates: tasks,
+		},
+		{
+			// The first trial is discarded, the second one places no task,
+			// and the tasks of the first one are placed again.
+			name:            "the second trial places no task",
+			best:            zoneReleasing,
+			other:           zoneRejecting,
+			once:            true,
+			wantSingleTrial: true,
+			wantAllocates:   2 * tasks, wantDeallocates: tasks,
+		},
+		{
+			// The first trial bound one SubGroup, with which the job waits.
+			// The job reports that no rack has the resources of the other
+			// SubGroup, as after the first trial: in the second one, which
+			// placed no task, the rack of the first SubGroup had them.
+			name:             "the second trial places no task of a job that waits with one SubGroup",
+			best:             zoneOneRack,
+			other:            zoneRejecting,
+			once:             true,
+			waitsWithAnyTask: true,
+			wantSingleTrial:  true,
+			wantAllocates:    2 * tasksPerSubGroup, wantDeallocates: tasksPerSubGroup,
+		},
+		{
+			// The job is left in the zone that ranks first.
+			name:        "no second trial places a task in either of two zones",
+			best:        zoneReleasing,
+			other:       zoneReleasing,
+			once:        true,
+			wantBound:   subGroups,
+			wantWaiting: subGroups,
+			// Two first trials, and the tasks of one are placed again.
+			wantAllocates: 3 * tasks, wantDeallocates: 2 * tasks,
+		},
+		{
+			// The trial in the other zone binds a SubGroup, which writes the
+			// node into its pods, and is discarded. The pods of the tasks
+			// that wait name no node again, as after the first trial.
+			name:          "the other zone placed tasks in between",
+			best:          zoneReleasing,
+			other:         zoneHalfFree,
+			once:          true,
+			wantBound:     subGroups,
+			wantWaiting:   subGroups,
+			wantAllocates: 2*tasks + tasksPerSubGroup, wantDeallocates: tasks + tasksPerSubGroup,
+		},
+		{
+			// The task that is refused is the last one to be placed again:
+			// the three before it are taken off their nodes, and the job
+			// has no zone.
+			name:          "a task cannot be placed again",
+			best:          zoneReleasing,
+			other:         zoneRejecting,
+			once:          true,
+			refused:       lastTask,
+			wantAllocates: 2 * tasks, wantDeallocates: 2 * tasks,
+		},
+		{
+			// The second trial is kept with the first SubGroup alone. What
+			// the first trial decided for the second SubGroup is dropped.
+			name:             "the second trial places one SubGroup only",
+			best:             zoneReleasing,
+			other:            zoneRejecting,
+			once:             true,
+			rejected:         secondSubGroup,
+			waitsWithAnyTask: true,
+			wantBound:        1,
+			wantWaiting:      1,
+			wantAllocates:    tasks + tasksPerSubGroup, wantDeallocates: tasks,
+		},
+	}
+	for _, tt := range tests {
+		for _, fitBound := range []bool{false, true} {
+			t.Run(fmt.Sprintf("%s/fitBound=%t", tt.name, fitBound), func(t *testing.T) {
+				keys := fitTestOptions(fitBound, conf.EnableDeterministicTieBreakKey, conf.EnableHyperNodeRankVerifyKey, conf.EnableSubGroupJobRankVerifyKey)
+				// search runs the search with the zones ranked in the given
+				// order. It returns the job, what the search left and the
+				// events it caused.
+				search := func(rank ...int) (*api.JobInfo, string, searchCallbackCounts) {
+					fixture := waitTestFixture(tasksPerSubGroup, tt.best, tt.other)
+					if tt.once {
+						fixture = fixture.withZonesTakenOnce(tt.rejected, tt.refused)
+					}
+					if tt.waitsWithAnyTask {
+						fixture = fixture.withPlugin(fitTestVoter{}, conf.PluginOption{EnabledJobPipelined: ptr.To(true)}, true)
+					}
+					callbacks := &searchCallbacks{scoresAlone: waitTestRank(rank...)}
+					ssn, test := fixture.open(callbacks, keys...)
+					t.Cleanup(test.Close)
+					action := New()
+					test.Run([]framework.Action{action})
+
+					job := ssn.Jobs[searchTestJobID()]
+					decided := action.recorder.jobDecisions[job.UID]
+					left := strings.Join([]string{
+						describeSearchResult(ssn), describeWaitTestJob(ssn),
+						fmt.Sprintf("decided: job in %q, subJobs in %v", decided, action.recorder.subJobDecisions[job.UID][decided]),
+					}, "\n")
+					// Whatever the trials did: the tasks are in the zone that
+					// was decided, which is the first one, the decision names
+					// the SubGroups that have tasks there, and a pod names a
+					// node only when its task is bound to it.
+					placed := sets.New[api.SubJobID]()
+					for _, task := range job.Tasks {
+						if task.Status != api.Allocated && task.Status != api.Pipelined {
+							continue
+						}
+						placed.Insert(job.TaskToSubJob[task.UID])
+						assert.Equal(t, rackTreeZone(0), fixture.tree.zoneOfNode(task.NodeName), "zone of %s", task.Name)
+						assert.Equal(t, rackTreeZone(0), decided, "zone of the decision")
+						if task.Status == api.Pipelined {
+							assert.Empty(t, task.Pod.Spec.NodeName, "node in the pod of %s, which waits", task.Name)
+						}
+					}
+					assert.Equal(t, placed, sets.KeySet(action.recorder.subJobDecisions[job.UID][decided]), "SubGroups of the decision")
+					return job, left, callbacks.counts()
+				}
+
+				job, left, counts := search(0, 1)
+
+				assert.Equal(t, tt.wantAllocates, counts.allocates)
+				assert.Equal(t, tt.wantDeallocates, counts.deallocates)
+				if !tt.wantSingleTrial {
+					assert.Len(t, job.TaskStatusIndex[api.Allocated], tt.wantBound)
+					assert.Len(t, job.TaskStatusIndex[api.Pipelined], tt.wantWaiting)
+					return
+				}
+				// The single trial places tasks, and none is taken off its node.
+				_, leftBySingle, countsOfSingle := search(1, 0)
+				require.Positive(t, countsOfSingle.allocates)
+				require.Zero(t, countsOfSingle.deallocates)
+				assert.Equal(t, leftBySingle, left)
+			})
+		}
 	}
 }
 
@@ -1653,7 +1900,8 @@ func TestAllocateRankVerifySubGroupJobTriedAgain(t *testing.T) {
 // the job is placed there and the nomination stays dropped, as with the search
 // that tries all. Otherwise the job is tried again with its nomination, waits
 // on the nodes it was nominated to and keeps the nomination for the next
-// session.
+// session. It does so as well when the second trial cannot use the nomination
+// and places no task: the job is left as its first trial left it.
 func TestAllocateRankVerifySubGroupJobWaitsOnNomination(t *testing.T) {
 	const subGroups = 2
 	tests := []struct {
@@ -1664,13 +1912,30 @@ func TestAllocateRankVerifySubGroupJobWaitsOnNomination(t *testing.T) {
 		tasksPerSubGroup int
 		// other is what the zone offers that the job is not nominated to.
 		other zoneOffer
+		// once tells that the nominated nodes take the tasks in one trial
+		// only (see zonesTakenOnce).
+		once bool
+		// partial leaves the last task of every SubGroup without a nominated
+		// node, so that no trial can use the nomination.
+		partial bool
 		// wantNominated tells whether the job waits on the nodes it was
-		// nominated to, with its nomination. Otherwise it is bound in the
-		// other zone, without one.
+		// nominated to, with its nomination, and wantWaiting whether it waits
+		// in the zone it was nominated to, without one. Otherwise it is bound
+		// in the other zone, without one.
 		wantNominated bool
+		wantWaiting   bool
 	}{
 		{name: "the other zone binds the job", tasksPerSubGroup: 2, other: zoneFree},
 		{name: "the other zone rejects the job", tasksPerSubGroup: 2, other: zoneRejecting, wantNominated: true},
+		{
+			// The second trial drops the nomination, which the first one
+			// had kept.
+			name:             "the other zone rejects the job and the second trial places no task",
+			tasksPerSubGroup: 2,
+			other:            zoneRejecting,
+			once:             true,
+			wantNominated:    true,
+		},
 		{
 			// A SubGroup loses its nominated HyperNode when its last task
 			// leaves it, which a change of the status of its only task does
@@ -1681,6 +1946,25 @@ func TestAllocateRankVerifySubGroupJobWaitsOnNomination(t *testing.T) {
 			other:            zoneRejecting,
 			wantNominated:    true,
 		},
+		{
+			// The first trial left the tasks nominated to their nodes, and
+			// the second one drops that as well.
+			name:             "the other zone rejects the job, whose SubGroups have one task, and the second trial places no task",
+			tasksPerSubGroup: 1,
+			other:            zoneRejecting,
+			once:             true,
+			wantNominated:    true,
+		},
+		{
+			// The first trial drops the nomination and places the tasks
+			// without it. The nomination stays dropped.
+			name:             "the nomination cannot be used and the second trial places no task",
+			tasksPerSubGroup: 2,
+			other:            zoneRejecting,
+			once:             true,
+			partial:          true,
+			wantWaiting:      true,
+		},
 	}
 	// The search of a SubGroup without a nomination tries the racks in an
 	// order of its own, so either way of nominating the two SubGroups to the
@@ -1689,6 +1973,9 @@ func TestAllocateRankVerifySubGroupJobWaitsOnNomination(t *testing.T) {
 		for _, crossed := range []bool{false, true} {
 			t.Run(fmt.Sprintf("%s/crossed=%t", tt.name, crossed), func(t *testing.T) {
 				fixture := waitTestFixture(tt.tasksPerSubGroup, zoneReleasing, tt.other)
+				if tt.once {
+					fixture = fixture.withZonesTakenOnce("", "")
+				}
 				nominated := map[string]string{}
 				for _, pod := range fixture.pods {
 					if pod.Spec.NodeName != "" {
@@ -1699,7 +1986,9 @@ func TestAllocateRankVerifySubGroupJobWaitsOnNomination(t *testing.T) {
 						rack = subGroups - 1 - rack
 					}
 					nominated[pod.Name] = rackTreeNode(0, rack, 0)
-					pod.Status.NominatedNodeName = nominated[pod.Name]
+					if !tt.partial || len(nominated)%tt.tasksPerSubGroup != 0 {
+						pod.Status.NominatedNodeName = nominated[pod.Name]
+					}
 				}
 				require.Len(t, nominated, subGroups*tt.tasksPerSubGroup)
 				fixture.prepare = func(ssn *framework.Session) {
@@ -1714,12 +2003,16 @@ func TestAllocateRankVerifySubGroupJobWaitsOnNomination(t *testing.T) {
 
 				job := ssn.Jobs[searchTestJobID()]
 				require.Len(t, job.Tasks, subGroups*tt.tasksPerSubGroup)
-				assert.Equal(t, !tt.wantNominated, ssn.JobReady(job))
+				assert.Equal(t, !tt.wantNominated && !tt.wantWaiting, ssn.JobReady(job))
 				for _, task := range job.Tasks {
 					subJob := job.SubJobs[job.TaskToSubJob[task.UID]]
 					if !tt.wantNominated {
-						assert.Equal(t, api.Binding, task.Status, "status of %s", task.Name)
-						assert.Equal(t, rackTreeZone(1), fixture.tree.zoneOfNode(task.NodeName), "zone of %s", task.Name)
+						wantStatus, wantZone := []api.TaskStatus{api.Binding}, rackTreeZone(1)
+						if tt.wantWaiting {
+							wantStatus, wantZone = []api.TaskStatus{api.Allocated, api.Pipelined}, rackTreeZone(0)
+						}
+						require.Contains(t, wantStatus, task.Status, "status of %s", task.Name)
+						assert.Equal(t, wantZone, fixture.tree.zoneOfNode(task.NodeName), "zone of %s", task.Name)
 						assert.Empty(t, task.Pod.Status.NominatedNodeName, "nominated node of %s", task.Name)
 						assert.Empty(t, subJob.NominatedHyperNode, "nominated HyperNode of %s", subJob.UID)
 						continue
@@ -1729,6 +2022,8 @@ func TestAllocateRankVerifySubGroupJobWaitsOnNomination(t *testing.T) {
 					assert.Equal(t, nominated[task.Name], task.Pod.Status.NominatedNodeName, "nominated node of %s", task.Name)
 					if tt.tasksPerSubGroup > 1 {
 						assert.Equal(t, fixture.tree.rackOfNode[nominated[task.Name]], subJob.NominatedHyperNode, "nominated HyperNode of %s", subJob.UID)
+					} else {
+						assert.Empty(t, subJob.NominatedHyperNode, "nominated HyperNode of %s", subJob.UID)
 					}
 				}
 			})
@@ -2157,6 +2452,8 @@ func TestAllocateRankVerifyLayers(t *testing.T) {
 // A trial of such a job that is discarded, because the job can only wait in
 // the rack, gives the device back: the task is bound in the rack that is tried
 // after it, or is placed in the same rack once more when that is tried again.
+// It is placed there as well when the second trial places no task, and the
+// tasks of the first trial are placed again.
 func TestAllocateRankVerifyWithResourceClaim(t *testing.T) {
 	featuregatetesting.SetFeatureGateDuringTest(t, utilfeature.DefaultFeatureGate, features.DynamicResourceAllocation, true)
 
@@ -2196,6 +2493,9 @@ func TestAllocateRankVerifyWithResourceClaim(t *testing.T) {
 		waits bool
 		// otherFull leaves the job no room in the other rack.
 		otherFull bool
+		// once tells that the racks take tasks in one trial only (see
+		// zonesTakenOnce).
+		once bool
 		// wantOther tells that the job is bound in the other rack, and
 		// wantWaiting that it waits in the best rack.
 		wantOther   bool
@@ -2231,6 +2531,18 @@ func TestAllocateRankVerifyWithResourceClaim(t *testing.T) {
 			otherFull:   true,
 			wantWaiting: true,
 		},
+		{
+			// The best rack takes no task when it is tried again. The tasks
+			// are placed again as its first trial placed them, and the device
+			// is allocated to the task once more.
+			name:        "a job with a SubGroup that can only wait in the best rack, which takes no task again",
+			podGroup:    subGroupJob(2),
+			keys:        rankedForJob,
+			waits:       true,
+			otherFull:   true,
+			once:        true,
+			wantWaiting: true,
+		},
 	}
 	for _, tt := range tests {
 		for bestRack := 0; bestRack < racks; bestRack++ {
@@ -2261,8 +2573,16 @@ func TestAllocateRankVerifyWithResourceClaim(t *testing.T) {
 						searchTestNamespace + "/" + waitingTask: otherNode,
 					}
 				}
+				fixture := searchFixture{tree: tree, tiers: tiers}
+				if tt.once {
+					fixture = fixture.withZonesTakenOnce("", "")
+				}
+				plugins := searchPluginBuilders(callbacks)
+				for name, builder := range fixture.plugins {
+					plugins[name] = builder
+				}
 				test := uthelper.TestCommonStruct{
-					Plugins:   searchPluginBuilders(callbacks),
+					Plugins:   plugins,
 					PodGroups: []*schedulingv1beta1.PodGroup{tt.podGroup, searchTestOccupantGroup()},
 					Pods:      pods,
 					Queues:    []*schedulingv1beta1.Queue{util.BuildQueue(searchTestQueue, 1, nil)},
@@ -2279,12 +2599,18 @@ func TestAllocateRankVerifyWithResourceClaim(t *testing.T) {
 						resourcev1.ResourcePool{Name: "pool-" + node.Name, Generation: 1, ResourceSliceCount: 1},
 						[]resourcev1.Device{util.BuildDevice("gpu-1", nil, nil)}))
 				}
-				ssn := test.RegisterSession(tiers, searchConfiguration(tt.keys...))
+				ssn := test.RegisterSession(fixture.tiers, searchConfiguration(tt.keys...))
 				defer test.Close()
 
 				test.Run([]framework.Action{New()})
 
 				require.NoError(t, test.CheckBind(0))
+				if tt.once {
+					// The second trial placed nothing: every task was placed
+					// by the first trial, taken off, and placed again.
+					assert.Equal(t, searchCallbackCounts{allocates: 4, deallocates: 2},
+						searchCallbackCounts{allocates: callbacks.counts().allocates, deallocates: callbacks.counts().deallocates})
+				}
 				if tt.wantWaiting {
 					status := map[string]api.TaskStatus{}
 					for _, task := range ssn.Jobs[searchTestJobID()].Tasks {
@@ -2543,15 +2869,41 @@ func TestAllocateRankVerifyUnschedulableJobCache(t *testing.T) {
 			placed:       searchTestJob + "-task-1",
 			wantRecorded: map[string]bool{tryingAll: true, ranked: true, rankedForJob: true},
 		},
+		{
+			// The job waits with its first SubGroup bound in the first zone:
+			// the second one has no rack there, which is the rejection of the
+			// session, and a plugin lets the job wait with what it has. The
+			// other zone takes no task. Ranked for the job, the first zone,
+			// which is the fuller one, is given up for the other one and
+			// takes no task when it is tried again, so the job is left as its
+			// first trial left it. The two trials of the zone ended
+			// differently: the job is not recorded.
+			name: "a job with SubGroups that waits where a second trial places no task",
+			build: func() searchFixture {
+				fixture := waitTestFixture(1, zoneHalfFree, zoneRejecting).withZonesTakenOnce("", "")
+				fixture.pods = append(fixture.pods, searchTestOccupant(rackTreeNode(0, 1, 0), api.BuildResourceList("2", "1Gi")))
+				return fixture.withPlugin(fitTestVoter{}, conf.PluginOption{EnabledJobPipelined: ptr.To(true)}, true)
+			},
+			placed:       searchTestJob + "-group-0-task-0",
+			wantRack:     rackTreeRack(0, 0),
+			wantRecorded: map[string]bool{tryingAll: true, ranked: true, rankedForJob: false},
+		},
 	}
 	for _, tt := range tests {
 		for _, search := range searches {
 			t.Run(tt.name+"/"+search.name, func(t *testing.T) {
 				fixture := tt.build()
 				plugins := searchPluginBuilders(&searchCallbacks{})
+				for name, builder := range fixture.plugins {
+					plugins[name] = builder
+				}
 				plugins[grouptopologyaffinity.PluginName] = grouptopologyaffinity.New
-				tiers := searchTestTiers()
-				tiers[1].Plugins = append(tiers[1].Plugins, conf.PluginOption{
+				tiers := fixture.tiers
+				if tiers == nil {
+					tiers = searchTestTiers()
+				}
+				last := len(tiers) - 1
+				tiers[last].Plugins = append(tiers[last].Plugins, conf.PluginOption{
 					Name: grouptopologyaffinity.PluginName, EnabledHyperNodeGradient: ptr.To(true), EnabledHyperNodeOrder: ptr.To(true),
 				})
 				test := uthelper.TestCommonStruct{

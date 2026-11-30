@@ -549,34 +549,6 @@ func nominatedShortFixture() searchFixture {
 	return fixture
 }
 
-// zonesTakenOnce is a plugin whose nodes take the tasks of a job until a task
-// is taken off a node of their zone again: a trial in a zone works once.
-type zonesTakenOnce struct {
-	tree  *rackTree
-	mutex sync.Mutex
-	given sets.Set[string]
-}
-
-func (p *zonesTakenOnce) Name() string { return "zones-taken-once" }
-
-func (p *zonesTakenOnce) OnSessionOpen(ssn *framework.Session) {
-	ssn.AddPredicateFn(p.Name(), func(task *api.TaskInfo, node *api.NodeInfo) error {
-		p.mutex.Lock()
-		defer p.mutex.Unlock()
-		if p.given.Has(p.tree.zoneOfNode(node.Name)) {
-			return api.NewFitErrWithStatus(task, node, &api.Status{Code: api.Unschedulable, Reason: "the zone was given up"})
-		}
-		return nil
-	})
-	ssn.AddEventHandler(&framework.EventHandler{DeallocateFunc: func(event *framework.Event) {
-		p.mutex.Lock()
-		defer p.mutex.Unlock()
-		p.given.Insert(p.tree.zoneOfNode(event.Task.NodeName))
-	}})
-}
-
-func (p *zonesTakenOnce) OnSessionClose(*framework.Session) {}
-
 // What the record of the search of a job holds: one verdict for every
 // candidate, by tier, the HyperNodes that were removed before the search by
 // the step that removed them, the winner with its rank, and the searches of
@@ -839,32 +811,29 @@ func TestAllocateDecisionRecord(t *testing.T) {
 			// The zones are ranked 0, 1, 2. The pods select no node of the
 			// first one. The job can only wait in the two others, which are
 			// given up for the time being, and whose nodes take no pod when
-			// they are tried again: each of them failed verification, and
-			// none is one the job fits.
-			name: "the zones in which the job could only wait fail when they are tried again",
+			// they are tried again. The job is left waiting in the first of
+			// them, where its first trial placed it; the other one failed
+			// verification when it was tried last.
+			name: "the first zone in which the job could only wait is selected when none takes the job again",
 			fixture: func() searchFixture {
-				fixture := waitTestFixture(1, zoneRejecting, zoneReleasing, zoneReleasing)
-				once := &zonesTakenOnce{tree: fixture.tree, given: sets.New[string]()}
-				fixture.tiers = searchTestTiers()
-				fixture.tiers[1].Plugins = append(fixture.tiers[1].Plugins, conf.PluginOption{Name: once.Name(), EnabledPredicate: ptr.To(true)})
-				fixture.plugins = map[string]framework.PluginBuilder{once.Name(): func(framework.Arguments) framework.Plugin { return once }}
-				return fixture
+				return waitTestFixture(1, zoneRejecting, zoneReleasing, zoneReleasing).withZonesTakenOnce("", "")
 			},
 			keys:      []string{conf.EnableSubGroupJobRankVerifyKey},
 			callbacks: &searchCallbacks{scores: waitTestRank(0, 1, 2)},
 			want: wantJobDecision{
+				winner: rackTreeZone(1), rank: 2,
 				tiers: []tierVerdicts{
 					{tier: rackTier, removed: removedCounts{removedByTotalResources: 6}},
-					{tier: zoneTier, candidates: 3, verdicts: verdictCounts{failedVerify: 3}},
+					{tier: zoneTier, candidates: 3, verdicts: verdictCounts{selected: 1, failedVerify: 2}},
 					{tier: clusterTier, removed: removedCounts{removedByContainerRules: 1}},
 				},
 				// The two zones in which the job waited are tried twice.
+				// Placing the tasks of a first trial again is no trial.
 				trials: 5,
 				// A trial in which the job waits searches the SubGroups as
 				// above. In the first zone, and in the second trials of the
 				// others, both SubGroups are tried in both racks.
 				subJobs: subJobSearches{searches: 10, placed: 4, candidates: 18, verdicts: verdictCounts{selected: 4, failedVerify: 12, notEvaluated: 2}, trials: 16},
-				summary: "no placement found, tier-2: 3 failed verification",
 			},
 		},
 		{
@@ -2001,6 +1970,26 @@ func TestAllocateDecisionRecordLogs(t *testing.T) {
 				` failed verification [job-group-1-task-0: In hyperNode zone-0-rack-1: ` + selectorReason + `]`,
 			},
 			wantNot: []string{decisionLine},
+		},
+		{
+			// The job can only wait in the first zone, whose trial is given
+			// up for the other zone, which takes no pod. Tried again, the
+			// first zone takes no pod either: the job is left as its first
+			// trial there placed it, which the search logs, and the zone is
+			// selected.
+			name: "a job that is left as its first trial in a HyperNode placed it",
+			fixture: func() searchFixture {
+				return waitTestFixture(1, zoneReleasing, zoneRejecting).withZonesTakenOnce("", "")
+			},
+			verbosity: "3",
+			keys:      withDecisionRecord(conf.EnableDeterministicTieBreakKey, conf.EnableSubGroupJobRankVerifyKey),
+			want: []string{
+				`"Job waits as its first trial in hyperNode left it: no second trial placed it" job="ns/job" hyperNode="zone-0" triedAgain=1`,
+				decisionLine + ` job="ns/job" hyperNode="zone-0" tier="tier-2" rank=1 score="`,
+				`candidates=2 verdicts="1 selected, 1 failed verification" before="zone-1 failed verification [`,
+			},
+			wantNot:    []string{notFoundLine},
+			wantBefore: 1,
 		},
 		{
 			// The rack has less free in all than the two tasks request: the

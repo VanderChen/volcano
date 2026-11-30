@@ -402,6 +402,13 @@ func (alloc *Action) verifyRankedForSubJob(
 // candidates in which it could wait are tried again, in rank order, once no
 // candidate of the layer made it ready.
 //
+// A second trial need not repeat the first one: the choice among HyperNodes
+// or nodes that score the same can be random, and a task evaluates a sample
+// of the nodes of a large HyperNode. When no second trial works, the job is
+// left waiting where the first trial in the first of those candidates placed
+// it (see waitingTrial), as the search that tries all replays the trial it
+// chose. A layer in which a trial of the job works is so never given up.
+//
 // The verdicts of the candidates are noted for the decision record of the
 // search.
 func (alloc *Action) verifyRankedForJob(
@@ -468,6 +475,8 @@ func (alloc *Action) verifyRankedForJob(
 		place       int
 	}
 	var waiting []waitingCandidate
+	// firstWaiting is what the trial in the first of them left.
+	var firstWaiting *waitingTrial
 	for i, candidate := range ranked {
 		var before nominations
 		if preferReady {
@@ -484,6 +493,9 @@ func (alloc *Action) verifyRankedForJob(
 		// The trial in the last candidate is kept when it is the only one in
 		// which the job can wait: there is nothing left to prefer to it.
 		if preferReady && !alloc.session.JobReady(job) && (i+1 < len(ranked) || len(waiting) > 0) {
+			if len(waiting) == 0 {
+				firstWaiting = alloc.rememberWaitingTrial(job, trial, before)
+			}
 			waiting = append(waiting, waitingCandidate{rankedHyperNode: candidate, nominations: before, place: i})
 			discard(candidate, trial)
 			verdicts.set(i, verdictWaiting, "")
@@ -494,9 +506,11 @@ func (alloc *Action) verifyRankedForJob(
 	}
 	// The trials in between can have dropped a nomination the first trial of
 	// the candidate placed tasks by. Trying the candidate again starts from
-	// what that trial started from, so that it places the job the same way.
+	// what that trial started from. What that trial decided for the subJobs
+	// must not be taken for a decision of the second one.
 	for _, candidate := range waiting {
 		candidate.nominations.restore()
+		alloc.recorder.ClearSubJobDecisions(job.UID, candidate.hyperNode.Name)
 		trial, works := try(candidate.rankedHyperNode)
 		if works {
 			verdicts.selected(candidate.place)
@@ -507,8 +521,109 @@ func (alloc *Action) verifyRankedForJob(
 		discard(candidate.rankedHyperNode, trial)
 		alloc.decisions.failedTrial(job, verdicts, candidate.place)
 	}
+	// No second trial placed the job. It waits where its first trial in the
+	// best-ranked of those candidates left it.
+	if firstWaiting != nil {
+		candidate := waiting[0]
+		stmt, err := firstWaiting.replay(alloc)
+		if err == nil {
+			klog.V(3).InfoS("Job waits as its first trial in hyperNode left it: no second trial placed it", "job", job.UID,
+				"hyperNode", candidate.hyperNode.Name, "triedAgain", len(waiting))
+			// The two trials of a candidate ended differently, so what the
+			// session recorded does not tell what keeps the job from being
+			// scheduled.
+			alloc.session.MarkJobUncacheable(job.UID)
+			// The candidate is selected as one in which the job waits.
+			verdicts.set(candidate.place, verdictWaiting, "")
+			verdicts.selected(candidate.place)
+			return keep(candidate.rankedHyperNode, jobTrial{statements: []*framework.Statement{stmt}, worksheet: firstWaiting.worksheet}, nil)
+		}
+		klog.ErrorS(err, "Failed to place job again as its first trial in hyperNode did", "job", job.UID, "hyperNode", candidate.hyperNode.Name)
+	}
 	diagnosis.restoreJob()
 	return nil
+}
+
+// waitingTrial is what a trial of a job left that made the job wait, kept
+// before the trial is discarded: the tasks it placed and everything else it
+// wrote that a trial after it can change. With it the job is left as that
+// trial left it, whatever the trials after it did (see replay).
+type waitingTrial struct {
+	job *api.JobInfo
+	// operations are the placements of the trial, in the order it made them.
+	operations *framework.Statement
+	// worksheet holds the subJobs and tasks that remain after the trial.
+	worksheet *JobWorksheet
+	// jobFitErrors and nodesFitErrors are what the trial reports about the
+	// job and about the tasks it did not place.
+	jobFitErrors   string
+	nodesFitErrors map[api.TaskID]*api.FitErrors
+	// podNodes are the nodes that the trials so far wrote into the pods of
+	// the tasks, and placements the HyperNodes they wrote into the tasks.
+	podNodes   map[api.TaskID]string
+	placements map[api.TaskID]string
+	// nominations are those the trial left of the ones it began with: a
+	// trial drops the nominations it cannot use.
+	nominations nominations
+	// decisions is what the trials so far decided for the subJobs.
+	decisions map[string]map[api.SubJobID]string
+}
+
+// rememberWaitingTrial keeps what the trial left. The statements of the trial
+// must still be applied to the session. before are the nominations the trial
+// began with.
+func (alloc *Action) rememberWaitingTrial(job *api.JobInfo, trial jobTrial, before nominations) *waitingTrial {
+	left := &waitingTrial{
+		job:            job,
+		operations:     framework.SaveOperations(trial.statements...),
+		worksheet:      trial.worksheet,
+		jobFitErrors:   job.JobFitErrors,
+		nodesFitErrors: maps.Clone(job.NodesFitErrors),
+		podNodes:       make(map[api.TaskID]string, len(job.Tasks)),
+		placements:     make(map[api.TaskID]string, len(job.Tasks)),
+		nominations:    before.current(),
+		decisions:      alloc.recorder.SnapshotSubJobDecisions(job.UID),
+	}
+	for id, task := range job.Tasks {
+		left.placements[id] = task.JobAllocatedHyperNode
+		if task.Pod != nil {
+			left.podNodes[id] = task.Pod.Spec.NodeName
+		}
+	}
+	return left
+}
+
+// replay places the tasks again that the trial placed, on the same nodes, and
+// leaves the job, its tasks, the nominations and the Recorder as the trial
+// left them. The trials after it must have been discarded. The placed tasks
+// stay allocated in the returned statement.
+//
+// Nothing is tried: the plugins are not asked whether a task fits its node,
+// and their event handlers are told of every task that is placed, as when the
+// search that tries all replays the trial it chose. When a handler refuses a
+// task, the tasks that were placed again are taken off their nodes and an
+// error is returned.
+func (left *waitingTrial) replay(alloc *Action) (*framework.Statement, error) {
+	job := left.job
+	// A handler reads the node of a task that waits from its pod.
+	for id, node := range left.podNodes {
+		if task, found := job.Tasks[id]; found && task.Pod != nil {
+			task.Pod.Spec.NodeName = node
+		}
+	}
+	stmt := framework.NewStatement(alloc.session)
+	if err := stmt.RecoverOperations(left.operations); err != nil {
+		stmt.Discard()
+		return nil, err
+	}
+	job.JobFitErrors = left.jobFitErrors
+	job.NodesFitErrors = left.nodesFitErrors
+	for id, task := range job.Tasks {
+		task.JobAllocatedHyperNode = left.placements[id]
+	}
+	left.nominations.restore()
+	alloc.recorder.RestoreSubJobDecisions(job.UID, left.decisions)
+	return stmt, nil
 }
 
 // nominations holds what preemption nominated for the subJobs of a job that
@@ -550,6 +665,24 @@ func (n nominations) restore() {
 	for task, node := range n.nodes {
 		task.Pod.Status.NominatedNodeName = node
 	}
+}
+
+// current returns what the subJobs and tasks of the captured nominations are
+// nominated to at present: nothing, where the nomination was dropped.
+func (n nominations) current() nominations {
+	var current nominations
+	if n.hyperNodes == nil {
+		return current
+	}
+	current.hyperNodes = make(map[*api.SubJobInfo]string, len(n.hyperNodes))
+	current.nodes = make(map[*api.TaskInfo]string, len(n.nodes))
+	for subJob := range n.hyperNodes {
+		current.hyperNodes[subJob] = subJob.NominatedHyperNode
+	}
+	for task := range n.nodes {
+		current.nodes[task] = task.Pod.Status.NominatedNodeName
+	}
+	return current
 }
 
 // markUncacheableForUntried keeps the job out of the unschedulable job cache
