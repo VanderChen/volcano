@@ -2285,40 +2285,61 @@ func TestAllocateOrderRetryInUsableRegion(t *testing.T) {
 }
 
 // The workloads of the benchmark in which every zone is one rack short for a
-// job, on a small tree: the job has four SubGroups, of two policies, and is
-// placed nowhere. Where the free resources do not tell that a zone is short,
-// the retry goes through the orders that begin with each of the other
-// SubGroups in turn, in both zones. It leaves the job with the reports of the
-// search.
+// job, on a small tree: the job has four SubGroups and is placed nowhere. The
+// retry leaves the job with the reports of the search. How many orders it
+// tries in a zone follows from the kinds of the SubGroups: the SubGroups of a
+// policy are of one kind unless each has a role of its own.
 func TestAllocateOrderRetryOfBenchmarkWorkloads(t *testing.T) {
 	tests := []struct {
-		name  string
-		shape searchBenchShape
-		short string
-		// want is how the retry ends in each zone.
-		want orderRetryEnd
+		name     string
+		shape    searchBenchShape
+		workload searchBenchWorkload
+		// want is how the retry ends in each zone, and wantKinds and
+		// wantSteps are the kinds of the SubGroups and the steps the retry
+		// makes at most.
+		want                 orderRetryEnd
+		wantKinds, wantSteps int
 	}{
 		{
 			// The racks have the room; the free resources do not tell that
-			// the pods select other nodes.
-			name:  "a rack is not of the pool the pods select",
-			shape: searchBenchShape{zones: 2, racksPerZone: 4, nodesPerRack: 1}, short: shortOfRackByPool,
-			want: orderRetryEnd{retries: 3, end: metrics.SubJobOrderRetryStepBound},
+			// the pods select other nodes. The last SubGroup of the second
+			// policy is blocked, then the other one, then the two of the first
+			// policy, one after the other: with all of them promoted, the
+			// order is that of the search by its kinds.
+			name:     "a rack is not of the pool the pods select",
+			shape:    searchBenchShape{zones: 2, racksPerZone: 4, nodesPerRack: 1},
+			workload: searchBenchWorkload{jobs: 1, policies: 2, subGroups: 2, tasks: 8, shortOfRack: shortOfRackByPool},
+			want:     orderRetryEnd{retries: 3, end: metrics.SubJobOrderRetryStepBound}, wantKinds: 2, wantSteps: 4,
+		},
+		{
+			// Every order is that of the search by its kinds: no trial is
+			// made.
+			name:     "a rack is not of the pool the pods select, and the SubGroups are of one policy",
+			shape:    searchBenchShape{zones: 2, racksPerZone: 4, nodesPerRack: 1},
+			workload: searchBenchWorkload{jobs: 1, policies: 1, subGroups: 4, tasks: 8, shortOfRack: shortOfRackByPool},
+			want:     orderRetryEnd{end: metrics.SubJobOrderRetryPromotedBlocked}, wantKinds: 1, wantSteps: 3,
+		},
+		{
+			// Each retry blocks one more SubGroup.
+			name:     "a rack is not of the pool the pods select, and every SubGroup has a role of its own",
+			shape:    searchBenchShape{zones: 2, racksPerZone: 4, nodesPerRack: 1},
+			workload: searchBenchWorkload{jobs: 1, policies: 2, subGroups: 2, tasks: 8, shortOfRack: shortOfRackByPool, distinctRoles: true},
+			want:     orderRetryEnd{retries: 3, end: metrics.SubJobOrderRetryStepBound}, wantKinds: 4, wantSteps: 4,
 		},
 		{
 			// Three racks have room for a SubGroup, and the job has four.
-			name:  "two racks have room for all tasks of a SubGroup but one",
-			shape: searchBenchShape{zones: 2, racksPerZone: 5, nodesPerRack: 1}, short: shortOfRackByRoom,
-			want: orderRetryEnd{end: metrics.SubJobOrderRetryCount},
+			name:     "two racks have room for all tasks of a SubGroup but one",
+			shape:    searchBenchShape{zones: 2, racksPerZone: 5, nodesPerRack: 1},
+			workload: searchBenchWorkload{jobs: 1, policies: 2, subGroups: 2, tasks: 8, shortOfRack: shortOfRackByRoom},
+			want:     orderRetryEnd{end: metrics.SubJobOrderRetryCount}, wantKinds: 2, wantSteps: 4,
 		},
 	}
 	for _, tt := range tests {
 		for _, search := range retryTestSearches {
 			t.Run(tt.name+"/"+search.name, func(t *testing.T) {
-				workload := searchBenchWorkload{jobs: 1, policies: 2, subGroups: 2, tasks: 8, shortOfRack: tt.short}
 				// run runs the action and returns what the jobs report.
 				run := func(keys ...string) string {
-					fixture := newSearchBenchFixture(t, tt.shape, workload)
+					fixture := newSearchBenchFixture(t, tt.shape, tt.workload)
 					defer cache.ShutdownMockSchedulerCache(fixture.cache)
 					ssn := framework.OpenSession(fixture.cache, fixture.tiers, searchConfiguration(keys...))
 					defer framework.CloseSession(ssn)
@@ -2333,7 +2354,10 @@ func TestAllocateOrderRetryOfBenchmarkWorkloads(t *testing.T) {
 				with := run(append([]string{conf.EnableSubJobOrderRetryKey}, search.keys...)...)
 
 				assert.Equal(t, without, with)
-				assert.Equal(t, map[string]orderRetryEnd{rackTreeZone(0): tt.want, rackTreeZone(1): tt.want}, readOrderRetryReport(t, logs.take()).ends)
+				report := readOrderRetryReport(t, logs.take())
+				assert.Equal(t, map[string]orderRetryEnd{rackTreeZone(0): tt.want, rackTreeZone(1): tt.want}, report.ends)
+				assert.Equal(t, []int{tt.wantKinds}, sets.List(report.kinds))
+				assert.Equal(t, map[string]int{rackTreeZone(0): tt.wantSteps, rackTreeZone(1): tt.wantSteps}, report.maxSteps)
 			})
 		}
 	}

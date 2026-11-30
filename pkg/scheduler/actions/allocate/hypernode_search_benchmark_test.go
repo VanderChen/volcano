@@ -119,8 +119,14 @@ type searchBenchWorkload struct {
 	// runs four pods in the first zone.
 	peers int
 	// policies is the number of SubGroup policies of a job with SubGroups,
-	// each of which has subGroups SubGroups. Zero stands for one policy.
+	// each of which has subGroups SubGroups. Zero stands for one policy, in
+	// which every SubGroup has a role of its own. With a number, the pods of
+	// a policy have one role, so that its SubGroups are of one kind for the
+	// retry with other orders of the SubGroups, unless distinctRoles is set.
 	policies int
+	// distinctRoles gives every SubGroup of a job with policies a role of its
+	// own: no two SubGroups are then of one kind.
+	distinctRoles bool
 	// shortOfRack leaves every zone one rack short for a job whose SubGroups
 	// fill a rack each, in one of the ways above. The zone passes the check
 	// of the total resources, every SubGroup but the last one is placed in it,
@@ -196,6 +202,9 @@ func (w searchBenchWorkload) String() string {
 	}
 	if w.shortOfRack != "" {
 		room = fmt.Sprintf("/short-of-rack=%s", w.shortOfRack)
+	}
+	if w.distinctRoles {
+		room += "/roles=distinct"
 	}
 	if w.policies > 0 {
 		return fmt.Sprintf("jobs=%d/policies=%d/subgroups=%d/tasks=%d%s", w.jobs, w.policies, w.subGroups, w.tasks, room)
@@ -341,8 +350,12 @@ func newSearchBenchFixture(tb testing.TB, shape searchBenchShape, workload searc
 			podGroup = util.BuildPodGroupWithSubGroupPolicy(name, searchTestNamespace, "", searchTestQueue, minMember, nil,
 				schedulingv1beta1.PodGroupInqueue, "hard", searchTestZoneTier, policies)
 			for g := 0; g < workload.subGroupsPerJob(); g++ {
+				role := fmt.Sprintf("worker-%d", g)
+				if workload.policies > 0 && !workload.distinctRoles {
+					role = policies[g/workload.subGroups].Name
+				}
 				for t := 0; t < workload.tasks; t++ {
-					labels := map[string]string{searchTestRoleLabel: fmt.Sprintf("worker-%d", g)}
+					labels := map[string]string{searchTestRoleLabel: role}
 					maps.Copy(labels, policyOf(g))
 					sc.AddPod(util.BuildPod(searchTestNamespace, fmt.Sprintf("%s-group-%d-task-%d", name, g, t), "", v1.PodPending, request, name,
 						labels, selector))
@@ -598,8 +611,12 @@ func BenchmarkAllocateWithHyperNodeSearch(b *testing.B) {
 		// A job of two policies whose SubGroups fill a rack each, in zones
 		// that are one rack short for it: every SubGroup but one is placed in
 		// each zone before the job is given up, which is what the retry with
-		// other orders of the SubGroups begins from.
+		// other orders of the SubGroups begins from. The SubGroups of a
+		// policy are of one kind; in the rows that follow the first one, all
+		// SubGroups are of one kind, and each is a kind of its own.
 		{name: "failure/short-of-rack", shape: searchBenchShape{zones: 2, racksPerZone: 32, nodesPerRack: 1}, workload: searchBenchWorkload{jobs: 1, policies: 2, subGroups: 16, tasks: 8, shortOfRack: shortOfRackByPool}},
+		{name: "failure/short-of-rack", shape: searchBenchShape{zones: 2, racksPerZone: 32, nodesPerRack: 1}, workload: searchBenchWorkload{jobs: 1, policies: 1, subGroups: 32, tasks: 8, shortOfRack: shortOfRackByPool}},
+		{name: "failure/short-of-rack", shape: searchBenchShape{zones: 2, racksPerZone: 32, nodesPerRack: 1}, workload: searchBenchWorkload{jobs: 1, policies: 2, subGroups: 16, tasks: 8, shortOfRack: shortOfRackByPool, distinctRoles: true}},
 		{name: "failure/short-of-rack", shape: searchBenchShape{zones: 2, racksPerZone: 33, nodesPerRack: 1}, workload: searchBenchWorkload{jobs: 1, policies: 2, subGroups: 16, tasks: 8, shortOfRack: shortOfRackByRoom}},
 		{name: "failure/short-of-rack", shape: searchBenchShape{zones: 2, racksPerZone: 128, nodesPerRack: 1}, workload: searchBenchWorkload{jobs: 1, policies: 2, subGroups: 64, tasks: 8, shortOfRack: shortOfRackByPool}},
 		{name: "failure/short-of-rack", shape: searchBenchShape{zones: 2, racksPerZone: 129, nodesPerRack: 1}, workload: searchBenchWorkload{jobs: 1, policies: 2, subGroups: 64, tasks: 8, shortOfRack: shortOfRackByRoom}},
