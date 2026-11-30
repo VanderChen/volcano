@@ -20,6 +20,7 @@ import (
 	"maps"
 	"math"
 	"sort"
+	"strconv"
 	"strings"
 
 	"k8s.io/apimachinery/pkg/util/sets"
@@ -50,8 +51,12 @@ import (
 //     worksheet. Among the promoted subJobs, one with a narrower tier limit in
 //     the candidate comes first, and of two with the same limit the one that
 //     was blocked last.
+//   - A kind of subJobs that has promoted members and has another member
+//     blocked needs more of its members first than these: its promoted
+//     members are made twice as many as they were, with members from the back
+//     of the worksheet (see order_retry_kinds.go for the kinds).
 //   - A promoted subJob that is blocked again was not as free as its tier
-//     limit told. Unless it is the first of the promoted subJobs already, the
+//     limit told. Unless every promoted subJob before it is of its kind, the
 //     promoted subJobs that were blocked in that trial move to the front: from
 //     then on they are ordered as if they had the narrowest limit of the set.
 //   - The job is tried in that order. The first trial that works is kept.
@@ -63,15 +68,16 @@ import (
 // trial works; the first subJob of an order cannot be placed although the
 // trial placed nothing before it, for a job that needs every subJob; a trial
 // fails without a blocked subJob; a promoted subJob is blocked again and
-// cannot move further to the front; as many steps were made as the job has
-// subJobs. Every new order is a step. An order that was tried in the candidate
-// before is not tried again: the step is made with what that trial found. The
-// trial of the search counts as the trial in the order of the worksheet when
-// it handled the subJobs as a trial in that order does (see
-// trialSubJobs.push). The retry in a candidate can so end without a trial.
-//
-// Every subJob counts as a kind of its own here: no two of them are taken to be
-// interchangeable.
+// cannot move further to the front; as many steps were made as it takes at
+// most until every subJob is promoted. Every new order is a step.
+// An order that differs from one that was tried in the candidate only in
+// which subJobs of a kind come first is not tried: the step is made with what
+// that trial found, for the subJobs in the same places, which is not in every
+// case what a trial would find (see order_retry_kinds.go). The trial of the
+// search counts as the trial in the order of the worksheet when it handled the
+// subJobs as a trial in that order does (see trialSubJobs.push). The retry in a
+// candidate can so end without a trial, and it makes none for a job whose
+// subJobs are all of one kind.
 //
 // A retry that places the job nowhere leaves the job as the search left it.
 
@@ -294,6 +300,10 @@ func (n *orderRetryNotes) failedTrial(hyperNode *api.HyperNodeInfo, trial jobTri
 type promotedSubJobs struct {
 	// queue are the subJobs of the job in the order of the worksheet.
 	queue []api.SubJobID
+	// kind is, by subJob, the number of its kind among the kinds of the job,
+	// and kindCount is how many kinds there are (see order_retry_kinds.go).
+	kind      map[api.SubJobID]int
+	kindCount int
 	// limit is, by subJob, its tier limit in the candidate (see tierLimit).
 	limit map[api.SubJobID]int
 	// promoted are the promoted subJobs, and order has them in the order of
@@ -301,34 +311,59 @@ type promotedSubJobs struct {
 	promoted sets.Set[api.SubJobID]
 	order    []api.SubJobID
 	// blockedAt tells, by promoted subJob, when it was blocked last: the step
-	// and its place among the subJobs that were blocked in the same trial.
+	// and its place among the subJobs that were blocked in the same trial. A
+	// subJob that was promoted with its kind has the step it was promoted in
+	// and a place after the subJobs that were blocked.
 	blockedAt map[api.SubJobID][2]int
 	// moved are the promoted subJobs that were blocked again and moved to the
 	// front. They are ordered with the narrowest limit of the promoted set.
 	moved sets.Set[api.SubJobID]
-	// tried holds, by the order of all subJobs, the subJobs that were blocked
-	// in the trial in that order.
-	tried map[string][]api.SubJobID
+	// tried holds, by the kinds of the subJobs of an order, the places in
+	// the order of the subJobs that were blocked in the trial in that order,
+	// as they were blocked. Orders that differ only in which subJobs of a
+	// kind come first have the same kinds.
+	tried map[string][]int
 	// steps counts the orders that were made, and maxSteps is how many are
 	// made at most: as many as it takes at most until every subJob is
-	// promoted, which is the number of subJobs while each is a kind of its own.
+	// promoted. A kind of m subJobs is promoted in 1 + ceil(log2(m)) steps at
+	// most, since its promoted members double with every step after the
+	// first, and the kinds add up.
 	steps    int
 	maxSteps int
 }
 
-func newPromotedSubJobs(queue []*api.SubJobInfo, candidate *api.HyperNodeInfo) *promotedSubJobs {
+// newPromotedSubJobs returns the state of the retry in the candidate for the
+// subJobs of the queue, which have the given kinds.
+func newPromotedSubJobs(queue []*api.SubJobInfo, kinds map[api.SubJobID]string, candidate *api.HyperNodeInfo) *promotedSubJobs {
 	p := &promotedSubJobs{
 		queue:     make([]api.SubJobID, 0, len(queue)),
+		kind:      make(map[api.SubJobID]int, len(queue)),
 		limit:     make(map[api.SubJobID]int, len(queue)),
 		promoted:  sets.New[api.SubJobID](),
 		blockedAt: make(map[api.SubJobID][2]int),
 		moved:     sets.New[api.SubJobID](),
-		tried:     make(map[string][]api.SubJobID),
-		maxSteps:  len(queue),
+		tried:     make(map[string][]int),
 	}
+	numbers := map[string]int{}
+	var members []int
 	for _, subJob := range queue {
+		number, found := numbers[kinds[subJob.UID]]
+		if !found {
+			number = len(members)
+			numbers[kinds[subJob.UID]] = number
+			members = append(members, 0)
+		}
+		members[number]++
 		p.queue = append(p.queue, subJob.UID)
+		p.kind[subJob.UID] = number
 		p.limit[subJob.UID] = tierLimit(subJob, candidate)
+	}
+	p.kindCount = len(members)
+	for _, count := range members {
+		p.maxSteps++
+		for promoted := 1; promoted < count; promoted *= 2 {
+			p.maxSteps++
+		}
 	}
 	return p
 }
@@ -344,40 +379,58 @@ func tierLimit(subJob *api.SubJobInfo, candidate *api.HyperNodeInfo) int {
 	return limit
 }
 
-// kinds returns how many kinds of subJobs the job has. Every subJob is a kind
-// of its own.
+// kinds returns how many kinds of subJobs the job has.
 func (p *promotedSubJobs) kinds() int {
-	return len(p.queue)
+	return p.kindCount
 }
 
-// orderKey identifies the order of all subJobs that has the given subJobs
-// first.
-func (p *promotedSubJobs) orderKey(first []api.SubJobID) string {
+// orderOf returns the order of all subJobs that has the given subJobs first.
+func (p *promotedSubJobs) orderOf(first []api.SubJobID) []api.SubJobID {
 	isFirst := sets.New(first...)
-	var key strings.Builder
-	for _, id := range first {
-		key.WriteString(string(id))
-		key.WriteByte('\n')
-	}
+	order := make([]api.SubJobID, 0, len(p.queue))
+	order = append(order, first...)
 	for _, id := range p.queue {
 		if !isFirst.Has(id) {
-			key.WriteString(string(id))
-			key.WriteByte('\n')
+			order = append(order, id)
 		}
+	}
+	return order
+}
+
+// orderKey identifies an order of all subJobs by the kinds of its subJobs:
+// two orders that differ only in which subJobs of a kind come first have the
+// same key.
+func (p *promotedSubJobs) orderKey(order []api.SubJobID) string {
+	var key strings.Builder
+	for _, id := range order {
+		key.WriteString(strconv.Itoa(p.kind[id]))
+		key.WriteByte(',')
 	}
 	return key.String()
 }
 
 // remember keeps which subJobs were blocked in the trial in the order that
-// has the given subJobs first. Without any, that is the order of the worksheet.
+// has the given subJobs first, by their places in that order. Without any,
+// that is the order of the worksheet.
 func (p *promotedSubJobs) remember(first, blocked []api.SubJobID) {
-	p.tried[p.orderKey(first)] = blocked
+	order := p.orderOf(first)
+	place := make(map[api.SubJobID]int, len(order))
+	for i, id := range order {
+		place[id] = i
+	}
+	places := make([]int, 0, len(blocked))
+	for _, id := range blocked {
+		places = append(places, place[id])
+	}
+	p.tried[p.orderKey(order)] = places
 }
 
 // next promotes the subJobs that were blocked in the last trial and returns
 // the subJobs that go first in the next one, or how the retry in the candidate
-// ends. An order that was tried before is not returned: the step is made, and
-// the next one follows from the subJobs that were blocked in it.
+// ends. An order that was tried before, or that differs from one that was only
+// in which subJobs of a kind come first, is not returned: the step is made,
+// and the next one follows from the subJobs in the places of those that were
+// blocked in that trial.
 func (p *promotedSubJobs) next(blocked []api.SubJobID) (first []api.SubJobID, end string) {
 	for {
 		if len(blocked) == 0 {
@@ -396,35 +449,82 @@ func (p *promotedSubJobs) next(blocked []api.SubJobID) (first []api.SubJobID, en
 		}
 		p.steps++
 		p.promote(blocked, move)
-		known, tried := p.tried[p.orderKey(p.order)]
+		order := p.orderOf(p.order)
+		places, tried := p.tried[p.orderKey(order)]
 		if !tried {
 			return p.order, ""
 		}
-		blocked = known
+		blocked = make([]api.SubJobID, 0, len(places))
+		for _, place := range places {
+			blocked = append(blocked, order[place])
+		}
 	}
 }
 
 // canMoveForward tells whether one of the promoted subJobs that were blocked
-// again has a promoted subJob of another kind before it. Every subJob is a kind
-// of its own, so that is any promoted subJob before it.
+// again has a promoted subJob of another kind before it. Moving it before
+// subJobs of its own kind changes nothing for any subJob.
 func (p *promotedSubJobs) canMoveForward(blocked []api.SubJobID) bool {
 	for _, id := range blocked {
-		if p.promoted.Has(id) && len(p.order) > 0 && p.order[0] != id {
-			return true
+		if !p.promoted.Has(id) {
+			continue
+		}
+		for _, ahead := range p.order {
+			if ahead == id {
+				break
+			}
+			if p.kind[ahead] != p.kind[id] {
+				return true
+			}
 		}
 	}
 	return false
 }
 
 // promote adds the blocked subJobs to the promoted set and orders the set
-// anew. With move, the promoted subJobs among them move to the front.
+// anew. With move, the promoted subJobs among them move to the front. A kind
+// that had promoted members and has another member blocked has its promoted
+// members doubled, with members from the back of the queue.
 func (p *promotedSubJobs) promote(blocked []api.SubJobID, move bool) {
+	had := map[int]int{}
+	for id := range p.promoted {
+		had[p.kind[id]]++
+	}
+	doubled := sets.New[int]()
 	for place, id := range blocked {
-		if move && p.promoted.Has(id) {
-			p.moved.Insert(id)
+		if p.promoted.Has(id) {
+			if move {
+				p.moved.Insert(id)
+			}
+		} else if had[p.kind[id]] > 0 {
+			doubled.Insert(p.kind[id])
 		}
 		p.promoted.Insert(id)
 		p.blockedAt[id] = [2]int{p.steps, place}
+	}
+	if doubled.Len() > 0 {
+		have := map[int]int{}
+		for id := range p.promoted {
+			have[p.kind[id]]++
+		}
+		joined := sets.New[api.SubJobID]()
+		for i := len(p.queue) - 1; i >= 0; i-- {
+			id := p.queue[i]
+			if kind := p.kind[id]; doubled.Has(kind) && !p.promoted.Has(id) && have[kind] < 2*had[kind] {
+				p.promoted.Insert(id)
+				joined.Insert(id)
+				have[kind]++
+			}
+		}
+		// They follow the subJobs that were blocked, in the order of the
+		// queue.
+		place := len(blocked)
+		for _, id := range p.queue {
+			if joined.Has(id) {
+				p.blockedAt[id] = [2]int{p.steps, place}
+				place++
+			}
+		}
 	}
 
 	narrowest := math.MaxInt
@@ -580,11 +680,12 @@ func (alloc *Action) retryWithOtherOrders(
 	if needsEvery {
 		checks = alloc.newRetryPrechecks(job, jobWorksheet, queue)
 	}
+	kinds := alloc.subJobKinds(queue, jobWorksheet)
 	// left is what the search left of the job, kept before the first trial.
 	var left *searchLeft
 	for _, candidate := range notes.candidates {
 		hyperNode := candidate.hyperNode
-		promoted := newPromotedSubJobs(queue, hyperNode)
+		promoted := newPromotedSubJobs(queue, kinds, hyperNode)
 		if reason := checks.skip(hyperNode); reason != "" {
 			alloc.endOrderRetry(job, hyperNode, promoted, 0, reason)
 			if reason != orderRetrySameNodes {

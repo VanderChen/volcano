@@ -168,6 +168,12 @@ type searchCallbacks struct {
 	// scoresAlone those it gives a HyperNode it is asked about on its own.
 	scores      map[string]float64
 	scoresAlone map[string]float64
+	// labelsRead and annotationsRead are the keys of a pod the counting
+	// plugin declares to read. With undeclared it declares nothing, like a
+	// plugin that does not know of the declaration.
+	labelsRead      []string
+	annotationsRead []string
+	undeclared      bool
 }
 
 type searchCallbackCounts struct {
@@ -195,6 +201,11 @@ type searchCallbackCounter struct {
 func (p *searchCallbackCounter) Name() string { return searchTestCounterPlugin }
 
 func (p *searchCallbackCounter) OnSessionOpen(ssn *framework.Session) {
+	if !p.callbacks.undeclared {
+		ssn.AddPodMetadataKeysFn(p.Name(), func() ([]string, []string) {
+			return p.callbacks.labelsRead, p.callbacks.annotationsRead
+		})
+	}
 	ssn.AddPrePredicateFn(p.Name(), func(*api.TaskInfo) error {
 		p.callbacks.taskAttempts.Add(1)
 		return nil

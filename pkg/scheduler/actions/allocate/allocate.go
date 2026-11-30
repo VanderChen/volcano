@@ -171,6 +171,10 @@ type Action struct {
 	// view is the node view of the job that is being searched for. Read it
 	// through nodeViewFor.
 	view *nodeView
+	// podKeys are the label keys and annotation keys of pods that are read
+	// in the session, collected for its first retry with other orders of the
+	// subJobs. Read them through keysRead.
+	podKeys *podKeysRead
 
 	recorder *Recorder
 }
@@ -237,7 +241,7 @@ func (alloc *Action) Execute(ssn *framework.Session) {
 
 	alloc.session = ssn
 	alloc.queueNodes = make(map[queueNodeCacheKey][]*api.NodeInfo)
-	defer func() { alloc.queueNodes, alloc.leftOut, alloc.view = nil, leftOutTasks{}, nil }()
+	defer func() { alloc.queueNodes, alloc.leftOut, alloc.view, alloc.podKeys = nil, leftOutTasks{}, nil, nil }()
 	alloc.resetTieRounds()
 	logHyperNodeTiers(ssn)
 	alloc.recorder = NewRecorder()

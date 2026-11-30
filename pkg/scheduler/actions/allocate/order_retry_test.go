@@ -19,6 +19,7 @@ package allocate
 import (
 	"fmt"
 	"math"
+	"math/bits"
 	"math/rand"
 	"regexp"
 	"slices"
@@ -564,8 +565,12 @@ func TestAllocateOrderRetry(t *testing.T) {
 		wantTasks int
 		// wantEnds tells how the retry ended in every candidate it tried
 		// again, and wantSteps how many steps it makes there at most.
+		// wantKinds is the number of kinds of the SubGroups where some are
+		// of the same kind; otherwise each is a kind of its own, and the
+		// retry makes a step for each at most.
 		wantEnds  map[string]orderRetryEnd
 		wantSteps int
+		wantKinds int
 	}{
 		{
 			// The first rack has not the room for both pods. The second
@@ -712,19 +717,23 @@ func TestAllocateOrderRetry(t *testing.T) {
 		},
 		{
 			// A rack has not the room for the job. In the zone, every retry
-			// has one more of the narrow SubGroups blocked.
-			name:      "four SubGroups are promoted one after the other",
+			// has one more of the narrow SubGroups blocked. They are of one
+			// kind: one of them is promoted, then two, then all four.
+			name:      "four SubGroups of a kind are promoted in three steps",
 			fixture:   func() searchFixture { return growthFixture(4) },
 			wantTasks: 10,
-			wantEnds:  inEveryRack(4, orderRetryEnd{0, capacityShort}, map[string]orderRetryEnd{zone: {4, succeeded}}),
-			wantSteps: 5,
+			wantEnds:  inEveryRack(4, orderRetryEnd{0, capacityShort}, map[string]orderRetryEnd{zone: {3, succeeded}}),
+			wantSteps: 4,
+			wantKinds: 2,
 		},
 		{
-			name:      "eight SubGroups are promoted one after the other",
+			// One, two, four and eight of them are promoted.
+			name:      "eight SubGroups of a kind are promoted in four steps",
 			fixture:   func() searchFixture { return growthFixture(8) },
 			wantTasks: 18,
-			wantEnds:  inEveryRack(8, orderRetryEnd{0, capacityShort}, map[string]orderRetryEnd{zone: {8, succeeded}}),
-			wantSteps: 9,
+			wantEnds:  inEveryRack(8, orderRetryEnd{0, capacityShort}, map[string]orderRetryEnd{zone: {4, succeeded}}),
+			wantSteps: 5,
+			wantKinds: 2,
 		},
 		{
 			// The first rack has 2 of 8 CPUs free and is of pool a, the
@@ -797,18 +806,25 @@ func TestAllocateOrderRetry(t *testing.T) {
 			wantNodes: map[string]string{"flexible": node(1), "pinned1": node(0), "pinned2": node(0)},
 			wantEnds:  map[string]orderRetryEnd{rack(0): {1, succeeded}},
 			wantSteps: 3,
+			wantKinds: 2,
 		},
 		{
 			// Two SubGroups need 2 CPUs each in the first rack, which has 2.
+			// They are of one kind. With both first, the second of them is
+			// blocked again behind the first: putting it before the other
+			// leads to the same, and the retry ends.
 			name:    "a job that fits nowhere",
 			fixture: nowhereFixture,
 			wantEnds: map[string]orderRetryEnd{
-				rack(0): {0, capacityShort}, rack(1): {0, capacityShort}, zone: {2, stepBound}, cluster: {0, sameNodes},
+				rack(0): {0, capacityShort}, rack(1): {0, capacityShort}, zone: {1, promotedBlocked}, cluster: {0, sameNodes},
 			},
 			wantSteps: 3,
+			wantKinds: 2,
 		},
 		{
-			// The pod that may use any node runs already.
+			// The pod that may use any node runs already. The two SubGroups
+			// that are left are of one kind: every order of them is the order
+			// of the search, and no trial is made.
 			name: "a job that fits nowhere and runs in part",
 			fixture: func() searchFixture {
 				tree, occupants := retryTestTree("4", []int{2, 0}, map[int]string{0: "a"})
@@ -818,8 +834,9 @@ func TestAllocateOrderRetry(t *testing.T) {
 					running, retryTestPod("pinned1", retryTestWorkers, 1, "2", "a"), retryTestPod("pinned2", retryTestWorkers, 2, "2", "a"),
 				}, occupants)
 			},
-			wantEnds:  map[string]orderRetryEnd{rack(0): {0, capacityShort}, zone: {1, stepBound}, cluster: {0, sameNodes}},
+			wantEnds:  map[string]orderRetryEnd{rack(0): {0, capacityShort}, zone: {0, promotedBlocked}, cluster: {0, sameNodes}},
 			wantSteps: 2,
+			wantKinds: 1,
 		},
 		{
 			// The first SubGroup runs with the one pod it is placed with, in
@@ -875,6 +892,7 @@ func TestAllocateOrderRetry(t *testing.T) {
 				rack(0): {0, capacityShort}, rack(1): {0, capacityShort}, zone: {1, frontUnplaced}, cluster: {0, sameNodes},
 			},
 			wantSteps: 3,
+			wantKinds: 2,
 		},
 		{
 			// The job needs x and two of the three SubGroups of the other
@@ -896,6 +914,7 @@ func TestAllocateOrderRetry(t *testing.T) {
 				rack(0): {4, stepBound}, rack(1): {1, nothingBlocked}, zone: {2, nothingBlocked}, cluster: {2, nothingBlocked},
 			},
 			wantSteps: 4,
+			wantKinds: 3,
 		},
 		{
 			// A pod of the first SubGroup selects a pool without nodes. The
@@ -925,16 +944,24 @@ func TestAllocateOrderRetry(t *testing.T) {
 			wantSteps: 2,
 		},
 		{
-			name:      "three SubGroups in a zone with room for two",
+			// The SubGroups are of one kind, so every order of them is the
+			// order of the search: no trial is made, and the plugins see
+			// what they see without the retry. One, two and all three of
+			// them are promoted before the one that is blocked is blocked
+			// again.
+			name:      "three SubGroups of a kind in a zone with room for two",
 			fixture:   func() searchFixture { return oneRackShortFixture(3) },
-			wantEnds:  inEveryRack(2, orderRetryEnd{0, capacityShort}, map[string]orderRetryEnd{zone: {2, stepBound}, cluster: {0, sameNodes}}),
+			wantEnds:  inEveryRack(2, orderRetryEnd{0, capacityShort}, map[string]orderRetryEnd{zone: {0, promotedBlocked}, cluster: {0, sameNodes}}),
 			wantSteps: 3,
+			wantKinds: 1,
 		},
 		{
-			name:      "twelve SubGroups in a zone with room for eleven",
+			// One, two, four, eight and all twelve are promoted.
+			name:      "twelve SubGroups of a kind in a zone with room for eleven",
 			fixture:   func() searchFixture { return oneRackShortFixture(12) },
-			wantEnds:  inEveryRack(11, orderRetryEnd{0, capacityShort}, map[string]orderRetryEnd{zone: {11, stepBound}, cluster: {0, sameNodes}}),
-			wantSteps: 12,
+			wantEnds:  inEveryRack(11, orderRetryEnd{0, capacityShort}, map[string]orderRetryEnd{zone: {0, promotedBlocked}, cluster: {0, sameNodes}}),
+			wantSteps: 5,
+			wantKinds: 1,
 		},
 		{
 			// One rack of one node with 2 CPUs free. The job needs two pods
@@ -1005,6 +1032,7 @@ func TestAllocateOrderRetry(t *testing.T) {
 				rack(0): {0, capacityShort}, rack(1): {0, capacityShort}, rack(2): {0, capacityShort}, zone: {0, promotedBlocked}, cluster: {0, sameNodes},
 			},
 			wantSteps: 2,
+			wantKinds: 1,
 		},
 		{
 			// The search places w in the first rack and x where it was
@@ -1051,6 +1079,7 @@ func TestAllocateOrderRetry(t *testing.T) {
 			wantNodes: map[string]string{"n1": node(1), "n2": node(0), "n3": node(2)},
 			wantEnds:  map[string]orderRetryEnd{zone: {3, succeeded}},
 			wantSteps: 4,
+			wantKinds: 3,
 		},
 		{
 			// The job of contentionFixture with a pod outside its policy,
@@ -1198,8 +1227,16 @@ func TestAllocateOrderRetry(t *testing.T) {
 					assert.Equal(t, tt.wantSteps, report.maxSteps[candidate], "steps in %s", candidate)
 					assert.LessOrEqual(t, end.retries, tt.wantSteps, "retries in %s", candidate)
 				}
-				// Every SubGroup is a kind of its own.
-				assert.Equal(t, []int{tt.wantSteps}, sets.List(report.kinds))
+				wantKinds := tt.wantSteps
+				if tt.wantKinds > 0 {
+					wantKinds = tt.wantKinds
+				}
+				assert.Equal(t, []int{wantKinds}, sets.List(report.kinds))
+				if wantRetries == trialsBefore {
+					// Without a trial of the retry the plugins see what they
+					// see without it.
+					assert.Equal(t, without.counts(), callbacks.counts())
+				}
 				counts, retries := orderRetryCounts(t)
 				assert.Equal(t, wantCounts, counts)
 				assert.Equal(t, wantRetries, retries, "trials that the retry made")
@@ -1220,6 +1257,15 @@ func TestAllocateOrderRetry(t *testing.T) {
 // rack, needing a zone or free to use the candidate, and the subJobs that one
 // trial after the other blocks, beginning with the trial of the search: after
 // each, the subJobs that go first in the next trial, or how the retry ends.
+//
+// SubJobs of one kind are taken to change places without changing what an
+// order leads to. The rows that name kinds show what follows: the promoted subJobs of a
+// kind double when another one of the kind is blocked; an order that differs
+// from one that was tried only in which subJobs of a kind come first is not
+// tried, and the step is made with the subJobs in the places of those that
+// trial blocked; a promoted subJob that is blocked again ends the retry when
+// only subJobs of its kind go before it; and the retry makes as many steps at
+// most as it takes to promote every subJob, 1 + ceil(log2(m)) for a kind of m.
 func TestAllocateOrderRetryNextOrder(t *testing.T) {
 	const (
 		promotedBlocked = metrics.SubJobOrderRetryPromotedBlocked
@@ -1236,12 +1282,18 @@ func TestAllocateOrderRetryNextOrder(t *testing.T) {
 		name string
 		// queue are the subJobs in the order of the worksheet, inRack those
 		// of them that need a rack and inZone those that need a zone.
-		// rackCandidate tells that the candidate is a rack.
+		// rackCandidate tells that the candidate is a rack. kinds are the
+		// kinds of the subJobs that are not a kind of their own.
 		queue         subJobs
 		inRack        subJobs
 		inZone        subJobs
 		rackCandidate bool
+		kinds         map[api.SubJobID]string
 		trials        []trial
+		// wantKinds and wantSteps are the number of kinds and the steps the
+		// retry makes at most, where the row names kinds.
+		wantKinds int
+		wantSteps int
 	}{
 		{
 			name:   "the subJobs that were blocked go first, in the order they were blocked",
@@ -1347,11 +1399,115 @@ func TestAllocateOrderRetryNextOrder(t *testing.T) {
 				{wantEnd: nothingBlocked},
 			},
 		},
+		{
+			// One, two, four and eight of the eight subJobs of the kind are
+			// promoted. Those that join with their kind come from the back of
+			// the queue and follow the one that was blocked, in the order of
+			// the queue. The fifth step, for w, leads to the order of the
+			// fourth trial, and w cannot move further.
+			name:   "the promoted subJobs of a kind double when another one of the kind is blocked",
+			queue:  subJobs{"w", "n1", "n2", "n3", "n4", "n5", "n6", "n7", "n8"},
+			inRack: subJobs{"n1", "n2", "n3", "n4", "n5", "n6", "n7", "n8"},
+			kinds: map[api.SubJobID]string{
+				"n1": "n", "n2": "n", "n3": "n", "n4": "n", "n5": "n", "n6": "n", "n7": "n", "n8": "n",
+			},
+			trials: []trial{
+				{blocked: subJobs{"n8"}, wantFirst: subJobs{"n8"}},
+				{blocked: subJobs{"n7"}, wantFirst: subJobs{"n7", "n8"}},
+				{blocked: subJobs{"n6"}, wantFirst: subJobs{"n6", "n5", "n7", "n8"}},
+				{blocked: subJobs{"n4"}, wantFirst: subJobs{"n4", "n1", "n2", "n3", "n6", "n5", "n7", "n8"}},
+				{blocked: subJobs{"w"}, wantEnd: stepBound},
+			},
+			wantKinds: 2,
+			wantSteps: 5,
+		},
+		{
+			// b4 is the only promoted subJob of its kind and stays so while
+			// those of the other kind become two.
+			name:   "a kind of which no other subJob is blocked does not double",
+			queue:  subJobs{"a1", "a2", "a3", "a4", "b1", "b2", "b3", "b4"},
+			inRack: subJobs{"a1", "a2", "a3", "a4", "b1", "b2", "b3", "b4"},
+			kinds: map[api.SubJobID]string{
+				"a1": "a", "a2": "a", "a3": "a", "a4": "a", "b1": "b", "b2": "b", "b3": "b", "b4": "b",
+			},
+			trials: []trial{
+				{blocked: subJobs{"b4"}, wantFirst: subJobs{"b4"}},
+				{blocked: subJobs{"a4"}, wantFirst: subJobs{"a4", "b4"}},
+				{blocked: subJobs{"a3"}, wantFirst: subJobs{"a3", "a4", "b4"}},
+			},
+			wantKinds: 2,
+			wantSteps: 6,
+		},
+		{
+			// With a2 first the order is, by its kinds, that of the search,
+			// which blocked the second subJob: a1 now. With a1 first as well
+			// it is that order again, and a2, which only a1 goes before, is
+			// blocked again.
+			name:   "an order that differs from the order of the search only within a kind is not tried",
+			queue:  subJobs{"a1", "a2", "b"},
+			inRack: subJobs{"a1", "a2", "b"},
+			kinds:  map[api.SubJobID]string{"a1": "a", "a2": "a"},
+			trials: []trial{
+				{blocked: subJobs{"a2"}, wantEnd: promotedBlocked},
+			},
+			wantKinds: 2,
+			wantSteps: 3,
+		},
+		{
+			name:   "no order is tried for subJobs that are all of one kind",
+			queue:  subJobs{"a1", "a2", "a3", "a4", "a5"},
+			inRack: subJobs{"a1", "a2", "a3", "a4", "a5"},
+			kinds:  map[api.SubJobID]string{"a1": "a", "a2": "a", "a3": "a", "a4": "a", "a5": "a"},
+			trials: []trial{
+				{blocked: subJobs{"a5"}, wantEnd: promotedBlocked},
+			},
+			wantKinds: 1,
+			wantSteps: 4,
+		},
+		{
+			// a2 is blocked again behind a1 only, which is of its kind:
+			// moving it before a1 changes nothing.
+			name:   "a promoted subJob that is blocked again behind subJobs of its kind only ends the retry",
+			queue:  subJobs{"a1", "a2", "b", "c"},
+			inRack: subJobs{"a1", "a2", "b", "c"},
+			kinds:  map[api.SubJobID]string{"a1": "a", "a2": "a"},
+			trials: []trial{
+				{blocked: subJobs{"c"}, wantFirst: subJobs{"c"}},
+				{blocked: subJobs{"a2"}, wantFirst: subJobs{"a2", "c"}},
+				{blocked: subJobs{"a1"}, wantFirst: subJobs{"a1", "a2", "c"}},
+				{blocked: subJobs{"a2"}, wantEnd: promotedBlocked},
+			},
+			wantKinds: 3,
+			wantSteps: 4,
+		},
+		{
+			// c is blocked again behind a1 and a2, which are of another
+			// kind, and moves before them: by its kinds that is the order of
+			// the first retry, which blocked the third subJob, now a2. a2
+			// could move before c, and the four steps are made.
+			name:   "a promoted subJob that is blocked again behind a subJob of another kind moves",
+			queue:  subJobs{"a1", "a2", "b", "c"},
+			inRack: subJobs{"a1", "a2", "b", "c"},
+			kinds:  map[api.SubJobID]string{"a1": "a", "a2": "a"},
+			trials: []trial{
+				{blocked: subJobs{"c"}, wantFirst: subJobs{"c"}},
+				{blocked: subJobs{"a2"}, wantFirst: subJobs{"a2", "c"}},
+				{blocked: subJobs{"a1"}, wantFirst: subJobs{"a1", "a2", "c"}},
+				{blocked: subJobs{"c"}, wantEnd: stepBound},
+			},
+			wantKinds: 3,
+			wantSteps: 4,
+		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			queue := make([]*api.SubJobInfo, 0, len(tt.queue))
+			kinds := map[api.SubJobID]string{}
 			for _, id := range tt.queue {
+				kinds[id] = "subJob/" + string(id)
+				if kind, found := tt.kinds[id]; found {
+					kinds[id] = kind
+				}
 				subJob := &api.SubJobInfo{UID: id}
 				for tier, needing := range map[int]subJobs{searchTestRackTier: tt.inRack, searchTestZoneTier: tt.inZone} {
 					if slices.Contains(needing, id) {
@@ -1366,7 +1522,11 @@ func TestAllocateOrderRetryNextOrder(t *testing.T) {
 			if tt.rackCandidate {
 				candidate.Tier = searchTestRackTier
 			}
-			promoted := newPromotedSubJobs(queue, api.NewHyperNodeInfo(&topologyv1alpha1.HyperNode{Spec: candidate}))
+			promoted := newPromotedSubJobs(queue, kinds, api.NewHyperNodeInfo(&topologyv1alpha1.HyperNode{Spec: candidate}))
+			if tt.kinds != nil {
+				assert.Equal(t, tt.wantKinds, promoted.kinds(), "kinds")
+				assert.Equal(t, tt.wantSteps, promoted.maxSteps, "steps at most")
+			}
 
 			// The trial of the search is made in the order of the worksheet.
 			var first subJobs
@@ -1454,6 +1614,21 @@ const equalSubGroupsNodeCPUs = 16
 // fixture returns the session of the scenario. With widestFirst, the SubGroups
 // that may use more are handled before those that must fit a narrower tier,
 // which is the order that leaves the latter without room most often.
+// steps returns how many steps the retry makes at most in a candidate. The
+// SubGroups of a tier are of one kind, and a kind of m SubGroups is promoted
+// in 1 + ceil(log2(m)) steps.
+func (s equalSubGroupsScenario) steps() int {
+	ofTier := map[int]int{}
+	for _, tier := range s.tiers {
+		ofTier[tier]++
+	}
+	steps := 0
+	for _, subGroups := range ofTier {
+		steps += 1 + bits.Len(uint(subGroups-1))
+	}
+	return steps
+}
+
 func (s equalSubGroupsScenario) fixture(widestFirst bool) searchFixture {
 	tree := newRackTree(s.racksInZone, s.nodesPerRack, api.BuildResourceList(strconv.Itoa(equalSubGroupsNodeCPUs), "64Gi", api.ScalarResource{Name: "pods", Value: "110"}))
 	var pods []*v1.Pod
@@ -1545,8 +1720,8 @@ func TestAllocateOrderRetryOfEqualSubGroups(t *testing.T) {
 						}
 					}
 					for candidate, end := range report.ends {
-						assert.LessOrEqual(t, end.retries, len(scenario.tiers), "scenario %d, widestFirst=%t: retries in %s", i, widestFirst, candidate)
-						assert.Equal(t, len(scenario.tiers), report.maxSteps[candidate], "scenario %d, widestFirst=%t: steps in %s", i, widestFirst, candidate)
+						assert.LessOrEqual(t, end.retries, scenario.steps(), "scenario %d, widestFirst=%t: retries in %s", i, widestFirst, candidate)
+						assert.Equal(t, scenario.steps(), report.maxSteps[candidate], "scenario %d, widestFirst=%t: steps in %s", i, widestFirst, candidate)
 						if end.end == metrics.SubJobOrderRetrySucceeded {
 							retried++
 						}
@@ -1819,6 +1994,15 @@ func TestAllocateOrderRetryUnschedulableJobCache(t *testing.T) {
 			wantRecorded: everySearch(true),
 			wantTasks:    []string{"a2"},
 			wantSame:     true,
+		},
+		{
+			// Every order of the SubGroups is the order of the search: no
+			// trial is made, and the job is cached. The racks are left out
+			// for their resources, so the record names every pod.
+			name:         "a job whose SubGroups are of one kind and that fits nowhere",
+			fixture:      func() searchFixture { return oneRackShortFixture(3) },
+			wantRecorded: everySearch(true),
+			wantTasks:    []string{"p-0", "p-1", "p-2"},
 		},
 		{
 			// The trial of the search in the zone rejected y, which the trial

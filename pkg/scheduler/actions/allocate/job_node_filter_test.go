@@ -84,6 +84,8 @@ func (r *searchNodeRule) OnSessionOpen(ssn *framework.Session) {
 		}
 		return usable
 	}
+	// The rule reads no label and no annotation of a pod.
+	ssn.AddPodMetadataKeysFn(r.Name(), func() ([]string, []string) { return nil, nil })
 	// A plugin that keeps the job off no node is no plugin that narrows the
 	// nodes of jobs.
 	if r.excluded.Len() > 0 {
