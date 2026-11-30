@@ -17,6 +17,8 @@ limitations under the License.
 package allocate
 
 import (
+	"maps"
+
 	"k8s.io/klog/v2"
 
 	"volcano.sh/volcano/pkg/scheduler/api"
@@ -79,6 +81,36 @@ func (d *Recorder) SaveSubJobDecision(job api.JobID, hyperNodeForJob string, sub
 		d.subJobDecisions[job][hyperNodeForJob] = make(map[api.SubJobID]string)
 	}
 	d.subJobDecisions[job][hyperNodeForJob][subJob] = hyperNodeForSubJob
+}
+
+// ClearSubJobDecisions drops what the trials of the job in hyperNodeForJob
+// decided for its subJobs. A HyperNode that is tried again for a job must not
+// keep the decision for a subJob that the new trial does not place.
+func (d *Recorder) ClearSubJobDecisions(job api.JobID, hyperNodeForJob string) {
+	delete(d.subJobDecisions[job], hyperNodeForJob)
+}
+
+// SnapshotSubJobDecisions returns a copy of what was decided for the subJobs of
+// the job, by the HyperNode the job was tried in.
+func (d *Recorder) SnapshotSubJobDecisions(job api.JobID) map[string]map[api.SubJobID]string {
+	decisions := d.subJobDecisions[job]
+	if decisions == nil {
+		return nil
+	}
+	snapshot := make(map[string]map[api.SubJobID]string, len(decisions))
+	for hyperNodeForJob, subJobs := range decisions {
+		snapshot[hyperNodeForJob] = maps.Clone(subJobs)
+	}
+	return snapshot
+}
+
+// RestoreSubJobDecisions puts back what SnapshotSubJobDecisions returned.
+func (d *Recorder) RestoreSubJobDecisions(job api.JobID, snapshot map[string]map[api.SubJobID]string) {
+	if snapshot == nil {
+		delete(d.subJobDecisions, job)
+		return
+	}
+	d.subJobDecisions[job] = snapshot
 }
 
 func (d *Recorder) UpdateDecisionToJob(job *api.JobInfo, hyperNodes api.HyperNodeInfoMap) {

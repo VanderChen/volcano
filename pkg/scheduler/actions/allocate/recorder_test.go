@@ -17,6 +17,7 @@ limitations under the License.
 package allocate
 
 import (
+	"reflect"
 	"testing"
 
 	"k8s.io/apimachinery/pkg/util/sets"
@@ -354,5 +355,59 @@ func TestUpdateDecisionToJob_NoSubJob(t *testing.T) {
 
 	if job.SubJobs["subJob1"].AllocatedHyperNode != "node2" {
 		t.Errorf("UpdateDecisionToJob should not update the allocated hyperNode for the subJob without a recorder")
+	}
+}
+
+func TestSubJobDecisionsOfATrial(t *testing.T) {
+	const (
+		job    = api.JobID("job1")
+		zone   = "zone1"
+		region = "region1"
+	)
+	tests := []struct {
+		name string
+		// decided are the decisions before the trial, by the HyperNode of the
+		// job and the subJob.
+		decided map[string]map[api.SubJobID]string
+		// wantCleared are the decisions once those of the zone are cleared.
+		wantCleared map[string]map[api.SubJobID]string
+	}{
+		{
+			name: "a job without decisions",
+		},
+		{
+			name:        "decisions in the HyperNode that is tried again",
+			decided:     map[string]map[api.SubJobID]string{zone: {"subJob1": "rack1"}},
+			wantCleared: map[string]map[api.SubJobID]string{},
+		},
+		{
+			name:        "decisions in another HyperNode as well",
+			decided:     map[string]map[api.SubJobID]string{zone: {"subJob1": "rack1"}, region: {"subJob1": "rack2", "subJob2": "rack3"}},
+			wantCleared: map[string]map[api.SubJobID]string{region: {"subJob1": "rack2", "subJob2": "rack3"}},
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			recorder := NewRecorder()
+			for hyperNodeForJob, subJobs := range tt.decided {
+				for subJob, hyperNode := range subJobs {
+					recorder.SaveSubJobDecision(job, hyperNodeForJob, subJob, hyperNode)
+				}
+			}
+
+			snapshot := recorder.SnapshotSubJobDecisions(job)
+			recorder.ClearSubJobDecisions(job, zone)
+			if got := recorder.subJobDecisions[job]; !reflect.DeepEqual(got, tt.wantCleared) {
+				t.Errorf("decisions after clearing those of %s = %v, want %v", zone, got, tt.wantCleared)
+			}
+			// What a trial decides after the snapshot is not part of it.
+			recorder.SaveSubJobDecision(job, zone, "subJob3", "rack4")
+			recorder.SaveSubJobDecision(job, region, "subJob1", "rack5")
+			recorder.RestoreSubJobDecisions(job, snapshot)
+
+			if got := recorder.subJobDecisions[job]; !reflect.DeepEqual(got, tt.decided) {
+				t.Errorf("decisions after restoring = %v, want %v", got, tt.decided)
+			}
+		})
 	}
 }
