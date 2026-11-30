@@ -48,6 +48,10 @@ const (
 	SubJobOrderRetryNothingBlocked  = "nothing_blocked"
 	SubJobOrderRetryPromotedBlocked = "promoted_subgroup_blocked_again"
 	SubJobOrderRetryStepBound       = "step_bound"
+	// Why a candidate HyperNode is not tried again at all.
+	SubJobOrderRetrySameNodes = "same_usable_nodes"
+	SubJobOrderRetryCapacity  = "capacity_short"
+	SubJobOrderRetryCount     = "count_short"
 
 	// Task Scheduling Stages (used for taskSchedulingLatency)
 	TaskStageWatched  = "Watched"
@@ -192,7 +196,7 @@ var (
 		prometheus.CounterOpts{
 			Subsystem: VolcanoSubSystemName,
 			Name:      "subjob_order_retry_candidates_total",
-			Help:      "Number of candidate HyperNodes in which the search for a job found no room for a SubGroup after another one, and for which the job found no HyperNode, by how the retry with other orders of the SubGroups ended there; the retry can end without a trial",
+			Help:      "Number of candidate HyperNodes in which the search for a job found no room for a SubGroup after another one, and for which the job found no HyperNode, by how the retry with other orders of the SubGroups ended there or why the candidate was not tried again; the retry can end without a trial",
 		},
 		[]string{"end_reason"},
 	)
@@ -368,15 +372,19 @@ func RegisterEvictionTransaction(action string) {
 
 // RegisterSubJobOrderRetryCandidate records that the retry of a job in one
 // candidate HyperNode with other orders of its SubGroups ended for the given
-// reason, with or without a trial. Unknown reasons are ignored to keep the
-// cardinality of the label bounded.
+// reason, with or without a trial, or that the candidate was not tried again
+// for it. Unknown reasons are ignored to keep the cardinality of the label
+// bounded.
 func RegisterSubJobOrderRetryCandidate(endReason string) {
 	switch endReason {
 	case SubJobOrderRetrySucceeded,
 		SubJobOrderRetryFrontUnplaced,
 		SubJobOrderRetryNothingBlocked,
 		SubJobOrderRetryPromotedBlocked,
-		SubJobOrderRetryStepBound:
+		SubJobOrderRetryStepBound,
+		SubJobOrderRetrySameNodes,
+		SubJobOrderRetryCapacity,
+		SubJobOrderRetryCount:
 	default:
 		return
 	}

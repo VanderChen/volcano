@@ -29,6 +29,9 @@ func TestRegisterSubJobOrderRetryCandidate(t *testing.T) {
 		SubJobOrderRetryNothingBlocked,
 		SubJobOrderRetryPromotedBlocked,
 		SubJobOrderRetryStepBound,
+		SubJobOrderRetrySameNodes,
+		SubJobOrderRetryCapacity,
+		SubJobOrderRetryCount,
 	}
 
 	for _, endReason := range endReasons {
