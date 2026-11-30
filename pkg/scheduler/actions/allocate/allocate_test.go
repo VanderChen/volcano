@@ -25,6 +25,7 @@ import (
 	"bytes"
 	"fmt"
 	"os"
+	"slices"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -280,6 +281,97 @@ func TestParseArgs(t *testing.T) {
 			assert.Equal(t, step.wantIgnored, strings.Contains(logged, conf.EnableSubGroupJobRankVerifyKey+" of action allocate is ignored"))
 			assert.Equal(t, step.wantRecordIgnored, strings.Contains(logged, conf.EnableHyperNodeDecisionRecordKey+" of action allocate is ignored"))
 			assert.Equal(t, step.wantOptions.decisionRecord, action.decisions != nil, "the record of the session")
+		})
+	}
+}
+
+// The scheduler keeps one action while its configuration is reloaded. A change
+// of the search options leaves nothing behind: an action that has served
+// sessions with every option on, with none, and with the two options alone
+// that need another one handles the next session as a new action does, with
+// the same placements, the same reports, the same state left on the jobs and
+// nodes and the same records for the unschedulable job cache.
+//
+// The fixtures have no candidates that score the same, so that the sessions
+// without the deterministic tie-break are comparable.
+func TestAllocateSwitchesToggledOnOneAction(t *testing.T) {
+	featuregatetesting.SetFeatureGateDuringTest(t, utilfeature.DefaultFeatureGate, volcanofeatures.UnschedulableJobCache, true)
+
+	every := []string{
+		conf.EnableDeterministicTieBreakKey, conf.EnableHyperNodeRankVerifyKey, conf.EnableHyperNodeFitBoundKey,
+		conf.EnableSubGroupJobRankVerifyKey, conf.EnableHyperNodeQueueNodeFilterKey, conf.EnableSubJobOrderRetryKey,
+		conf.EnableHyperNodeDecisionRecordKey,
+	}
+	// The two options that are ignored without hyperNodeRankVerifyEnable.
+	alone := []string{conf.EnableSubGroupJobRankVerifyKey, conf.EnableHyperNodeDecisionRecordKey}
+	steps := []struct {
+		name string
+		keys []string
+		// wantWarned are the options the action warns about.
+		wantWarned []string
+	}{
+		{name: "every option", keys: every},
+		{name: "no option"},
+		{name: "the options that need another one, alone", keys: alone, wantWarned: alone},
+		{name: "every option again", keys: every},
+		{name: "no option again"},
+	}
+	fixtures := []struct {
+		name  string
+		build func() searchFixture
+	}{
+		// Placed by the retry with other orders, and by no other search.
+		{name: "a job whose SubGroups stand in each other's way", build: func() searchFixture { return contentionFixture(2) }},
+		{
+			// The fuller rack has room for one of the two tasks.
+			name: "a job that fits the emptier of two racks",
+			build: func() searchFixture {
+				podGroup, pods := searchTestRackJob(2, api.BuildResourceList("4", "1Gi"))
+				tree := newRackTree([]int{2}, 1, api.BuildResourceList("8", "16Gi", api.ScalarResource{Name: "pods", Value: "10"}))
+				return searchFixture{tree: tree, podGroups: []*schedulingv1.PodGroup{podGroup}, pods: append(pods, searchTestOccupants(0, 0, []int{4})...)}
+			},
+		},
+		{name: "a job that fits nowhere", build: nowhereFixture},
+	}
+	// run serves one session with the action and returns what it leaves.
+	run := func(action *Action, fixture searchFixture, keys []string) string {
+		unschedulableJobs := &fakeUnschedulableCacheForAllocate{}
+		fixture.sessionOptions = append(fixture.sessionOptions, framework.WithUnschedulableJobCache(unschedulableJobs))
+		ssn, test := fixture.open(&searchCallbacks{}, keys...)
+		test.Run([]framework.Action{action})
+		left := []string{describeSearchResult(ssn), describeSearchState(ssn)}
+		test.Close()
+		for _, job := range sets.List(sets.KeySet(unschedulableJobs.recorded)) {
+			left = append(left, fmt.Sprintf("recorded for %s: %s", job, describeRejections(unschedulableJobs.recorded[job])))
+		}
+		return strings.Join(left, "\n")
+	}
+	for _, fixture := range fixtures {
+		t.Run(fixture.name, func(t *testing.T) {
+			logs := collectLogs(t, "0")
+			shared := New()
+			for _, step := range steps {
+				logs.take()
+				got := run(shared, fixture.build(), step.keys)
+				logged := logs.take()
+				want := run(New(), fixture.build(), step.keys)
+
+				assert.Equal(t, want, got, step.name)
+				var warned []string
+				for _, key := range alone {
+					if strings.Contains(logged, key+" of action allocate is ignored") {
+						warned = append(warned, key)
+					}
+				}
+				assert.Equal(t, step.wantWarned, warned, "%s: options the action warns about", step.name)
+				// Nothing of the session is kept, and what is kept across
+				// sessions follows the options of the last one.
+				assert.Nil(t, shared.view, step.name)
+				assert.Nil(t, shared.podKeys, step.name)
+				assert.Nil(t, shared.queueNodes, step.name)
+				assert.Equal(t, slices.Contains(step.keys, conf.EnableHyperNodeRankVerifyKey), shared.decisions != nil, "%s: the decision record", step.name)
+				assert.Equal(t, slices.Contains(step.keys, conf.EnableDeterministicTieBreakKey), shared.tieRounds != nil, "%s: the tie rounds", step.name)
+			}
 		})
 	}
 }
