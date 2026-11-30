@@ -130,6 +130,7 @@ them returns to its default when it is removed from the configuration or when it
 | `subGroupJobRankVerifyEnable`    | `false` | Together with `hyperNodeRankVerifyEnable`, score the candidate HyperNodes of a job with SubGroups as well before trying to place it in any of them, try them from the best score down and keep the first one in which it can be bound, or else the first one in which it can wait for resources that are being released. The job can be placed in another HyperNode of the same tier than without the argument. See the notes below. |
 | `hyperNodeQueueNodeFilterEnable` | `false` | Compare the candidate HyperNodes of a job by the nodes its queue can use instead of by all their nodes, and do not try a HyperNode of which the queue can use no node. A job of a queue that is limited to some nodes can be placed in another HyperNode than without the argument. See the notes below.                                                                                                                             |
 | `subJobOrderRetryEnable`         | `false` | When the search finds no HyperNode for a job with SubGroups, try the job again in the candidate HyperNodes in which a SubGroup had no room after others were placed, with other orders of its SubGroups, and place it by the first trial that works. A job for which the search finds a HyperNode is placed as without the argument. See the notes below. |
+| `hyperNodeDecisionRecordEnable`  | `false` | Together with `hyperNodeRankVerifyEnable`, record what the search for a HyperNode decided about every candidate. A job for which no HyperNode is found reports, in the condition and the event of its PodGroup, how many candidates of each tier failed verification and how many were skipped by resources. A candidate can be skipped by resources also without `hyperNodeFitBoundEnable`. The searches are counted in metrics, and the decision of a job that is placed is logged. Where jobs are placed, and what their pods report, does not change. See the notes below. |
 
 Notes on `deterministicTieBreakEnable`:
 
@@ -567,6 +568,158 @@ Notes on `subJobOrderRetryEnable`:
   node, which is later than when the pod starts terminating; it is cached unless it was tried again in another
   candidate. A job that another order places is recorded as a job the search places, with the rejections of the trial
   that placed it and of the other candidates of its tier that it can still use.
+
+Notes on `hyperNodeDecisionRecordEnable`:
+
+* The argument takes effect only together with `hyperNodeRankVerifyEnable`: the record is a by-product of the search that
+  ranks the candidates and tries them in rank order. Without it the argument is ignored, and the scheduler logs a
+  warning when the configuration begins to ask for it alone. It applies to the jobs that are placed by HyperNode: jobs
+  with network topology, with SubGroups, or with PodGroup anti-affinity. A job with SubGroups in a cluster without
+  HyperNodes is one of them: the cluster as a whole is its only candidate. Other jobs report what they report without
+  it.
+* The record changes nothing about the search: the same HyperNodes are tried in the same order, the same one is chosen,
+  the plugins are called as often, and the same is recorded in the unschedulable job cache. It adds a summary to what a
+  job reports, metrics, and log lines.
+* Every candidate HyperNode of a search gets exactly one verdict:
+
+  | Verdict | Meaning |
+  |---------|---------|
+  | selected | The job, or the SubGroup, was placed in the HyperNode. |
+  | failed verification | It was tried in the HyperNode and was not placed there: its pods do not fit, or they fit and the HyperNode has no score that can be used. |
+  | skipped by resources | The HyperNode was not tried, because its free resources cannot hold what has to be placed: `hyperNodeFitBoundEnable` left it out. A HyperNode also counts as skipped for a job when nothing of the job was tried in it and a SubGroup, or the job as its only SubGroup, was left without a HyperNode inside it by the free resources. |
+  | not evaluated | The search ended before it came to the HyperNode, which ranks after the one that was selected or is of a wider tier. |
+  | not selected | The job fits the HyperNode, and another one was chosen. That happens where the candidates of a tier cannot be ranked and are all tried, and to a HyperNode in which a job with SubGroups could only wait for resources that are being released when another one was preferred to it (see `subGroupJobRankVerifyEnable`). In the summary of a job that is not placed the count appears only when choosing among the HyperNodes the job fits failed with an error, which the scheduler log tells: no other HyperNode was chosen then. |
+
+  The HyperNodes that were removed before the candidates were ranked are counted apart: those that a plugin did not
+  offer (the tiers above `highestTierAllowed`, the domains of required PodGroup anti-affinity), those in which the job,
+  or with `hyperNodeQueueNodeFilterEnable` its queue, can use no node, and those whose free resources add up to less
+  than `minResources`. The HyperNode summary of the job reports them, as without the argument.
+* A job for which no HyperNode is found reports a summary of its search, as a part `Search:` between the parts
+  `HyperNode:` and `Node:` of the message of the `Unschedulable` condition of its PodGroup and of the `Unschedulable`
+  event of the PodGroup. With `hyperNodeRankVerifyEnable` and `hyperNodeFitBoundEnable`, a job of two pods that must
+  share one of four racks, of which three have room for one pod and the fourth has nodes the pods do not select,
+  reports without the argument:
+
+  ```text
+  2/2 tasks in gang unschedulable: pod group is not ready, 2 Pending, 2 minAvailable; Pending: 2 Unschedulable. HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: job-task-0: In hyperNode zone-0-rack-3: 0/4 nodes are unavailable: 4 node(s) didn't match Pod's node affinity/selector.
+  ```
+
+  and with it:
+
+  ```text
+  2/2 tasks in gang unschedulable: pod group is not ready, 2 Pending, 2 minAvailable; Pending: 2 Unschedulable. HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Search: no placement found, tier-1: 1 failed verification, 3 skipped by resources; Node: job-task-0: In hyperNode zone-0-rack-3: 0/4 nodes are unavailable: 4 node(s) didn't match Pod's node affinity/selector.
+  ```
+
+  The same job, when all four racks have room for one pod only, reports
+  `Search: no placement exists, tier-1: 4 skipped by resources`, and when no rack has the free resources that
+  `minResources` asks for, so that none is a candidate, `Search: no placement exists, no hyperNode is available`.
+* The summary says `no placement found` when a candidate was tried: the search is not complete, and a job that failed
+  verification in a HyperNode might fit it with its pods on other nodes or its SubGroups in another order. It says
+  `no placement exists` only when no candidate was tried and none is left that the job fits: every candidate was
+  removed before the search or skipped by resources, which no placement of the pods changes. The statement is relative
+  to what the allocate action saw when it searched the job:
+  * the resources that are free or being released on the nodes the job can use, without what the jobs that were
+    searched before it in the session were given or wait for;
+  * no eviction: the summary is the result of the `allocate` action. An action that runs after it, such as `preempt`,
+    `gangpreempt` or `reclaim`, can still place the job by evicting pods. A job reports no summary when one of its
+    pods that request resources was given a node in the session, that is, when the message is built the pod is
+    `Allocated` (given a node and not yet bound) or `Pipelined` (waiting on a node for resources that are being
+    released): its PodGroup does not say `no placement exists` while it says that pods are `Pipelined`. A pod without
+    resource requests does not count: the search does not place it, and the `backfill` action gives it a node in every
+    session while the job waits for the others, so a job with such a pod, a launcher for example, reports its summary;
+  * the HyperNodes that pass the filters, and `minResources` as the PodGroup declares it. The check of the total
+    resources removes a HyperNode that has less free than `minResources`, on the nodes the queue can use with
+    `hyperNodeQueueNodeFilterEnable`. A PodGroup whose `minResources` is more than `minMember` of its pods request
+    reports `no placement exists, no hyperNode is available` although those pods would fit.
+  A candidate can be skipped by resources, and the summary can say `no placement exists`, without
+  `hyperNodeFitBoundEnable`: when the check of the total resources leaves a SubGroup, or the job as its only SubGroup,
+  no HyperNode inside the candidate and nothing of the job was tried in it.
+* The summary holds counts by tier only, with the tier names and in the tier order of the HyperNode summary next to it:
+  the widest tier first, although the search begins with the narrowest. It names no HyperNode and holds no rank, no
+  score, no tie round and nothing of the retry of `subJobOrderRetryEnable`: those change from session to session for a
+  job that stays pending, and every change of the message is an update of the status of the PodGroup. The summary names
+  at most 8 tiers and is at most 512 bytes long. Both limits work the same way: tiers are left out from the widest on
+  and counted in front of the others (`3 wider tiers not listed; tier-8: ...`), so that the narrowest tiers, in which
+  the search begins and which hold the most candidates, are named; with long tier names more tiers are left out, until
+  the summary fits. Only when a single tier is too long alone is its text cut, and marked with `...`. The widest tier
+  of a job that no hard network topology limits is the cluster as a whole: one candidate, as in the HyperNode summary,
+  and no HyperNode object. `hyperNodeFitBoundEnable` never skips it, so it is skipped by resources only when it has
+  less free in all than a SubGroup requests.
+* For a job that is searched from the same state, the counts do not depend on the order in which the candidates were
+  tried, on how ties were broken, on the tie round or on the retry: such a job reports the same summary in every
+  session, and the status of its PodGroup is written as often as without the argument. The counts do depend on that
+  state, and every change of a count is one update of the status of the PodGroup, and of none of its pods:
+  * **A job that waits ahead.** A job that is searched before it in the session and can only wait for resources that
+    are being released is given a place anew in every session, and where HyperNodes or nodes score the same for it,
+    another one from session to session (by its tie round with `deterministicTieBreakEnable`, at random without).
+    What it waits for is not free for the jobs behind it. A HyperNode can then be `skipped by resources` for a job
+    behind in one session and `failed verification` in the next, and the summary can change between
+    `no placement exists` and `no placement found`, while no pod and no node of the cluster changes. Without the
+    argument the message of such a job changes only when the count of available HyperNodes or the reason of the one
+    pod it names does. In a test of 20 sessions the PodGroup of the job behind was updated 11 times instead of once
+    (10 to 14 times with ties at random). It lasts as long as the job ahead waits: the grace period of the pods it
+    waits for, or without end for a pod that hangs in termination, with up to one update per scheduling period for
+    every pending job behind it.
+  * **A cluster that changes.** A count changes when the free resources of a candidate cross what the job needs. The
+    HyperNode summary has counts that follow the total free resources of a HyperNode; the summary of the search adds
+    the split between `failed verification` and `skipped by resources`, which also follows how the free resources
+    are spread over the nodes. A job that no plugin restricts has every HyperNode as a candidate. In randomly drawn
+    scenarios the argument added 0.4 % to 1.9 % updates of PodGroups. In a constructed worst case, 20 pending jobs
+    and 64 racks that cross the threshold one after the other, it was seven times as many (140 instead of 20 in 20
+    sessions): every pending job is updated once whenever a rack crosses.
+  * **The cache of unschedulable jobs** (feature gate `UnschedulableJobCache`). A job that the cache holds is not
+    searched while it is held, and reports neither `HyperNode:` nor `Search:` nor `Node:` in those sessions, with or
+    without the argument: its summary is on the PodGroup from the session that searched it to the next one, and it
+    does not follow a job that waits ahead. A job that the cache does not hold is searched in every session and keeps
+    its summary: for example one whose candidates were all removed by the check of the total resources, or one that a
+    plugin keeps off nodes.
+
+  Do not set the argument where many jobs with network topology stay pending while pods hang in termination, or
+  in a cluster whose racks hover around what those jobs need, unless the cache of unschedulable jobs holds them.
+* The pods report what they report without the argument: the summary is in no pod condition and in no pod event, so a
+  count that changes updates one PodGroup and none of its pods. The scheduler writes it to the condition and the
+  event of the PodGroup; for a Volcano Job, the job controller copies the message of the condition into the
+  `PodGroupPending` event of the Job, so `kubectl describe` of the Job shows the summary as well.
+* When the argument is unset again, or the scheduler is rolled back to a version without it (which ignores the key),
+  the next session rewrites the condition of every pending PodGroup once, without the summary. A PodGroup that was
+  scheduled in the meantime keeps its last `Unschedulable` condition, with the summary, until it is pending again or
+  deleted, as it keeps the old text without the argument; events expire as events do. The metrics stay at their last
+  values until the scheduler restarts.
+* For authors of plugins: `JobInfo.FitError()` returns the message with the summary once the allocate action has
+  searched the job, unless a task of the job that requests resources was given a node since (it is `Allocated` or
+  `Pipelined`); `JobInfo.FitErrorForTasks()` returns the message without the summary.
+* The summary is that of the search of the job itself. For a job with SubGroups it counts the HyperNodes the job was
+  tried in, and not the racks its SubGroups were tried in inside them: those searches are made again in every trial of
+  the job, and their number depends on the order the HyperNodes and SubGroups were tried in. They are counted in the
+  metrics and logged. The part `Node:` still names a pod of the job with the reason of the last HyperNode by name.
+* With `subJobOrderRetryEnable`, a job that another order of its SubGroups places is a job that is placed: its
+  decision is logged with the HyperNode the retry selected, which the search had found the job not to fit in the order
+  of its SubGroups. A job that the retry does not place reports the summary of the search; the summary does not tell
+  that other orders were tried. The log lines and the metrics of the retry tell.
+* A job that is placed logs one line at verbosity 3, `Selected hyperNode for job`, with the HyperNode, its tier, its
+  rank among the candidates (1 is the first one tried) and its score, the counts of the verdicts, and the candidates
+  that were left before it with their reasons: the pod with the first name that found no node, with its reason, for
+  a candidate that failed verification, and what the resources hold for one that was skipped. At most 16 candidates
+  are listed, the rest is counted (`and 2 more`). At verbosity 4 every tier of every search, of a job and of a
+  SubGroup, logs the verdict of each candidate in the order they were tried (`Verdicts of the candidate hyperNodes of
+  job`, `... of subJob`), the first 256 candidates of a tier and the number of the others, and a job that is not
+  placed logs its summary (`No hyperNode found for job`). The reasons are made texts only for these lines: at verbosity
+  3 for a job that is placed, at verbosity 4 for every candidate that a line lists.
+* The metrics `volcano_hypernode_search_decisions_total`, `volcano_hypernode_search_candidates`,
+  `volcano_hypernode_search_trials`, `volcano_hypernode_search_candidates_left_out` and
+  `volcano_hypernode_search_winner_rank` count the searches of jobs and of SubGroups (label `unit`), see
+  [metrics](../design/metrics.md). They have no label that names a job. A SubGroup is searched once in every trial of
+  its job, so its searches are many more than the jobs. A SubGroup that is placed on the nodes a preemption nominated
+  it to is not searched, and not counted. A job that waits for resources that are being released is searched, and
+  counted as `placed`, in every session it waits in.
+* What is kept of a search does not grow with the number of candidates: counts by tier and the HyperNode that was
+  selected. The candidates with their reasons, at most 16, are kept while the job is searched and dropped when its
+  search ends. The record of a session holds the last search of each job and is dropped when the next session begins.
+* A job that is ready and has pods left beyond `minAvailable` is searched again in the same session for those pods:
+  both searches are counted and logged. When the second one finds no HyperNode, the pods that are left report why, as
+  without the argument. The PodGroup has no `Unschedulable` condition then, and the `Unschedulable` event that is
+  recorded for it in that session, as without the argument, carries the summary of the second search, unless a pod of
+  the job that requests resources waits on a node for resources that are being released.
 
 ## FAQ
 * How can I decide which plugins should be grouped into a tier? How many tiers should I set for my business?
