@@ -418,6 +418,18 @@ Notes on `subJobOrderRetryEnable`:
   holds, in the session, the nodes of the pods it has placed, without running. Where the candidates of a tier are tried
   by name, their scores do not choose among them: jobs that the retry places use the first candidates by name in which
   an order works.
+* A candidate is not tried again when the free resources of its nodes tell that no order places the job in it, or when a
+  candidate before it has the same usable nodes. Three checks are made, for a job that cannot be ready without every one
+  of its SubGroups. A candidate with the same usable nodes as a candidate before it is left to that one. A candidate is
+  left out when the nodes the job can use in it have less of a resource free, idle or being released and not promised to
+  a pod that waits for it, than the pods that must be placed request in all. And it is left out when the HyperNodes of a
+  tier inside it have room for fewer SubGroups than must fit one of them: three SubGroups that need 4 CPUs in a rack
+  each do not fit a zone with 12 CPUs free of which two racks have 4 and two have 2. The pods that must be placed are
+  all pending pods of a job that needs every pod, and otherwise as many pods of each SubGroup as it needs to be ready,
+  counted as those that request least. The checks look at resources only, so a candidate that passes them need not hold
+  the job. A job that is ready without one of its SubGroups is tried again in every candidate. So is a job that has no
+  network topology and of which preemption nominated a SubGroup to nodes outside the candidate: that SubGroup is placed
+  on those nodes, and what the others need in the candidate is not checked.
 * In the next order the SubGroups that had no room in the last trial are handled first, and the others follow in the
   order they had. Among those that were moved to the front, a SubGroup that must fit a narrower tier is handled before
   one that may use a wider tier, and of two with the same tier the one that had no room last. A SubGroup that was moved
@@ -461,38 +473,45 @@ Notes on `subJobOrderRetryEnable`:
   SubGroups can be tried up to *n* more times in every candidate in which a SubGroup had no room after another, and
   that in every session while the job is pending, since a job that is not placed is searched again in every session.
   A job of many SubGroups for which there is no room therefore takes many times the work it takes without the
-  argument. Measured for a job of SubGroups that fill a rack each, in two zones that are one rack short for it: with
-  the argument alone, the search of a job of 32 SubGroups took 15.2 s instead of 0.59 s; with
-  `hyperNodeRankVerifyEnable`, `hyperNodeFitBoundEnable` and `subGroupJobRankVerifyEnable` as well, 1.3 s instead of
-  0.05 s for 32 SubGroups, and 43 s instead of 0.4 s for 128 SubGroups, which are tried 127 more times in each zone.
-  With the argument alone the search of the job of 128 SubGroups takes 8.5 s without the retry; with it, it was not
-  measured, and by the same factor it is about 18 minutes.
+  argument. Measured for a job of SubGroups that fill a rack each, in two zones that are one rack short for it because
+  a rack is not of the pool the pods select: with the argument alone, the search of a job of 32 SubGroups took 15.2 s
+  instead of 0.59 s; with `hyperNodeRankVerifyEnable`, `hyperNodeFitBoundEnable` and `subGroupJobRankVerifyEnable` as
+  well, 1.3 s instead of 0.05 s for 32 SubGroups, and 43 s instead of 0.4 s for 128 SubGroups, which are tried 127 more
+  times in each zone. With the argument alone the search of the job of 128 SubGroups takes 8.5 s without the retry;
+  with it, it was not measured, and by the same factor it is about 18 minutes.
+* Where the free resources tell that a candidate is short, it is left out and costs no trial: the same job in zones in
+  which two racks have room for all pods of a SubGroup but one is searched as without the argument, and so is a rack
+  that is too small for a job that needs a zone. A job that is ready without one of its SubGroups is tried again in such
+  candidates as well. The search does not try the candidates whose free resources (idle or being released) are below
+  the `minResources` of the PodGroup, so these are not tried again either.
 * The session handles its jobs one after the other, so while a job is tried again no other job is scheduled: the jobs
   after it wait until its retries have ended, in every session while the job is pending. The trials of the retry log
   what every trial of the search logs, so the log of the scheduler grows by the same factor: at verbosity 3, the
   session of the job of 32 SubGroups above wrote 106,218 lines instead of 3,326 with the three other arguments, and
   1,680,838 lines (230 MB) instead of 52,529 with the argument alone. Do not turn the argument on in a cluster that has
   jobs of many SubGroups which can stay pending.
-* Candidates that are too small for the whole job, such as a rack for a job that needs a zone, are tried again as well
-  when the search tried them. The search does not try the candidates whose free resources (idle or being released)
-  are below the `minResources` of the PodGroup, so these are not tried again either.
 * Every candidate in which the job was tried again is logged at verbosity 3 with the number of retries, the SubGroups
   that were moved to the front, the reason the retry ended (`endReason`), and `kinds` and `maxSteps`, which are both the
   number of SubGroups with pods to place: no two SubGroups are taken to be interchangeable. A candidate in which the
-  retry ended without a trial, because there was no other order to try, is logged in the same way at verbosity 4, with
-  `retries=0`. Each retry is logged at verbosity 4. The counter `volcano_subjob_order_retry_candidates_total` counts the
-  candidates, with and without a trial, by `end_reason`: `succeeded`, `front_subgroup_unplaced`, `nothing_blocked`,
-  `promoted_subgroup_blocked_again` and `step_bound`. The counter `volcano_subjob_order_retry_trials_total` counts the
-  trials of a job that the retry made, which is what the retry costs; it is exported from the start of the scheduler
-  with the value 0, also without the argument.
+  retry ended without a trial, because there was no other order to try or because the candidate was left out, is logged
+  in the same way at verbosity 4, with `retries=0`. Each retry is logged at verbosity 4. The counter
+  `volcano_subjob_order_retry_candidates_total` counts the candidates, with and without a trial, by `end_reason`:
+  `succeeded`, `front_subgroup_unplaced`, `nothing_blocked`, `promoted_subgroup_blocked_again` and `step_bound` for
+  those in which the retry ended, and `same_usable_nodes`, `capacity_short` and `count_short` for those that were left
+  out. The counter `volcano_subjob_order_retry_trials_total` counts the trials of a job that the retry made, which is
+  what the retry costs; it is exported from the start of the scheduler with the value 0, also without the argument.
 * The argument works without the other arguments: the trials of the retry are made by the search they are configured
   for, on the nodes the job and its queue can use. The order of the candidates within a tier, and so the HyperNode the
   job is placed in, follows the search that is configured.
 * With the `UnschedulableJobCache` feature gate, a job that was tried again and is still not placed is not cached, and
   is searched in every session: the orders that were tried are not all orders, so the rejections that were recorded do
   not tell which events can make the job schedulable. A job for which there was no other order to try is recorded as
-  without the argument. A job that another order places is recorded as a job the search places, with the rejections of
-  the trial that placed it and of the other candidates of its tier that it can still use.
+  without the argument. A job of which a candidate was left out for its free resources, and that is not placed, is
+  recorded, when the search recorded anything for it, with a rejection by the resources that names all its pending
+  pods and no node, so that it is looked at again when a pod is deleted on any node, which is later than when the pod
+  starts terminating; it is cached unless it was tried again in another candidate. A job that another order places is
+  recorded as a job the search places, with the rejections of the trial that placed it and of the other candidates of
+  its tier that it can still use.
 
 ## FAQ
 * How can I decide which plugins should be grouped into a tier? How many tiers should I set for my business?
