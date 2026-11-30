@@ -163,6 +163,7 @@ type Session struct {
 	subJobReadyFns                map[string]api.ValidateFn
 	subJobPipelinedFns            map[string]api.VoteFn
 	subJobMinTasksFns             map[string]api.SubJobMinTasksFn
+	podMetadataKeysFns            map[string]api.PodMetadataKeysFn
 	subJobOrderFns                map[string]api.CompareFn
 	hyperNodeGradientForJobFns    map[string]api.HyperNodeGradientForJobFn
 	hyperNodeGradientForSubJobFns map[string]api.HyperNodeGradientForSubJobFn
@@ -251,6 +252,7 @@ func openSession(schedulerCache cache.Cache, unschedulableJobCache unschedulable
 		subJobReadyFns:                map[string]api.ValidateFn{},
 		subJobPipelinedFns:            map[string]api.VoteFn{},
 		subJobMinTasksFns:             map[string]api.SubJobMinTasksFn{},
+		podMetadataKeysFns:            map[string]api.PodMetadataKeysFn{},
 		subJobOrderFns:                map[string]api.CompareFn{},
 		hyperNodeGradientForJobFns:    map[string]api.HyperNodeGradientForJobFn{},
 		hyperNodeGradientForSubJobFns: map[string]api.HyperNodeGradientForSubJobFn{},

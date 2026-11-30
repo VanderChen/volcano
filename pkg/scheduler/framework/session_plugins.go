@@ -32,6 +32,7 @@ import (
 	"volcano.sh/apis/pkg/apis/scheduling"
 	"volcano.sh/volcano/pkg/controllers/job/helpers"
 	"volcano.sh/volcano/pkg/scheduler/api"
+	"volcano.sh/volcano/pkg/scheduler/conf"
 	"volcano.sh/volcano/pkg/scheduler/unschedulable"
 	"volcano.sh/volcano/pkg/scheduler/util"
 )
@@ -229,6 +230,13 @@ func (ssn *Session) AddSubJobPipelinedFn(name string, vf api.VoteFn) {
 // declare how many more tasks of a SubJob these functions ask for.
 func (ssn *Session) AddSubJobMinTasksFn(name string, fn api.SubJobMinTasksFn) {
 	ssn.subJobMinTasksFns[name] = fn
+}
+
+// AddPodMetadataKeysFn lets a plugin that decides where a pod is placed, or
+// whether its job counts as placed, declare which label keys and annotation
+// keys of a pod it reads to do so.
+func (ssn *Session) AddPodMetadataKeysFn(name string, fn api.PodMetadataKeysFn) {
+	ssn.podMetadataKeysFns[name] = fn
 }
 
 // AddSubJobOrderFn add SubJobOrderFn function
@@ -556,6 +564,128 @@ func (ssn *Session) SubJobPlacementLowerBound(job *api.JobInfo, subJob *api.SubJ
 		voted = voted || votesInTier
 	}
 	return max(1, min(ready, pipelined))
+}
+
+// PodMetadataKeysRead returns the label keys and the annotation keys of a pod
+// that the plugins declare with AddPodMetadataKeysFn to read when they decide
+// where a pod is placed or whether its job counts as placed. complete is
+// false when a plugin that decides has not declared: what it reads of a pod
+// is then not known, and two pods can be taken for the same only where that
+// does no harm.
+//
+// A plugin decides when it registered one of these functions and the tier has
+// the function enabled for it: a predicate or a pre-predicate; a function that
+// orders nodes or chooses the best node; one that orders HyperNodes; a node
+// filter for queues or for jobs; a HyperNode gradient for jobs or for SubJobs,
+// which tells where they are tried; an allocatable function, which tells
+// whether a task of a queue may be allocated; and a function that tells
+// whether a job or a SubJob is ready or pipelined. A plugin that only orders
+// jobs, SubJobs or tasks is not asked: what is compared of two SubJobs
+// includes the order in which their tasks are handled.
+func (ssn *Session) PodMetadataKeysRead() (labels, annotations sets.Set[string], complete bool) {
+	labels, annotations, complete = sets.New[string](), sets.New[string](), true
+	for _, tier := range ssn.Tiers {
+		for _, plugin := range tier.Plugins {
+			if !ssn.decidesPlacement(plugin) {
+				continue
+			}
+			declared, found := ssn.podMetadataKeysFns[plugin.Name]
+			if !found {
+				complete = false
+				continue
+			}
+			labelKeys, annotationKeys := declared()
+			labels.Insert(labelKeys...)
+			annotations.Insert(annotationKeys...)
+		}
+	}
+	return labels, annotations, complete
+}
+
+// decidesPlacement tells whether the plugin registered a function that
+// decides where a task is placed or whether its job counts as placed, and the
+// function is enabled for it (see PodMetadataKeysRead).
+func (ssn *Session) decidesPlacement(plugin conf.PluginOption) bool {
+	name := plugin.Name
+	if isEnabled(plugin.EnabledPredicate) {
+		if _, found := ssn.predicateFns[name]; found {
+			return true
+		}
+		if _, found := ssn.prePredicateFns[name]; found {
+			return true
+		}
+	}
+	if isEnabled(plugin.EnabledBestNode) {
+		if _, found := ssn.bestNodeFns[name]; found {
+			return true
+		}
+	}
+	if isEnabled(plugin.EnabledNodeOrder) {
+		_, order := ssn.nodeOrderFns[name]
+		_, batch := ssn.batchNodeOrderFns[name]
+		_, mapped := ssn.nodeMapFns[name]
+		_, reduced := ssn.nodeReduceFns[name]
+		if order || batch || mapped || reduced {
+			return true
+		}
+	}
+	if isEnabled(plugin.EnabledHyperNodeOrder) {
+		if _, found := ssn.hyperNodeOrderFns[name]; found {
+			return true
+		}
+	}
+	// The node filter of queues follows the predicate setting unless it is
+	// configured itself (see QueueNodeFilterFn).
+	queueNodeFilter := plugin.EnabledQueueNodeFilter
+	if queueNodeFilter == nil {
+		queueNodeFilter = plugin.EnabledPredicate
+	}
+	if isEnabled(queueNodeFilter) {
+		if _, found := ssn.queueNodeFilterFns[name]; found {
+			return true
+		}
+	}
+	// The node filter of jobs is asked while the HyperNode gradient of the
+	// plugin is enabled (see JobNodeFilterFn), and so is the function that
+	// tells whether a HyperNode holds a nomination.
+	if isEnabled(plugin.EnabledHyperNodeGradient) {
+		_, filter := ssn.jobNodeFilterFns[name]
+		_, forJob := ssn.hyperNodeGradientForJobFns[name]
+		_, forSubJob := ssn.hyperNodeGradientForSubJobFns[name]
+		_, candidate := ssn.hyperNodeCandidateFns[name]
+		if filter || forJob || forSubJob || candidate {
+			return true
+		}
+	}
+	if isEnabled(plugin.EnabledAllocatable) {
+		if _, found := ssn.allocatableFns[name]; found {
+			return true
+		}
+	}
+	if isEnabled(plugin.EnabledJobReady) {
+		if _, found := ssn.jobReadyFns[name]; found {
+			return true
+		}
+	}
+	if isEnabled(plugin.EnabledJobPipelined) {
+		if _, found := ssn.jobPipelinedFns[name]; found {
+			return true
+		}
+	}
+	// How many tasks a SubJob needs is asked with its ready and its
+	// pipelined function (see SubJobPlacementLowerBound).
+	_, minTasks := ssn.subJobMinTasksFns[name]
+	if isEnabled(plugin.EnabledSubJobReady) {
+		if _, found := ssn.subJobReadyFns[name]; found || minTasks {
+			return true
+		}
+	}
+	if isEnabled(plugin.EnabledSubJobPipelined) {
+		if _, found := ssn.subJobPipelinedFns[name]; found || minTasks {
+			return true
+		}
+	}
+	return false
 }
 
 // JobReady invoke jobready function of the plugins

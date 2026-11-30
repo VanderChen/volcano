@@ -336,6 +336,19 @@ type VoteFn func(interface{}) int
 // the only one of the Job, and the count is that of the Job.
 type SubJobMinTasksFn func(job *JobInfo, subJob *SubJobInfo) int
 
+// PodMetadataKeysFn is declared by a plugin that decides where a pod is placed
+// or whether its job counts as placed: one that filters or scores nodes or
+// HyperNodes, tells which HyperNodes a job or a SubJob is tried in, tells
+// whether a task of a queue may be allocated, or tells whether a job or a
+// SubJob is ready or pipelined (see Session.PodMetadataKeysRead for the
+// functions). It returns the label keys and the annotation keys of a pod that
+// the plugin reads to do so, directly or through a field of the task that is
+// derived from them. Two pods that agree on these keys, and on the fields of
+// the pod the scheduler compares, are the same to the plugin. Labels that the
+// plugin reads through a label selector of a pod are not declared: the
+// selectors are read from the pods.
+type PodMetadataKeysFn func() (labels, annotations []string)
+
 // JobEnqueuedFn is the func declaration used to call after job enqueued.
 type JobEnqueuedFn func(interface{})
 

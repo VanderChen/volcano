@@ -1174,3 +1174,242 @@ func TestSubJobPlacementLowerBound(t *testing.T) {
 		}
 	}
 }
+
+// A plugin that filters or scores declares which label keys and annotation
+// keys of a pod it reads. What the enabled plugins read is the union of what
+// they declare, and it is known only when every plugin that filters or scores
+// has declared. A plugin filters or scores when it registered one of the
+// functions below and the tier has that function enabled for it.
+func TestPodMetadataKeysRead(t *testing.T) {
+	const filter, score, other = "filter", "score", "other"
+	// registrations are the functions with which a plugin decides where a
+	// pod is placed or whether its job counts as placed.
+	registrations := map[string]func(ssn *Session, name string){
+		"predicate":         func(ssn *Session, name string) { ssn.AddPredicateFn(name, nil) },
+		"pre-predicate":     func(ssn *Session, name string) { ssn.AddPrePredicateFn(name, nil) },
+		"best node":         func(ssn *Session, name string) { ssn.AddBestNodeFn(name, nil) },
+		"node order":        func(ssn *Session, name string) { ssn.AddNodeOrderFn(name, nil) },
+		"batch node order":  func(ssn *Session, name string) { ssn.AddBatchNodeOrderFn(name, nil) },
+		"node map":          func(ssn *Session, name string) { ssn.AddNodeMapFn(name, nil) },
+		"node reduce":       func(ssn *Session, name string) { ssn.AddNodeReduceFn(name, nil) },
+		"HyperNode order":   func(ssn *Session, name string) { ssn.AddHyperNodeOrderFn(name, nil) },
+		"queue node filter": func(ssn *Session, name string) { ssn.AddQueueNodeFilterFn(name, nil) },
+		"job node filter":   func(ssn *Session, name string) { ssn.AddJobNodeFilterFn(name, nil) },
+		"HyperNode gradient for jobs": func(ssn *Session, name string) {
+			ssn.AddHyperNodeGradientForJobFn(name, nil)
+		},
+		"HyperNode gradient for SubJobs": func(ssn *Session, name string) {
+			ssn.AddHyperNodeGradientForSubJobFn(name, nil)
+		},
+		"HyperNode candidate":  func(ssn *Session, name string) { ssn.AddHyperNodeCandidateFn(name, nil) },
+		"allocatable":          func(ssn *Session, name string) { ssn.AddAllocatableFn(name, nil) },
+		"job ready":            func(ssn *Session, name string) { ssn.AddJobReadyFn(name, nil) },
+		"job pipelined":        func(ssn *Session, name string) { ssn.AddJobPipelinedFn(name, nil) },
+		"SubJob ready":         func(ssn *Session, name string) { ssn.AddSubJobReadyFn(name, nil) },
+		"SubJob pipelined":     func(ssn *Session, name string) { ssn.AddSubJobPipelinedFn(name, nil) },
+		"SubJob minimum tasks": func(ssn *Session, name string) { ssn.AddSubJobMinTasksFn(name, nil) },
+	}
+	// enabled returns the option of a plugin for which the tier has the
+	// function enabled, and disabled the one for which it has not.
+	type options struct{ enabled, disabled conf.PluginOption }
+	flags := map[string]options{
+		"predicate":        {conf.PluginOption{EnabledPredicate: ptr.To(true)}, conf.PluginOption{EnabledPredicate: ptr.To(false)}},
+		"pre-predicate":    {conf.PluginOption{EnabledPredicate: ptr.To(true)}, conf.PluginOption{EnabledPredicate: ptr.To(false)}},
+		"best node":        {conf.PluginOption{EnabledBestNode: ptr.To(true)}, conf.PluginOption{EnabledBestNode: ptr.To(false)}},
+		"node order":       {conf.PluginOption{EnabledNodeOrder: ptr.To(true)}, conf.PluginOption{EnabledNodeOrder: ptr.To(false)}},
+		"batch node order": {conf.PluginOption{EnabledNodeOrder: ptr.To(true)}, conf.PluginOption{EnabledNodeOrder: ptr.To(false)}},
+		"node map":         {conf.PluginOption{EnabledNodeOrder: ptr.To(true)}, conf.PluginOption{EnabledNodeOrder: ptr.To(false)}},
+		"node reduce":      {conf.PluginOption{EnabledNodeOrder: ptr.To(true)}, conf.PluginOption{EnabledNodeOrder: ptr.To(false)}},
+		"HyperNode order":  {conf.PluginOption{EnabledHyperNodeOrder: ptr.To(true)}, conf.PluginOption{EnabledHyperNodeOrder: ptr.To(false)}},
+		// The node filter of queues follows the predicate setting unless it
+		// is set itself.
+		"queue node filter": {conf.PluginOption{EnabledPredicate: ptr.To(true)}, conf.PluginOption{EnabledPredicate: ptr.To(true), EnabledQueueNodeFilter: ptr.To(false)}},
+		// The node filter of jobs is asked while the HyperNode gradient of
+		// the plugin is enabled.
+		"job node filter": {conf.PluginOption{EnabledHyperNodeGradient: ptr.To(true)}, conf.PluginOption{EnabledHyperNodeGradient: ptr.To(false)}},
+		"HyperNode gradient for jobs": {
+			conf.PluginOption{EnabledHyperNodeGradient: ptr.To(true)}, conf.PluginOption{EnabledHyperNodeGradient: ptr.To(false)},
+		},
+		"HyperNode gradient for SubJobs": {
+			conf.PluginOption{EnabledHyperNodeGradient: ptr.To(true)}, conf.PluginOption{EnabledHyperNodeGradient: ptr.To(false)},
+		},
+		"HyperNode candidate": {conf.PluginOption{EnabledHyperNodeGradient: ptr.To(true)}, conf.PluginOption{EnabledHyperNodeGradient: ptr.To(false)}},
+		"allocatable":         {conf.PluginOption{EnabledAllocatable: ptr.To(true)}, conf.PluginOption{EnabledAllocatable: ptr.To(false)}},
+		"job ready":           {conf.PluginOption{EnabledJobReady: ptr.To(true)}, conf.PluginOption{EnabledJobReady: ptr.To(false)}},
+		"job pipelined":       {conf.PluginOption{EnabledJobPipelined: ptr.To(true)}, conf.PluginOption{EnabledJobPipelined: ptr.To(false)}},
+		"SubJob ready":        {conf.PluginOption{EnabledSubJobReady: ptr.To(true)}, conf.PluginOption{EnabledSubJobReady: ptr.To(false)}},
+		"SubJob pipelined":    {conf.PluginOption{EnabledSubJobPipelined: ptr.To(true)}, conf.PluginOption{EnabledSubJobPipelined: ptr.To(false)}},
+		// How many tasks a SubJob needs is asked with its ready function
+		// and with its pipelined function.
+		"SubJob minimum tasks": {
+			conf.PluginOption{EnabledSubJobPipelined: ptr.To(true)},
+			conf.PluginOption{EnabledSubJobReady: ptr.To(false), EnabledSubJobPipelined: ptr.To(false)},
+		},
+	}
+	named := func(option conf.PluginOption, name string) conf.PluginOption {
+		option.Name = name
+		return option
+	}
+	type declaration struct{ labels, annotations []string }
+
+	type test struct {
+		name  string
+		tiers []conf.Tier
+		// registers are the functions the plugins registered, by plugin, and
+		// declares what they declare.
+		registers map[string][]string
+		declares  map[string]declaration
+		// wantLabels and wantAnnotations are the keys that are read, and
+		// wantComplete tells whether they are all of them.
+		wantLabels, wantAnnotations []string
+		wantComplete                bool
+	}
+	tests := []test{
+		{
+			name:         "no plugin filters or scores",
+			tiers:        []conf.Tier{{Plugins: []conf.PluginOption{{Name: other, EnabledJobOrder: ptr.To(true)}}}},
+			wantComplete: true,
+		},
+		{
+			// It is not asked: the order of the tasks is compared itself.
+			name: "a plugin that only orders jobs, SubJobs and tasks does not declare",
+			tiers: []conf.Tier{{Plugins: []conf.PluginOption{{
+				Name: other, EnabledJobOrder: ptr.To(true), EnabledSubJobOrder: ptr.To(true), EnabledTaskOrder: ptr.To(true),
+			}}}},
+			registers:    map[string][]string{other: {"job order", "SubJob order", "task order"}},
+			wantComplete: true,
+		},
+		{
+			// What a plugin that is not asked declares is not read.
+			name: "a plugin that only orders jobs, SubJobs and tasks declares",
+			tiers: []conf.Tier{{Plugins: []conf.PluginOption{{
+				Name: other, EnabledJobOrder: ptr.To(true), EnabledSubJobOrder: ptr.To(true), EnabledTaskOrder: ptr.To(true),
+			}}}},
+			registers:    map[string][]string{other: {"job order", "SubJob order", "task order"}},
+			declares:     map[string]declaration{other: {labels: []string{"rank"}}},
+			wantComplete: true,
+		},
+		{
+			name: "the plugins of two tiers declare",
+			tiers: []conf.Tier{
+				{Plugins: []conf.PluginOption{named(flags["predicate"].enabled, filter)}},
+				{Plugins: []conf.PluginOption{named(flags["node order"].enabled, score)}},
+			},
+			registers: map[string][]string{filter: {"predicate"}, score: {"node order"}},
+			declares: map[string]declaration{
+				filter: {labels: []string{"pool"}, annotations: []string{"policy"}},
+				score:  {labels: []string{"pool", "rank"}},
+			},
+			wantLabels:      []string{"pool", "rank"},
+			wantAnnotations: []string{"policy"},
+			wantComplete:    true,
+		},
+		{
+			name:         "a plugin declares that it reads nothing",
+			tiers:        []conf.Tier{{Plugins: []conf.PluginOption{named(flags["predicate"].enabled, filter)}}},
+			registers:    map[string][]string{filter: {"predicate"}},
+			declares:     map[string]declaration{filter: {}},
+			wantComplete: true,
+		},
+		{
+			// What the plugin that scores reads is not known.
+			name: "one of two plugins does not declare",
+			tiers: []conf.Tier{{Plugins: []conf.PluginOption{
+				named(flags["predicate"].enabled, filter), named(flags["node order"].enabled, score),
+			}}},
+			registers:  map[string][]string{filter: {"predicate"}, score: {"node order"}},
+			declares:   map[string]declaration{filter: {labels: []string{"pool"}}},
+			wantLabels: []string{"pool"},
+		},
+		{
+			// The declaration of a plugin that is not asked is not read.
+			name: "a plugin that declares has its function disabled",
+			tiers: []conf.Tier{{Plugins: []conf.PluginOption{
+				named(flags["predicate"].disabled, filter), named(flags["node order"].enabled, score),
+			}}},
+			registers:    map[string][]string{filter: {"predicate"}, score: {"node order"}},
+			declares:     map[string]declaration{filter: {labels: []string{"pool"}}, score: {labels: []string{"rank"}}},
+			wantLabels:   []string{"rank"},
+			wantComplete: true,
+		},
+		{
+			name:         "a plugin that is in no tier does not count",
+			tiers:        []conf.Tier{{Plugins: []conf.PluginOption{named(flags["node order"].enabled, score)}}},
+			registers:    map[string][]string{filter: {"predicate"}, score: {"node order"}},
+			declares:     map[string]declaration{score: {}},
+			wantComplete: true,
+		},
+	}
+	// orders are the functions with which a plugin orders only.
+	orders := map[string]func(ssn *Session, name string){
+		"job order":    func(ssn *Session, name string) { ssn.AddJobOrderFn(name, nil) },
+		"SubJob order": func(ssn *Session, name string) { ssn.AddSubJobOrderFn(name, nil) },
+		"task order":   func(ssn *Session, name string) { ssn.AddTaskOrderFn(name, nil) },
+	}
+	// Every function with which a plugin decides makes it one that must
+	// declare, while the tier has the function enabled.
+	for function := range registrations {
+		tests = append(tests,
+			test{
+				name:      "a plugin with a " + function + " function does not declare",
+				tiers:     []conf.Tier{{Plugins: []conf.PluginOption{named(flags[function].enabled, filter)}}},
+				registers: map[string][]string{filter: {function}},
+			},
+			test{
+				name:         "a plugin with a " + function + " function that is disabled does not declare",
+				tiers:        []conf.Tier{{Plugins: []conf.PluginOption{named(flags[function].disabled, filter)}}},
+				registers:    map[string][]string{filter: {function}},
+				wantComplete: true,
+			},
+		)
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			ssn := &Session{
+				Tiers:              tt.tiers,
+				predicateFns:       map[string]api.PredicateFn{},
+				prePredicateFns:    map[string]api.PrePredicateFn{},
+				bestNodeFns:        map[string]api.BestNodeFn{},
+				nodeOrderFns:       map[string]api.NodeOrderFn{},
+				batchNodeOrderFns:  map[string]api.BatchNodeOrderFn{},
+				nodeMapFns:         map[string]api.NodeMapFn{},
+				nodeReduceFns:      map[string]api.NodeReduceFn{},
+				hyperNodeOrderFns:  map[string]api.HyperNodeOrderFn{},
+				queueNodeFilterFns: map[string]api.QueueNodeFilterFn{},
+				jobNodeFilterFns:   map[string]api.JobNodeFilterFn{},
+				podMetadataKeysFns: map[string]api.PodMetadataKeysFn{},
+
+				hyperNodeGradientForJobFns:    map[string]api.HyperNodeGradientForJobFn{},
+				hyperNodeGradientForSubJobFns: map[string]api.HyperNodeGradientForSubJobFn{},
+				hyperNodeCandidateFns:         map[string]api.HyperNodeCandidateFn{},
+				allocatableFns:                map[string]api.AllocatableFn{},
+				jobReadyFns:                   map[string]api.ValidateFn{},
+				jobPipelinedFns:               map[string]api.VoteFn{},
+				subJobReadyFns:                map[string]api.ValidateFn{},
+				subJobPipelinedFns:            map[string]api.VoteFn{},
+				subJobMinTasksFns:             map[string]api.SubJobMinTasksFn{},
+				jobOrderFns:                   map[string]api.CompareFn{},
+				subJobOrderFns:                map[string]api.CompareFn{},
+				taskOrderFns:                  map[string]api.CompareFn{},
+			}
+			for name, functions := range tt.registers {
+				for _, function := range functions {
+					if register, found := registrations[function]; found {
+						register(ssn, name)
+						continue
+					}
+					orders[function](ssn, name)
+				}
+			}
+			for name, declared := range tt.declares {
+				ssn.AddPodMetadataKeysFn(name, func() ([]string, []string) { return declared.labels, declared.annotations })
+			}
+
+			labels, annotations, complete := ssn.PodMetadataKeysRead()
+
+			assert.ElementsMatch(t, tt.wantLabels, sets.List(labels), "labels")
+			assert.ElementsMatch(t, tt.wantAnnotations, sets.List(annotations), "annotations")
+			assert.Equal(t, tt.wantComplete, complete)
+		})
+	}
+}
