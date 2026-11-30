@@ -437,20 +437,65 @@ Notes on `subJobOrderRetryEnable`:
   SubGroup has beyond those it is placed with (`subGroupSize`) are handled after every other SubGroup, and the
   SubGroups that have such pods take turns. An order that was tried in the candidate before is not tried again; the
   trial of the search counts as the trial of its order when it handled the SubGroups in the same sequence.
+* SubGroups of the same kind are taken to be interchangeable. Two SubGroups are of the same kind when they come from the
+  same SubGroup policy, have as many pods to place, and their pods are the same to the scheduler, one for one in the
+  order in which they are handled: the same requests, role (`volcano.sh/task-spec`), priority, node selector, node
+  affinity, tolerations, host ports, images and volumes. The pods of a SubGroup are handled in the order of the
+  scheduler, which for pods of one priority follows the number at the end of their names. Of the labels and annotations
+  of a pod only those count that something reads: the label keys in the label selectors of the pod affinity terms and
+  topology spread constraints of any pod, and of the Services, ReplicationControllers, ReplicaSets and StatefulSets, by
+  which pods are spread when they have no constraint of their own, and the keys a plugin reads. A label that nothing
+  reads, such as the index a controller writes to every pod (`volcano.sh/task-index`), the name of a pod and its owner
+  do not tell two SubGroups apart. A SubGroup is a kind of its own when one of its pods has pod affinity, pod
+  anti-affinity or a topology spread constraint, uses a PersistentVolumeClaim or a ResourceClaim, or was nominated to a
+  node by preemption, and when the SubGroup has pods that run already or was nominated to a HyperNode.
+* Kinds make the retry cheaper in two ways. When a kind has SubGroups at the front and another SubGroup of it has no
+  room, as many more of its SubGroups move to the front as are there already, taken from the end of the order, so the
+  SubGroups of a kind at the front double from trial to trial instead of growing by one. And an order that differs from
+  one that was tried only in which SubGroups of a kind stand where is not tried: the result of the first is taken for
+  it. A job whose SubGroups are all of one kind is therefore not tried again at all, unless the search placed pods that
+  a SubGroup has beyond its `subGroupSize` out of turn; then it is tried once. The more its SubGroups differ, the more a
+  job costs: what makes two SubGroups different kinds is listed above.
+* Kinds make the retry miss placements that it finds when every SubGroup is a kind of its own, in two ways. First,
+  taking one order for another is not always right. Pods that are the same to the scheduler still choose differently
+  among nodes that score the same for them, and SubGroups among HyperNodes that score the same, so a job can fit with
+  one SubGroup of a kind first and not with another. Take a rack with two nodes that have 6 and 4 CPUs free, and a job
+  of two SubGroups with a pod of 3 CPUs and a pod of 2 CPUs each, which fits only with the pods of 3 CPUs on the first
+  node: when the pods of the SubGroup that is handled first take other nodes, the job is not placed, although it would
+  be with the other SubGroup first, and that order is not tried. Second, doubling skips the numbers in between: when the
+  SubGroups of a kind at the front go from two to four, the order with three of them at the front is never made, and a
+  job that fits only with such a number of them first is missed, also when every SubGroup has one pod. Take a rack with
+  two nodes that have 8 and 6 CPUs free, and a job of four SubGroups of one pod of 2 CPUs and two SubGroups of one pod
+  of 3 CPUs, handled in that order, which fills the rack and is placed only with three of the SubGroups of 2 CPUs first:
+  after the orders with one and with two of them first, all four go first, which is the order of the search, and the
+  retry ends. In random scenarios in which the SubGroups of a policy have the same pods, the retry with kinds placed 152
+  of the 188 jobs that the retry places when every SubGroup is a kind of its own: it missed 32 of the 116 whose
+  SubGroups have two pods of different sizes, and 4 of the 72 whose SubGroups have pods of one size. In scenarios in
+  which few SubGroups are of a kind it placed the same jobs.
+* The plugins tell which labels and annotations of a pod they read when they decide where a pod is placed or whether its
+  job counts as placed: when they filter or score nodes or HyperNodes, tell in which HyperNodes a job or a SubGroup is
+  tried, tell whether a pod of a queue may be allocated, or tell whether a job or a SubGroup is ready or can wait. When
+  a plugin is enabled that does one of these and does not tell, every SubGroup is a kind of its own, and the retry costs
+  what it costs for a job whose SubGroups all differ. Of the plugins that come with the scheduler these are
+  `deviceshare`, `resource-strategy-fit`, `tdm`, `task-topology`, `numa-aware`, `usage`, and `extender` with a verb for
+  predicates, for prioritizing or for the readiness of a job; a plugin of your own tells with `AddPodMetadataKeysFn` of
+  the session. A plugin that does none of these is not asked, and what it tells is not read: a plugin that only orders
+  jobs, SubGroups or pods, also by a label of the pods, changes no kind.
 * There is no number of retries to configure. The retry in a candidate ends when a trial works; when the SubGroup that
   is handled first has no room in the candidate although nothing else of the job is placed there, for a job that cannot
   be ready without every one of its SubGroups; when a trial fails and no SubGroup was left without room after another
   one was placed, which happens to jobs that need fewer SubGroups than they have and to jobs that have pods they do not
-  need, such as a pod that is left of a SubGroup which runs already; when a SubGroup that is handled first already has
-  no room again for the rest of its pods; or after as many orders as the job has SubGroups with pods to place. A job
-  cannot be ready without every SubGroup when its `minMember` is the number of its pods, or when every policy of the
-  SubGroups that have pods to place has as many SubGroups as its `minSubGroups` and none of these SubGroups is ready
-  already with the pods of it that run.
-* For one kind of job the retry places the job whenever one of its candidates has room for it, whatever the order of its
-  SubGroups: all its pods request the same resources and may use the same nodes, nothing but the free resources of the
-  nodes limits where they run, every SubGroup has the same number of pods and is placed with all of them at once (its
-  `subGroupSize` is the number of its pods), and the job needs all of them; the SubGroups may differ in the tier they
-  must fit. For other jobs there is no such guarantee: jobs whose SubGroups differ in size or in what their pods
+  need, such as a pod that is left of a SubGroup which runs already; when a SubGroup that was moved to the front has no
+  room again and only SubGroups of its own kind are handled before it, or none; or after as many orders as it takes at
+  most to move every SubGroup to the front, which is one for a kind of one SubGroup and 1 + ⌈log₂ m⌉ for a kind of m
+  SubGroups, added up over the kinds. A job cannot be ready without every SubGroup when its `minMember` is the number of
+  its pods, or when every policy of the SubGroups that have pods to place has as many SubGroups as its `minSubGroups`
+  and none of these SubGroups is ready already with the pods of it that run.
+* For one class of jobs the retry places the job whenever one of its candidates has room for it, whatever the order of
+  its SubGroups: all its pods request the same resources and may use the same nodes, nothing but the free resources of
+  the nodes limits where they run, every SubGroup has the same number of pods and is placed with all of them at once
+  (its `subGroupSize` is the number of its pods), and the job needs all of them; the SubGroups may differ in the tier
+  they must fit. For other jobs there is no such guarantee: jobs whose SubGroups differ in size or in what their pods
   request, whose pods select different nodes, that need fewer SubGroups than they have, or whose SubGroups are placed
   with fewer pods than they have. The orders that are tried are those the failures lead to, not all orders, and only the
   order changes: a SubGroup still chooses its HyperNode as it does in the search, for the pods it is placed with. That
@@ -469,16 +514,25 @@ Notes on `subJobOrderRetryEnable`:
   of the HyperNodes and nodes; a job that was tried again is not cached (see below), is searched in every session and
   keeps the reasons of the search.
 * The cost is paid only for jobs for which the search finds no HyperNode and in which a SubGroup had no room after
-  another one. Every retry is a trial of the whole job in the candidate, like the trial of the search, so a job of *n*
-  SubGroups can be tried up to *n* more times in every candidate in which a SubGroup had no room after another, and
-  that in every session while the job is pending, since a job that is not placed is searched again in every session.
-  A job of many SubGroups for which there is no room therefore takes many times the work it takes without the
-  argument. Measured for a job of SubGroups that fill a rack each, in two zones that are one rack short for it because
-  a rack is not of the pool the pods select: with the argument alone, the search of a job of 32 SubGroups took 15.2 s
-  instead of 0.59 s; with `hyperNodeRankVerifyEnable`, `hyperNodeFitBoundEnable` and `subGroupJobRankVerifyEnable` as
-  well, 1.3 s instead of 0.05 s for 32 SubGroups, and 43 s instead of 0.4 s for 128 SubGroups, which are tried 127 more
-  times in each zone. With the argument alone the search of the job of 128 SubGroups takes 8.5 s without the retry;
-  with it, it was not measured, and by the same factor it is about 18 minutes.
+  another one. Every retry is a trial of the whole job in the candidate, like the trial of the search, and a job can be
+  tried as many more times as the retry has orders at most (see above) in every candidate in which a SubGroup had no
+  room after another, and that in every session while the job is pending, since a job that is not placed is searched
+  again in every session. A job for which there is no room therefore takes many times the work it takes without the
+  argument, the more the more kinds of SubGroups it has. Measured for a job of SubGroups that fill a rack each, in two
+  zones that are one rack short for it because a rack is not of the pool the pods select, with
+  `hyperNodeRankVerifyEnable`, `hyperNodeFitBoundEnable` and `subGroupJobRankVerifyEnable` and, in brackets, with the
+  argument alone:
+
+  | SubGroups of the job | Retries in each zone | Search without the argument | With the argument |
+  |---|---|---|---|
+  | 32 of one policy, one kind | 0 | 0.04 s (0.45 s) | 0.04 s (0.45 s) |
+  | 2 policies of 16, two kinds | 9 | 0.05 s (0.41 s) | 0.40 s (4.5 s) |
+  | 2 policies of 64, two kinds | 13 | 0.35 s (8.6 s) | 4.5 s (122 s) |
+  | 32 that are a kind each | 31 | 0.05 s (0.44 s) | 1.2 s (14.1 s) |
+
+  These numbers are for one pending job and two zones. The cost is paid for every job that stays pending and for every
+  candidate of it that is tried again, and the two multiply: counted in the pods that are tried, ten such jobs cost ten
+  times what one costs, and five jobs in six zones fifteen times what one costs in two.
 * Where the free resources tell that a candidate is short, it is left out and costs no trial: the same job in zones in
   which two racks have room for all pods of a SubGroup but one is searched as without the argument, and so is a rack
   that is too small for a job that needs a zone. A job that is ready without one of its SubGroups is tried again in such
@@ -487,14 +541,14 @@ Notes on `subJobOrderRetryEnable`:
 * The session handles its jobs one after the other, so while a job is tried again no other job is scheduled: the jobs
   after it wait until its retries have ended, in every session while the job is pending. The trials of the retry log
   what every trial of the search logs, so the log of the scheduler grows by the same factor: at verbosity 3, the
-  session of the job of 32 SubGroups above wrote 106,218 lines instead of 3,326 with the three other arguments, and
-  1,680,838 lines (230 MB) instead of 52,529 with the argument alone. Do not turn the argument on in a cluster that has
-  jobs of many SubGroups which can stay pending.
+  session of the job of 32 SubGroups above that are a kind each wrote 106,218 lines instead of 3,326 with the three
+  other arguments, and 1,680,838 lines (230 MB) instead of 52,529 with the argument alone. Do not turn the argument on
+  in a cluster that has jobs of many kinds of SubGroups which can stay pending.
 * Every candidate in which the job was tried again is logged at verbosity 3 with the number of retries, the SubGroups
-  that were moved to the front, the reason the retry ended (`endReason`), and `kinds` and `maxSteps`, which are both the
-  number of SubGroups with pods to place: no two SubGroups are taken to be interchangeable. A candidate in which the
-  retry ended without a trial, because there was no other order to try or because the candidate was left out, is logged
-  in the same way at verbosity 4, with `retries=0`. Each retry is logged at verbosity 4. The counter
+  that were moved to the front, the reason the retry ended (`endReason`), `kinds`, the number of kinds among the
+  SubGroups with pods to place, and `maxSteps`, the number of orders the retry makes there at most. A candidate in which
+  the retry ended without a trial, because there was no other order to try or because the candidate was left out, is
+  logged in the same way at verbosity 4, with `retries=0`. Each retry is logged at verbosity 4. The counter
   `volcano_subjob_order_retry_candidates_total` counts the candidates, with and without a trial, by `end_reason`:
   `succeeded`, `front_subgroup_unplaced`, `nothing_blocked`, `promoted_subgroup_blocked_again` and `step_bound` for
   those in which the retry ended, and `same_usable_nodes`, `capacity_short` and `count_short` for those that were left
@@ -506,12 +560,13 @@ Notes on `subJobOrderRetryEnable`:
 * With the `UnschedulableJobCache` feature gate, a job that was tried again and is still not placed is not cached, and
   is searched in every session: the orders that were tried are not all orders, so the rejections that were recorded do
   not tell which events can make the job schedulable. A job for which there was no other order to try is recorded as
-  without the argument. A job of which a candidate was left out for its free resources, and that is not placed, is
-  recorded, when the search recorded anything for it, with a rejection by the resources that names all its pending
-  pods and no node, so that it is looked at again when a pod is deleted on any node, which is later than when the pod
-  starts terminating; it is cached unless it was tried again in another candidate. A job that another order places is
-  recorded as a job the search places, with the rejections of the trial that placed it and of the other candidates of
-  its tier that it can still use.
+  without the argument, and so is a job whose SubGroups are all of one kind, which is not tried again: it is cached,
+  also when another order of its SubGroups would place it. A job of which a candidate was left out for its free
+  resources, and that is not placed, is recorded, when the search recorded anything for it, with a rejection by the
+  resources that names all its pending pods and no node, so that it is looked at again when a pod is deleted on any
+  node, which is later than when the pod starts terminating; it is cached unless it was tried again in another
+  candidate. A job that another order places is recorded as a job the search places, with the rejections of the trial
+  that placed it and of the other candidates of its tier that it can still use.
 
 ## FAQ
 * How can I decide which plugins should be grouped into a tier? How many tiers should I set for my business?
