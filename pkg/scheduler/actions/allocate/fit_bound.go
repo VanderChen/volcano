@@ -105,8 +105,10 @@ func (alloc *Action) ruledOutByResources(job *api.JobInfo, subJob *api.SubJobInf
 
 	first := worksheet.tasks.Clone().Pop().(*api.TaskInfo)
 	fitErrors := api.NewFitErrors()
-	fitErrors.SetError(fitBoundMessage(hyperNode.Name, placeable, needed, short))
+	message := fitBoundMessage(hyperNode.Name, placeable, needed, short)
+	fitErrors.SetError(message)
 	job.NodesFitErrors[first.UID] = fitErrors
+	alloc.decisions.noteLeftOut(job.UID, message)
 
 	if ssn.RejectionTrackingEnabled() {
 		alloc.leftOut.byFitBound = noteTasks(alloc.leftOut.byFitBound, worksheet.taskIDs())

@@ -106,8 +106,11 @@ func TestParseArgs(t *testing.T) {
 		wantPredicateErrorCache bool
 		wantOptions             searchOptions
 		// wantIgnored tells that the action warns that it ignores the
-		// argument that ranks the HyperNodes of jobs with SubGroups.
-		wantIgnored bool
+		// argument that ranks the HyperNodes of jobs with SubGroups, and
+		// wantRecordIgnored that it warns that it ignores the argument of the
+		// decision record.
+		wantIgnored       bool
+		wantRecordIgnored bool
 	}{
 		{
 			name:                    "set cache false",
@@ -143,10 +146,12 @@ func TestParseArgs(t *testing.T) {
 				conf.EnableSubGroupJobRankVerifyKey:    true,
 				conf.EnableHyperNodeQueueNodeFilterKey: true,
 				conf.EnableSubJobOrderRetryKey:         true,
+				conf.EnableHyperNodeDecisionRecordKey:  true,
 			},
 			wantPredicateErrorCache: true,
 			wantOptions: searchOptions{
 				deterministicTieBreak: true, rankVerify: true, fitBound: true, subGroupJobRank: true, queueNodeFilter: true, orderRetry: true,
+				decisionRecord: true,
 			},
 		},
 		{
@@ -213,6 +218,36 @@ func TestParseArgs(t *testing.T) {
 			wantIgnored:             true,
 		},
 		{
+			name:                    "the decision record is ignored without the rank of HyperNodes",
+			arguments:               map[string]interface{}{conf.EnableHyperNodeDecisionRecordKey: true},
+			wantPredicateErrorCache: true,
+			wantRecordIgnored:       true,
+		},
+		{
+			name:                    "and is reported once while the arguments stay",
+			arguments:               map[string]interface{}{conf.EnableHyperNodeDecisionRecordKey: true},
+			wantPredicateErrorCache: true,
+		},
+		{
+			name: "it takes effect with the rank of HyperNodes",
+			arguments: map[string]interface{}{
+				conf.EnableHyperNodeRankVerifyKey:     true,
+				conf.EnableHyperNodeDecisionRecordKey: true,
+			},
+			wantPredicateErrorCache: true,
+			wantOptions:             searchOptions{rankVerify: true, decisionRecord: true},
+		},
+		{
+			name: "both arguments that need the rank of HyperNodes are reported when they are ignored",
+			arguments: map[string]interface{}{
+				conf.EnableSubGroupJobRankVerifyKey:   true,
+				conf.EnableHyperNodeDecisionRecordKey: true,
+			},
+			wantPredicateErrorCache: true,
+			wantIgnored:             true,
+			wantRecordIgnored:       true,
+		},
+		{
 			name:                    "set a search option once more",
 			arguments:               map[string]interface{}{conf.EnableDeterministicTieBreakKey: true},
 			wantPredicateErrorCache: true,
@@ -241,7 +276,10 @@ func TestParseArgs(t *testing.T) {
 			test.Run([]framework.Action{action})
 			assert.Equal(t, step.wantPredicateErrorCache, action.enablePredicateErrorCache)
 			assert.Equal(t, step.wantOptions, action.options)
-			assert.Equal(t, step.wantIgnored, strings.Contains(logs.take(), conf.EnableSubGroupJobRankVerifyKey+" of action allocate is ignored"))
+			logged := logs.take()
+			assert.Equal(t, step.wantIgnored, strings.Contains(logged, conf.EnableSubGroupJobRankVerifyKey+" of action allocate is ignored"))
+			assert.Equal(t, step.wantRecordIgnored, strings.Contains(logged, conf.EnableHyperNodeDecisionRecordKey+" of action allocate is ignored"))
+			assert.Equal(t, step.wantOptions.decisionRecord, action.decisions != nil, "the record of the session")
 		})
 	}
 }

@@ -43,4 +43,9 @@ const (
 	// again in which a SubGroup had no room after another one was placed, with
 	// other orders of the SubGroups
 	EnableSubJobOrderRetryKey = "subJobOrderRetryEnable"
+	// EnableHyperNodeDecisionRecordKey is the key whether the allocate action
+	// records what its search decided about every candidate HyperNode, reports
+	// a summary for a job that is not placed, and counts and logs the
+	// decisions. It needs EnableHyperNodeRankVerifyKey
+	EnableHyperNodeDecisionRecordKey = "hyperNodeDecisionRecordEnable"
 )

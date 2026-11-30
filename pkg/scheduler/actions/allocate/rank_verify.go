@@ -332,7 +332,8 @@ func rankable(score float64) bool {
 // score of its HyperNode, or a nil statement when the subJob fits none of the
 // candidates. The rejections of the candidates that failed are added to failed.
 // scored tells whether the candidates carry a score; without one the returned
-// score is zero.
+// score is zero. The verdicts of the candidates are noted for the decision
+// record of the search.
 func (alloc *Action) verifyRankedForSubJob(
 	job *api.JobInfo,
 	subJob *api.SubJobInfo,
@@ -341,6 +342,8 @@ func (alloc *Action) verifyRankedForSubJob(
 	ranked []rankedHyperNode,
 	scored bool,
 	failed *[]unschedulable.Rejection,
+	search *subJobSearch,
+	verdicts *layerVerdicts,
 ) (*framework.Statement, float64) {
 	diagnosis := newTrialDiagnosis(job, maps.Keys(subJob.Tasks), ranked)
 	var rejectionsByHyperNode map[string][]unschedulable.Rejection
@@ -357,8 +360,10 @@ func (alloc *Action) verifyRankedForSubJob(
 		if trial.statement == nil || len(trial.statement.Operations()) == 0 {
 			*failed = append(*failed, trial.rejections...)
 			diagnosis.observeSubJob(candidate.hyperNode.Name, subJob.UID)
+			search.failedTrial(job, verdicts, i, trial)
 			continue
 		}
+		search.fits(verdicts, i, true)
 
 		hardMode, highestAllowedTier := subJob.IsHardTopologyMode()
 		alloc.markUncacheableForUntried(job.UID, candidate.hyperNode.Name, ranked[i+1:], hardMode, highestAllowedTier)
@@ -396,6 +401,9 @@ func (alloc *Action) verifyRankedForSubJob(
 // it waiting is discarded while the layer has other candidates, and the
 // candidates in which it could wait are tried again, in rank order, once no
 // candidate of the layer made it ready.
+//
+// The verdicts of the candidates are noted for the decision record of the
+// search.
 func (alloc *Action) verifyRankedForJob(
 	job *api.JobInfo,
 	jobWorksheet *JobWorksheet,
@@ -403,6 +411,7 @@ func (alloc *Action) verifyRankedForJob(
 	jobHyperNodeFitErrorBaseline string,
 	failed *[]unschedulable.Rejection,
 	retryNotes *orderRetryNotes,
+	verdicts *layerVerdicts,
 ) *framework.Statement {
 	// The candidate has its rank, so the score of its trial is not read. The
 	// only subJob of a job without SubGroup policy then needs no score where it
@@ -452,10 +461,11 @@ func (alloc *Action) verifyRankedForJob(
 	}
 
 	// waiting are the candidates in which the job could only wait, with the
-	// nominations their trials began with.
+	// nominations their trials began with and their places in the rank.
 	type waitingCandidate struct {
 		rankedHyperNode
 		nominations nominations
+		place       int
 	}
 	var waiting []waitingCandidate
 	for i, candidate := range ranked {
@@ -468,15 +478,18 @@ func (alloc *Action) verifyRankedForJob(
 			*failed = append(*failed, trial.rejections...)
 			retryNotes.failedTrial(candidate.hyperNode, trial)
 			discard(candidate, trial)
+			alloc.decisions.failedTrial(job, verdicts, i)
 			continue
 		}
 		// The trial in the last candidate is kept when it is the only one in
 		// which the job can wait: there is nothing left to prefer to it.
 		if preferReady && !alloc.session.JobReady(job) && (i+1 < len(ranked) || len(waiting) > 0) {
-			waiting = append(waiting, waitingCandidate{rankedHyperNode: candidate, nominations: before})
+			waiting = append(waiting, waitingCandidate{rankedHyperNode: candidate, nominations: before, place: i})
 			discard(candidate, trial)
+			verdicts.set(i, verdictWaiting, "")
 			continue
 		}
+		verdicts.selected(i)
 		return keep(candidate, trial, ranked[i+1:])
 	}
 	// The trials in between can have dropped a nomination the first trial of
@@ -486,11 +499,13 @@ func (alloc *Action) verifyRankedForJob(
 		candidate.nominations.restore()
 		trial, works := try(candidate.rankedHyperNode)
 		if works {
+			verdicts.selected(candidate.place)
 			return keep(candidate.rankedHyperNode, trial, nil)
 		}
 		*failed = append(*failed, trial.rejections...)
 		retryNotes.failedTrial(candidate.hyperNode, trial)
 		discard(candidate.rankedHyperNode, trial)
+		alloc.decisions.failedTrial(job, verdicts, candidate.place)
 	}
 	diagnosis.restoreJob()
 	return nil

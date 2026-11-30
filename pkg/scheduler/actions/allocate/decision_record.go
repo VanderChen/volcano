@@ -17,7 +17,9 @@ limitations under the License.
 package allocate
 
 import (
+	"cmp"
 	"fmt"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -630,12 +632,56 @@ type decisionRecords struct {
 	jobReasons, subJobReasons int
 }
 
+// newDecisionRecords returns the record of a session, or nil when decisions
+// are not recorded.
+func (alloc *Action) newDecisionRecords() *decisionRecords {
+	if !alloc.options.decisionRecord {
+		return nil
+	}
+	records := &decisionRecords{jobs: make(map[api.JobID]*jobDecision), rows: bool(klog.V(3).Enabled()), table: bool(klog.V(4).Enabled())}
+	switch {
+	case records.table:
+		records.jobReasons, records.subJobReasons = maxLayerTableRows, maxLayerTableRows
+	case records.rows:
+		// The rows of a decision are the first candidates that were tried
+		// and left, of which the winner is none.
+		records.jobReasons = maxDecisionRows + 1
+	}
+	return records
+}
+
 // of returns the decision of the job when it is the one being searched.
 func (r *decisionRecords) of(job api.JobID) *jobDecision {
 	if r == nil || r.current == nil || r.current.job != job {
 		return nil
 	}
 	return r.current
+}
+
+// beginJobDecision begins the record of the search of the job, which has the
+// given candidates left of the HyperNodes that the stats count.
+func (alloc *Action) beginJobDecision(
+	job *api.JobInfo,
+	gradients [][]*api.HyperNodeInfo,
+	gradientStats *api.HyperNodeGradientStats,
+	resourceStats *api.HyperNodeMinResourceFilterStats,
+) {
+	records := alloc.decisions
+	if records == nil {
+		return
+	}
+	decision := &jobDecision{job: job.UID}
+	for _, layer := range gradients {
+		for _, hyperNode := range layer {
+			decision.tierOf(hyperNode.Tier()).candidates++
+			decision.candidates++
+		}
+	}
+	decision.countRemoved(alloc.session.HyperNodesSetByTier, gradientStats, resourceStats)
+	// The narrowest tier comes first, as in the search.
+	slices.SortFunc(decision.tiers, func(l, r tierVerdicts) int { return cmp.Compare(l.tier, r.tier) })
+	records.jobs[job.UID] = decision
+	records.current = decision
 }
 
 // countRemoved counts the HyperNodes that were removed before the candidates
@@ -800,6 +846,74 @@ func (r *decisionRecords) retryEnded(job api.JobID, hyperNode *api.HyperNodeInfo
 		decision.retry.sameNodes++
 	default:
 		decision.retry.failed++
+	}
+}
+
+// finishJobDecision ends the record of the search of the job, which placed the
+// job or found no HyperNode for it: it counts the search in the metrics, logs
+// it, and leaves the summary of the search with a job that was not placed.
+func (alloc *Action) finishJobDecision(job *api.JobInfo, placed bool) {
+	records := alloc.decisions
+	decision := records.of(job.UID)
+	if decision == nil {
+		return
+	}
+	records.current = nil
+	decision.endTrial()
+	if placed != decision.placed() {
+		decision.inconsistent = true
+	}
+	if decision.finish() > 0 {
+		// The layers the search did not come to.
+		for i := range decision.tiers {
+			tier := &decision.tiers[i]
+			tier.verdicts.notEvaluated += tier.candidates - tier.verdicts.total()
+		}
+	}
+	decision.register(metrics.HyperNodeSearchUnitJob)
+	if decision.inconsistent {
+		klog.ErrorS(nil, "Decision record of job is inconsistent", "job", job.UID, "candidates", decision.candidates,
+			"verdicts", decision.verdicts.String(), "hyperNode", decision.winner)
+	}
+
+	ssn := alloc.session
+	tierName := func(tier int) string { return ssn.HyperNodeTierNameMap.NameForTier(tier, ssn.HyperNodes) }
+	if !placed {
+		decision.summary = decision.searchSummary(tierName)
+	}
+	// A job that is placed reports no summary, nor that of an earlier search
+	// for it in the session.
+	job.SearchSummary = decision.summary
+
+	// The rows are for the line of a job that is placed. They are not kept
+	// after the search: they hold what the nodes answered the tasks.
+	defer func() { decision.rows, decision.moreRows = nil, 0 }()
+	var keysAndValues []interface{}
+	switch {
+	case !placed && records.table:
+		keysAndValues = []interface{}{"job", job.UID, "search", decision.summary, "candidates", decision.candidates}
+	case placed && records.rows:
+		keysAndValues = []interface{}{"job", job.UID, "hyperNode", decision.winner, "tier", tierName(decision.winnerTier)}
+		if decision.winnerRank > 0 {
+			keysAndValues = append(keysAndValues, "rank", decision.winnerRank)
+		}
+		if decision.winnerScored && !decision.byRetry {
+			keysAndValues = append(keysAndValues, "score", strconv.FormatFloat(decision.winnerScore, 'g', -1, 64))
+		}
+		keysAndValues = append(keysAndValues, "candidates", decision.candidates, "verdicts", decision.verdicts.String(),
+			"before", decision.describeRows())
+	default:
+		return
+	}
+	keysAndValues = append(keysAndValues, "trials", decision.trials, "removedBeforeRanking", decision.removed.String(),
+		"subJobSearches", decision.subJobs.String())
+	if decision.retry.candidates() > 0 {
+		keysAndValues = append(keysAndValues, "retry", decision.retry.String())
+	}
+	if placed {
+		klog.V(3).InfoS("Selected hyperNode for job", keysAndValues...)
+	} else {
+		klog.V(4).InfoS("No hyperNode found for job", keysAndValues...)
 	}
 }
 

@@ -301,10 +301,16 @@ func TestRankHyperNodesForSubGroupJob(t *testing.T) {
 // describeSearchResult lists, for every job of the session, where its tasks
 // were placed and what is reported for the job and for each of its tasks.
 func describeSearchResult(ssn *framework.Session) string {
+	return describeSearch(ssn, (*api.JobInfo).FitError)
+}
+
+// describeSearch describes the result of a session like describeSearchResult,
+// with what fitError returns as what a job reports.
+func describeSearch(ssn *framework.Session, fitError func(*api.JobInfo) string) string {
 	var lines []string
 	for _, id := range sets.List(sets.KeySet(ssn.Jobs)) {
 		job := ssn.Jobs[id]
-		lines = append(lines, fmt.Sprintf("job %s: placed %s; %s", id, describePlacement(job), job.FitError()))
+		lines = append(lines, fmt.Sprintf("job %s: placed %s; %s", id, describePlacement(job), fitError(job)))
 		tasks := make([]*api.TaskInfo, 0, len(job.Tasks))
 		for _, task := range job.Tasks {
 			tasks = append(tasks, task)
@@ -1214,6 +1220,11 @@ func TestAllocateRankVerifySubGroupJobPlacesTheSameJobs(t *testing.T) {
 // fit errors of the last zone by name and, for a task that was placed in the
 // trial of a zone, the Schedulable reason and the node of the last such zone
 // by name.
+//
+// With the decision record the job reports the summary of its own search as
+// well: how the racks and the zones it was tried in were left. The searches of
+// its SubGroups inside them are not reported, and the tasks report what they
+// report without the record.
 func TestAllocateRankVerifySubGroupJobFitErrors(t *testing.T) {
 	const (
 		nodesPerRack = 4
@@ -1237,6 +1248,11 @@ func TestAllocateRankVerifySubGroupJobFitErrors(t *testing.T) {
 		want    searchTestReport
 		// wantWithFitBound is what the job reports with the fit bound.
 		wantWithFitBound searchTestReport
+		// wantSearch is the summary of the search that the job reports with
+		// the decision record, and wantSearchWithFitBound the one it reports
+		// with the fit bound as well.
+		wantSearch             string
+		wantSearchWithFitBound string
 	}{
 		{
 			// The first zone is the least full, so ranking the zones tries it
@@ -1283,6 +1299,11 @@ func TestAllocateRankVerifySubGroupJobFitErrors(t *testing.T) {
 					group1Task1: hyperNodeSummary,
 				},
 			},
+			wantSearch: "no placement found, tier-2: 3 failed verification; tier-1: 6 failed verification",
+			// Only the first rack of the first zone has room for a SubGroup:
+			// it is tried as a rack and as a part of its zone.
+			wantSearchWithFitBound: "no placement found, tier-2: 1 failed verification, 2 skipped by resources; " +
+				"tier-1: 1 failed verification, 5 skipped by resources",
 		},
 		{
 			// Every rack has room for the first task of a SubGroup, so the
@@ -1321,41 +1342,56 @@ func TestAllocateRankVerifySubGroupJobFitErrors(t *testing.T) {
 					group1Task1: hyperNodeSummary,
 				},
 			},
+			wantSearch: "no placement found, tier-2: 3 failed verification; tier-1: 6 failed verification",
+			// No rack has room for a SubGroup, so no SubGroup is tried
+			// anywhere.
+			wantSearchWithFitBound: "no placement exists, tier-2: 3 skipped by resources; tier-1: 6 skipped by resources",
 		},
 	}
 	for _, tt := range tests {
 		for _, subGroupJobRank := range []bool{false, true} {
 			for _, fitBound := range []bool{false, true} {
-				t.Run(fmt.Sprintf("%s/subGroupJobRank=%t/fitBound=%t", tt.name, subGroupJobRank, fitBound), func(t *testing.T) {
-					tree := newRackTree([]int{2, 2, 2}, nodesPerRack, api.BuildResourceList("8", "16Gi", api.ScalarResource{Name: "pods", Value: "10"}))
-					podGroup, pods := searchTestSubGroupJob(2, 2, api.BuildResourceList("4", "1Gi"))
-					for zone := range tt.usedCPU {
-						for rack := range tt.usedCPU[zone] {
-							pods = append(pods, searchTestOccupants(zone, rack, tt.usedCPU[zone][rack][:])...)
+				for _, decisionRecord := range []bool{false, true} {
+					name := fmt.Sprintf("%s/subGroupJobRank=%t/fitBound=%t", tt.name, subGroupJobRank, fitBound)
+					if decisionRecord {
+						name += "/decisionRecord"
+					}
+					t.Run(name, func(t *testing.T) {
+						tree := newRackTree([]int{2, 2, 2}, nodesPerRack, api.BuildResourceList("8", "16Gi", api.ScalarResource{Name: "pods", Value: "10"}))
+						podGroup, pods := searchTestSubGroupJob(2, 2, api.BuildResourceList("4", "1Gi"))
+						for zone := range tt.usedCPU {
+							for rack := range tt.usedCPU[zone] {
+								pods = append(pods, searchTestOccupants(zone, rack, tt.usedCPU[zone][rack][:])...)
+							}
 						}
-					}
-					keys := []string{conf.EnableHyperNodeRankVerifyKey}
-					if subGroupJobRank {
-						keys = append(keys, conf.EnableSubGroupJobRankVerifyKey)
-					}
-					want := tt.want
-					if fitBound {
-						keys = append(keys, conf.EnableHyperNodeFitBoundKey)
-						want = tt.wantWithFitBound
-					}
-					fixture := searchFixture{tree: tree, podGroups: []*schedulingv1beta1.PodGroup{podGroup}, pods: pods}
+						keys := []string{conf.EnableHyperNodeRankVerifyKey}
+						if subGroupJobRank {
+							keys = append(keys, conf.EnableSubGroupJobRankVerifyKey)
+						}
+						want, wantSearch := tt.want, tt.wantSearch
+						if fitBound {
+							keys = append(keys, conf.EnableHyperNodeFitBoundKey)
+							want, wantSearch = tt.wantWithFitBound, tt.wantSearchWithFitBound
+						}
+						wantFitError := want.fitError
+						if decisionRecord {
+							keys = append(keys, conf.EnableHyperNodeDecisionRecordKey)
+							wantFitError = strings.Replace(wantFitError, hyperNodeSummary, hyperNodeSummary+"; Search: "+wantSearch, 1)
+						}
+						fixture := searchFixture{tree: tree, podGroups: []*schedulingv1beta1.PodGroup{podGroup}, pods: pods}
 
-					ssn := fixture.execute(t, &searchCallbacks{}, keys...)
+						ssn := fixture.execute(t, &searchCallbacks{}, keys...)
 
-					job := ssn.Jobs[searchTestJobID()]
-					require.Empty(t, placedNodes(job))
-					assert.Equal(t, want.fitError, job.FitError())
-					for _, task := range job.Tasks {
-						reason, message, _ := job.TaskSchedulingReason(task.UID)
-						assert.Equal(t, want.reasons[task.Name], reason, "reason of %s", task.Name)
-						assert.Equal(t, want.messages[task.Name], message, "message of %s", task.Name)
-					}
-				})
+						job := ssn.Jobs[searchTestJobID()]
+						require.Empty(t, placedNodes(job))
+						assert.Equal(t, wantFitError, job.FitError())
+						for _, task := range job.Tasks {
+							reason, message, _ := job.TaskSchedulingReason(task.UID)
+							assert.Equal(t, want.reasons[task.Name], reason, "reason of %s", task.Name)
+							assert.Equal(t, want.messages[task.Name], message, "message of %s", task.Name)
+						}
+					})
+				}
 			}
 		}
 	}

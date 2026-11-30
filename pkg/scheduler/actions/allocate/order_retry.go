@@ -790,6 +790,7 @@ func (n *orderRetryNotes) rejectionsWithWinner(candidate blockedCandidate, trial
 // for every candidate in which a subJob was blocked.
 func (alloc *Action) endOrderRetry(job *api.JobInfo, hyperNode *api.HyperNodeInfo, promoted *promotedSubJobs, retries int, end string) {
 	metrics.RegisterSubJobOrderRetryCandidate(end)
+	alloc.decisions.retryEnded(job.UID, hyperNode, retries, end)
 	verbosity := klog.Level(4)
 	if retries > 0 {
 		verbosity = 3
