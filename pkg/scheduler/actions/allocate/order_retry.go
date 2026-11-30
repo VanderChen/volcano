@@ -56,15 +56,18 @@ import (
 //     then on they are ordered as if they had the narrowest limit of the set.
 //   - The job is tried in that order. The first trial that works is kept.
 //
-// The retry in a candidate ends in one of five ways, of which the first one
-// that applies is reported: a trial works; the first subJob of an order cannot
-// be placed although the trial placed nothing before it, for a job that needs
-// every subJob; a trial fails without a blocked subJob; a promoted subJob is
-// blocked again and cannot move further to the front; as many steps were made
-// as the job has subJobs. Every new order is a step. An order that was tried in
-// the candidate before is not tried again: the step is made with what that
-// trial found. The trial of the search counts as the trial in the order of the
-// worksheet when it handled the subJobs as a trial in that order does (see
+// A candidate can be kept out of the retry by what its nodes have free, or
+// because a candidate before it has the same usable nodes (see
+// order_retry_prechecks.go). The retry in a candidate that is tried again ends
+// in one of five ways, of which the first one that applies is reported: a
+// trial works; the first subJob of an order cannot be placed although the
+// trial placed nothing before it, for a job that needs every subJob; a trial
+// fails without a blocked subJob; a promoted subJob is blocked again and
+// cannot move further to the front; as many steps were made as the job has
+// subJobs. Every new order is a step. An order that was tried in the candidate
+// before is not tried again: the step is made with what that trial found. The
+// trial of the search counts as the trial in the order of the worksheet when
+// it handled the subJobs as a trial in that order does (see
 // trialSubJobs.push). The retry in a candidate can so end without a trial.
 //
 // Every subJob counts as a kind of its own here: no two of them are taken to be
@@ -291,9 +294,7 @@ func (n *orderRetryNotes) failedTrial(hyperNode *api.HyperNodeInfo, trial jobTri
 type promotedSubJobs struct {
 	// queue are the subJobs of the job in the order of the worksheet.
 	queue []api.SubJobID
-	// limit is, by subJob, its tier limit in the candidate: its own highest
-	// allowed tier, or the tier of the candidate when that is narrower or the
-	// subJob has none.
+	// limit is, by subJob, its tier limit in the candidate (see tierLimit).
 	limit map[api.SubJobID]int
 	// promoted are the promoted subJobs, and order has them in the order of
 	// the last step.
@@ -326,14 +327,21 @@ func newPromotedSubJobs(queue []*api.SubJobInfo, candidate *api.HyperNodeInfo) *
 		maxSteps:  len(queue),
 	}
 	for _, subJob := range queue {
-		limit := candidate.Tier()
-		if hard, tier := subJob.IsHardTopologyMode(); hard && tier < limit {
-			limit = tier
-		}
 		p.queue = append(p.queue, subJob.UID)
-		p.limit[subJob.UID] = limit
+		p.limit[subJob.UID] = tierLimit(subJob, candidate)
 	}
 	return p
+}
+
+// tierLimit returns the tier of the HyperNode that the subJob must fit as a
+// whole in the candidate: its own highest tier allowed, or the tier of the
+// candidate when that is narrower or the subJob has none.
+func tierLimit(subJob *api.SubJobInfo, candidate *api.HyperNodeInfo) int {
+	limit := candidate.Tier()
+	if hard, tier := subJob.IsHardTopologyMode(); hard && tier < limit {
+		limit = tier
+	}
+	return limit
 }
 
 // kinds returns how many kinds of subJobs the job has. Every subJob is a kind
@@ -565,11 +573,25 @@ func (alloc *Action) retryWithOtherOrders(
 	ssn := alloc.session
 	queue := queueOrder(jobWorksheet)
 	needsEvery := needsEverySubJob(ssn, job, queue)
+	// The checks that keep a candidate out of the retry tell that no order
+	// places every subJob in it. A job that is ready without some of its
+	// subJobs is tried in every candidate.
+	var checks *retryPrechecks
+	if needsEvery {
+		checks = alloc.newRetryPrechecks(job, jobWorksheet, queue)
+	}
 	// left is what the search left of the job, kept before the first trial.
 	var left *searchLeft
 	for _, candidate := range notes.candidates {
 		hyperNode := candidate.hyperNode
 		promoted := newPromotedSubJobs(queue, hyperNode)
+		if reason := checks.skip(hyperNode); reason != "" {
+			alloc.endOrderRetry(job, hyperNode, promoted, 0, reason)
+			if reason != orderRetrySameNodes {
+				alloc.noteLeftOutOfRetry(jobWorksheet)
+			}
+			continue
+		}
 		// The trial of the search stands for the trial in the order of the
 		// worksheet when it handed the subJobs out in the same sequence. It
 		// did not when it handed a subJob out again, for the tasks it had
@@ -628,6 +650,22 @@ func (alloc *Action) retryWithOtherOrders(
 		ssn.MarkJobUncacheable(job.UID)
 	}
 	return nil
+}
+
+// noteLeftOutOfRetry notes, for the unschedulable job cache, the tasks of a job
+// of which a candidate was kept out of the retry because its nodes have not
+// the free resources for the job. The record of the job, if it is not placed,
+// is completed with a rejection by the resources that names the tasks and no
+// node: a release of the resources on any node can let the candidate pass,
+// and another order place the job, where the trials of the search recorded
+// the nodes they found full.
+func (alloc *Action) noteLeftOutOfRetry(jobWorksheet *JobWorksheet) {
+	if !alloc.session.RejectionTrackingEnabled() {
+		return
+	}
+	for _, subJobWorksheet := range jobWorksheet.subJobWorksheets {
+		alloc.leftOut.byMinResource = noteTasks(alloc.leftOut.byMinResource, subJobWorksheet.taskIDs())
+	}
 }
 
 // rejectionsWithWinner returns the rejections of the trials in the layer of

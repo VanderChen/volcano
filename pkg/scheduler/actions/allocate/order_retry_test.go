@@ -409,6 +409,50 @@ func nominatedPoolMoveFixture() searchFixture {
 	return fixture
 }
 
+// nominatedOutsideFixture returns a job without network topology of which a
+// SubGroup is nominated to a rack. One zone has two racks of two nodes with 4
+// CPUs: in the first rack each node has 1 CPU free, and the first is the only
+// node of pool a; in the second rack one node has 2 CPUs free. n has two pods
+// of 1 CPU and is nominated to the second rack, x has one pod that may use any
+// node, y one pod that selects pool a. They are handled in that order, and the
+// job needs all four pods.
+//
+// A SubGroup that is nominated is placed on the nodes its pods were nominated
+// to, also when they are outside the candidate, as neither the job nor the
+// SubGroup must fit a HyperNode. In the first rack the search places n in the
+// second rack and x on the node of pool a, and y has no room. With y first,
+// y takes that node, n the second rack, and x the other node of the first.
+func nominatedOutsideFixture() searchFixture {
+	tree := newRackTree([]int{2}, 2, api.BuildResourceList("4", "64Gi", api.ScalarResource{Name: "pods", Value: "110"}))
+	for _, node := range tree.nodes {
+		if node.Name == rackTreeNode(0, 0, 0) {
+			node.Labels = map[string]string{retryTestPoolLabel: "a"}
+		}
+	}
+	policy := func(name string, size int32) schedulingv1beta1.SubGroupPolicySpec {
+		policy := util.BuildSubGroupPolicyWithMinSubGroups(name, []string{tieTestGroupLabel}, "", 0, size, 1)
+		policy.LabelSelector = &metav1.LabelSelector{MatchLabels: map[string]string{retryTestPolicyLabel: name}}
+		return policy
+	}
+	var pods []*v1.Pod
+	for i := 0; i < 2; i++ {
+		n := retryTestPod(fmt.Sprintf("n-%d", i), "n", 0, "1", "")
+		n.Status.NominatedNodeName = rackTreeNode(0, 1, 0)
+		pods = append(pods, n)
+	}
+	pods = append(pods, retryTestPod("x", "x", 1, "1", ""), retryTestPod("y", "y", 2, "1", "a"))
+	fixture := retryTestFixture(tree, retryTestJob(4, policy("n", 2), policy("x", 1), policy("y", 1)), pods,
+		searchTestOccupants(0, 0, []int{3, 3}), searchTestOccupants(0, 1, []int{2, 4}))
+	fixture.prepare = func(ssn *framework.Session) {
+		for id, subJob := range ssn.Jobs[searchTestJobID()].SubJobs {
+			if strings.Contains(string(id), "/n-") {
+				subJob.NominatedHyperNode = rackTreeRack(0, 1)
+			}
+		}
+	}
+	return fixture
+}
+
 // fewerPodsFixture returns a job whose SubGroups are placed with fewer pods
 // than they have. One zone has three racks of one node with 8 CPUs and 2
 // devices. The first rack has 6 CPUs and a device in use, the others 2 CPUs.
@@ -492,6 +536,8 @@ func TestAllocateOrderRetry(t *testing.T) {
 		nothingBlocked  = metrics.SubJobOrderRetryNothingBlocked
 		promotedBlocked = metrics.SubJobOrderRetryPromotedBlocked
 		stepBound       = metrics.SubJobOrderRetryStepBound
+		sameNodes       = metrics.SubJobOrderRetrySameNodes
+		capacityShort   = metrics.SubJobOrderRetryCapacity
 		cluster         = framework.ClusterTopHyperNode
 	)
 	rack := func(i int) string { return rackTreeRack(0, i) }
@@ -522,20 +568,19 @@ func TestAllocateOrderRetry(t *testing.T) {
 		wantSteps int
 	}{
 		{
-			// In the first rack y takes the room and x has none; the order
-			// with x first is the one of the search, which is not tried
-			// again. The second rack has no node for y.
+			// The first rack has not the room for both pods. The second
+			// rack has no node for y.
 			name:      "a SubGroup that is handled first takes the only rack of the other",
 			fixture:   func() searchFixture { return contentionFixture(2) },
 			wantNodes: map[string]string{"x": node(1), "y": node(0)},
-			wantEnds:  map[string]orderRetryEnd{rack(0): {1, stepBound}, rack(1): {1, frontUnplaced}, zone: {1, succeeded}},
+			wantEnds:  map[string]orderRetryEnd{rack(0): {0, capacityShort}, rack(1): {1, frontUnplaced}, zone: {1, succeeded}},
 			wantSteps: 2,
 		},
 		{
 			name:      "the same job when only its minMember tells that it needs every pod",
 			fixture:   func() searchFixture { return contentionFixture(0) },
 			wantNodes: map[string]string{"x": node(1), "y": node(0)},
-			wantEnds:  map[string]orderRetryEnd{rack(0): {1, stepBound}, rack(1): {1, frontUnplaced}, zone: {1, succeeded}},
+			wantEnds:  map[string]orderRetryEnd{rack(0): {0, capacityShort}, rack(1): {1, frontUnplaced}, zone: {1, succeeded}},
 			wantSteps: 2,
 		},
 		{
@@ -566,7 +611,7 @@ func TestAllocateOrderRetry(t *testing.T) {
 				return fixture
 			},
 			wantNodes: map[string]string{"x": node(1), "y": node(0)},
-			wantEnds:  map[string]orderRetryEnd{rack(0): {1, stepBound}, rack(1): {1, frontUnplaced}, zone: {1, succeeded}},
+			wantEnds:  map[string]orderRetryEnd{rack(0): {0, capacityShort}, rack(1): {1, frontUnplaced}, zone: {1, succeeded}},
 			wantSteps: 2,
 		},
 		{
@@ -587,7 +632,7 @@ func TestAllocateOrderRetry(t *testing.T) {
 				}, occupants)
 			},
 			wantNodes: map[string]string{"f1": node(1), "f2": node(1), "pinned": node(0)},
-			wantEnds:  map[string]orderRetryEnd{rack(0): {1, stepBound}, rack(1): {1, frontUnplaced}, zone: {1, succeeded}},
+			wantEnds:  map[string]orderRetryEnd{rack(0): {0, capacityShort}, rack(1): {0, capacityShort}, zone: {1, succeeded}},
 			wantSteps: 2,
 		},
 		{
@@ -602,7 +647,7 @@ func TestAllocateOrderRetry(t *testing.T) {
 				}, occupants)
 			},
 			wantNodes: map[string]string{"f1": node(1), "f2": node(1), "pinned": node(0)},
-			wantEnds:  map[string]orderRetryEnd{rack(0): {1, stepBound}, rack(1): {1, frontUnplaced}, zone: {1, succeeded}},
+			wantEnds:  map[string]orderRetryEnd{rack(0): {0, capacityShort}, rack(1): {0, capacityShort}, zone: {1, succeeded}},
 			wantSteps: 2,
 		},
 		{
@@ -612,7 +657,7 @@ func TestAllocateOrderRetry(t *testing.T) {
 			},
 			wantNodes: map[string]string{"w": node(2), "x": node(1), "y": node(0)},
 			wantEnds: map[string]orderRetryEnd{
-				rack(0): {2, stepBound}, rack(1): {2, frontUnplaced}, rack(2): {1, frontUnplaced}, zone: {3, succeeded},
+				rack(0): {0, capacityShort}, rack(1): {0, capacityShort}, rack(2): {0, capacityShort}, zone: {3, succeeded},
 			},
 			wantSteps: 3,
 		},
@@ -626,7 +671,7 @@ func TestAllocateOrderRetry(t *testing.T) {
 			},
 			wantNodes: map[string]string{"w": node(2), "x": node(1), "y": node(0)},
 			wantEnds: map[string]orderRetryEnd{
-				rack(0): {2, stepBound}, rack(1): {2, frontUnplaced}, rack(2): {1, frontUnplaced}, zone: {3, succeeded},
+				rack(0): {0, capacityShort}, rack(1): {0, capacityShort}, rack(2): {0, capacityShort}, zone: {3, succeeded},
 			},
 			wantSteps: 3,
 		},
@@ -661,24 +706,24 @@ func TestAllocateOrderRetry(t *testing.T) {
 			},
 			wantTasks: 6,
 			wantEnds: map[string]orderRetryEnd{
-				rack(0): {2, stepBound}, zone: {3, stepBound}, rackTreeZone(1): {1, frontUnplaced}, searchTestRegion: {2, succeeded},
+				rack(0): {0, capacityShort}, zone: {0, capacityShort}, rackTreeZone(1): {0, capacityShort}, searchTestRegion: {2, succeeded},
 			},
 			wantSteps: 3,
 		},
 		{
-			// A rack holds one SubGroup, so the retry in it goes through the
-			// orders that begin with each of the others in turn.
+			// A rack has not the room for the job. In the zone, every retry
+			// has one more of the narrow SubGroups blocked.
 			name:      "four SubGroups are promoted one after the other",
 			fixture:   func() searchFixture { return growthFixture(4) },
 			wantTasks: 10,
-			wantEnds:  inEveryRack(4, orderRetryEnd{4, stepBound}, map[string]orderRetryEnd{zone: {4, succeeded}}),
+			wantEnds:  inEveryRack(4, orderRetryEnd{0, capacityShort}, map[string]orderRetryEnd{zone: {4, succeeded}}),
 			wantSteps: 5,
 		},
 		{
 			name:      "eight SubGroups are promoted one after the other",
 			fixture:   func() searchFixture { return growthFixture(8) },
 			wantTasks: 18,
-			wantEnds:  inEveryRack(8, orderRetryEnd{8, stepBound}, map[string]orderRetryEnd{zone: {8, succeeded}}),
+			wantEnds:  inEveryRack(8, orderRetryEnd{0, capacityShort}, map[string]orderRetryEnd{zone: {8, succeeded}}),
 			wantSteps: 9,
 		},
 		{
@@ -707,8 +752,34 @@ func TestAllocateOrderRetry(t *testing.T) {
 				}, occupants)
 			},
 			wantNodes: map[string]string{"a1": node(1), "b": node(1), "c": node(0)},
-			wantEnds:  map[string]orderRetryEnd{rack(0): {1, frontUnplaced}, rack(1): {1, frontUnplaced}, zone: {1, succeeded}},
+			wantEnds:  map[string]orderRetryEnd{rack(0): {0, capacityShort}, rack(1): {0, capacityShort}, zone: {1, succeeded}},
 			wantSteps: 3,
+		},
+		{
+			// The first SubGroup has pods of 1 and of 3 CPUs and is placed
+			// with one of them; the pod of the second one, of 1 CPU, selects
+			// the first rack, which has 1 CPU free and is the fuller one. The
+			// second rack has 2 CPUs free. The zone has not the 5 CPUs of all
+			// pods. It has the 2 CPUs of the pods the job needs: the smaller
+			// pod of the first SubGroup and the pod of the second.
+			name: "a zone with room for the pods the job needs and not for all its pods",
+			fixture: func() searchFixture {
+				tree := newRackTree([]int{2}, 1, nil)
+				var occupants []*v1.Pod
+				for rack, cpus := range [][2]int{{8, 7}, {4, 2}} {
+					resources := api.BuildResourceList(strconv.Itoa(cpus[0]), "64Gi", api.ScalarResource{Name: "pods", Value: "110"})
+					tree.nodes[rack].Status.Allocatable, tree.nodes[rack].Status.Capacity = resources, resources
+					occupants = append(occupants, searchTestOccupants(0, rack, []int{cpus[1]})...)
+				}
+				tree.labelRack(0, 0, map[string]string{retryTestPoolLabel: "a"})
+				return retryTestFixture(tree, retryTestJob(2, workers(2)), []*v1.Pod{
+					retryTestPod("a1", retryTestWorkers, 0, "1", ""), retryTestPod("a2", retryTestWorkers, 0, "3", ""),
+					retryTestPod("b", retryTestWorkers, 1, "1", "a"),
+				}, occupants)
+			},
+			wantNodes: map[string]string{"a1": node(1), "b": node(0)},
+			wantEnds:  map[string]orderRetryEnd{rack(0): {0, capacityShort}, rack(1): {1, frontUnplaced}, zone: {1, succeeded}},
+			wantSteps: 2,
 		},
 		{
 			// The first rack has 2 CPUs free and is the only one of pool a.
@@ -732,7 +803,7 @@ func TestAllocateOrderRetry(t *testing.T) {
 			name:    "a job that fits nowhere",
 			fixture: nowhereFixture,
 			wantEnds: map[string]orderRetryEnd{
-				rack(0): {2, stepBound}, rack(1): {1, frontUnplaced}, zone: {2, stepBound}, cluster: {2, stepBound},
+				rack(0): {0, capacityShort}, rack(1): {0, capacityShort}, zone: {2, stepBound}, cluster: {0, sameNodes},
 			},
 			wantSteps: 3,
 		},
@@ -747,7 +818,7 @@ func TestAllocateOrderRetry(t *testing.T) {
 					running, retryTestPod("pinned1", retryTestWorkers, 1, "2", "a"), retryTestPod("pinned2", retryTestWorkers, 2, "2", "a"),
 				}, occupants)
 			},
-			wantEnds:  map[string]orderRetryEnd{rack(0): {1, stepBound}, zone: {1, stepBound}, cluster: {1, stepBound}},
+			wantEnds:  map[string]orderRetryEnd{rack(0): {0, capacityShort}, zone: {1, stepBound}, cluster: {0, sameNodes}},
 			wantSteps: 2,
 		},
 		{
@@ -801,7 +872,7 @@ func TestAllocateOrderRetry(t *testing.T) {
 				}, occupants)
 			},
 			wantEnds: map[string]orderRetryEnd{
-				rack(0): {1, frontUnplaced}, rack(1): {1, frontUnplaced}, zone: {1, frontUnplaced}, cluster: {1, frontUnplaced},
+				rack(0): {0, capacityShort}, rack(1): {0, capacityShort}, zone: {1, frontUnplaced}, cluster: {0, sameNodes},
 			},
 			wantSteps: 3,
 		},
@@ -838,7 +909,7 @@ func TestAllocateOrderRetry(t *testing.T) {
 					retryTestPod("b", retryTestWorkers, 1, "1", ""),
 				})
 			},
-			wantEnds:  map[string]orderRetryEnd{rack(0): {0, promotedBlocked}, zone: {0, promotedBlocked}, cluster: {0, promotedBlocked}},
+			wantEnds:  map[string]orderRetryEnd{rack(0): {0, promotedBlocked}, zone: {0, sameNodes}, cluster: {0, sameNodes}},
 			wantSteps: 2,
 		},
 		{
@@ -850,19 +921,19 @@ func TestAllocateOrderRetry(t *testing.T) {
 					retryTestPod("a1", retryTestWorkers, 1, "1", ""), retryTestPod("a2", retryTestWorkers, 1, "1", "none"),
 				})
 			},
-			wantEnds:  map[string]orderRetryEnd{rack(0): {1, promotedBlocked}, zone: {1, promotedBlocked}, cluster: {1, promotedBlocked}},
+			wantEnds:  map[string]orderRetryEnd{rack(0): {1, promotedBlocked}, zone: {0, sameNodes}, cluster: {0, sameNodes}},
 			wantSteps: 2,
 		},
 		{
 			name:      "three SubGroups in a zone with room for two",
 			fixture:   func() searchFixture { return oneRackShortFixture(3) },
-			wantEnds:  inEveryRack(2, orderRetryEnd{2, stepBound}, map[string]orderRetryEnd{zone: {2, stepBound}, cluster: {2, stepBound}}),
+			wantEnds:  inEveryRack(2, orderRetryEnd{0, capacityShort}, map[string]orderRetryEnd{zone: {2, stepBound}, cluster: {0, sameNodes}}),
 			wantSteps: 3,
 		},
 		{
 			name:      "twelve SubGroups in a zone with room for eleven",
 			fixture:   func() searchFixture { return oneRackShortFixture(12) },
-			wantEnds:  inEveryRack(11, orderRetryEnd{11, stepBound}, map[string]orderRetryEnd{zone: {11, stepBound}, cluster: {11, stepBound}}),
+			wantEnds:  inEveryRack(11, orderRetryEnd{0, capacityShort}, map[string]orderRetryEnd{zone: {11, stepBound}, cluster: {0, sameNodes}}),
 			wantSteps: 12,
 		},
 		{
@@ -901,8 +972,10 @@ func TestAllocateOrderRetry(t *testing.T) {
 			// The job must fit a zone. The first zone has the rack y selects,
 			// with 1 CPU free, and a rack that is full; the second zone has an
 			// empty rack. The pods fit only across the zones, which the job
-			// may not use: it is tried again in the racks and in the zones,
-			// and not in the cluster.
+			// may not use: it is tried again in the rack of the second zone,
+			// and not in the cluster. The first rack and the first zone have
+			// not the room for both pods, and the second zone has the nodes
+			// of its rack.
 			name: "a job that must fit a zone and fits only across two",
 			fixture: func() searchFixture {
 				tree := newRackTree([]int{2, 1}, 1, api.BuildResourceList("4", "64Gi", api.ScalarResource{Name: "pods", Value: "110"}))
@@ -916,7 +989,7 @@ func TestAllocateOrderRetry(t *testing.T) {
 					searchTestOccupants(0, 0, []int{3}), searchTestOccupants(0, 1, []int{4}))
 			},
 			wantEnds: map[string]orderRetryEnd{
-				rack(0): {1, stepBound}, rackTreeRack(1, 0): {1, frontUnplaced}, zone: {1, stepBound}, rackTreeZone(1): {1, frontUnplaced},
+				rack(0): {0, capacityShort}, rackTreeRack(1, 0): {1, frontUnplaced}, zone: {0, capacityShort}, rackTreeZone(1): {0, sameNodes},
 			},
 			wantSteps: 2,
 		},
@@ -924,11 +997,12 @@ func TestAllocateOrderRetry(t *testing.T) {
 			// The first pod of the first SubGroup takes the first rack, which
 			// is the fullest by its CPUs, and its second pod has no device
 			// there. No order changes which rack the first pod of a SubGroup
-			// takes: the job is placed nowhere, although it fits.
+			// takes: the job is placed nowhere, although it fits. No rack has
+			// the devices for the four pods.
 			name:    "SubGroups that are placed with fewer pods than they have, in racks that hold them",
 			fixture: fewerPodsFixture,
 			wantEnds: map[string]orderRetryEnd{
-				rack(0): {1, stepBound}, rack(1): {0, stepBound}, rack(2): {0, stepBound}, zone: {0, promotedBlocked}, cluster: {0, promotedBlocked},
+				rack(0): {0, capacityShort}, rack(1): {0, capacityShort}, rack(2): {0, capacityShort}, zone: {0, promotedBlocked}, cluster: {0, sameNodes},
 			},
 			wantSteps: 2,
 		},
@@ -980,7 +1054,8 @@ func TestAllocateOrderRetry(t *testing.T) {
 		},
 		{
 			// The job of contentionFixture with a pod outside its policy,
-			// which is handled after the SubGroups, and needs its three pods.
+			// which is handled after the SubGroups, and needs its three pods,
+			// for which the first rack has not the room.
 			name: "a pod outside the SubGroup policy, in a job that needs every pod",
 			fixture: func() searchFixture {
 				fixture := contentionFixture(2)
@@ -989,7 +1064,7 @@ func TestAllocateOrderRetry(t *testing.T) {
 				return fixture
 			},
 			wantNodes: map[string]string{"x": node(1), "y": node(0), "loose": node(1)},
-			wantEnds:  map[string]orderRetryEnd{rack(0): {2, stepBound}, rack(1): {1, frontUnplaced}, zone: {1, succeeded}},
+			wantEnds:  map[string]orderRetryEnd{rack(0): {0, capacityShort}, rack(1): {1, frontUnplaced}, zone: {1, succeeded}},
 			wantSteps: 3,
 		},
 		{
@@ -1011,14 +1086,26 @@ func TestAllocateOrderRetry(t *testing.T) {
 			// keeps the job off its node.
 			name:      "a job that is kept off the node it would need",
 			fixture:   func() searchFixture { return contentionFixture(2).withNodeRule(node(1)) },
-			wantEnds:  map[string]orderRetryEnd{rack(0): {1, stepBound}, zone: {1, stepBound}, cluster: {1, stepBound}},
+			wantEnds:  map[string]orderRetryEnd{rack(0): {0, capacityShort}, zone: {0, sameNodes}, cluster: {0, sameNodes}},
 			wantSteps: 2,
 		},
 		{
 			name:      "a job whose queue cannot use the node it would need",
 			fixture:   func() searchFixture { return contentionFixture(2).withQueueNodeGroup(node(1)) },
-			wantEnds:  map[string]orderRetryEnd{rack(0): {1, stepBound}, zone: {1, stepBound}, cluster: {1, stepBound}},
+			wantEnds:  map[string]orderRetryEnd{rack(0): {0, capacityShort}, zone: {0, sameNodes}, cluster: {0, sameNodes}},
 			wantSteps: 2,
+		},
+		{
+			// The first rack has 2 CPUs free for the four pods of the job,
+			// of which two are placed in the second rack: the free resources
+			// of the rack do not tell that the job does not fit.
+			name:    "a SubGroup that is nominated to another rack, in a job without network topology",
+			fixture: nominatedOutsideFixture,
+			wantNodes: map[string]string{
+				"n-0": rackTreeNode(0, 1, 0), "n-1": rackTreeNode(0, 1, 0), "x": rackTreeNode(0, 0, 1), "y": rackTreeNode(0, 0, 0),
+			},
+			wantEnds:  map[string]orderRetryEnd{rack(0): {1, succeeded}},
+			wantSteps: 3,
 		},
 		{
 			// One node with 4 CPUs free. The job needs two pods of each of
@@ -1128,11 +1215,11 @@ func TestAllocateOrderRetry(t *testing.T) {
 }
 
 // The order of the next trial in a candidate follows from the subJobs that the
-// trials before it blocked. The rows give, for a zone as the candidate, the
-// subJobs in the order of the worksheet, each needing a rack or free to use
-// the zone, and the subJobs that one trial after the other blocks, beginning
-// with the trial of the search: after each, the subJobs that go first in the
-// next trial, or how the retry ends.
+// trials before it blocked. The rows give, for a zone as the candidate unless
+// they name a rack, the subJobs in the order of the worksheet, each needing a
+// rack, needing a zone or free to use the candidate, and the subJobs that one
+// trial after the other blocks, beginning with the trial of the search: after
+// each, the subJobs that go first in the next trial, or how the retry ends.
 func TestAllocateOrderRetryNextOrder(t *testing.T) {
 	const (
 		promotedBlocked = metrics.SubJobOrderRetryPromotedBlocked
@@ -1147,11 +1234,14 @@ func TestAllocateOrderRetryNextOrder(t *testing.T) {
 	}
 	tests := []struct {
 		name string
-		// queue are the subJobs in the order of the worksheet, and inRack
-		// those of them that need a rack.
-		queue  subJobs
-		inRack subJobs
-		trials []trial
+		// queue are the subJobs in the order of the worksheet, inRack those
+		// of them that need a rack and inZone those that need a zone.
+		// rackCandidate tells that the candidate is a rack.
+		queue         subJobs
+		inRack        subJobs
+		inZone        subJobs
+		rackCandidate bool
+		trials        []trial
 	}{
 		{
 			name:   "the subJobs that were blocked go first, in the order they were blocked",
@@ -1170,6 +1260,19 @@ func TestAllocateOrderRetryNextOrder(t *testing.T) {
 				{blocked: subJobs{"d"}, wantFirst: subJobs{"d", "b", "a", "c"}},
 				// Four steps were made for four subJobs.
 				{blocked: subJobs{"a"}, wantEnd: stepBound},
+			},
+		},
+		{
+			// In a rack, a needs the rack as b does: a, blocked last, goes
+			// first.
+			name:          "a subJob that needs a zone has the tier of a rack that is the candidate as its limit",
+			queue:         subJobs{"c", "a", "b"},
+			inRack:        subJobs{"b", "c"},
+			inZone:        subJobs{"a"},
+			rackCandidate: true,
+			trials: []trial{
+				{blocked: subJobs{"b"}, wantFirst: subJobs{"b"}},
+				{blocked: subJobs{"a"}, wantFirst: subJobs{"a", "b"}},
 			},
 		},
 		{
@@ -1245,20 +1348,25 @@ func TestAllocateOrderRetryNextOrder(t *testing.T) {
 			},
 		},
 	}
-	zone := api.NewHyperNodeInfo(&topologyv1alpha1.HyperNode{Spec: topologyv1alpha1.HyperNodeSpec{Tier: searchTestZoneTier}})
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			queue := make([]*api.SubJobInfo, 0, len(tt.queue))
 			for _, id := range tt.queue {
 				subJob := &api.SubJobInfo{UID: id}
-				if slices.Contains(tt.inRack, id) {
-					subJob.NetworkTopology = &scheduling.NetworkTopologySpec{
-						Mode: scheduling.HardNetworkTopologyMode, HighestTierAllowed: ptr.To(searchTestRackTier),
+				for tier, needing := range map[int]subJobs{searchTestRackTier: tt.inRack, searchTestZoneTier: tt.inZone} {
+					if slices.Contains(needing, id) {
+						subJob.NetworkTopology = &scheduling.NetworkTopologySpec{
+							Mode: scheduling.HardNetworkTopologyMode, HighestTierAllowed: ptr.To(tier),
+						}
 					}
 				}
 				queue = append(queue, subJob)
 			}
-			promoted := newPromotedSubJobs(queue, zone)
+			candidate := topologyv1alpha1.HyperNodeSpec{Tier: searchTestZoneTier}
+			if tt.rackCandidate {
+				candidate.Tier = searchTestRackTier
+			}
+			promoted := newPromotedSubJobs(queue, api.NewHyperNodeInfo(&topologyv1alpha1.HyperNode{Spec: candidate}))
 
 			// The trial of the search is made in the order of the worksheet.
 			var first subJobs
@@ -1536,11 +1644,12 @@ func TestAllocateOrderRetryPlacesTheSame(t *testing.T) {
 // that places the job is kept as it is, so its tasks are allocated once.
 //
 // The job is that of contentionFixture. The search tries it in the two racks,
-// the zone and the cluster, and places x in each of them. The retry places y
-// in the first rack, nothing in the second one, and y and x in the zone, which
-// are the only tasks that stay allocated. Where the racks of a SubGroup are
-// not ranked, a SubGroup is tried in every rack and its trial in the best one
-// is replayed, in the search and in the retry alike.
+// the zone and the cluster, and places x in each of them. The retry is not
+// made in the first rack, which has not the room for both pods. It places
+// nothing in the second one, and y and x in the zone, which are the only tasks
+// that stay allocated. Where the racks of a SubGroup are not ranked, a
+// SubGroup is tried in every rack and its trial in the best one is replayed,
+// in the search and in the retry alike.
 func TestAllocateOrderRetryCallbacks(t *testing.T) {
 	tests := []struct {
 		name string
@@ -1548,18 +1657,18 @@ func TestAllocateOrderRetryCallbacks(t *testing.T) {
 		want searchCallbackCounts
 	}{
 		{
-			// The search allocates x 2+2+3+3 times, the retry y twice in the
-			// first rack and y and x twice each in the zone.
+			// The search allocates x 2+2+3+3 times, the retry y and x twice
+			// each in the zone.
 			name: retryTestSearches[0].name,
 			keys: retryTestSearches[0].keys,
-			want: searchCallbackCounts{taskAttempts: 14, predicates: 14, allocates: 16, deallocates: 14, hyperNodeOrders: 7},
+			want: searchCallbackCounts{taskAttempts: 13, predicates: 13, allocates: 14, deallocates: 12, hyperNodeOrders: 6},
 		},
 		{
-			// The search allocates x four times, the retry y once in the
-			// first rack and y and x once each in the zone.
+			// The search allocates x four times, the retry y and x once each
+			// in the zone.
 			name: retryTestSearches[1].name,
 			keys: retryTestSearches[1].keys,
-			want: searchCallbackCounts{taskAttempts: 11, predicates: 11, allocates: 7, deallocates: 5, hyperNodeOrders: 11},
+			want: searchCallbackCounts{taskAttempts: 10, predicates: 10, allocates: 6, deallocates: 4, hyperNodeOrders: 10},
 		},
 	}
 	for _, tt := range tests {
@@ -1993,17 +2102,31 @@ func TestAllocateOrderRetryInUsableRegion(t *testing.T) {
 
 // The workloads of the benchmark in which every zone is one rack short for a
 // job, on a small tree: the job has four SubGroups, of two policies, and is
-// placed nowhere. The retry goes through the orders that begin with each of
-// the other SubGroups in turn, in both zones, and leaves the job with the
-// reports of the search.
+// placed nowhere. Where the free resources do not tell that a zone is short,
+// the retry goes through the orders that begin with each of the other
+// SubGroups in turn, in both zones. It leaves the job with the reports of the
+// search.
 func TestAllocateOrderRetryOfBenchmarkWorkloads(t *testing.T) {
 	tests := []struct {
 		name  string
 		shape searchBenchShape
 		short string
+		// want is how the retry ends in each zone.
+		want orderRetryEnd
 	}{
-		{name: "a rack is not of the pool the pods select", shape: searchBenchShape{zones: 2, racksPerZone: 4, nodesPerRack: 1}, short: shortOfRackByPool},
-		{name: "two racks have room for all tasks of a SubGroup but one", shape: searchBenchShape{zones: 2, racksPerZone: 5, nodesPerRack: 1}, short: shortOfRackByRoom},
+		{
+			// The racks have the room; the free resources do not tell that
+			// the pods select other nodes.
+			name:  "a rack is not of the pool the pods select",
+			shape: searchBenchShape{zones: 2, racksPerZone: 4, nodesPerRack: 1}, short: shortOfRackByPool,
+			want: orderRetryEnd{retries: 3, end: metrics.SubJobOrderRetryStepBound},
+		},
+		{
+			// Three racks have room for a SubGroup, and the job has four.
+			name:  "two racks have room for all tasks of a SubGroup but one",
+			shape: searchBenchShape{zones: 2, racksPerZone: 5, nodesPerRack: 1}, short: shortOfRackByRoom,
+			want: orderRetryEnd{end: metrics.SubJobOrderRetryCount},
+		},
 	}
 	for _, tt := range tests {
 		for _, search := range retryTestSearches {
@@ -2026,8 +2149,7 @@ func TestAllocateOrderRetryOfBenchmarkWorkloads(t *testing.T) {
 				with := run(append([]string{conf.EnableSubJobOrderRetryKey}, search.keys...)...)
 
 				assert.Equal(t, without, with)
-				tried := orderRetryEnd{retries: workload.subGroupsPerJob() - 1, end: metrics.SubJobOrderRetryStepBound}
-				assert.Equal(t, map[string]orderRetryEnd{rackTreeZone(0): tried, rackTreeZone(1): tried}, readOrderRetryReport(t, logs.take()).ends)
+				assert.Equal(t, map[string]orderRetryEnd{rackTreeZone(0): tt.want, rackTreeZone(1): tt.want}, readOrderRetryReport(t, logs.take()).ends)
 			})
 		}
 	}
@@ -2184,11 +2306,11 @@ func TestAllocateOrderRetryKeepsWaitingTrial(t *testing.T) {
 // handled first.
 //
 // In both racks and in the zone, the search places x of the job of
-// contentionFixture and has no room for y, and the retry handles y first. The
-// job of fewerPodsFixture is tried again in the first rack, where the search
-// has no room for its second SubGroup and then none for the other pod of the
-// first one, with the SubGroups in that order; in the other racks, the zone
-// and the cluster the retry ends without a trial.
+// contentionFixture and has no room for y. The first rack has not the room
+// for both pods, so the job is not tried again there; in the second rack and
+// in the zone the retry handles y first. The job of fewerPodsFixture is tried
+// again nowhere: no rack has the devices for its pods, the zone ends without
+// a trial, and the cluster has the nodes of the zone.
 func TestAllocateOrderRetryLogs(t *testing.T) {
 	retryLine := regexp.MustCompile(`"Try job in hyperNode again with another order of its subJobs" job="[^"]*" hyperNode="([^"]*)" retry=(\d+) first=\[([^\]]*)\]`)
 	racks, zone := []string{rackTreeRack(0, 0), rackTreeRack(0, 1), rackTreeRack(0, 2)}, rackTreeZone(0)
@@ -2207,29 +2329,26 @@ func TestAllocateOrderRetryLogs(t *testing.T) {
 			name:      "the candidates that were tried again",
 			fixture:   func() searchFixture { return contentionFixture(2) },
 			verbosity: "3",
-			wantEnded: []string{racks[0], racks[1], zone},
+			wantEnded: []string{racks[1], zone},
 		},
 		{
-			name:        "every retry as well",
+			name:        "every retry as well, and the candidate that was not tried again",
 			fixture:     func() searchFixture { return contentionFixture(2) },
 			verbosity:   "4",
 			wantEnded:   []string{racks[0], racks[1], zone},
-			wantRetried: []string{racks[0], racks[1], zone},
+			wantRetried: []string{racks[1], zone},
 			first:       []string{"y"},
 		},
 		{
-			name:      "not the candidates in which no trial was made",
+			name:      "no candidate of a job that is tried again nowhere",
 			fixture:   fewerPodsFixture,
 			verbosity: "3",
-			wantEnded: []string{racks[0]},
 		},
 		{
-			name:        "the candidates in which no trial was made as well",
-			fixture:     fewerPodsFixture,
-			verbosity:   "4",
-			wantEnded:   []string{racks[0], racks[1], racks[2], zone, framework.ClusterTopHyperNode},
-			wantRetried: []string{racks[0]},
-			first:       []string{"p-1-0", "p-0-0"},
+			name:      "the candidates in which no trial was made",
+			fixture:   fewerPodsFixture,
+			verbosity: "4",
+			wantEnded: []string{racks[0], racks[1], racks[2], zone, framework.ClusterTopHyperNode},
 		},
 	}
 	for _, tt := range tests {

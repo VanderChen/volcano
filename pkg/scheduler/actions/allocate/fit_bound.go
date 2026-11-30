@@ -132,7 +132,9 @@ type leftOutTasks struct {
 	// byMinResource are the tasks of the units for which the check of the
 	// total resources removed a HyperNode from the search. They are noted only
 	// with the fit bound, or with the queueNodeFilter option for a job whose
-	// HyperNodes it narrowed.
+	// HyperNodes it narrowed. The tasks of a job are among them as well when
+	// the free resources of a HyperNode kept it out of the retry with other
+	// orders of the subJobs (see noteLeftOutOfRetry).
 	byMinResource sets.Set[api.TaskID]
 	// unexplained tells that a trial placed no task and left no rejection:
 	// something the unschedulable job cache is not told keeps the job from
