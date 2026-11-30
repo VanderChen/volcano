@@ -409,6 +409,16 @@ func TestJobInfoFitError(t *testing.T) {
 		updateTask           TaskID
 		update               string
 		expectedAfterUpdate  string
+		// searchSummary is the summary of the search of the job, and
+		// expectedForTasks what is reported for its tasks, which leaves the
+		// summary out. Without a summary that is the expected text.
+		searchSummary    string
+		expectedForTasks string
+		// placed are tasks that were placed after the search, with the
+		// status they were given, and withoutRequests is a task that
+		// requests no resources.
+		placed          map[TaskID]TaskStatus
+		withoutRequests TaskID
 	}{
 		{
 			name:     "multiple failures",
@@ -453,6 +463,69 @@ func TestJobInfoFitError(t *testing.T) {
 			expected: summary + ". HyperNode: No eligible hypernode",
 		},
 		{
+			name:             "job, search and task failures",
+			order:            []TaskID{"a", "b", "c"},
+			errors:           map[TaskID]string{"a": "Insufficient cpu", "b": "Insufficient memory"},
+			jobError:         "No eligible hypernode",
+			searchSummary:    "no placement found, tier-1: 2 failed verification",
+			expected:         summary + ". HyperNode: No eligible hypernode; Search: no placement found, tier-1: 2 failed verification; Node: task-a: Insufficient memory",
+			expectedForTasks: summary + ". HyperNode: No eligible hypernode; Node: task-a: Insufficient memory",
+		},
+		{
+			name:             "search failure only",
+			order:            []TaskID{"a", "b", "c"},
+			searchSummary:    "no placement exists, tier-1: 2 skipped by resources",
+			expected:         summary + ". Search: no placement exists, tier-1: 2 skipped by resources",
+			expectedForTasks: summary,
+		},
+		{
+			// An action that runs after the search, such as preempt, lets
+			// the job wait for the resources of pods it evicts.
+			name:             "a job with a task that waits on a node reports no summary of its search",
+			order:            []TaskID{"a", "b", "c"},
+			searchSummary:    "no placement exists, tier-1: 2 skipped by resources",
+			placed:           map[TaskID]TaskStatus{"a": Pipelined},
+			expected:         "pod group is not ready, 1 Pipelined, 2 Pending, 2 minAvailable; Pending: 2 Unschedulable",
+			expectedForTasks: "pod group is not ready, 1 Pipelined, 2 Pending, 2 minAvailable; Pending: 2 Unschedulable",
+		},
+		{
+			name:             "a job with an allocated task reports no summary of its search",
+			order:            []TaskID{"a", "b", "c"},
+			searchSummary:    "no placement found, tier-1: 2 failed verification",
+			placed:           map[TaskID]TaskStatus{"b": Allocated},
+			expected:         "pod group is not ready, 1 Allocated, 2 Pending, 2 minAvailable; Pending: 2 Unschedulable",
+			expectedForTasks: "pod group is not ready, 1 Allocated, 2 Pending, 2 minAvailable; Pending: 2 Unschedulable",
+		},
+		{
+			// The search leaves a task without resource requests to
+			// backfill, which gives it a node while the job is not ready.
+			name:             "an allocated task without resource requests does not keep the summary back",
+			order:            []TaskID{"a", "b", "c"},
+			searchSummary:    "no placement found, tier-1: 2 failed verification",
+			placed:           map[TaskID]TaskStatus{"b": Allocated},
+			withoutRequests:  "b",
+			expected:         "pod group is not ready, 1 Allocated, 2 Pending, 2 minAvailable; Pending: 2 Unschedulable. Search: no placement found, tier-1: 2 failed verification",
+			expectedForTasks: "pod group is not ready, 1 Allocated, 2 Pending, 2 minAvailable; Pending: 2 Unschedulable",
+		},
+		{
+			name:             "a task without resource requests that waits on a node does not keep the summary back",
+			order:            []TaskID{"a", "b", "c"},
+			searchSummary:    "no placement exists, tier-1: 2 skipped by resources",
+			placed:           map[TaskID]TaskStatus{"a": Pipelined},
+			withoutRequests:  "a",
+			expected:         "pod group is not ready, 1 Pipelined, 2 Pending, 2 minAvailable; Pending: 2 Unschedulable. Search: no placement exists, tier-1: 2 skipped by resources",
+			expectedForTasks: "pod group is not ready, 1 Pipelined, 2 Pending, 2 minAvailable; Pending: 2 Unschedulable",
+		},
+		{
+			name:             "a task with resource requests that waits keeps the summary back beside one without that is allocated",
+			order:            []TaskID{"a", "b", "c"},
+			searchSummary:    "no placement exists, tier-1: 2 skipped by resources",
+			placed:           map[TaskID]TaskStatus{"a": Allocated, "c": Pipelined},
+			withoutRequests:  "a",
+			expected:         "pod group is not ready, 1 Allocated, 1 Pending, 1 Pipelined, 2 minAvailable; Pending: 1 Unschedulable",
+			expectedForTasks: "pod group is not ready, 1 Allocated, 1 Pending, 1 Pipelined, 2 minAvailable; Pending: 1 Unschedulable",
+		},
+		{
 			name:                "representative failure changes",
 			order:               []TaskID{"a", "b", "c"},
 			errors:              map[TaskID]string{"a": "Insufficient cpu", "b": "Insufficient memory"},
@@ -483,7 +556,11 @@ func TestJobInfoFitError(t *testing.T) {
 			job := NewJobInfo("job")
 			names := map[TaskID]string{"a": "task-z", "b": "task-a", "c": "task-b"}
 			for _, uid := range tt.order {
-				pod := buildPod("ns", names[uid], "", v1.PodPending, BuildResourceList("1", "1Gi"), nil, nil)
+				requests := BuildResourceList("1", "1Gi")
+				if uid == tt.withoutRequests {
+					requests = v1.ResourceList{}
+				}
+				pod := buildPod("ns", names[uid], "", v1.PodPending, requests, nil, nil)
 				pod.UID = types.UID(uid)
 				job.AddTaskInfo(NewTaskInfo(pod))
 			}
@@ -492,6 +569,7 @@ func TestJobInfoFitError(t *testing.T) {
 				Spec:       scheduling.PodGroupSpec{MinMember: 2},
 			}})
 			job.JobFitErrors = tt.jobError
+			job.SearchSummary = tt.searchSummary
 			for uid, message := range tt.errors {
 				if message == "" {
 					job.NodesFitErrors[uid] = nil
@@ -500,6 +578,9 @@ func TestJobInfoFitError(t *testing.T) {
 				fe := NewFitErrors()
 				fe.SetError(message)
 				job.NodesFitErrors[uid] = fe
+			}
+			for uid, status := range tt.placed {
+				job.UpdateTaskStatus(job.Tasks[uid], status)
 			}
 			if tt.remove != "" {
 				assert.Equal(t, tt.expectedBeforeDelete, job.FitError())
@@ -511,6 +592,11 @@ func TestJobInfoFitError(t *testing.T) {
 			for i := 0; i < 32; i++ {
 				assert.Equal(t, tt.expected, job.FitError())
 			}
+			expectedForTasks := tt.expected
+			if tt.searchSummary != "" {
+				expectedForTasks = tt.expectedForTasks
+			}
+			assert.Equal(t, expectedForTasks, job.FitErrorForTasks())
 			if tt.recreate != "" {
 				oldTask := job.Tasks[tt.recreate]
 				pod := oldTask.Pod.DeepCopy()
@@ -551,6 +637,8 @@ func TestTaskSchedulingReason(t *testing.T) {
 		pods             []*v1.Pod
 		jobid            JobID
 		nodefes          map[TaskID]*FitErrors
+		jobFitErrors     string
+		searchSummary    string
 		expectedFitError string
 		expected         map[types.UID]schedulingReason
 	}{
@@ -600,6 +688,28 @@ func TestTaskSchedulingReason(t *testing.T) {
 				t6.UID: {reason: PodReasonUnschedulable, message: "Node: 0/3 nodes are unavailable: 1 node(s) pod number exceeded, 2 node(s) resource fit failed."},
 			},
 		},
+		{
+			desc:  "the summary of the search is reported for the job and for none of its tasks",
+			pods:  []*v1.Pod{t1, t3, t6},
+			jobid: JobID("searched"),
+			nodefes: map[TaskID]*FitErrors{
+				TaskID(t6.UID): {
+					nodes: map[string]*FitError{
+						"node1": {Status: []*Status{{Reason: NodeResourceFitFailed}}},
+					},
+				},
+			},
+			jobFitErrors:  "1/1 hyperNodes available: tier-1 1/1",
+			searchSummary: "no placement found, tier-1: 1 failed verification",
+			expectedFitError: "pod group is not ready, 3 Pending, 3 minAvailable; Pending: 1 Schedulable, 2 Unschedulable. " +
+				"HyperNode: 1/1 hyperNodes available: tier-1 1/1; Search: no placement found, tier-1: 1 failed verification; " +
+				"Node: task-6: 0/1 nodes are unavailable: 1 node(s) resource fit failed.",
+			expected: map[types.UID]schedulingReason{
+				t1.UID: {reason: PodReasonUnschedulable, message: "HyperNode: 1/1 hyperNodes available: tier-1 1/1"},
+				t3.UID: {reason: PodReasonSchedulable, message: "Pod ns1/task-3 can possibly be assigned to node1, once minAvailable is satisfied; HyperNode: 1/1 hyperNodes available: tier-1 1/1"},
+				t6.UID: {reason: PodReasonUnschedulable, message: "HyperNode: 1/1 hyperNodes available: tier-1 1/1; Node: 0/1 nodes are unavailable: 1 node(s) resource fit failed."},
+			},
+		},
 	}
 
 	for _, test := range tests {
@@ -634,6 +744,8 @@ func TestTaskSchedulingReason(t *testing.T) {
 		// complete job
 		job.SetPodGroup(&PodGroup{PodGroup: pg})
 		job.NodesFitErrors = test.nodefes
+		job.JobFitErrors = test.jobFitErrors
+		job.SearchSummary = test.searchSummary
 		job.TaskStatusIndex = map[TaskStatus]TasksMap{Pending: {}}
 		for _, task := range job.Tasks {
 			task.Status = Pending

@@ -1813,6 +1813,10 @@ func (sc *SchedulerCache) RecordJobStatusEvent(job *schedulingapi.JobInfo, updat
 	if baseErrorMessage == "" {
 		baseErrorMessage = schedulingapi.AllNodeUnavailableMsg
 	}
+	// The summary of the search of a job is reported for the PodGroup only: a
+	// task without a message of its own reports the text of the job without
+	// it.
+	fitErrorForTasks := lazyFitErrorForTasks(job)
 	// Update podCondition for tasks Allocated and Pending before job discarded
 	for _, status := range []schedulingapi.TaskStatus{schedulingapi.Allocated, schedulingapi.Pending, schedulingapi.Pipelined} {
 		statusTasks := job.TaskStatusIndex[status]
@@ -1833,6 +1837,9 @@ func (sc *SchedulerCache) RecordJobStatusEvent(job *schedulingapi.JobInfo, updat
 			reason, msg, nominatedNodeName := job.TaskSchedulingReason(taskInfo.UID)
 			if len(msg) == 0 {
 				msg = baseErrorMessage
+				if fitErrorForTasks != nil {
+					msg = fitErrorForTasks()
+				}
 			}
 
 			if err := sc.taskUnschedulable(taskInfo, reason, msg, nominatedNodeName); err != nil {
@@ -1841,6 +1848,17 @@ func (sc *SchedulerCache) RecordJobStatusEvent(job *schedulingapi.JobInfo, updat
 			}
 		})
 	}
+}
+
+// lazyFitErrorForTasks returns a function that builds, when the first task
+// needs it, what a job with a summary of its search reports without the
+// summary, or nil for a job without one: its tasks report what the job
+// reports, and nothing is built or kept for them.
+func lazyFitErrorForTasks(job *schedulingapi.JobInfo) func() string {
+	if job.SearchSummary == "" {
+		return nil
+	}
+	return sync.OnceValue(job.FitErrorForTasks)
 }
 
 // UpdateJobStatus update the status of job and its tasks.

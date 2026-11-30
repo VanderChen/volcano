@@ -461,6 +461,13 @@ type JobInfo struct {
 
 	JobFitErrors   string
 	NodesFitErrors map[TaskID]*FitErrors
+	// SearchSummary summarizes the search for a HyperNode that found none for
+	// the job: how many candidates were left in which way, by tier. It is
+	// reported for the job (see FitError), not for its tasks, and is empty
+	// unless an action records its search. A job that has a task with
+	// resource requests that is allocated or waits on a node does not report
+	// it.
+	SearchSummary string
 
 	AllocatedHyperNode string
 	// AllocatedHyperNodeGeneration records the effective HyperNode topology
@@ -835,6 +842,7 @@ func (ji *JobInfo) Clone() *JobInfo {
 		WaitingTime:    ji.WaitingTime,
 		JobFitErrors:   ji.JobFitErrors,
 		NodesFitErrors: make(map[TaskID]*FitErrors),
+		SearchSummary:  ji.SearchSummary,
 		Allocated:      EmptyResource(),
 		TotalRequest:   EmptyResource(),
 
@@ -905,8 +913,46 @@ func (ji JobInfo) String() string {
 }
 
 // FitError returns detailed information on why a job's task failed to fit on
-// each available node
+// each available node, with the summary of the search of the job for a
+// HyperNode when there is one to report. It is what is reported for the
+// PodGroup.
 func (ji *JobInfo) FitError() string {
+	return ji.fitError(ji.reportedSearchSummary())
+}
+
+// reportedSearchSummary returns the summary of the search of the job for a
+// HyperNode, unless a task of the job that the search places is allocated or
+// waits on a node. The search that leaves a summary places no task. An action
+// that runs after it in the session, such as preempt, can still place the job
+// by evicting pods; what the search found, and that no placement exists least
+// of all, is then no longer what the session did for the job.
+//
+// The search places the tasks that request resources. A task without
+// requests is left to backfill, which gives it a node in every session while
+// the job waits for the others: it does not tell that the job was placed.
+func (ji *JobInfo) reportedSearchSummary() string {
+	if ji.SearchSummary == "" {
+		return ""
+	}
+	for _, status := range [...]TaskStatus{Pipelined, Allocated} {
+		for _, task := range ji.TaskStatusIndex[status] {
+			if task.HasSchedulingResourceRequests() {
+				return ""
+			}
+		}
+	}
+	return ji.SearchSummary
+}
+
+// FitErrorForTasks returns FitError without the summary of the search. It is
+// what is reported for a task that has no message of its own: the summary of
+// the search is reported once, for the PodGroup, so that a change of it does
+// not update every pod of the job.
+func (ji *JobInfo) FitErrorForTasks() string {
+	return ji.fitError("")
+}
+
+func (ji *JobInfo) fitError(searchSummary string) string {
 	sortReasonsHistogram := func(reasons map[string]int) []string {
 		reasonStrings := []string{}
 		for k, v := range reasons {
@@ -939,14 +985,17 @@ func (ji *JobInfo) FitError() string {
 		reasonMsg += "; " + fmt.Sprintf("%s: %s", Pending.String(), strings.Join(sortReasonsHistogram(reasons), ", "))
 	}
 
-	if dimensions := ji.schedulingDimensions(""); dimensions != "" {
+	if dimensions := ji.schedulingDimensions("", searchSummary); dimensions != "" {
 		reasonMsg += ". " + dimensions
 	}
 
 	return reasonMsg
 }
 
-func (ji *JobInfo) schedulingDimensions(taskID TaskID) string {
+// schedulingDimensions joins the diagnostics of a task, or those of the job
+// when no task is given: the node-level diagnostics are then those of one
+// task, and searchSummary is reported with them.
+func (ji *JobInfo) schedulingDimensions(taskID TaskID, searchSummary string) string {
 	var nodeSummary string
 	if taskID != "" {
 		if fe := ji.NodesFitErrors[taskID]; fe != nil {
@@ -975,7 +1024,7 @@ func (ji *JobInfo) schedulingDimensions(taskID TaskID) string {
 			nodeSummary = fmt.Sprintf("%s: %s", selectedTask.Name, selectedError.Error())
 		}
 	}
-	return FormatSchedulingDimensions(ji.JobFitErrors, nodeSummary)
+	return FormatJobSchedulingDimensions(ji.JobFitErrors, searchSummary, nodeSummary)
 }
 
 // TaskSchedulingReason get detailed reason and message of the given task

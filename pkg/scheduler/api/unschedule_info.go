@@ -39,9 +39,13 @@ const (
 	HyperNodeFitSummaryPrefix = "HyperNode"
 	// NodeFitSummaryPrefix labels node-level predicate diagnostics.
 	NodeFitSummaryPrefix = "Node"
+	// SearchSummaryPrefix labels the summary of the search of a job for a
+	// HyperNode. It is reported for the job, between the diagnostics of the
+	// HyperNode tiers and those of the nodes, and not for its tasks.
+	SearchSummaryPrefix = "Search"
 
-	// maxSchedulingDimensions is the upper bound of HyperNode + Node fit summaries joined by FormatSchedulingDimensions.
-	maxSchedulingDimensions = 2
+	// maxSchedulingDimensions is the upper bound of the summaries joined by FormatJobSchedulingDimensions.
+	maxSchedulingDimensions = 3
 )
 
 // These are reasons for a pod's transition to a condition.
@@ -62,9 +66,19 @@ const (
 
 // FormatSchedulingDimensions joins HyperNode-tier and node-level diagnostics.
 func FormatSchedulingDimensions(hyperNodeSummary, nodeSummary string) string {
+	return FormatJobSchedulingDimensions(hyperNodeSummary, "", nodeSummary)
+}
+
+// FormatJobSchedulingDimensions joins the diagnostics of a job: those of the
+// HyperNode tiers, the summary of its search for a HyperNode and the
+// node-level diagnostics. A summary that is empty is left out.
+func FormatJobSchedulingDimensions(hyperNodeSummary, searchSummary, nodeSummary string) string {
 	parts := make([]string, 0, maxSchedulingDimensions)
 	if hyperNodeSummary != "" {
 		parts = append(parts, fmt.Sprintf("%s: %s", HyperNodeFitSummaryPrefix, hyperNodeSummary))
+	}
+	if searchSummary != "" {
+		parts = append(parts, fmt.Sprintf("%s: %s", SearchSummaryPrefix, searchSummary))
 	}
 	if nodeSummary != "" {
 		parts = append(parts, fmt.Sprintf("%s: %s", NodeFitSummaryPrefix, nodeSummary))
