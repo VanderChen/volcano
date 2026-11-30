@@ -712,9 +712,8 @@ Notes on `hyperNodeDecisionRecordEnable`:
   its job, so its searches are many more than the jobs. A SubGroup that is placed on the nodes a preemption nominated
   it to is not searched, and not counted. A job that waits for resources that are being released is searched, and
   counted as `placed`, in every session it waits in.
-* What is kept of a search does not grow with the number of candidates: counts by tier and the HyperNode that was
-  selected. The candidates with their reasons, at most 16, are kept while the job is searched and dropped when its
-  search ends. The record of a session holds the last search of each job and is dropped when the next session begins.
+* What a search keeps does not grow with the number of candidates: counts by tier, the HyperNode that was selected
+  and, for the log, at most 16 candidates with their reasons. Nothing of it is kept after the search of the job.
 * A job that is ready and has pods left beyond `minAvailable` is searched again in the same session for those pods:
   both searches are counted and logged. When the second one finds no HyperNode, the pods that are left report why, as
   without the argument. The PodGroup has no `Unschedulable` condition then, and the `Unschedulable` event that is

@@ -57,15 +57,13 @@ import (
 // The HyperNodes that were removed before the candidates were ranked are
 // counted apart, by the step that removed them.
 //
-// What is kept is bounded. The record of a session is built anew by every
-// Execute and holds, for a job, the last search of the job: the counts of
-// the verdicts by tier, which are always exact, the winner, and the counts of
-// the searches of its subJobs. While a job is searched, at most
-// maxDecisionRows candidates that were left before the winner are kept with
-// their reasons, for the line that is logged when the job is placed; they are
-// dropped when the search ends. A reason is made a text only for a line that
-// shows it. A job is never pointed to: a record does not keep the session
-// alive.
+// What is kept is bounded, and kept only while a job is searched: the counts
+// of the verdicts by tier, which are always exact, the winner, the counts of
+// the searches of its subJobs, and at most maxDecisionRows candidates that
+// were left before the winner with their reasons, for the line that is logged
+// when the job is placed. A reason is made a text only for a line that shows
+// it. When the search of a job ends, its record has been read in the three
+// places below and nothing of it is kept.
 //
 // The record is read in three places. A job that is not placed reports the
 // counts of its own search, by tier, as the summary of the search (see
@@ -251,14 +249,12 @@ type unitSearch struct {
 	// winner is the candidate that was selected, with its tier. winnerRank
 	// is its place among the candidates in the order they were tried, from
 	// one, or zero when its layer was not ranked or the retry with other
-	// orders of the subJobs selected it. winnerWaited tells that the job can
-	// only wait in it and that every candidate of its layer was tried.
+	// orders of the subJobs selected it.
 	winner       string
 	winnerTier   int
 	winnerRank   int
 	winnerScore  float64
 	winnerScored bool
-	winnerWaited bool
 	// inconsistent tells that the verdicts are not those of a search: a
 	// candidate before the winner was not tried, or one after it was.
 	inconsistent bool
@@ -506,7 +502,7 @@ func (s *unitSearch) closeLayer(layer *layerVerdicts) {
 	}
 	if layer.winner >= 0 {
 		winner := layer.hyperNode(layer.winner)
-		s.winner, s.winnerTier, s.winnerWaited = winner.Name, winner.Tier(), layer.waited
+		s.winner, s.winnerTier = winner.Name, winner.Tier()
 		if layer.isRanked() {
 			s.winnerRank = s.searched + layer.winner + 1
 			s.winnerScore, s.winnerScored = layer.ranked[layer.winner].score, layer.scored
@@ -589,8 +585,7 @@ type jobDecision struct {
 	removed removedCounts
 	// rows are the candidates that were left before the winner, in the
 	// order they were tried, and moreRows counts those beyond maxDecisionRows.
-	// They are kept while the job is searched, and only when the decision of
-	// a job that is placed is logged.
+	// They are kept only when the decision of a job that is placed is logged.
 	rows     []decisionRow
 	moreRows int
 	// subJobs counts the searches of the subJobs.
@@ -616,11 +611,9 @@ func (d *jobDecision) tierOf(tier int) *tierVerdicts {
 	return &d.tiers[len(d.tiers)-1]
 }
 
-// decisionRecords are the decisions of the searches of one session. A nil
+// decisionRecords records the decisions of the searches of one session. A nil
 // value records nothing: the methods do nothing on a nil receiver.
 type decisionRecords struct {
-	// jobs holds, by job, the decision of the last search for it.
-	jobs map[api.JobID]*jobDecision
 	// current is the decision of the job that is being searched.
 	current *jobDecision
 	// rows and table tell whether the decisions of the jobs that are placed
@@ -638,7 +631,7 @@ func (alloc *Action) newDecisionRecords() *decisionRecords {
 	if !alloc.options.decisionRecord {
 		return nil
 	}
-	records := &decisionRecords{jobs: make(map[api.JobID]*jobDecision), rows: bool(klog.V(3).Enabled()), table: bool(klog.V(4).Enabled())}
+	records := &decisionRecords{rows: bool(klog.V(3).Enabled()), table: bool(klog.V(4).Enabled())}
 	switch {
 	case records.table:
 		records.jobReasons, records.subJobReasons = maxLayerTableRows, maxLayerTableRows
@@ -680,7 +673,6 @@ func (alloc *Action) beginJobDecision(
 	decision.countRemoved(alloc.session.HyperNodesSetByTier, gradientStats, resourceStats)
 	// The narrowest tier comes first, as in the search.
 	slices.SortFunc(decision.tiers, func(l, r tierVerdicts) int { return cmp.Compare(l.tier, r.tier) })
-	records.jobs[job.UID] = decision
 	records.current = decision
 }
 
@@ -885,9 +877,6 @@ func (alloc *Action) finishJobDecision(job *api.JobInfo, placed bool) {
 	// for it in the session.
 	job.SearchSummary = decision.summary
 
-	// The rows are for the line of a job that is placed. They are not kept
-	// after the search: they hold what the nodes answered the tasks.
-	defer func() { decision.rows, decision.moreRows = nil, 0 }()
 	var keysAndValues []interface{}
 	switch {
 	case !placed && records.table:

@@ -75,6 +75,116 @@ func searchSummaryOf(fitError string) string {
 	return summary
 }
 
+// decisionLine is what the action logs about the search of a job for a
+// HyperNode when the search ends: at verbosity 3 for a job that is placed, and
+// at verbosity 4 for a job that is not. With the summary that a job reports
+// and the metrics, it is what a user reads of the record of a search, and
+// what the tests read of it.
+type decisionLine struct {
+	job    api.JobID
+	placed bool
+	// hyperNode is the HyperNode that was selected. rank is its rank, or zero
+	// when the line has none, and scored tells that the line has its score.
+	hyperNode string
+	rank      int
+	scored    bool
+	// candidates and trials are the candidates of the search and the trials
+	// of the job in them.
+	candidates, trials int
+	// verdicts counts the candidates by verdict: as the line lists them for
+	// a job that is placed, and as the summary lists them, tier by tier, for
+	// a job that is not.
+	verdicts verdictCounts
+	// removed, subJobs and retry are what the line tells of the HyperNodes
+	// that were removed before the candidates were ranked, of the searches
+	// of the subJobs and of the retry with other orders of the subJobs.
+	removed, subJobs, retry string
+	// summary is the summary of the search of a job that is not placed.
+	summary string
+}
+
+var (
+	decisionLinePattern = regexp.MustCompile(`"(Selected hyperNode for job|No hyperNode found for job)"((?: \w+=(?:"(?:[^"\\]|\\.)*"|\S+))+)`)
+	logValuePattern     = regexp.MustCompile(` (\w+)=("(?:[^"\\]|\\.)*"|\S+)`)
+)
+
+// readDecisionLines returns the lines about the searches of jobs in what was
+// logged, in the order they were logged.
+func readDecisionLines(t *testing.T, logs string) []decisionLine {
+	t.Helper()
+	var lines []decisionLine
+	for _, match := range decisionLinePattern.FindAllStringSubmatch(logs, -1) {
+		values := map[string]string{}
+		for _, pair := range logValuePattern.FindAllStringSubmatch(match[2], -1) {
+			value := pair[2]
+			if strings.HasPrefix(value, `"`) {
+				unquoted, err := strconv.Unquote(value)
+				require.NoError(t, err, value)
+				value = unquoted
+			}
+			values[pair[1]] = value
+		}
+		number := func(key string) int {
+			if values[key] == "" {
+				return 0
+			}
+			value, err := strconv.Atoi(values[key])
+			require.NoError(t, err, "%s of %s", key, match[0])
+			return value
+		}
+		line := decisionLine{
+			job: api.JobID(values["job"]), placed: strings.HasPrefix(match[1], "Selected"),
+			hyperNode: values["hyperNode"], rank: number("rank"), candidates: number("candidates"), trials: number("trials"),
+			removed: values["removedBeforeRanking"], subJobs: values["subJobSearches"], retry: values["retry"], summary: values["search"],
+		}
+		_, line.scored = values["score"]
+		if line.placed {
+			line.verdicts = readVerdictCounts(t, values["verdicts"])
+		} else if _, tiers, found := strings.Cut(line.summary, ", "); found && !strings.HasPrefix(tiers, "no hyperNode") {
+			require.NotContains(t, tiers, "not listed", "the summary lists every tier")
+			for _, tier := range strings.Split(tiers, "; ") {
+				_, counts, _ := strings.Cut(tier, ": ")
+				line.verdicts.addAll(readVerdictCounts(t, counts))
+			}
+		}
+		lines = append(lines, line)
+	}
+	return lines
+}
+
+// readVerdictCounts reads counts of candidates by verdict as a line of the log
+// or the summary of a search lists them.
+func readVerdictCounts(t *testing.T, listed string) verdictCounts {
+	t.Helper()
+	var counts verdictCounts
+	if listed == "" {
+		return counts
+	}
+	for _, part := range strings.Split(listed, ", ") {
+		number, name, _ := strings.Cut(part, " ")
+		candidates, err := strconv.Atoi(number)
+		require.NoError(t, err, listed)
+		verdicts := []searchVerdict{verdictSelected, verdictFailedVerify, verdictSkippedByResources, verdictNotEvaluated, verdictPassedOver}
+		index := slices.IndexFunc(verdicts, func(verdict searchVerdict) bool { return verdict.String() == name })
+		require.GreaterOrEqual(t, index, 0, "verdict %q in %q", name, listed)
+		counts.add(verdicts[index], candidates)
+	}
+	return counts
+}
+
+// decisionOf returns the line about the last search of the job.
+func decisionOf(t *testing.T, lines []decisionLine, job api.JobID) decisionLine {
+	t.Helper()
+	index := -1
+	for i, line := range lines {
+		if line.job == job {
+			index = i
+		}
+	}
+	require.GreaterOrEqual(t, index, 0, "a line about the search of job %s", job)
+	return lines[index]
+}
+
 // rackCandidates returns ranked candidates named after the racks of zone 0.
 func rackCandidates(racks int) []rankedHyperNode {
 	ranked := make([]rankedHyperNode, 0, racks)
@@ -236,7 +346,7 @@ func TestLayerVerdicts(t *testing.T) {
 			assert.Equal(t, tt.wantWinner, search.winner)
 			assert.Equal(t, tt.wantWinner != "", search.placed())
 			assert.Equal(t, tt.wantRank, search.winnerRank)
-			assert.Equal(t, tt.wantWaited, search.winnerWaited)
+			assert.Equal(t, tt.wantWaited, layer.waited)
 			assert.Equal(t, tt.wantInconsistent, search.inconsistent)
 		})
 	}
@@ -424,7 +534,8 @@ func TestSearchSummary(t *testing.T) {
 }
 
 // wantJobDecision is what the record of the search of a job is expected to
-// hold.
+// tell: in the line the action logs when the search ends, and in the summary
+// of a job that is not placed.
 type wantJobDecision struct {
 	// winner is the HyperNode that was selected, with its rank, or empty.
 	winner string
@@ -432,7 +543,8 @@ type wantJobDecision struct {
 	// byRetry tells that the retry with other orders selected the winner.
 	byRetry bool
 	// tiers are the tiers with their candidates, their verdicts and the
-	// HyperNodes that were removed before the search.
+	// HyperNodes that were removed before the search. The line tells them
+	// for all tiers together, and the summary tells the verdicts by tier.
 	tiers []tierVerdicts
 	// trials is the number of trials of the job in candidates.
 	trials int
@@ -1025,31 +1137,44 @@ func TestAllocateDecisionRecord(t *testing.T) {
 			if callbacks == nil {
 				callbacks = &searchCallbacks{}
 			}
+			logs := collectLogs(t, "4")
 			ssn, test := tt.fixture().open(callbacks, withDecisionRecord(append([]string{conf.EnableDeterministicTieBreakKey}, tt.keys...)...)...)
 			defer test.Close()
-			action := New()
+			logs.take()
 
-			test.Run([]framework.Action{action})
+			test.Run([]framework.Action{New()})
 
+			logged := logs.take()
 			job := ssn.Jobs[searchTestJobID()]
-			decision := action.decisions.jobs[job.UID]
-			require.NotNil(t, decision, "the decision of the job")
-			assert.Equal(t, tt.want.winner, decision.winner)
+			decision := decisionOf(t, readDecisionLines(t, logged), job.UID)
+			assert.Equal(t, tt.want.winner, decision.hyperNode)
 			assert.Equal(t, tt.want.winner != "", len(placedNodes(job))+len(job.TaskStatusIndex[api.Pipelined]) > 0, "tasks are placed when a HyperNode was selected")
-			assert.Equal(t, tt.want.rank, decision.winnerRank)
-			assert.Equal(t, tt.want.byRetry, decision.byRetry)
-			assert.Equal(t, tt.want.tiers, decision.tiers)
-			assert.Equal(t, tt.want.trials, decision.trials, "trials of the job")
-			assert.Equal(t, tt.want.subJobs, decision.subJobs, "searches of the subJobs")
-			assert.Equal(t, tt.want.retry, decision.retry, "what the retry did")
-			assert.Equal(t, tt.want.summary, job.SearchSummary)
-			assert.False(t, decision.inconsistent)
-			// Every HyperNode of the cluster is a candidate with one
-			// verdict, or was removed before the search.
-			for _, tier := range decision.tiers {
-				assert.Equal(t, tier.candidates, tier.verdicts.total(), "verdicts of tier %d", tier.tier)
+			assert.Equal(t, tt.want.rank, decision.rank)
+			// Only a HyperNode that the retry selected has neither a rank
+			// nor a score.
+			assert.Equal(t, tt.want.byRetry, decision.placed && decision.rank == 0 && !decision.scored)
+			// Every HyperNode of the tiers is a candidate with one verdict,
+			// or was removed before the search.
+			candidates := 0
+			var verdicts verdictCounts
+			var removed removedCounts
+			for _, tier := range tt.want.tiers {
 				assert.Equal(t, ssn.HyperNodesSetByTier[tier.tier].Len(), tier.candidates+tier.removed.total(), "HyperNodes of tier %d", tier.tier)
+				candidates += tier.candidates
+				verdicts.addAll(tier.verdicts)
+				for step, hyperNodes := range tier.removed {
+					removed[step] += hyperNodes
+				}
 			}
+			assert.Equal(t, candidates, decision.candidates)
+			assert.Equal(t, verdicts, decision.verdicts)
+			assert.Equal(t, removed.String(), decision.removed, "HyperNodes removed before the search")
+			assert.Equal(t, tt.want.trials, decision.trials, "trials of the job")
+			assert.Equal(t, tt.want.subJobs.String(), decision.subJobs, "searches of the subJobs")
+			assert.Equal(t, tt.want.retry.String(), decision.retry, "what the retry did")
+			assert.Equal(t, tt.want.summary, job.SearchSummary)
+			assert.Equal(t, tt.want.summary, decision.summary)
+			assert.NotContains(t, logged, "inconsistent")
 		})
 	}
 }
@@ -1345,26 +1470,20 @@ func TestAllocateDecisionRecordOfManyCandidates(t *testing.T) {
 	pool := map[string]string{"pool": "a"}
 	pods := []*v1.Pod{searchTestTask("task-0", "4", "worker", nil, pool), searchTestTask("task-1", "4", "worker", nil, pool)}
 	fixture := searchFixture{tree: tree, podGroups: []*schedulingv1beta1.PodGroup{podGroup}, pods: pods}
+	logs := collectLogs(t, "4")
 	ssn, test := fixture.open(&searchCallbacks{}, withDecisionRecord(conf.EnableDeterministicTieBreakKey)...)
 	defer test.Close()
-	action := New()
+	logs.take()
 
-	test.Run([]framework.Action{action})
+	test.Run([]framework.Action{New()})
 
 	job := ssn.Jobs[searchTestJobID()]
 	require.Empty(t, placedNodes(job))
-	decision := action.decisions.jobs[job.UID]
-	assert.Equal(t, 64+16+4+1, decision.candidates)
+	assert.Equal(t, 64+16+4+1, decisionOf(t, readDecisionLines(t, logs.take()), job.UID).candidates)
 	assert.Equal(t, "no placement found, tier-4: 1 failed verification; tier-3: 4 failed verification; tier-2: 16 failed verification; "+
 		"tier-1: 64 failed verification", job.SearchSummary)
 	assert.LessOrEqual(t, len(job.SearchSummary), maxSummaryLength)
 	assert.Contains(t, job.FitError(), "; Search: "+job.SearchSummary+"; Node: ")
-	// What is kept of the search of a job does not grow with its candidates:
-	// counts by tier, and the candidates that were left with their reasons
-	// only when they are logged, up to a fixed number.
-	assert.Len(t, decision.tiers, siteTier+1)
-	assert.Empty(t, decision.rows)
-	assert.Zero(t, decision.moreRows)
 }
 
 // describeSearchResultWithoutSummary describes the result of a session like
@@ -1373,52 +1492,57 @@ func describeSearchResultWithoutSummary(ssn *framework.Session) string {
 	return describeSearch(ssn, (*api.JobInfo).FitErrorForTasks)
 }
 
-// assertDecisionInvariants checks what holds for the record of every search
-// of a job: every candidate has one verdict, a HyperNode of the tiers that
-// are counted is a candidate or was removed before the search, a search that
-// selects a candidate selects one and tried every candidate before it and
-// none after it, and a search that selects none came to every candidate. The
-// job reports a summary of the search exactly when it was not placed, and the
-// summary says that no placement exists only when no candidate was tried.
-func assertDecisionInvariants(t *testing.T, ssn *framework.Session, job *api.JobInfo, decision *jobDecision, context string) {
+// assertDecisionInvariants checks what holds for what is logged about every
+// search of a job: every candidate has one verdict, a search that selects a
+// candidate selects one and, unless the job only waits in it, tried every
+// candidate before it and none after it, and a search that selects none came
+// to every candidate. The job reports a summary of the search exactly when it
+// was not placed, and the summary says that no placement exists only when no
+// candidate was tried.
+func assertDecisionInvariants(t *testing.T, ssn *framework.Session, job *api.JobInfo, decision decisionLine, context string) {
 	t.Helper()
-	assert.False(t, decision.inconsistent, context)
-	candidates := 0
-	var verdicts verdictCounts
-	for _, tier := range decision.tiers {
-		assert.Equal(t, tier.candidates, tier.verdicts.total(), "%s: verdicts of tier %d", context, tier.tier)
-		assert.Equal(t, ssn.HyperNodesSetByTier[tier.tier].Len(), tier.candidates+tier.removed.total(), "%s: HyperNodes of tier %d", context, tier.tier)
-		candidates += tier.candidates
-		verdicts.addAll(tier.verdicts)
-	}
-	assert.Equal(t, decision.candidates, candidates, "%s: candidates by tier", context)
-	assert.Equal(t, decision.verdicts, verdicts, "%s: verdicts by tier", context)
+	candidates, verdicts := decision.candidates, decision.verdicts
+	assert.Equal(t, candidates, verdicts.total(), "%s: verdicts of the candidates", context)
 	tried := verdicts.failedVerify + verdicts.skippedByResources + verdicts.passedOver
-	if decision.placed() {
+	if decision.placed {
 		assert.Equal(t, 1, verdicts.selected, context)
-		assert.Empty(t, job.SearchSummary, context)
 		switch {
-		case decision.byRetry:
+		case decision.rank == 0 && !decision.scored:
 			assert.Zero(t, verdicts.notEvaluated, "%s: the retry follows a search that came to every candidate", context)
-		case decision.winnerRank > 0 && !decision.winnerWaited:
-			assert.Equal(t, decision.winnerRank-1, tried, "%s: candidates before the winner", context)
-			assert.Equal(t, candidates-decision.winnerRank, verdicts.notEvaluated, "%s: candidates after the winner", context)
+		case decision.rank > 0 && ssn.JobReady(job):
+			assert.Equal(t, decision.rank-1, tried, "%s: candidates before the winner", context)
+			assert.Equal(t, candidates-decision.rank, verdicts.notEvaluated, "%s: candidates after the winner", context)
+		case decision.rank > 0:
+			// A job that only waits can have been tried in the candidates
+			// after the winner as well.
+			assert.GreaterOrEqual(t, tried, decision.rank-1, "%s: candidates before the winner", context)
+			assert.LessOrEqual(t, verdicts.notEvaluated, candidates-decision.rank, "%s: candidates after the winner", context)
 		}
 	} else {
 		assert.Zero(t, verdicts.selected, context)
 		assert.Zero(t, verdicts.notEvaluated, "%s: a search that selects no candidate comes to each", context)
-		assert.Regexp(t, searchSummaryFormat, job.SearchSummary, context)
-		assert.Equal(t, verdicts.skippedByResources == candidates, strings.HasPrefix(job.SearchSummary, "no placement exists"), "%s: %s", context, job.SearchSummary)
+		assert.Regexp(t, searchSummaryFormat, decision.summary, context)
+		assert.Equal(t, verdicts.skippedByResources == candidates, strings.HasPrefix(decision.summary, "no placement exists"), "%s: %s", context, decision.summary)
 	}
-	assert.Equal(t, decision.subJobs.candidates, decision.subJobs.verdicts.total(), "%s: verdicts of the candidates of the subJobs", context)
-	assert.Equal(t, decision.subJobs.placed, decision.subJobs.verdicts.selected, "%s: winners of the searches of the subJobs", context)
+	if decision.subJobs == "" {
+		return
+	}
+	// "<n> searches, <n> placed, <n> candidates: <verdicts>, <n> trials"
+	searches, counts, _ := strings.Cut(decision.subJobs, " candidates: ")
+	listed := strings.Split(counts, ", ")
+	subJobVerdicts := readVerdictCounts(t, strings.Join(listed[:len(listed)-1], ", "))
+	var subJobSearches, subJobsPlaced, subJobCandidates int
+	_, err := fmt.Sscanf(searches, "%d searches, %d placed, %d", &subJobSearches, &subJobsPlaced, &subJobCandidates)
+	require.NoError(t, err, "%s: %s", context, decision.subJobs)
+	assert.Equal(t, subJobCandidates, subJobVerdicts.total(), "%s: verdicts of the candidates of the subJobs", context)
+	assert.Equal(t, subJobsPlaced, subJobVerdicts.selected, "%s: winners of the searches of the subJobs", context)
 }
 
 // The record is a by-product of the search: with it, the jobs are placed on
 // the same nodes, the tasks report the same, the plugins are called as often,
-// and a job reports the same apart from the summary of its search. Every
-// record holds what assertDecisionInvariants checks, and none is reported as
-// inconsistent.
+// and a job reports the same apart from the summary of its search. What is
+// logged about every search holds what assertDecisionInvariants checks, and
+// no record is reported as inconsistent.
 //
 // That holds for every search, so besides the benchmark workloads the jobs of
 // equal SubGroups are drawn rather than listed, as for the retry with other
@@ -1450,21 +1574,29 @@ func TestAllocateDecisionRecordMatchesSearch(t *testing.T) {
 
 		ssn, callbacks, closeSession = open(append([]string{conf.EnableHyperNodeDecisionRecordKey}, keys...)...)
 		defer closeSession()
-		action := New()
 		logs.take()
-		action.Execute(ssn)
+		New().Execute(ssn)
+		logged := logs.take()
 		assert.Equal(t, without, describeSearchResultWithoutSummary(ssn), context)
 		assert.Equal(t, countsWithout, callbacks.counts(), "%s: calls of the plugins", context)
-		assert.NotContains(t, logs.take(), "inconsistent", context)
-		for id, decision := range action.decisions.jobs {
-			assertDecisionInvariants(t, ssn, ssn.Jobs[id], decision, fmt.Sprintf("%s, job %s", context, id))
+		assert.NotContains(t, logged, "inconsistent", context)
+		decisions := readDecisionLines(t, logged)
+		searched := sets.New[api.JobID]()
+		for _, decision := range decisions {
+			assertDecisionInvariants(t, ssn, ssn.Jobs[decision.job], decision, fmt.Sprintf("%s, job %s", context, decision.job))
+			searched.Insert(decision.job)
 		}
-		return len(action.decisions.jobs)
+		// A job reports the summary of its last search, which is empty when
+		// that search placed it.
+		for job := range searched {
+			assert.Equal(t, decisionOf(t, decisions, job).summary, ssn.Jobs[job].SearchSummary, "%s, job %s", context, job)
+		}
+		return searched.Len()
 	}
 
 	for _, search := range searches {
 		t.Run("benchmark workloads/"+search.name, func(t *testing.T) {
-			logs := collectLogs(t, "0")
+			logs := collectLogs(t, "4")
 			for _, tt := range searchBenchTestCases() {
 				searched := compare(t, logs, tt.name, search.keys, func(keys ...string) (*framework.Session, *searchCallbacks, func()) {
 					fixture := newSearchBenchFixture(t, tt.shape, tt.workload)
@@ -1478,7 +1610,7 @@ func TestAllocateDecisionRecordMatchesSearch(t *testing.T) {
 			}
 		})
 		t.Run("jobs of equal SubGroups/"+search.name, func(t *testing.T) {
-			logs := collectLogs(t, "0")
+			logs := collectLogs(t, "4")
 			random := rand.New(rand.NewSource(1))
 			for i := 0; i < scenarios; i++ {
 				scenario := newEqualSubGroupsScenario(random)
@@ -1493,11 +1625,10 @@ func TestAllocateDecisionRecordMatchesSearch(t *testing.T) {
 	}
 }
 
-// The record of a session is built anew by every session: one action serves
-// three sessions in which a job stays pending, and after each of them the
-// record holds the search of that session only, with the same counts, and the
-// metrics count one search more. A session without the argument leaves the
-// action without a record.
+// Every session records its searches anew: one action serves three sessions
+// in which a job stays pending, and each of them logs the search of the job
+// once, with the same counts, and the metrics count one search more. A
+// session without the argument leaves the action without a record.
 func TestAllocateDecisionRecordOfEverySession(t *testing.T) {
 	const sessions = 3
 	fixture := rackJobFixture([]int{4, 6, 6, 8}, []int{4, 4, 8, 8}, []int{4, 6, 6, 8}, []int{4, 6, 6, 8})
@@ -1509,31 +1640,30 @@ func TestAllocateDecisionRecordOfEverySession(t *testing.T) {
 	keys := withDecisionRecord(conf.EnableDeterministicTieBreakKey, conf.EnableHyperNodeFitBoundKey)
 	notFound := decisionMetric{name: "hypernode_search_decisions_total", unit: metrics.HyperNodeSearchUnitJob, result: metrics.HyperNodeSearchNotFound}
 	candidates := decisionMetric{name: "hypernode_search_candidates", unit: metrics.HyperNodeSearchUnitJob}
+	logs := collectLogs(t, "4")
 
-	var records []*decisionRecords
 	for session := 0; session < sessions; session++ {
 		searches, candidatesBefore := notFound.read(t), candidates.read(t)
 		ssn := framework.OpenSession(schedulerCache, searchTestTiers(), searchConfiguration(keys...))
+		logs.take()
 		action.Execute(ssn)
 		job := ssn.Jobs[searchTestJobID()]
 		require.Empty(t, placedNodes(job))
 		framework.CloseSession(ssn)
 
 		require.NotNil(t, action.decisions, "session %d", session)
-		assert.Nil(t, action.decisions.current, "session %d: no search is left open", session)
-		require.Len(t, action.decisions.jobs, 1, "session %d", session)
-		decision := action.decisions.jobs[searchTestJobID()]
-		assert.Equal(t, 4, decision.candidates, "session %d", session)
-		assert.Equal(t, verdictCounts{failedVerify: 1, skippedByResources: 3}, decision.verdicts, "session %d", session)
-		assert.Equal(t, 1, decision.trials, "session %d", session)
-		assert.Equal(t, 4, decision.subJobs.searches, "session %d", session)
-		assert.Equal(t, "no placement found, tier-1: 1 failed verification, 3 skipped by resources", job.SearchSummary, "session %d", session)
+		assert.Nil(t, action.decisions.of(job.UID), "session %d: no search is left open", session)
+		decisions := readDecisionLines(t, logs.take())
+		require.Len(t, decisions, 1, "session %d", session)
+		assert.Equal(t, decisionLine{
+			job: job.UID, candidates: 4, trials: 1, verdicts: verdictCounts{failedVerify: 1, skippedByResources: 3},
+			removed: "2 by container rules",
+			subJobs: "4 searches, 0 placed, 4 candidates: 1 failed verification, 3 skipped by resources, 1 trials",
+			summary: "no placement found, tier-1: 1 failed verification, 3 skipped by resources",
+		}, decisions[0], "session %d", session)
+		assert.Equal(t, decisions[0].summary, job.SearchSummary, "session %d", session)
 		assert.Equal(t, searches+1, notFound.read(t), "session %d: searches counted", session)
 		assert.Equal(t, candidatesBefore+4, candidates.read(t), "session %d: candidates counted", session)
-		for _, earlier := range records {
-			assert.NotSame(t, earlier, action.decisions, "session %d", session)
-		}
-		records = append(records, action.decisions)
 	}
 
 	// Without the argument, and with the argument alone, which is ignored, a
@@ -1553,8 +1683,8 @@ func TestAllocateDecisionRecordOfEverySession(t *testing.T) {
 }
 
 // A job that is ready and has a pod left is searched again in the session for
-// that pod. Both searches are counted, and the record and the summary are
-// those of the second one. A job that is ready has no condition that tells it
+// that pod. Both searches are counted, and the summary is that of the second
+// one. A job that is ready has no condition that tells it
 // is unschedulable. Until its pods are bound, the PodGroup has the event that
 // tells it for the pod that is left, and the summary is part of that event as
 // of any other; the pod reports its own reason. Once the pods run, a session
@@ -1598,10 +1728,6 @@ func TestAllocateDecisionRecordOfJobSearchedAgain(t *testing.T) {
 		if record {
 			assert.Equal(t, placedBefore+1, placed.read(t), "the search that placed the job")
 			assert.Equal(t, notFoundBefore+1, notFound.read(t), "the search for the pod that is left")
-			require.Len(t, action.decisions.jobs, 1)
-			decision := action.decisions.jobs[searchTestJobID()]
-			assert.False(t, decision.placed())
-			assert.Equal(t, verdictCounts{failedVerify: 1}, decision.verdicts)
 		}
 		assert.Equal(t, record, job.SearchSummary == summary, "record %t: %s", record, job.SearchSummary)
 
@@ -1824,9 +1950,7 @@ func TestAllocateDecisionRecordMetrics(t *testing.T) {
 // their reasons, at most maxDecisionRows of them. At verbosity 4 every layer of
 // a search logs the verdict of each candidate, and a job that is not placed
 // logs the summary of its search. Without the argument nothing of it is
-// logged. The candidates with their reasons are kept for the line of the
-// decision: when the search of a job ends, placed or not, the record keeps
-// none of them.
+// logged.
 func TestAllocateDecisionRecordLogs(t *testing.T) {
 	// before is what the line of a decision lists before the winner, and
 	// listed a candidate of it with its reason.
@@ -2019,9 +2143,8 @@ func TestAllocateDecisionRecordLogs(t *testing.T) {
 			defer test.Close()
 			require.Contains(t, ssn.Jobs, searchTestJobID())
 			logs.take()
-			action := New()
 
-			test.Run([]framework.Action{action})
+			test.Run([]framework.Action{New()})
 
 			logged := logs.take()
 			for _, want := range tt.want {
@@ -2038,12 +2161,6 @@ func TestAllocateDecisionRecordLogs(t *testing.T) {
 			for _, candidate := range candidates {
 				assert.LessOrEqual(t, len(candidate[1]), maxDecisionDetail, candidate[0])
 			}
-			if action.decisions == nil {
-				return
-			}
-			decision := action.decisions.jobs[searchTestJobID()]
-			assert.Empty(t, decision.rows, "candidates the record keeps after the search")
-			assert.Zero(t, decision.moreRows)
 		})
 	}
 }
