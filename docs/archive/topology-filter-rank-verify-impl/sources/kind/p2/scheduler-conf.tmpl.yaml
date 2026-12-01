@@ -1,0 +1,21 @@
+# Scheduler configuration of the P2 scenarios. No plugin scores nodes, so every
+# node that passes the predicates ties with the others. __ALLOCATE_ARGUMENTS__
+# is replaced by the arguments of the allocate action, or by "{}".
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: volcano-scheduler-configmap
+  namespace: volcano-system
+data:
+  volcano-scheduler.conf: |
+    actions: "enqueue, allocate, backfill"
+    configurations:
+    - name: allocate
+      arguments: __ALLOCATE_ARGUMENTS__
+    tiers:
+    - plugins:
+      - name: priority
+      - name: gang
+        enablePreemptable: false
+    - plugins:
+      - name: predicates

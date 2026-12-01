@@ -1,0 +1,53 @@
+Tried fix for the stale decisions of the Recorder. Not committed anywhere.
+
+`git diff` against 9723e8291. pkg/scheduler/actions/allocate/allocate.go and recorder.go are the same blobs at
+upstream 2006640ed (1719db946b, 13d95bbe25), so the patch applies there unchanged (`git apply` skips this text).
+
+What it does: when a search of a job begins (allocateForJob), the decisions that an earlier search of the job
+saved in this session are dropped, so that the commit of a search applies only what its own committed trial
+decided.
+
+What it changes for jobs without the defect: nothing. The HyperNode recorded for a SubGroup — and with it where
+the pods that the SubGroup has left may be placed in the same session — changes only for a job that is committed
+more than once in a session, when a later commit is in a candidate HyperNode under which an earlier search of the
+job saved a decision for a SubGroup that the later committed trial did not place; these are exactly the cases in
+which the code without the patch applies a stale decision. (A decision of the earlier committed trial that is
+found again is applied a second time without effect, because the record is the LCA of the old and the decided
+HyperNode; a decision for a SubGroup that the later trial places is overwritten by that trial.)
+
+Run with it at 9723e8291: the reproduction test 50 times (pass) and the tests of the package once (pass); see
+recorder-stale-decision-test-output.txt, sections 5, 6 and 9.
+
+diff --git a/pkg/scheduler/actions/allocate/allocate.go b/pkg/scheduler/actions/allocate/allocate.go
+index 1719db946..745a39276 100644
+--- a/pkg/scheduler/actions/allocate/allocate.go
++++ b/pkg/scheduler/actions/allocate/allocate.go
+@@ -461,6 +461,10 @@ func (alloc *Action) allocateForJob(job *api.JobInfo, jobWorksheet *JobWorksheet
+ 	}
+ 
+ 	alloc.recorder.SnapshotSubJobStatus(job, jobWorksheet)
++	// A job that was committed with pods left is searched again in the same
++	// session. What an earlier search decided must not be applied when this
++	// search is committed.
++	alloc.recorder.ClearDecisions(job.UID)
+ 
+ 	var failedCandidateRejections []unschedulable.Rejection
+ 	hyperNodeGradients, gradientStats := ssn.HyperNodeGradientForJobFn(job, hyperNodeToAllocate, api.PurposeAllocate)
+diff --git a/pkg/scheduler/actions/allocate/recorder.go b/pkg/scheduler/actions/allocate/recorder.go
+index 13d95bbe2..0bfd25537 100644
+--- a/pkg/scheduler/actions/allocate/recorder.go
++++ b/pkg/scheduler/actions/allocate/recorder.go
+@@ -62,6 +62,13 @@ func (d *Recorder) SaveSubJobDecision(job api.JobID, hyperNodeForJob string, sub
+ 	d.subJobDecisions[job][hyperNodeForJob][subJob] = hyperNodeForSubJob
+ }
+ 
++// ClearDecisions drops the decisions saved for the job, so that a new search
++// of the job starts without the decisions of an earlier one.
++func (d *Recorder) ClearDecisions(job api.JobID) {
++	delete(d.jobDecisions, job)
++	delete(d.subJobDecisions, job)
++}
++
+ func (d *Recorder) UpdateDecisionToJob(job *api.JobInfo, hyperNodes api.HyperNodeInfoMap) {
+ 	hyperNodeForJob := d.jobDecisions[job.UID]
+ 	if hyperNodeForJob == "" {

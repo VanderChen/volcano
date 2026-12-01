@@ -1,0 +1,138 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: zsoft-0-0
+  namespace: default
+  labels: {vc015/job: zsoft, role: worker, index: "0"}
+  annotations: {scheduling.k8s.io/group-name: zsoft}
+spec:
+  schedulerName: volcano
+  restartPolicy: Never
+  terminationGracePeriodSeconds: 0
+  containers:
+  - name: main
+    image: busybox:1.36
+    imagePullPolicy: IfNotPresent
+    command: ["sleep", "36000"]
+    resources:
+      requests: {vc015.volcano.sh/slot: "2"}
+      limits: {vc015.volcano.sh/slot: "2"}
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: zsoft-0-1
+  namespace: default
+  labels: {vc015/job: zsoft, role: worker, index: "0"}
+  annotations: {scheduling.k8s.io/group-name: zsoft}
+spec:
+  schedulerName: volcano
+  restartPolicy: Never
+  terminationGracePeriodSeconds: 0
+  containers:
+  - name: main
+    image: busybox:1.36
+    imagePullPolicy: IfNotPresent
+    command: ["sleep", "36000"]
+    resources:
+      requests: {vc015.volcano.sh/slot: "2"}
+      limits: {vc015.volcano.sh/slot: "2"}
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: zsoft-1-0
+  namespace: default
+  labels: {vc015/job: zsoft, role: worker, index: "1"}
+  annotations: {scheduling.k8s.io/group-name: zsoft}
+spec:
+  schedulerName: volcano
+  restartPolicy: Never
+  terminationGracePeriodSeconds: 0
+  containers:
+  - name: main
+    image: busybox:1.36
+    imagePullPolicy: IfNotPresent
+    command: ["sleep", "36000"]
+    resources:
+      requests: {vc015.volcano.sh/slot: "2"}
+      limits: {vc015.volcano.sh/slot: "2"}
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: zsoft-1-1
+  namespace: default
+  labels: {vc015/job: zsoft, role: worker, index: "1"}
+  annotations: {scheduling.k8s.io/group-name: zsoft}
+spec:
+  schedulerName: volcano
+  restartPolicy: Never
+  terminationGracePeriodSeconds: 0
+  containers:
+  - name: main
+    image: busybox:1.36
+    imagePullPolicy: IfNotPresent
+    command: ["sleep", "36000"]
+    resources:
+      requests: {vc015.volcano.sh/slot: "2"}
+      limits: {vc015.volcano.sh/slot: "2"}
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: zsoft-2-0
+  namespace: default
+  labels: {vc015/job: zsoft, role: worker, index: "2"}
+  annotations: {scheduling.k8s.io/group-name: zsoft}
+spec:
+  schedulerName: volcano
+  restartPolicy: Never
+  terminationGracePeriodSeconds: 0
+  containers:
+  - name: main
+    image: busybox:1.36
+    imagePullPolicy: IfNotPresent
+    command: ["sleep", "36000"]
+    resources:
+      requests: {vc015.volcano.sh/slot: "2"}
+      limits: {vc015.volcano.sh/slot: "2"}
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: zsoft-2-1
+  namespace: default
+  labels: {vc015/job: zsoft, role: worker, index: "2"}
+  annotations: {scheduling.k8s.io/group-name: zsoft}
+spec:
+  schedulerName: volcano
+  restartPolicy: Never
+  terminationGracePeriodSeconds: 0
+  containers:
+  - name: main
+    image: busybox:1.36
+    imagePullPolicy: IfNotPresent
+    command: ["sleep", "36000"]
+    resources:
+      requests: {vc015.volcano.sh/slot: "2"}
+      limits: {vc015.volcano.sh/slot: "2"}
+---
+apiVersion: scheduling.volcano.sh/v1beta1
+kind: PodGroup
+metadata:
+  name: zsoft
+  namespace: default
+  labels: {vc015/group: "true"}
+spec:
+  minMember: 6
+  minResources: {vc015.volcano.sh/slot: "12"}
+  queue: default
+  networkTopology: {mode: soft, highestTierAllowed: 1}
+  subGroupPolicy:
+  - name: worker
+    labelSelector: {matchLabels: {role: worker}}
+    matchLabelKeys: ["index"]
+    subGroupSize: 2
+    minSubGroups: 3
+    networkTopology: {mode: hard, highestTierAllowed: 1}

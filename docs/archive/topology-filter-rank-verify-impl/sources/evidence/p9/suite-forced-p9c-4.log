@@ -1,0 +1,245 @@
+# forced: searchOptions{deterministicTieBreak: true, rankVerify: true, fitBound: true, subGroupJobRank: true, queueNodeFilter: true} on c3bef561a; go test -count=1 ./pkg/scheduler/...
+ok  	volcano.sh/volcano/pkg/scheduler	0.028s
+--- FAIL: TestParseArgs (0.02s)
+    --- FAIL: TestParseArgs/set_cache_false (0.00s)
+    --- FAIL: TestParseArgs/search_options_are_off_unless_they_are_set (0.00s)
+    --- FAIL: TestParseArgs/a_search_option_whose_key_is_removed_returns_to_its_default (0.00s)
+    --- FAIL: TestParseArgs/set_a_search_option_again (0.00s)
+    --- FAIL: TestParseArgs/one_search_option_does_not_turn_on_another (0.00s)
+    --- FAIL: TestParseArgs/nor_does_another_one (0.00s)
+    --- FAIL: TestParseArgs/nor_does_a_third_one (0.00s)
+    --- FAIL: TestParseArgs/nor_does_a_fourth_one (0.00s)
+    --- FAIL: TestParseArgs/the_rank_for_jobs_with_SubGroups_is_ignored_without_the_rank_of_HyperNodes (0.00s)
+    --- FAIL: TestParseArgs/and_is_reported_once_while_the_arguments_stay (0.00s)
+    --- FAIL: TestParseArgs/nor_is_it_reported_again_when_another_argument_changes (0.00s)
+    --- FAIL: TestParseArgs/it_takes_effect_with_the_rank_of_HyperNodes (0.00s)
+    --- FAIL: TestParseArgs/and_is_reported_again_when_it_is_ignored_again (0.00s)
+    --- FAIL: TestParseArgs/set_a_search_option_once_more (0.00s)
+    --- FAIL: TestParseArgs/a_search_option_whose_value_is_not_a_boolean_returns_to_its_default (0.00s)
+--- FAIL: TestAllocateTopologyRejectionsRespectHighestAllowedTier (2.20s)
+    --- FAIL: TestAllocateTopologyRejectionsRespectHighestAllowedTier/sibling_HyperNodes_remain_eligible_within_the_allowed_tier (0.37s)
+--- FAIL: TestAllocateFitBoundLeavesToTrial (0.03s)
+    --- FAIL: TestAllocateFitBoundLeavesToTrial/a_job_with_SubGroup_policy_and_without_network_topology (0.00s)
+--- FAIL: TestAllocateFitBoundNeededTasks (0.03s)
+    --- FAIL: TestAllocateFitBoundNeededTasks/a_job_that_needs_both_tasks_in_a_rack_with_room_for_one (0.01s)
+    --- FAIL: TestAllocateFitBoundNeededTasks/a_job_that_needs_two_of_its_four_tasks_in_a_rack_with_room_for_two (0.01s)
+    --- FAIL: TestAllocateFitBoundNeededTasks/a_job_that_needs_two_of_its_four_tasks_in_a_rack_with_room_for_one (0.00s)
+    --- FAIL: TestAllocateFitBoundNeededTasks/a_job_that_runs_and_gets_more_tasks_in_a_rack_with_room_for_one (0.00s)
+    --- FAIL: TestAllocateFitBoundNeededTasks/a_job_that_runs_and_gets_more_tasks_in_a_rack_without_room (0.00s)
+    --- FAIL: TestAllocateFitBoundNeededTasks/a_job_whose_first_task_is_placed_and_whose_other_tasks_are_larger (0.00s)
+    --- FAIL: TestAllocateFitBoundNeededTasks/SubGroups_of_two_tasks_in_racks_with_room_for_one (0.00s)
+    --- FAIL: TestAllocateFitBoundNeededTasks/a_SubGroup_whose_first_rack_is_tried_and_whose_second_rack_is_left_out (0.00s)
+    --- FAIL: TestAllocateFitBoundNeededTasks/a_job_that_needs_more_tasks_than_it_has_to_place,_in_a_rack_with_room_for_one (0.00s)
+--- FAIL: TestAllocateFitBoundPlacesTheSame (0.09s)
+    --- FAIL: TestAllocateFitBoundPlacesTheSame/fragmented_nodes_fail_every_rack/rankVerify=false (0.00s)
+    --- FAIL: TestAllocateFitBoundPlacesTheSame/fragmented_nodes_fail_every_rack/rankVerify=true (0.00s)
+    --- FAIL: TestAllocateFitBoundPlacesTheSame/racks_with_room_for_all_tasks_but_one_fail/rankVerify=false (0.00s)
+    --- FAIL: TestAllocateFitBoundPlacesTheSame/racks_with_room_for_all_tasks_but_one_fail/rankVerify=true (0.00s)
+    --- FAIL: TestAllocateFitBoundPlacesTheSame/fragmented_nodes_fail_every_SubGroup_in_every_rack_of_every_zone/rankVerify=false (0.00s)
+    --- FAIL: TestAllocateFitBoundPlacesTheSame/fragmented_nodes_fail_every_SubGroup_in_every_rack_of_every_zone/rankVerify=true (0.00s)
+--- FAIL: TestAllocateFitBoundUnschedulableJobCache (0.07s)
+    --- FAIL: TestAllocateFitBoundUnschedulableJobCache/both_racks_have_room_for_one_of_the_two_tasks/rankVerify=false/fitBound=false (0.00s)
+    --- FAIL: TestAllocateFitBoundUnschedulableJobCache/both_racks_have_room_for_one_of_the_two_tasks/rankVerify=true/fitBound=false (0.00s)
+    --- FAIL: TestAllocateFitBoundUnschedulableJobCache/a_rack_that_is_tried_and_a_rack_that_is_left_out/rankVerify=false/fitBound=false (0.00s)
+    --- FAIL: TestAllocateFitBoundUnschedulableJobCache/a_rack_that_is_tried_and_a_rack_that_is_left_out/rankVerify=true/fitBound=false (0.00s)
+    --- FAIL: TestAllocateFitBoundUnschedulableJobCache/a_rack_that_is_tried_and_a_rack_that_the_total_resources_remove/rankVerify=false/fitBound=false (0.00s)
+    --- FAIL: TestAllocateFitBoundUnschedulableJobCache/a_rack_that_is_tried_and_a_rack_that_the_total_resources_remove/rankVerify=true/fitBound=false (0.00s)
+    --- FAIL: TestAllocateFitBoundUnschedulableJobCache/a_rack_that_is_tried_and_a_rack_that_the_total_resources_remove_for_the_job/rankVerify=false/fitBound=false (0.00s)
+    --- FAIL: TestAllocateFitBoundUnschedulableJobCache/a_rack_that_is_tried_and_a_rack_that_the_total_resources_remove_for_the_job/rankVerify=true/fitBound=false (0.00s)
+    --- FAIL: TestAllocateFitBoundUnschedulableJobCache/a_zone_that_the_total_resources_remove_for_the_job_and_a_rack_that_is_left_out_for_a_SubGroup/rankVerify=false/fitBound=false (0.00s)
+    --- FAIL: TestAllocateFitBoundUnschedulableJobCache/a_zone_that_the_total_resources_remove_for_the_job_and_a_rack_that_is_left_out_for_a_SubGroup/rankVerify=true/fitBound=false (0.00s)
+    --- FAIL: TestAllocateFitBoundUnschedulableJobCache/a_zone_that_the_total_resources_remove_for_the_job_and_a_rack_that_is_left_out_for_a_SubGroup/rankVerify=true/fitBound=false/subGroupJobRank (0.00s)
+    --- FAIL: TestAllocateFitBoundUnschedulableJobCache/a_rack_that_is_tried,_a_rack_that_is_left_out_and_a_rack_without_nodes/rankVerify=false/fitBound=false (0.00s)
+    --- FAIL: TestAllocateFitBoundUnschedulableJobCache/a_rack_that_is_tried,_a_rack_that_is_left_out_and_a_rack_without_nodes/rankVerify=true/fitBound=false (0.00s)
+    --- FAIL: TestAllocateFitBoundUnschedulableJobCache/a_rack_that_is_left_out_for_a_SubGroup_after_a_trial_of_another_SubGroup_failed_and_was_dropped/rankVerify=false/fitBound=false (0.00s)
+--- FAIL: TestAllocateFitBoundPlacedJobCache (0.04s)
+    --- FAIL: TestAllocateFitBoundPlacedJobCache/tasks_remain_that_the_rack_that_was_left_out_holds_one_by_one/rankVerify=false/fitBound=false (0.00s)
+    --- FAIL: TestAllocateFitBoundPlacedJobCache/tasks_remain_that_the_rack_that_was_left_out_holds_one_by_one/rankVerify=true/fitBound=false (0.00s)
+    --- FAIL: TestAllocateFitBoundPlacedJobCache/a_task_remains_that_no_rack_holds/rankVerify=false/fitBound=false (0.00s)
+    --- FAIL: TestAllocateFitBoundPlacedJobCache/a_task_remains_that_no_rack_holds/rankVerify=true/fitBound=false (0.00s)
+    --- FAIL: TestAllocateFitBoundPlacedJobCache/a_SubGroup_remains_that_no_rack_holds/rankVerify=false/fitBound=false (0.00s)
+    --- FAIL: TestAllocateFitBoundPlacedJobCache/a_SubGroup_remains_that_no_rack_holds/rankVerify=true/fitBound=false (0.00s)
+    --- FAIL: TestAllocateFitBoundPlacedJobCache/a_SubGroup_remains_that_no_rack_holds/rankVerify=true/fitBound=false/subGroupJobRank (0.00s)
+--- FAIL: TestAllocateForJobCallbacks (0.02s)
+    --- FAIL: TestAllocateForJobCallbacks/the_only_rack_is_tried_once (0.00s)
+    --- FAIL: TestAllocateForJobCallbacks/every_rack_that_fits_is_tried (0.00s)
+    --- FAIL: TestAllocateForJobCallbacks/the_trials_grow_with_the_number_of_racks (0.00s)
+    --- FAIL: TestAllocateForJobCallbacks/racks_that_fit_no_task_are_not_scored (0.00s)
+    --- FAIL: TestAllocateForJobCallbacks/racks_with_room_for_two_of_the_four_tasks_are_tried_in_vain (0.00s)
+    --- FAIL: TestAllocateForJobCallbacks/fit_bound:_racks_with_room_for_two_of_the_four_tasks_are_not_tried (0.00s)
+    --- FAIL: TestAllocateForJobCallbacks/fit_bound:_racks_that_fit_are_tried_as_without_it (0.00s)
+    --- FAIL: TestAllocateForJobCallbacks/fit_bound:_racks_whose_nodes_reject_the_tasks_are_tried (0.00s)
+--- FAIL: TestAllocateForJobFitErrors (0.05s)
+    --- FAIL: TestAllocateForJobFitErrors/no_node_of_any_rack_has_room_for_a_task/rankVerify=false/fitBound=false (0.00s)
+    --- FAIL: TestAllocateForJobFitErrors/no_node_of_any_rack_has_room_for_a_task/rankVerify=true/fitBound=false (0.00s)
+    --- FAIL: TestAllocateForJobFitErrors/every_rack_has_room_for_one_of_the_two_tasks/rankVerify=false/fitBound=false (0.00s)
+    --- FAIL: TestAllocateForJobFitErrors/every_rack_has_room_for_one_of_the_two_tasks/rankVerify=true/fitBound=false (0.00s)
+    --- FAIL: TestAllocateForJobFitErrors/the_last_rack_fails_for_another_reason_than_the_racks_before_it/rankVerify=false/fitBound=false (0.00s)
+    --- FAIL: TestAllocateForJobFitErrors/the_last_rack_fails_for_another_reason_than_the_racks_before_it/rankVerify=true/fitBound=false (0.00s)
+    --- FAIL: TestAllocateForJobFitErrors/the_racks_score_in_the_reverse_order_of_their_names/rankVerify=false/fitBound=false (0.00s)
+    --- FAIL: TestAllocateForJobFitErrors/the_racks_score_in_the_reverse_order_of_their_names/rankVerify=true/fitBound=false (0.00s)
+    --- FAIL: TestAllocateForJobFitErrors/racks_that_fail_the_first_task_score_between_racks_that_place_it/rankVerify=false/fitBound=false (0.00s)
+    --- FAIL: TestAllocateForJobFitErrors/racks_that_fail_the_first_task_score_between_racks_that_place_it/rankVerify=true/fitBound=false (0.00s)
+    --- FAIL: TestAllocateForJobFitErrors/the_first_rack_is_left_out_for_the_SubJob/rankVerify=false/fitBound=false (0.00s)
+    --- FAIL: TestAllocateForJobFitErrors/the_first_rack_is_left_out_for_the_SubJob/rankVerify=true/fitBound=false (0.00s)
+    --- FAIL: TestAllocateForJobFitErrors/the_last_rack_is_tried_after_racks_whose_resources_are_short/rankVerify=false/fitBound=false (0.00s)
+    --- FAIL: TestAllocateForJobFitErrors/the_last_rack_is_tried_after_racks_whose_resources_are_short/rankVerify=true/fitBound=false (0.00s)
+    --- FAIL: TestAllocateForJobFitErrors/a_rack_whose_resources_are_short_comes_after_racks_that_are_tried/rankVerify=false/fitBound=false (0.00s)
+    --- FAIL: TestAllocateForJobFitErrors/a_rack_whose_resources_are_short_comes_after_racks_that_are_tried/rankVerify=true/fitBound=false (0.00s)
+--- FAIL: TestAllocateForJobSubGroupScores (0.04s)
+    --- FAIL: TestAllocateForJobSubGroupScores/the_loose_zone_is_listed_last/trying_all (0.00s)
+    --- FAIL: TestAllocateForJobSubGroupScores/the_loose_zone_is_listed_last/ranking_for_the_SubGroups (0.00s)
+    --- FAIL: TestAllocateForJobSubGroupScores/the_loose_zone_is_listed_first/trying_all (0.00s)
+    --- FAIL: TestAllocateForJobSubGroupScores/the_loose_zone_is_listed_first/ranking_for_the_SubGroups (0.00s)
+--- FAIL: TestAllocateWithJobNodeFilter (0.03s)
+    --- FAIL: TestAllocateWithJobNodeFilter/the_score_of_a_rack_counts_the_nodes_the_job_can_use/rule=true (0.00s)
+    --- FAIL: TestAllocateWithJobNodeFilter/a_trial_uses_the_nodes_that_neither_the_job_nor_its_queue_is_kept_off/rule=true (0.00s)
+    --- FAIL: TestAllocateWithJobNodeFilter/the_tasks_are_placed_on_the_nodes_that_the_job_and_its_queue_can_use/rule=true (0.00s)
+--- FAIL: TestAllocateSubJobWithJobNodeFilter (0.00s)
+--- FAIL: TestAllocateOrderRetryPrechecksUnschedulableJobCache (0.01s)
+    --- FAIL: TestAllocateOrderRetryPrechecksUnschedulableJobCache/trying_all (0.00s)
+    --- FAIL: TestAllocateOrderRetryPrechecksUnschedulableJobCache/rankVerify (0.00s)
+--- FAIL: TestAllocateOrderRetryCallbacks (0.00s)
+    --- FAIL: TestAllocateOrderRetryCallbacks/trying_all (0.00s)
+    --- FAIL: TestAllocateOrderRetryCallbacks/rankVerify (0.00s)
+--- FAIL: TestAllocateOrderRetryUnschedulableJobCache (0.18s)
+    --- FAIL: TestAllocateOrderRetryUnschedulableJobCache/a_job_that_is_placed_without_the_SubGroups_it_does_not_need/trying_all (0.02s)
+    --- FAIL: TestAllocateOrderRetryUnschedulableJobCache/a_job_that_is_placed_without_the_SubGroups_it_does_not_need/rankVerify (0.01s)
+    --- FAIL: TestAllocateOrderRetryUnschedulableJobCache/a_job_that_is_placed_in_one_of_the_zones_it_may_use/trying_all (0.02s)
+    --- FAIL: TestAllocateOrderRetryUnschedulableJobCache/a_job_that_is_placed_in_one_of_the_zones_it_may_use/rankVerify (0.01s)
+    --- FAIL: TestAllocateOrderRetryUnschedulableJobCache/a_job_that_is_placed_in_one_of_the_zones_it_may_use,_and_rejected_as_a_whole_in_the_other/trying_all (0.01s)
+    --- FAIL: TestAllocateOrderRetryUnschedulableJobCache/a_job_that_is_placed_in_one_of_the_zones_it_may_use,_and_rejected_as_a_whole_in_the_other/rankVerify (0.01s)
+--- FAIL: TestAllocateOrderRetryKeepsWaitingTrial (0.06s)
+    --- FAIL: TestAllocateOrderRetryKeepsWaitingTrial/a_job_that_must_fit_a_rack:_the_first_rack_is_being_released,_and_the_second_rack_is_free_and_scored_higher/trying_all (0.00s)
+    --- FAIL: TestAllocateOrderRetryKeepsWaitingTrial/a_job_that_must_fit_a_rack:_the_first_rack_is_being_released,_and_the_second_rack_is_free_and_scored_higher/rankVerify (0.00s)
+--- FAIL: TestAllocateOrderRetryWakesPodLeft (0.01s)
+    --- FAIL: TestAllocateOrderRetryWakesPodLeft/a_pod_of_another_rack_ends/trying_all (0.00s)
+    --- FAIL: TestAllocateOrderRetryWakesPodLeft/a_pod_of_another_rack_ends/rankVerify (0.00s)
+--- FAIL: TestAllocateQueueNodeFilterInRanking (0.01s)
+    --- FAIL: TestAllocateQueueNodeFilterInRanking/the_best-scored_rack_is_one_the_queue_cannot_use/queueNodeFilter=false (0.00s)
+    --- FAIL: TestAllocateQueueNodeFilterInRanking/a_rack_that_is_fuller_as_a_whole_and_emptier_where_the_queue_can_use_it/queueNodeFilter=false (0.00s)
+    --- FAIL: TestAllocateQueueNodeFilterInRanking/a_rack_that_is_fuller_as_a_whole_and_emptier_where_the_queue_can_use_it/queueNodeFilter=true (0.00s)
+    --- FAIL: TestAllocateQueueNodeFilterInRanking/the_rank_of_the_racks_counts_the_nodes_the_queue_can_use/queueNodeFilter=false (0.00s)
+    --- FAIL: TestAllocateQueueNodeFilterInRanking/resources_on_nodes_the_queue_cannot_use_do_not_count_for_the_total_of_a_rack/queueNodeFilter=false (0.00s)
+    --- FAIL: TestAllocateQueueNodeFilterInRanking/the_fit_bound_counts_the_nodes_the_queue_can_use/queueNodeFilter=false (0.00s)
+--- FAIL: TestAllocateQueueNodeFilterRanksZonesOfSubGroupJob (0.00s)
+    --- FAIL: TestAllocateQueueNodeFilterRanksZonesOfSubGroupJob/queueNodeFilter=false (0.00s)
+--- FAIL: TestAllocateQueueNodeFilterRanksRacksOfSubGroups (0.00s)
+    --- FAIL: TestAllocateQueueNodeFilterRanksRacksOfSubGroups/queueNodeFilter=false (0.00s)
+--- FAIL: TestAllocateQueueNodeFilterRecordOfQueueWithoutNodeFilter (0.00s)
+--- FAIL: TestAllocateQueueNodeFilterNomination (0.01s)
+    --- FAIL: TestAllocateQueueNodeFilterNomination/a_nominated_node_the_queue_cannot_use_is_not_used/queueNodeFilter=false (0.00s)
+--- FAIL: TestAllocateQueueNodeFilterPlacementRecord (0.00s)
+    --- FAIL: TestAllocateQueueNodeFilterPlacementRecord/queueNodeFilter=false (0.00s)
+--- FAIL: TestAllocateQueueNodeFilterWithJobNodeFilter (0.00s)
+    --- FAIL: TestAllocateQueueNodeFilterWithJobNodeFilter/queueNodeFilter=false (0.00s)
+--- FAIL: TestAllocateQueueNodeFilterCallCounts (0.00s)
+    --- FAIL: TestAllocateQueueNodeFilterCallCounts/queueNodeFilter=false (0.00s)
+--- FAIL: TestAllocateRankVerifyMatchesTryingAllHyperNodes (0.04s)
+    --- FAIL: TestAllocateRankVerifyMatchesTryingAllHyperNodes/jobs_limited_to_one_rack_are_placed (0.00s)
+    --- FAIL: TestAllocateRankVerifyMatchesTryingAllHyperNodes/jobs_that_stay_out_of_an_occupied_zone_are_placed_in_a_rack_of_the_other_zone (0.00s)
+    --- FAIL: TestAllocateRankVerifyMatchesTryingAllHyperNodes/with_the_usable_region_as_well (0.01s)
+    --- FAIL: TestAllocateRankVerifyMatchesTryingAllHyperNodes/and_with_more_PodGroups_in_the_occupied_zone (0.01s)
+--- FAIL: TestAllocateRankVerifyLeftoverTasks (0.03s)
+    --- FAIL: TestAllocateRankVerifyLeftoverTasks/the_task_fits_no_rack,_and_the_chosen_rack_is_not_the_last_one_by_name (0.00s)
+    --- FAIL: TestAllocateRankVerifyLeftoverTasks/the_task_was_placed_by_the_trial_of_a_better-scored_rack_that_failed (0.01s)
+    --- FAIL: TestAllocateRankVerifyLeftoverTasks/the_task_is_tried_after_the_job_is_placed,_in_a_search_that_places_nothing (0.00s)
+    --- FAIL: TestAllocateRankVerifyLeftoverTasks/the_SubGroup_of_the_task_fits_no_rack,_and_the_racks_fail_for_different_tasks (0.00s)
+    --- FAIL: TestAllocateRankVerifyLeftoverTasks/a_job_with_SubGroups_is_placed_without_the_SubGroup_of_the_task (0.00s)
+--- FAIL: TestAllocateRankVerifyTiedRacks (0.38s)
+    --- FAIL: TestAllocateRankVerifyTiedRacks/a_SubGroup_that_does_not_fit_its_best-scored_rack (0.07s)
+    --- FAIL: TestAllocateRankVerifyTiedRacks/a_job_with_SubGroups_whose_tasks_are_placed_in_several_searches (0.14s)
+--- FAIL: TestAllocateRankVerifySubGroupJobCallbacks (0.01s)
+    --- FAIL: TestAllocateRankVerifySubGroupJobCallbacks/the_only_zone_is_tried_and_replayed (0.00s)
+    --- FAIL: TestAllocateRankVerifySubGroupJobCallbacks/the_trials_grow_with_the_number_of_zones (0.00s)
+    --- FAIL: TestAllocateRankVerifySubGroupJobCallbacks/zones_that_fit_no_task_are_tried (0.00s)
+--- FAIL: TestAllocateRankVerifySubGroupJobFitErrors (0.02s)
+    --- FAIL: TestAllocateRankVerifySubGroupJobFitErrors/the_first_zone_by_name_is_tried_last,_and_the_zones_fail_for_different_tasks/subGroupJobRank=false/fitBound=false (0.00s)
+    --- FAIL: TestAllocateRankVerifySubGroupJobFitErrors/the_first_zone_by_name_is_tried_last,_and_the_zones_fail_for_different_tasks/subGroupJobRank=true/fitBound=false (0.00s)
+    --- FAIL: TestAllocateRankVerifySubGroupJobFitErrors/equally_full_zones_fail_for_the_same_task/subGroupJobRank=false/fitBound=false (0.00s)
+    --- FAIL: TestAllocateRankVerifySubGroupJobFitErrors/equally_full_zones_fail_for_the_same_task/subGroupJobRank=true/fitBound=false (0.00s)
+--- FAIL: TestAllocateRankVerifyPipelinedJob (0.01s)
+    --- FAIL: TestAllocateRankVerifyPipelinedJob/a_job_with_a_SubGroup,_after_trials_in_the_racks_before_it_by_name (0.00s)
+--- FAIL: TestAllocateRankVerifyLayers (0.03s)
+    --- FAIL: TestAllocateRankVerifyLayers/zones_whose_racks_failed_are_ranked (0.00s)
+    --- FAIL: TestAllocateRankVerifyLayers/zones_whose_racks_are_too_small_are_ranked (0.00s)
+    --- FAIL: TestAllocateRankVerifyLayers/zones_with_racks_that_were_not_tried_are_tried_all (0.00s)
+--- FAIL: TestAllocateRankVerifyNomination (0.02s)
+    --- FAIL: TestAllocateRankVerifyNomination/nominated_to_the_best-scored_rack,_which_is_the_first_one_by_name/a_job_without_SubGroups/trying_all (0.00s)
+    --- FAIL: TestAllocateRankVerifyNomination/nominated_to_the_best-scored_rack,_which_is_the_first_one_by_name/a_job_with_a_SubGroup/trying_all (0.00s)
+    --- FAIL: TestAllocateRankVerifyNomination/nominated_to_the_best-scored_rack,_which_is_the_first_one_by_name/a_job_with_a_SubGroup/rankVerify (0.00s)
+--- FAIL: TestAllocateRankVerifyUnschedulableJobCache (0.02s)
+    --- FAIL: TestAllocateRankVerifyUnschedulableJobCache/a_SubGroup_that_may_use_the_racks_of_its_zone/trying_all (0.00s)
+    --- FAIL: TestAllocateRankVerifyUnschedulableJobCache/a_job_with_SubGroups_that_may_use_the_racks_of_its_zone/trying_all (0.00s)
+    --- FAIL: TestAllocateRankVerifyUnschedulableJobCache/a_job_with_SubGroups_that_may_use_the_racks_of_its_zone/rankVerify (0.00s)
+    --- FAIL: TestAllocateRankVerifyUnschedulableJobCache/a_job_with_SubGroups_that_is_placed_without_one_of_them/trying_all (0.00s)
+    --- FAIL: TestAllocateRankVerifyUnschedulableJobCache/a_job_with_SubGroups_that_is_placed_without_one_of_them/rankVerify (0.00s)
+    --- FAIL: TestAllocateRankVerifyUnschedulableJobCache/a_job_with_SubGroups_that_is_placed_without_one_of_them/subGroupJobRank (0.00s)
+--- FAIL: TestAllocateTieBreak (0.76s)
+    --- FAIL: TestAllocateTieBreak/racks_tie_as_the_HyperNode_of_a_job/deterministic=false (0.05s)
+    --- FAIL: TestAllocateTieBreak/racks_tie_as_the_HyperNode_of_a_job/deterministic=false/rankVerify=true (0.12s)
+    --- FAIL: TestAllocateTieBreak/racks_tie_as_the_HyperNode_of_a_SubGroup/deterministic=false (0.07s)
+    --- FAIL: TestAllocateTieBreak/racks_tie_as_the_HyperNode_of_a_SubGroup/deterministic=false/rankVerify=true (0.06s)
+    --- FAIL: TestAllocateTieBreak/nodes_tie_for_a_task/deterministic=false (0.04s)
+    --- FAIL: TestAllocateTieBreak/nodes_tie_for_a_task/deterministic=false/rankVerify=true (0.04s)
+--- FAIL: TestAllocateTieRoundsLifecycle (0.00s)
+    --- FAIL: TestAllocateTieRoundsLifecycle/turning_the_option_off_drops_the_rounds (0.00s)
+FAIL
+FAIL	volcano.sh/volcano/pkg/scheduler/actions/allocate	45.491s
+ok  	volcano.sh/volcano/pkg/scheduler/actions/backfill	1.456s
+ok  	volcano.sh/volcano/pkg/scheduler/actions/enqueue	1.792s
+ok  	volcano.sh/volcano/pkg/scheduler/actions/gangpreempt	0.027s
+ok  	volcano.sh/volcano/pkg/scheduler/actions/gangreclaim	0.028s
+ok  	volcano.sh/volcano/pkg/scheduler/actions/preempt	12.089s
+ok  	volcano.sh/volcano/pkg/scheduler/actions/reclaim	4.272s
+ok  	volcano.sh/volcano/pkg/scheduler/actions/shuffle	0.379s
+ok  	volcano.sh/volcano/pkg/scheduler/actions/utils	1.442s
+ok  	volcano.sh/volcano/pkg/scheduler/api	0.092s
+ok  	volcano.sh/volcano/pkg/scheduler/api/devices/ascend/hami	0.016s
+ok  	volcano.sh/volcano/pkg/scheduler/api/devices/config	0.008s
+ok  	volcano.sh/volcano/pkg/scheduler/api/devices/nvidia/gpushare	0.009s
+ok  	volcano.sh/volcano/pkg/scheduler/api/devices/nvidia/vgpu	0.015s
+ok  	volcano.sh/volcano/pkg/scheduler/api/helpers	0.018s
+ok  	volcano.sh/volcano/pkg/scheduler/cache	2.456s
+ok  	volcano.sh/volcano/pkg/scheduler/framework	0.058s
+ok  	volcano.sh/volcano/pkg/scheduler/metrics	0.038s
+ok  	volcano.sh/volcano/pkg/scheduler/metrics/source	0.024s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins	0.024s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/binpack	0.033s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/capacity	17.694s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/capacity/hintprovider	0.019s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/cdp	0.025s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/conformance	0.028s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/deviceshare	0.024s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/drf	0.038s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/extender	0.108s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/fairshare	0.748s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/gang	0.037s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/group-topology-affinity	0.087s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/network-topology-aware	0.121s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/nodegroup	0.068s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/nodeorder	3.016s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/numaaware	0.026s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/numaaware/policy	0.017s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/numaaware/provider/cpumanager	0.017s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/overcommit	0.043s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/pdb	0.027s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/predicates	2.250s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/predicates/hintprovider	0.020s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/priority	0.734s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/proportion	11.619s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/proportion/hintprovider	0.017s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/resource-strategy-fit	0.788s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/resourcequota	0.386s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/sla	0.033s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/task-topology	0.021s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/tdm	7.256s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/usage	0.041s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/util	0.017s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/util/hintutil	0.019s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/util/k8s	0.025s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/util/nodelock	0.010s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/util/nodescore	0.019s
+ok  	volcano.sh/volcano/pkg/scheduler/unschedulable	0.022s
+ok  	volcano.sh/volcano/pkg/scheduler/util	0.024s
+FAIL

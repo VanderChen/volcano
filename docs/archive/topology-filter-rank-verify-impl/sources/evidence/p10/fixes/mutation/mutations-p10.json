@@ -1,0 +1,288 @@
+[
+ {
+  "name": "S1-01 remember the trial of every waiting candidate, so that the last one is replayed in the name of the first",
+  "file": "pkg/scheduler/actions/allocate/rank_verify.go",
+  "old": "\t\t\tif len(waiting) == 0 {\n\t\t\t\tfirstWaiting = alloc.rememberWaitingTrial(job, trial, before)\n\t\t\t}\n",
+  "new": "\t\t\tfirstWaiting = alloc.rememberWaitingTrial(job, trial, before)\n"
+ },
+ {
+  "name": "S1-02 never remember a waiting trial (the behaviour before the fix)",
+  "file": "pkg/scheduler/actions/allocate/rank_verify.go",
+  "old": "\t\t\tif len(waiting) == 0 {\n\t\t\t\tfirstWaiting = alloc.rememberWaitingTrial(job, trial, before)\n\t\t\t}\n",
+  "new": ""
+ },
+ {
+  "name": "S1-03 do not clear the Recorder decisions of the candidate before its second trial",
+  "file": "pkg/scheduler/actions/allocate/rank_verify.go",
+  "old": "\t\talloc.recorder.ClearSubJobDecisions(job.UID, candidate.hyperNode.Name)\n",
+  "new": ""
+ },
+ {
+  "name": "S1-04 select the last waiting candidate for the replay of the first",
+  "file": "pkg/scheduler/actions/allocate/rank_verify.go",
+  "old": "\t\tcandidate := waiting[0]\n",
+  "new": "\t\tcandidate := waiting[len(waiting)-1]\n"
+ },
+ {
+  "name": "S1-05 do not mark the job uncacheable after a replay",
+  "file": "pkg/scheduler/actions/allocate/rank_verify.go",
+  "old": "\t\t\talloc.session.MarkJobUncacheable(job.UID)\n\t\t\t// The candidate is selected as one in which the job waits.\n",
+  "new": "\t\t\t// The candidate is selected as one in which the job waits.\n"
+ },
+ {
+  "name": "S1-06 decision record: the replayed candidate is not marked as one the job waited in",
+  "file": "pkg/scheduler/actions/allocate/rank_verify.go",
+  "old": "\t\t\tverdicts.set(candidate.place, verdictWaiting, \"\")\n\t\t\tverdicts.selected(candidate.place)\n",
+  "new": "\t\t\tverdicts.selected(candidate.place)\n"
+ },
+ {
+  "name": "S1-07 decision record: the replayed candidate is not selected",
+  "file": "pkg/scheduler/actions/allocate/rank_verify.go",
+  "old": "\t\t\tverdicts.set(candidate.place, verdictWaiting, \"\")\n\t\t\tverdicts.selected(candidate.place)\n",
+  "new": "\t\t\tverdicts.set(candidate.place, verdictWaiting, \"\")\n"
+ },
+ {
+  "name": "S1-08 the replay does not take over the worksheet the first trial left (equivalent: a job that waits is not searched again in the session, so nothing reads its worksheet)",
+  "file": "pkg/scheduler/actions/allocate/rank_verify.go",
+  "old": "jobTrial{statements: []*framework.Statement{stmt}, worksheet: firstWaiting.worksheet}",
+  "new": "jobTrial{statements: []*framework.Statement{stmt}}",
+  "equivalent": true
+ },
+ {
+  "name": "S1-09 a failed replay is treated as a success",
+  "file": "pkg/scheduler/actions/allocate/rank_verify.go",
+  "old": "\t\tif err == nil {\n\t\t\tklog.V(3).InfoS(\"Job waits as its first trial",
+  "new": "\t\tif err == nil || stmt == nil {\n\t\t\tklog.V(3).InfoS(\"Job waits as its first trial"
+ },
+ {
+  "name": "S1-10 replay: the nodes of the pods are not put back before the tasks are placed again",
+  "file": "pkg/scheduler/actions/allocate/rank_verify.go",
+  "old": "\tfor id, node := range left.podNodes {\n\t\tif task, found := job.Tasks[id]; found && task.Pod != nil {\n\t\t\ttask.Pod.Spec.NodeName = node\n\t\t}\n\t}\n",
+  "new": ""
+ },
+ {
+  "name": "S1-11 replay: a failed replay leaves the tasks it placed again on their nodes",
+  "file": "pkg/scheduler/actions/allocate/rank_verify.go",
+  "old": "\tif err := stmt.RecoverOperations(left.operations); err != nil {\n\t\tstmt.Discard()\n",
+  "new": "\tif err := stmt.RecoverOperations(left.operations); err != nil {\n"
+ },
+ {
+  "name": "S1-12 replay: the fit errors of the job are not put back",
+  "file": "pkg/scheduler/actions/allocate/rank_verify.go",
+  "old": "\tjob.JobFitErrors = left.jobFitErrors\n",
+  "new": ""
+ },
+ {
+  "name": "S1-13 replay: the fit errors of the tasks are not put back",
+  "file": "pkg/scheduler/actions/allocate/rank_verify.go",
+  "old": "\tjob.NodesFitErrors = left.nodesFitErrors\n",
+  "new": ""
+ },
+ {
+  "name": "S1-14 replay: the HyperNodes of the tasks are not put back",
+  "file": "pkg/scheduler/actions/allocate/rank_verify.go",
+  "old": "\tfor id, task := range job.Tasks {\n\t\ttask.JobAllocatedHyperNode = left.placements[id]\n\t}\n",
+  "new": ""
+ },
+ {
+  "name": "S1-15 replay: the nominations are not put back",
+  "file": "pkg/scheduler/actions/allocate/rank_verify.go",
+  "old": "\tleft.nominations.restore()\n\talloc.recorder.RestoreSubJobDecisions",
+  "new": "\talloc.recorder.RestoreSubJobDecisions"
+ },
+ {
+  "name": "S1-16 replay: the Recorder decisions are not put back",
+  "file": "pkg/scheduler/actions/allocate/rank_verify.go",
+  "old": "\talloc.recorder.RestoreSubJobDecisions(job.UID, left.decisions)\n",
+  "new": ""
+ },
+ {
+  "name": "S1-17 remember: the nominations the trial began with instead of those it left",
+  "file": "pkg/scheduler/actions/allocate/rank_verify.go",
+  "old": "\t\tnominations:    before.current(),\n",
+  "new": "\t\tnominations:    before,\n"
+ },
+ {
+  "name": "S1-18 remember: the fit errors of the tasks are not copied (equivalent: every trial of a job begins with a new map)",
+  "file": "pkg/scheduler/actions/allocate/rank_verify.go",
+  "old": "\t\tnodesFitErrors: maps.Clone(job.NodesFitErrors),\n",
+  "new": "\t\tnodesFitErrors: job.NodesFitErrors,\n",
+  "equivalent": true
+ },
+ {
+  "name": "S1-19 remember: the nodes of the pods are not kept",
+  "file": "pkg/scheduler/actions/allocate/rank_verify.go",
+  "old": "\t\tif task.Pod != nil {\n\t\t\tleft.podNodes[id] = task.Pod.Spec.NodeName\n\t\t}\n",
+  "new": ""
+ },
+ {
+  "name": "S1-20 remember: the HyperNodes of the tasks are not kept",
+  "file": "pkg/scheduler/actions/allocate/rank_verify.go",
+  "old": "\t\tleft.placements[id] = task.JobAllocatedHyperNode\n",
+  "new": ""
+ },
+ {
+  "name": "S1-21 current: the nominated HyperNodes of the subJobs are not read",
+  "file": "pkg/scheduler/actions/allocate/rank_verify.go",
+  "old": "\t\tcurrent.hyperNodes[subJob] = subJob.NominatedHyperNode\n",
+  "new": "\t\tcurrent.hyperNodes[subJob] = n.hyperNodes[subJob]\n"
+ },
+ {
+  "name": "S1-22 current: the nominated nodes of the tasks are not read",
+  "file": "pkg/scheduler/actions/allocate/rank_verify.go",
+  "old": "\t\tcurrent.nodes[task] = task.Pod.Status.NominatedNodeName\n",
+  "new": "\t\tcurrent.nodes[task] = n.nodes[task]\n"
+ },
+ {
+  "name": "S1-23 the line that tells of the replay is not logged",
+  "file": "pkg/scheduler/actions/allocate/rank_verify.go",
+  "old": "\t\t\tklog.V(3).InfoS(\"Job waits as its first trial in hyperNode left it: no second trial placed it\", \"job\", job.UID,\n\t\t\t\t\"hyperNode\", candidate.hyperNode.Name, \"triedAgain\", len(waiting))\n",
+  "new": "",
+  "pattern": "TestAllocateDecisionRecordLogs"
+ },
+ {
+  "name": "S1-24 the line that tells of a failed replay is not logged (not covered: no test reads the error line of a plugin that refuses a task that is placed again)",
+  "file": "pkg/scheduler/actions/allocate/rank_verify.go",
+  "old": "\t\tklog.ErrorS(err, \"Failed to place job again as its first trial in hyperNode did\", \"job\", job.UID, \"hyperNode\", candidate.hyperNode.Name)\n",
+  "new": "",
+  "uncovered": true
+ },
+ {
+  "name": "S2-01 record: the trials of a job are not counted",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\tif d.trial.verified > 0 {\n\t\td.trials++\n\t}\n",
+  "new": "",
+  "pattern": "TestAllocateDecisionRecord|TestLayerVerdicts|TestSearchSummary"
+ },
+ {
+  "name": "S2-02 record: the rank of the winner is one too low",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\t\t\ts.winnerRank = s.searched + layer.winner + 1\n",
+  "new": "\t\t\ts.winnerRank = s.searched + layer.winner\n",
+  "pattern": "TestAllocateDecisionRecord|TestLayerVerdicts|TestSearchSummary"
+ },
+ {
+  "name": "S2-03 record: the HyperNodes removed before ranking are not counted",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\t\t\td.removed[step] += hyperNodes\n",
+  "new": "",
+  "pattern": "TestAllocateDecisionRecord|TestLayerVerdicts|TestSearchSummary"
+ },
+ {
+  "name": "S2-04 record: the HyperNodes removed before ranking are not counted by tier (equivalent: only their totals are read, by the log line; the counts by tier have no reader)",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\t\t\td.tierOf(tier).removed[step] += hyperNodes\n",
+  "new": "",
+  "equivalent": true,
+  "pattern": "TestAllocateDecisionRecord|TestLayerVerdicts|TestSearchSummary"
+ },
+ {
+  "name": "S2-05 record: the verdicts are not counted by tier",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\t\tdecision.tierOf(layer.hyperNode(place).Tier()).verdicts.add(verdict, 1)\n",
+  "new": "",
+  "pattern": "TestAllocateDecisionRecord|TestLayerVerdicts|TestSearchSummary"
+ },
+ {
+  "name": "S2-06 record: the searches of the subJobs are not counted",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\tdecision.subJobs.searches++\n",
+  "new": "",
+  "pattern": "TestAllocateDecisionRecord|TestLayerVerdicts|TestSearchSummary"
+ },
+ {
+  "name": "S2-07 record: the trials of the subJobs are not counted",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\tdecision.subJobs.trials += s.trials\n",
+  "new": "",
+  "pattern": "TestAllocateDecisionRecord|TestLayerVerdicts|TestSearchSummary"
+ },
+ {
+  "name": "S2-08 record: the trials of the retry are not counted",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\tdecision.retry.trials += retries\n",
+  "new": "",
+  "pattern": "TestAllocateDecisionRecord|TestLayerVerdicts|TestSearchSummary"
+ },
+ {
+  "name": "S2-09 record: a candidate that was skipped by resources counts as failed verification",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\t\tlayer.setReason(place, verdictSkippedByResources, decision.trial.reason)\n",
+  "new": "\t\tlayer.setReason(place, verdictFailedVerify, decision.trial.reason)\n",
+  "pattern": "TestAllocateDecisionRecord|TestLayerVerdicts|TestSearchSummary"
+ },
+ {
+  "name": "S2-10 record: a winner the job waited in is not told apart",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\tl.waited = l.verdicts[place] == verdictWaiting\n",
+  "new": "\tl.waited = false\n",
+  "pattern": "TestAllocateDecisionRecord|TestLayerVerdicts|TestSearchSummary"
+ },
+ {
+  "name": "S2-11 record: the summary is left on a job that is placed",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\tif !placed {\n\t\tdecision.summary = decision.searchSummary(tierName)\n\t}\n",
+  "new": "\tdecision.summary = decision.searchSummary(tierName)\n",
+  "pattern": "TestAllocateDecisionRecord|TestLayerVerdicts|TestSearchSummary"
+ },
+ {
+  "name": "S3-01 the callback for a job asks for a placement whatever the purpose",
+  "file": "pkg/scheduler/plugins/group-topology-affinity/group_topology_affinity.go",
+  "old": "\t\treturn gta.hyperNodeGradientForJob(ssn, job, hyperNode, purpose)\n",
+  "new": "\t\treturn gta.hyperNodeGradientForJob(ssn, job, hyperNode, api.PurposeAllocate)\n",
+  "package": "./pkg/scheduler/plugins/group-topology-affinity/",
+  "pattern": "Test"
+ },
+ {
+  "name": "S3-02 the callback for a subJob asks for a placement whatever the purpose",
+  "file": "pkg/scheduler/plugins/group-topology-affinity/group_topology_affinity.go",
+  "old": "\t\treturn gta.hyperNodeGradientForSubJob(ssn, job, subJob, hyperNode, purpose)\n",
+  "new": "\t\treturn gta.hyperNodeGradientForSubJob(ssn, job, subJob, hyperNode, api.PurposeAllocate)\n",
+  "package": "./pkg/scheduler/plugins/group-topology-affinity/",
+  "pattern": "Test"
+ },
+ {
+  "name": "S3-03 hyperNodeGradientForJob asks for a placement whatever the purpose",
+  "file": "pkg/scheduler/plugins/group-topology-affinity/group_topology_affinity.go",
+  "old": "\treturn gta.hyperNodeGradient(ssn, job, root, job.AllocatedHyperNode, purpose)\n",
+  "new": "\treturn gta.hyperNodeGradient(ssn, job, root, job.AllocatedHyperNode, api.PurposeAllocate)\n",
+  "package": "./pkg/scheduler/plugins/group-topology-affinity/",
+  "pattern": "Test"
+ },
+ {
+  "name": "S3-04 hyperNodeGradientForSubJob asks for a placement whatever the purpose",
+  "file": "pkg/scheduler/plugins/group-topology-affinity/group_topology_affinity.go",
+  "old": "\treturn gta.hyperNodeGradient(ssn, job, root, subJob.AllocatedHyperNode, purpose)\n",
+  "new": "\treturn gta.hyperNodeGradient(ssn, job, root, subJob.AllocatedHyperNode, api.PurposeAllocate)\n",
+  "package": "./pkg/scheduler/plugins/group-topology-affinity/",
+  "pattern": "Test"
+ },
+ {
+  "name": "E3-01 what the action holds of a session is not dropped when the session ends",
+  "file": "pkg/scheduler/actions/allocate/allocate.go",
+  "old": "\tdefer func() { alloc.queueNodes, alloc.leftOut, alloc.view, alloc.podKeys = nil, leftOutTasks{}, nil, nil }()\n",
+  "new": "",
+  "pattern": "TestAllocateSwitchesToggledOnOneAction"
+ },
+ {
+  "name": "E3-02 the options of a session start from those of the session before",
+  "file": "pkg/scheduler/actions/allocate/allocate.go",
+  "old": "\toptions := searchOptions{}\n",
+  "new": "\toptions := alloc.options\n",
+  "pattern": "TestAllocateSwitchesToggledOnOneAction"
+ },
+ {
+  "name": "E3-03 the tie rounds are kept when the tie-break is turned off",
+  "file": "pkg/scheduler/actions/allocate/allocate.go",
+  "old": "\tif !alloc.options.deterministicTieBreak {\n\t\talloc.tieRounds = nil\n\t\treturn\n\t}\n",
+  "new": "\tif !alloc.options.deterministicTieBreak {\n\t\treturn\n\t}\n",
+  "pattern": "TestAllocateSwitchesToggledOnOneAction"
+ },
+ {
+  "name": "E3-04 the decision record of a session is kept for the next ones",
+  "file": "pkg/scheduler/actions/allocate/allocate.go",
+  "old": "\talloc.decisions = alloc.newDecisionRecords()\n",
+  "new": "\tif alloc.decisions == nil {\n\t\talloc.decisions = alloc.newDecisionRecords()\n\t}\n",
+  "pattern": "TestAllocateSwitchesToggledOnOneAction"
+ }
+]

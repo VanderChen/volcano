@@ -1,0 +1,415 @@
+# Configurations
+base: volcanosh/vc-scheduler:2006640ed881e632119eedb9d3fac82819402301; binary in the pod 4db23e3cdc01c0bc, in the local image 4db23e3cdc01c0bc; arguments {}
+as expected: base: the binary in the pod is the one of the local image: 4db23e3cdc01c0bcb715439ffe071759e09f78a90c5f931558a948996863a19f
+base-key: volcanosh/vc-scheduler:2006640ed881e632119eedb9d3fac82819402301; binary in the pod 4db23e3cdc01c0bc, in the local image 4db23e3cdc01c0bc; arguments {"hyperNodeRankVerifyEnable": true, "subGroupJobRankVerifyEnable": true}
+as expected: base-key: the binary in the pod is the one of the local image: 4db23e3cdc01c0bcb715439ffe071759e09f78a90c5f931558a948996863a19f
+off: volcanosh/vc-scheduler:dev-015-p6; binary in the pod 66f455f88e2da0a7, in the local image 66f455f88e2da0a7; arguments {}
+as expected: off: the binary in the pod is the one of the local image: 66f455f88e2da0a73b1b46a1792c66c34d5148f99de2379d6aeacb5c5315926a
+alone: volcanosh/vc-scheduler:dev-015-p6; binary in the pod 66f455f88e2da0a7, in the local image 66f455f88e2da0a7; arguments {"subGroupJobRankVerifyEnable": true}
+as expected: alone: the binary in the pod is the one of the local image: 66f455f88e2da0a73b1b46a1792c66c34d5148f99de2379d6aeacb5c5315926a
+rank: volcanosh/vc-scheduler:dev-015-p6; binary in the pod 66f455f88e2da0a7, in the local image 66f455f88e2da0a7; arguments {"hyperNodeRankVerifyEnable": true}
+as expected: rank: the binary in the pod is the one of the local image: 66f455f88e2da0a73b1b46a1792c66c34d5148f99de2379d6aeacb5c5315926a
+on: volcanosh/vc-scheduler:dev-015-p6; binary in the pod 66f455f88e2da0a7, in the local image 66f455f88e2da0a7; arguments {"hyperNodeRankVerifyEnable": true, "subGroupJobRankVerifyEnable": true}
+as expected: on: the binary in the pod is the one of the local image: 66f455f88e2da0a73b1b46a1792c66c34d5148f99de2379d6aeacb5c5315926a
+on-all: volcanosh/vc-scheduler:dev-015-p6; binary in the pod 66f455f88e2da0a7, in the local image 66f455f88e2da0a7; arguments {"hyperNodeRankVerifyEnable": true, "subGroupJobRankVerifyEnable": true, "hyperNodeFitBoundEnable": true, "deterministicTieBreakEnable": true}
+as expected: on-all: the binary in the pod is the one of the local image: 66f455f88e2da0a73b1b46a1792c66c34d5148f99de2379d6aeacb5c5315926a
+toggle: volcanosh/vc-scheduler:dev-015-p6; binary in the pod 66f455f88e2da0a7, in the local image 66f455f88e2da0a7; arguments {"hyperNodeRankVerifyEnable": true, "subGroupJobRankVerifyEnable": true}
+as expected: toggle: the binary in the pod is the one of the local image: 66f455f88e2da0a73b1b46a1792c66c34d5148f99de2379d6aeacb5c5315926a
+as expected: base: scheduler pods in the cluster when the scenarios started / at the end: volcano-scheduler-564bf98d75-x6wtc / volcano-scheduler-564bf98d75-x6wtc
+as expected: base: jobs without a record of their search, of 26 jobs: 0
+as expected: base-key: scheduler pods in the cluster when the scenarios started / at the end: volcano-scheduler-6d4b86c68d-gd7nv / volcano-scheduler-6d4b86c68d-gd7nv
+as expected: base-key: jobs without a record of their search, of 12 jobs: 0
+as expected: off: scheduler pods in the cluster when the scenarios started / at the end: volcano-scheduler-579f5f9b98-t82z2 / volcano-scheduler-579f5f9b98-t82z2
+as expected: off: jobs without a record of their search, of 26 jobs: 0
+as expected: alone: scheduler pods in the cluster when the scenarios started / at the end: volcano-scheduler-65fff77b5-g9s79 / volcano-scheduler-65fff77b5-g9s79
+as expected: alone: jobs without a record of their search, of 26 jobs: 0
+as expected: rank: scheduler pods in the cluster when the scenarios started / at the end: volcano-scheduler-b74f8cffc-t4g2j / volcano-scheduler-b74f8cffc-t4g2j
+as expected: rank: jobs without a record of their search, of 26 jobs: 0
+as expected: on: scheduler pods in the cluster when the scenarios started / at the end: volcano-scheduler-865bb86547-mgvnn / volcano-scheduler-865bb86547-mgvnn
+as expected: on: jobs without a record of their search, of 26 jobs: 0
+as expected: on-all: scheduler pods in the cluster when the scenarios started / at the end: volcano-scheduler-577dfb868c-xg6kw / volcano-scheduler-577dfb868c-xg6kw
+as expected: on-all: jobs without a record of their search, of 26 jobs: 0
+as expected: base-key runs the binary of base: 4db23e3cdc01c0bcb715439ffe071759e09f78a90c5f931558a948996863a19f
+as expected: alone runs the binary of off: 66f455f88e2da0a73b1b46a1792c66c34d5148f99de2379d6aeacb5c5315926a
+as expected: rank runs the binary of off: 66f455f88e2da0a73b1b46a1792c66c34d5148f99de2379d6aeacb5c5315926a
+as expected: on runs the binary of off: 66f455f88e2da0a73b1b46a1792c66c34d5148f99de2379d6aeacb5c5315926a
+as expected: on-all runs the binary of off: 66f455f88e2da0a73b1b46a1792c66c34d5148f99de2379d6aeacb5c5315926a
+as expected: toggle runs the binary of off: 66f455f88e2da0a73b1b46a1792c66c34d5148f99de2379d6aeacb5c5315926a
+as expected: off does not run the binary of base: different
+
+# Where the jobs ran, and the candidates of the job that were tried in the first session
+## zones
+base: zhard running=6/6 zones=zone-1 racks=rack-1a,rack-1b split=0 annotation=zone-1 phase=Running tried=zone-1,zone-2 chosen=zone-1 ranked=
+base: znone running=6/6 zones=zone-1 racks=rack-1a,rack-1b split=0 annotation=zone-1 phase=Running tried=zone-1,zone-2 chosen=zone-1 ranked=
+base: zregion running=6/6 zones=zone-1 racks=rack-1a,rack-1b split=0 annotation=zone-1 phase=Running tried=zone-1,zone-2 chosen=zone-1 ranked=
+base: zsoft running=6/6 zones=zone-1 racks=rack-1a,rack-1b split=0 annotation=zone-1 phase=Running tried=zone-1,zone-2 chosen=zone-1 ranked=
+base-key: zhard running=6/6 zones=zone-1 racks=rack-1a,rack-1b split=0 annotation=zone-1 phase=Running tried=zone-1,zone-2 chosen=zone-1 ranked=
+base-key: znone running=6/6 zones=zone-1 racks=rack-1a,rack-1b split=0 annotation=zone-1 phase=Running tried=zone-1,zone-2 chosen=zone-1 ranked=
+base-key: zregion running=6/6 zones=zone-1 racks=rack-1a,rack-1b split=0 annotation=zone-1 phase=Running tried=zone-1,zone-2 chosen=zone-1 ranked=
+base-key: zsoft running=6/6 zones=zone-1 racks=rack-1a,rack-1b split=0 annotation=zone-1 phase=Running tried=zone-1,zone-2 chosen=zone-1 ranked=
+off: zhard running=6/6 zones=zone-1 racks=rack-1a,rack-1b split=0 annotation=zone-1 phase=Running tried=zone-1,zone-2 chosen=zone-1 ranked=
+off: znone running=6/6 zones=zone-1 racks=rack-1a,rack-1b split=0 annotation=zone-1 phase=Running tried=zone-1,zone-2 chosen=zone-1 ranked=
+off: zregion running=6/6 zones=zone-1 racks=rack-1a,rack-1b split=0 annotation=zone-1 phase=Running tried=zone-1,zone-2 chosen=zone-1 ranked=
+off: zsoft running=6/6 zones=zone-1 racks=rack-1a,rack-1b split=0 annotation=zone-1 phase=Running tried=zone-1,zone-2 chosen=zone-1 ranked=
+alone: zhard running=6/6 zones=zone-1 racks=rack-1a,rack-1b split=0 annotation=zone-1 phase=Running tried=zone-1,zone-2 chosen=zone-1 ranked=
+alone: znone running=6/6 zones=zone-1 racks=rack-1a,rack-1b split=0 annotation=zone-1 phase=Running tried=zone-1,zone-2 chosen=zone-1 ranked=
+alone: zregion running=6/6 zones=zone-1 racks=rack-1a,rack-1b split=0 annotation=zone-1 phase=Running tried=zone-1,zone-2 chosen=zone-1 ranked=
+alone: zsoft running=6/6 zones=zone-1 racks=rack-1a,rack-1b split=0 annotation=zone-1 phase=Running tried=zone-1,zone-2 chosen=zone-1 ranked=
+rank: zhard running=6/6 zones=zone-1 racks=rack-1a,rack-1b split=0 annotation=zone-1 phase=Running tried=zone-1,zone-2 chosen=zone-1 ranked=
+rank: znone running=6/6 zones=zone-1 racks=rack-1a,rack-1b split=0 annotation=zone-1 phase=Running tried=zone-1,zone-2 chosen=zone-1 ranked=
+rank: zregion running=6/6 zones=zone-1 racks=rack-1a,rack-1b split=0 annotation=zone-1 phase=Running tried=zone-1,zone-2 chosen=zone-1 ranked=
+rank: zsoft running=6/6 zones=zone-1 racks=rack-1a,rack-1b split=0 annotation=zone-1 phase=Running tried=zone-1,zone-2 chosen=zone-1 ranked=
+on: zhard running=6/6 zones=zone-1 racks=rack-1a,rack-1b split=0 annotation=zone-1 phase=Running tried=zone-1 chosen=zone-1 ranked=zone-1=150,zone-2=112.5
+on: znone running=6/6 zones=zone-1 racks=rack-1a,rack-1b split=0 annotation=zone-1 phase=Running tried=zone-1 chosen=zone-1 ranked=zone-1=150,zone-2=112.5
+on: zregion running=6/6 zones=zone-1 racks=rack-1a,rack-1b split=0 annotation=zone-1 phase=Running tried=zone-1 chosen=zone-1 ranked=zone-1=150,zone-2=112.5
+on: zsoft running=6/6 zones=zone-1 racks=rack-1a,rack-1b split=0 annotation=zone-1 phase=Running tried=zone-1 chosen=zone-1 ranked=zone-1=150,zone-2=112.5
+on-all: zhard running=6/6 zones=zone-1 racks=rack-1a,rack-1b split=0 annotation=zone-1 phase=Running tried=zone-1 chosen=zone-1 ranked=zone-1=150,zone-2=112.5
+on-all: znone running=6/6 zones=zone-1 racks=rack-1a,rack-1b split=0 annotation=zone-1 phase=Running tried=zone-1 chosen=zone-1 ranked=zone-1=150,zone-2=112.5
+on-all: zregion running=6/6 zones=zone-1 racks=rack-1a,rack-1b split=0 annotation=zone-1 phase=Running tried=zone-1 chosen=zone-1 ranked=zone-1=150,zone-2=112.5
+on-all: zsoft running=6/6 zones=zone-1 racks=rack-1a,rack-1b split=0 annotation=zone-1 phase=Running tried=zone-1 chosen=zone-1 ranked=zone-1=150,zone-2=112.5
+## bestfails
+base: bestfails running=6/6 zones=zone-2 racks=rack-2a,rack-2b split=0 annotation=zone-2 phase=Running tried=zone-1,zone-2 chosen=zone-2 ranked=
+off: bestfails running=6/6 zones=zone-2 racks=rack-2a,rack-2b split=0 annotation=zone-2 phase=Running tried=zone-1,zone-2 chosen=zone-2 ranked=
+alone: bestfails running=6/6 zones=zone-2 racks=rack-2a,rack-2b split=0 annotation=zone-2 phase=Running tried=zone-1,zone-2 chosen=zone-2 ranked=
+rank: bestfails running=6/6 zones=zone-2 racks=rack-2a,rack-2b split=0 annotation=zone-2 phase=Running tried=zone-1,zone-2 chosen=zone-2 ranked=
+on: bestfails running=6/6 zones=zone-2 racks=rack-2a,rack-2b split=0 annotation=zone-2 phase=Running tried=zone-1,zone-2 chosen=zone-2 ranked=zone-1=150,zone-2=112.5
+on-all: bestfails running=6/6 zones=zone-2 racks=rack-2a,rack-2b split=0 annotation=zone-2 phase=Running tried=zone-1,zone-2 chosen=zone-2 ranked=zone-1=150,zone-2=112.5
+## plain
+base: plainrack running=2/2 zones=zone-1 racks=rack-1a split=0 annotation=rack-1a phase=Running tried=rack-1a,rack-1b,rack-2a,rack-2b chosen=rack-1a ranked=
+base: plainsoft running=2/2 zones=zone-1 racks=rack-1a split=0 annotation=rack-1a phase=Running tried=rack-1a,rack-1b,rack-2a,rack-2b chosen=rack-1a ranked=
+off: plainrack running=2/2 zones=zone-1 racks=rack-1a split=0 annotation=rack-1a phase=Running tried=rack-1a,rack-1b,rack-2a,rack-2b chosen=rack-1a ranked=
+off: plainsoft running=2/2 zones=zone-1 racks=rack-1a split=0 annotation=rack-1a phase=Running tried=rack-1a,rack-1b,rack-2a,rack-2b chosen=rack-1a ranked=
+alone: plainrack running=2/2 zones=zone-1 racks=rack-1a split=0 annotation=rack-1a phase=Running tried=rack-1a,rack-1b,rack-2a,rack-2b chosen=rack-1a ranked=
+alone: plainsoft running=2/2 zones=zone-1 racks=rack-1a split=0 annotation=rack-1a phase=Running tried=rack-1a,rack-1b,rack-2a,rack-2b chosen=rack-1a ranked=
+rank: plainrack running=2/2 zones=zone-1 racks=rack-1a split=0 annotation=rack-1a phase=Running tried=rack-1a chosen=rack-1a ranked=rack-1a=100,rack-2a=75,rack-1b=50,rack-2b=50
+rank: plainsoft running=2/2 zones=zone-1 racks=rack-1a split=0 annotation=rack-1a phase=Running tried=rack-1a chosen=rack-1a ranked=rack-1a=100,rack-2a=75,rack-1b=50,rack-2b=50
+rank: plainsoft running=2/2 zones=zone-1 racks=rack-1a split=0 annotation=rack-1a phase=Running tried=rack-1a chosen=rack-1a ranked=rack-1a=100,rack-2a=75,rack-2b=50,rack-1b=50
+on: plainrack running=2/2 zones=zone-1 racks=rack-1a split=0 annotation=rack-1a phase=Running tried=rack-1a chosen=rack-1a ranked=rack-1a=100,rack-2a=75,rack-2b=50,rack-1b=50
+on: plainsoft running=2/2 zones=zone-1 racks=rack-1a split=0 annotation=rack-1a phase=Running tried=rack-1a chosen=rack-1a ranked=rack-1a=100,rack-2a=75,rack-1b=50,rack-2b=50
+on: plainsoft running=2/2 zones=zone-1 racks=rack-1a split=0 annotation=rack-1a phase=Running tried=rack-1a chosen=rack-1a ranked=rack-1a=100,rack-2a=75,rack-2b=50,rack-1b=50
+on-all: plainrack running=2/2 zones=zone-1 racks=rack-1a split=0 annotation=rack-1a phase=Running tried=rack-1a chosen=rack-1a ranked=rack-1a=100,rack-2a=75,rack-2b=50,rack-1b=50
+on-all: plainsoft running=2/2 zones=zone-1 racks=rack-1a split=0 annotation=rack-1a phase=Running tried=rack-1a chosen=rack-1a ranked=rack-1a=100,rack-2a=75,rack-1b=50,rack-2b=50
+## waits
+base: waits running=2/2 zones=zone-1 racks=rack-1b split=0 annotation=rack-1b phase=Running tried=rack-1a,rack-1b chosen=rack-1b ranked=
+off: waits running=2/2 zones=zone-1 racks=rack-1b split=0 annotation=rack-1b phase=Running tried=rack-1a,rack-1b chosen=rack-1b ranked=
+alone: waits running=2/2 zones=zone-1 racks=rack-1b split=0 annotation=rack-1b phase=Running tried=rack-1a,rack-1b chosen=rack-1b ranked=
+rank: waits running=2/2 zones=zone-1 racks=rack-1b split=0 annotation=rack-1b phase=Running tried=rack-1a,rack-1b chosen=rack-1b ranked=
+on: waits running=2/2 zones=zone-1 racks=rack-1b split=0 annotation=rack-1b phase=Running tried=rack-1a,rack-1b chosen=rack-1b ranked=rack-1a=200,rack-1b=100
+on-all: waits running=2/2 zones=zone-1 racks=rack-1b split=0 annotation=rack-1b phase=Running tried=rack-1a,rack-1b chosen=rack-1b ranked=rack-1a=200,rack-1b=100
+base: waits after-the-terminating-pod-is-removed: pods running before 2/2; all running after 0 s; running=2/2 zones=zone-1 racks=rack-1b split=0 annotation=rack-1b phase=Running
+off: waits after-the-terminating-pod-is-removed: pods running before 2/2; all running after 0 s; running=2/2 zones=zone-1 racks=rack-1b split=0 annotation=rack-1b phase=Running
+alone: waits after-the-terminating-pod-is-removed: pods running before 2/2; all running after 0 s; running=2/2 zones=zone-1 racks=rack-1b split=0 annotation=rack-1b phase=Running
+rank: waits after-the-terminating-pod-is-removed: pods running before 2/2; all running after 0 s; running=2/2 zones=zone-1 racks=rack-1b split=0 annotation=rack-1b phase=Running
+on: waits after-the-terminating-pod-is-removed: pods running before 2/2; all running after 1 s; running=2/2 zones=zone-1 racks=rack-1b split=0 annotation=rack-1b phase=Running
+on-all: waits after-the-terminating-pod-is-removed: pods running before 2/2; all running after 1 s; running=2/2 zones=zone-1 racks=rack-1b split=0 annotation=rack-1b phase=Running
+## waits-all
+base: waitsall running=0/4 zones= racks= split=0 annotation=- phase=Inqueue tried=zone-1,zone-2 chosen=zone-1 ranked=
+off: waitsall running=0/4 zones= racks= split=0 annotation=- phase=Inqueue tried=zone-1,zone-2 chosen=zone-1 ranked=
+alone: waitsall running=0/4 zones= racks= split=0 annotation=- phase=Inqueue tried=zone-1,zone-2 chosen=zone-1 ranked=
+rank: waitsall running=0/4 zones= racks= split=0 annotation=- phase=Inqueue tried=zone-1,zone-2 chosen=zone-1 ranked=
+on: waitsall running=0/4 zones= racks= split=0 annotation=- phase=Inqueue tried=zone-2,zone-1,zone-2 chosen=zone-2 ranked=zone-2=162.5,zone-1=150
+on-all: waitsall running=0/4 zones= racks= split=0 annotation=- phase=Inqueue tried=zone-2,zone-1,zone-2 chosen=zone-2 ranked=zone-2=162.5,zone-1=150
+base: waitsall run=1 after-the-terminating-pods-are-removed: pods running before 0/4; all running after 1 s; running=4/4 zones=zone-2 racks=rack-2a,rack-2b split=0 annotation=zone-2 phase=Running nodes: waitsall-0-0=2b2 waitsall-0-1=2b1 waitsall-1-0=2a2 waitsall-1-1=2a2 
+base: waitsall run=2 after-the-terminating-pods-are-removed: pods running before 0/4; all running after 1 s; running=4/4 zones=zone-2 racks=rack-2a,rack-2b split=0 annotation=zone-2 phase=Running nodes: waitsall-0-0=2b2 waitsall-0-1=2b1 waitsall-1-0=2a2 waitsall-1-1=2a1 
+off: waitsall run=1 after-the-terminating-pods-are-removed: pods running before 0/4; all running after 2 s; running=4/4 zones=zone-2 racks=rack-2a,rack-2b split=0 annotation=zone-2 phase=Running nodes: waitsall-0-0=2b1 waitsall-0-1=2b2 waitsall-1-0=2a1 waitsall-1-1=2a2 
+off: waitsall run=2 after-the-terminating-pods-are-removed: pods running before 0/4; all running after 1 s; running=4/4 zones=zone-2 racks=rack-2a,rack-2b split=0 annotation=zone-2 phase=Running nodes: waitsall-0-0=2b1 waitsall-0-1=2b2 waitsall-1-0=2a2 waitsall-1-1=2a1 
+alone: waitsall run=1 after-the-terminating-pods-are-removed: pods running before 0/4; all running after 2 s; running=4/4 zones=zone-2 racks=rack-2a,rack-2b split=0 annotation=zone-2 phase=Running nodes: waitsall-0-0=2b2 waitsall-0-1=2b1 waitsall-1-0=2a1 waitsall-1-1=2a2 
+alone: waitsall run=2 after-the-terminating-pods-are-removed: pods running before 0/4; all running after 1 s; running=4/4 zones=zone-2 racks=rack-2a,rack-2b split=0 annotation=zone-2 phase=Running nodes: waitsall-0-0=2b2 waitsall-0-1=2b2 waitsall-1-0=2a1 waitsall-1-1=2a2 
+rank: waitsall run=1 after-the-terminating-pods-are-removed: pods running before 0/4; all running after 2 s; running=4/4 zones=zone-2 racks=rack-2a,rack-2b split=0 annotation=zone-2 phase=Running nodes: waitsall-0-0=2b1 waitsall-0-1=2b2 waitsall-1-0=2a2 waitsall-1-1=2a1 
+rank: waitsall run=2 after-the-terminating-pods-are-removed: pods running before 0/4; all running after 1 s; running=4/4 zones=zone-2 racks=rack-2a,rack-2b split=0 annotation=zone-2 phase=Running nodes: waitsall-0-0=2b1 waitsall-0-1=2b2 waitsall-1-0=2a1 waitsall-1-1=2a2 
+on: waitsall run=1 after-the-terminating-pods-are-removed: pods running before 0/4; all running after 1 s; running=4/4 zones=zone-2 racks=rack-2a,rack-2b split=0 annotation=zone-2 phase=Running nodes: waitsall-0-0=2b1 waitsall-0-1=2b2 waitsall-1-0=2a2 waitsall-1-1=2a2 
+on: waitsall run=2 after-the-terminating-pods-are-removed: pods running before 0/4; all running after 2 s; running=4/4 zones=zone-2 racks=rack-2a,rack-2b split=0 annotation=zone-2 phase=Running nodes: waitsall-0-0=2b1 waitsall-0-1=2b2 waitsall-1-0=2a1 waitsall-1-1=2a2 
+on-all: waitsall run=1 after-the-terminating-pods-are-removed: pods running before 0/4; all running after 1 s; running=4/4 zones=zone-2 racks=rack-2a,rack-2b split=0 annotation=zone-2 phase=Running nodes: waitsall-0-0=2b2 waitsall-0-1=2b2 waitsall-1-0=2a1 waitsall-1-1=2a2 
+on-all: waitsall run=2 after-the-terminating-pods-are-removed: pods running before 0/4; all running after 2 s; running=4/4 zones=zone-2 racks=rack-2a,rack-2b split=0 annotation=zone-2 phase=Running nodes: waitsall-0-0=2b1 waitsall-0-1=2b2 waitsall-1-0=2a1 waitsall-1-1=2a2 
+base: waitsall run=1 sessions-that-searched=25 left-in=zone-1x25
+base: waitsall run=2 sessions-that-searched=25 left-in=zone-1x25
+off: waitsall run=1 sessions-that-searched=25 left-in=zone-1x25
+off: waitsall run=2 sessions-that-searched=25 left-in=zone-1x25
+alone: waitsall run=1 sessions-that-searched=25 left-in=zone-1x25
+alone: waitsall run=2 sessions-that-searched=25 left-in=zone-1x25
+rank: waitsall run=1 sessions-that-searched=25 left-in=zone-1x25
+rank: waitsall run=2 sessions-that-searched=24 left-in=zone-1x24
+on: waitsall run=1 sessions-that-searched=25 left-in=zone-2x25
+on: waitsall run=2 sessions-that-searched=25 left-in=zone-2x25
+on-all: waitsall run=1 sessions-that-searched=25 left-in=zone-2x25
+on-all: waitsall run=2 sessions-that-searched=25 left-in=zone-2x25
+## differs
+base: differs running=4/4 zones=zone-2 racks=rack-2a,rack-2b split=0 annotation=zone-2 phase=Running tried=zone-1,zone-2 chosen=zone-2 ranked=
+base-key: differs running=4/4 zones=zone-2 racks=rack-2a,rack-2b split=0 annotation=zone-2 phase=Running tried=zone-1,zone-2 chosen=zone-2 ranked=
+off: differs running=4/4 zones=zone-2 racks=rack-2a,rack-2b split=0 annotation=zone-2 phase=Running tried=zone-1,zone-2 chosen=zone-2 ranked=
+alone: differs running=4/4 zones=zone-2 racks=rack-2a,rack-2b split=0 annotation=zone-2 phase=Running tried=zone-1,zone-2 chosen=zone-2 ranked=
+rank: differs running=4/4 zones=zone-2 racks=rack-2a,rack-2b split=0 annotation=zone-2 phase=Running tried=zone-1,zone-2 chosen=zone-2 ranked=
+on: differs running=4/4 zones=zone-1 racks=rack-1a,rack-1b split=0 annotation=zone-1 phase=Running tried=zone-1 chosen=zone-1 ranked=zone-1=150,zone-2=143.75
+on-all: differs running=4/4 zones=zone-1 racks=rack-1a,rack-1b split=0 annotation=zone-1 phase=Running tried=zone-1 chosen=zone-1 ranked=zone-1=150,zone-2=143.75
+## elastic
+base: elastic running=8/8 zones=zone-2 racks=rack-2a,rack-2b,rack-2c,rack-2d split=0 annotation=zone-2 phase=Running tried=zone-1,zone-2 chosen=zone-2 ranked=
+base-key: elastic running=8/8 zones=zone-2 racks=rack-2a,rack-2b,rack-2c,rack-2d split=0 annotation=zone-2 phase=Running tried=zone-1,zone-2 chosen=zone-2 ranked=
+off: elastic running=8/8 zones=zone-2 racks=rack-2a,rack-2b,rack-2c,rack-2d split=0 annotation=zone-2 phase=Running tried=zone-1,zone-2 chosen=zone-2 ranked=
+alone: elastic running=8/8 zones=zone-2 racks=rack-2a,rack-2b,rack-2c,rack-2d split=0 annotation=zone-2 phase=Running tried=zone-1,zone-2 chosen=zone-2 ranked=
+rank: elastic running=8/8 zones=zone-2 racks=rack-2a,rack-2b,rack-2c,rack-2d split=0 annotation=zone-2 phase=Running tried=zone-1,zone-2 chosen=zone-2 ranked=
+on: elastic running=4/8 zones=zone-1 racks=rack-1a,rack-1b split=0 annotation=zone-1 phase=Running tried=zone-1 chosen=zone-1 ranked=zone-1=300,zone-2=287.5
+on-all: elastic running=4/8 zones=zone-1 racks=rack-1a,rack-1b split=0 annotation=zone-1 phase=Running tried=zone-1 chosen=zone-1 ranked=zone-1=300,zone-2=287.5
+## pvc
+base: pvcfirst running=5/6 zones=zone-1 split=0 annotation=zone-1 phase=Running claim=Pending volume-on-the-node-of-the-pod=no chosen=zone-1 chosen-was-tried-last=no
+base: pvclast running=5/6 zones=zone-2 split=0 annotation=zone-2 phase=Running claim=Pending volume-on-the-node-of-the-pod=no chosen=zone-2 chosen-was-tried-last=yes
+off: pvcfirst running=5/6 zones=zone-1 split=0 annotation=zone-1 phase=Running claim=Pending volume-on-the-node-of-the-pod=no chosen=zone-1 chosen-was-tried-last=no
+off: pvclast running=5/6 zones=zone-2 split=0 annotation=zone-2 phase=Running claim=Pending volume-on-the-node-of-the-pod=no chosen=zone-2 chosen-was-tried-last=yes
+alone: pvcfirst running=5/6 zones=zone-1 split=0 annotation=zone-1 phase=Running claim=Pending volume-on-the-node-of-the-pod=no chosen=zone-1 chosen-was-tried-last=no
+alone: pvclast running=5/6 zones=zone-2 split=0 annotation=zone-2 phase=Running claim=Pending volume-on-the-node-of-the-pod=no chosen=zone-2 chosen-was-tried-last=yes
+rank: pvcfirst running=5/6 zones=zone-1 split=0 annotation=zone-1 phase=Running claim=Pending volume-on-the-node-of-the-pod=no chosen=zone-1 chosen-was-tried-last=no
+rank: pvclast running=6/6 zones=zone-2 split=0 annotation=zone-2 phase=Running claim=Bound volume-on-the-node-of-the-pod=yes chosen=zone-2 chosen-was-tried-last=yes
+on: pvcfirst running=6/6 zones=zone-1 split=0 annotation=zone-1 phase=Running claim=Bound volume-on-the-node-of-the-pod=yes chosen=zone-1 chosen-was-tried-last=yes
+on: pvclast running=6/6 zones=zone-2 split=0 annotation=zone-2 phase=Running claim=Bound volume-on-the-node-of-the-pod=yes chosen=zone-2 chosen-was-tried-last=yes
+on-all: pvcfirst running=6/6 zones=zone-1 split=0 annotation=zone-1 phase=Running claim=Bound volume-on-the-node-of-the-pod=yes chosen=zone-1 chosen-was-tried-last=yes
+on-all: pvclast running=6/6 zones=zone-2 split=0 annotation=zone-2 phase=Running claim=Bound volume-on-the-node-of-the-pod=yes chosen=zone-2 chosen-was-tried-last=yes
+## nofit
+base: pods of the job: 6 Pending ;phase of the PodGroup: Inqueue, annotation: -;resourceVersion of the PodGroup unchanged over 22 s: yes; MODIFIED events in a watch of 22 s: 0;MODIFIED events of the 6 pods in the same 22 s: 46;events of the PodGroup and its pods (reason x count):; sessions that searched for the job: 53; trials of the job per session: 2.0; sha256 of what the PodGroup and the pods report: 5d03e05b3f2e158f
+base-key: pods of the job: 6 Pending ;phase of the PodGroup: Inqueue, annotation: -;resourceVersion of the PodGroup unchanged over 22 s: yes; MODIFIED events in a watch of 22 s: 0;MODIFIED events of the 6 pods in the same 22 s: 46;events of the PodGroup and its pods (reason x count):; sessions that searched for the job: 53; trials of the job per session: 2.0; sha256 of what the PodGroup and the pods report: 5d03e05b3f2e158f
+off: pods of the job: 6 Pending ;phase of the PodGroup: Inqueue, annotation: -;resourceVersion of the PodGroup unchanged over 22 s: yes; MODIFIED events in a watch of 22 s: 0;MODIFIED events of the 6 pods in the same 22 s: 48;events of the PodGroup and its pods (reason x count):; sessions that searched for the job: 53; trials of the job per session: 2.0; sha256 of what the PodGroup and the pods report: 5d03e05b3f2e158f
+alone: pods of the job: 6 Pending ;phase of the PodGroup: Inqueue, annotation: -;resourceVersion of the PodGroup unchanged over 22 s: yes; MODIFIED events in a watch of 22 s: 0;MODIFIED events of the 6 pods in the same 22 s: 42;events of the PodGroup and its pods (reason x count):; sessions that searched for the job: 53; trials of the job per session: 2.0; sha256 of what the PodGroup and the pods report: 5d03e05b3f2e158f
+rank: pods of the job: 6 Pending ;phase of the PodGroup: Inqueue, annotation: -;resourceVersion of the PodGroup unchanged over 22 s: yes; MODIFIED events in a watch of 22 s: 0;MODIFIED events of the 6 pods in the same 22 s: 48;events of the PodGroup and its pods (reason x count):; sessions that searched for the job: 54; trials of the job per session: 2.0; sha256 of what the PodGroup and the pods report: 5d03e05b3f2e158f
+on: pods of the job: 6 Pending ;phase of the PodGroup: Inqueue, annotation: -;resourceVersion of the PodGroup unchanged over 22 s: yes; MODIFIED events in a watch of 22 s: 0;MODIFIED events of the 6 pods in the same 22 s: 38;events of the PodGroup and its pods (reason x count):; sessions that searched for the job: 54; trials of the job per session: 2.0; sha256 of what the PodGroup and the pods report: 5d03e05b3f2e158f
+on-all: pods of the job: 6 Pending ;phase of the PodGroup: Inqueue, annotation: -;resourceVersion of the PodGroup unchanged over 22 s: yes; MODIFIED events in a watch of 22 s: 0;MODIFIED events of the 6 pods in the same 22 s: 54;events of the PodGroup and its pods (reason x count):; sessions that searched for the job: 54; trials of the job per session: 2.0; sha256 of what the PodGroup and the pods report: 5d03e05b3f2e158f
+## ghost (not about P6): HyperNodes deleted while their parent lists them
+base: ghost seconds=1 running=6/6 zones=zone-1 racks=rack-1a,rack-1b split=0 annotation=zone-1 phase=Running tried=rack-2c,rack-2d,zone-1,zone-2 chosen=zone-1 ranked=
+base: HyperNodes in the cluster: rack-1a rack-1b rack-2a rack-2b region-1 zone-1 zone-2
+base: what the scheduler logged about rack-2c and rack-2d since they were deleted (lines x message):
+base:     3 "Try to allocate resource for tasks in subJob" hyperNode="rack-2d"
+base:     3 "Try to allocate resource for tasks in subJob" hyperNode="rack-2c"
+base:     3 "There is no node in hyperNode" hyperNode="rack-2d"
+base:     3 "There is no node in hyperNode" hyperNode="rack-2c"
+base:     2 "HyperNode is being deleted" name="rack-2d"
+base:     2 "HyperNode is being deleted" name="rack-2c"
+base:     1 "Try to allocate resource for job in hyperNode" hyperNode="rack-2d"
+base:     1 "Try to allocate resource for job in hyperNode" hyperNode="rack-2c"
+base:     1 "HyperNode not exists in cache, maybe not created or not be watched, will set parent first" name="rack-2d"
+base:     1 "HyperNode not exists in cache, maybe not created or not be watched, will set parent first" name="rack-2c"
+off: ghost seconds=2 running=6/6 zones=zone-1 racks=rack-1a,rack-1b split=0 annotation=zone-1 phase=Running tried=rack-2c,rack-2d,zone-1,zone-2 chosen=zone-1 ranked=
+off: HyperNodes in the cluster: rack-1a rack-1b rack-2a rack-2b region-1 zone-1 zone-2
+off: what the scheduler logged about rack-2c and rack-2d since they were deleted (lines x message):
+off:     3 "Try to allocate resource for tasks in subJob" hyperNode="rack-2d"
+off:     3 "Try to allocate resource for tasks in subJob" hyperNode="rack-2c"
+off:     3 "There is no node in hyperNode" hyperNode="rack-2d"
+off:     3 "There is no node in hyperNode" hyperNode="rack-2c"
+off:     2 "HyperNode is being deleted" name="rack-2d"
+off:     2 "HyperNode is being deleted" name="rack-2c"
+off:     1 "Try to allocate resource for job in hyperNode" hyperNode="rack-2d"
+off:     1 "Try to allocate resource for job in hyperNode" hyperNode="rack-2c"
+off:     1 "HyperNode not exists in cache, maybe not created or not be watched, will set parent first" name="rack-2d"
+off:     1 "HyperNode not exists in cache, maybe not created or not be watched, will set parent first" name="rack-2c"
+## options and warnings logged by the scheduler
+base: sessions since the scheduler started: 684 in 674 s (the period is 1 s);'Search options of the allocate action changed': 0;'Argument subGroupJobRankVerifyEnable of action allocate is ignored': 0;restarts of the scheduler container: 0
+base-key: sessions since the scheduler started: 243 in 232 s (the period is 1 s);'Search options of the allocate action changed': 0;'Argument subGroupJobRankVerifyEnable of action allocate is ignored': 0;restarts of the scheduler container: 0
+off: sessions since the scheduler started: 684 in 675 s (the period is 1 s);'Search options of the allocate action changed': 0;'Argument subGroupJobRankVerifyEnable of action allocate is ignored': 0;restarts of the scheduler container: 0
+alone: sessions since the scheduler started: 651 in 642 s (the period is 1 s);'Search options of the allocate action changed': 0;'Argument subGroupJobRankVerifyEnable of action allocate is ignored': 1;restarts of the scheduler container: 0
+rank: sessions since the scheduler started: 566 in 556 s (the period is 1 s);'Search options of the allocate action changed': 1;'Argument subGroupJobRankVerifyEnable of action allocate is ignored': 0;restarts of the scheduler container: 0
+on: sessions since the scheduler started: 481 in 470 s (the period is 1 s);'Search options of the allocate action changed': 1;'Argument subGroupJobRankVerifyEnable of action allocate is ignored': 0;restarts of the scheduler container: 0
+on-all: sessions since the scheduler started: 483 in 472 s (the period is 1 s);'Search options of the allocate action changed': 1;'Argument subGroupJobRankVerifyEnable of action allocate is ignored': 0;restarts of the scheduler container: 0
+
+# base against base-key: the unmodified scheduler ignores the new keys
+same: zones: where the jobs ran, base and base-key
+same: differs: where the jobs ran, base and base-key
+same: elastic: where the jobs ran, base and base-key
+same: zones: candidates tried and chosen, base and base-key
+same: differs: candidates tried and chosen, base and base-key
+same: elastic: candidates tried and chosen, base and base-key
+same: nofit: what the PodGroup and the pods report, base and base-key (byte for byte, node names as racks)
+
+# base against off: the changed scheduler without arguments
+same: zones: where the jobs ran, base and off
+same: bestfails: where the jobs ran, base and off
+same: plain: where the jobs ran, base and off
+same: waits: where the jobs ran, base and off
+same: waits-all: where the jobs ran, base and off
+same: differs: where the jobs ran, base and off
+same: elastic: where the jobs ran, base and off
+same: zones: candidates tried and chosen, base and off
+same: bestfails: candidates tried and chosen, base and off
+same: plain: candidates tried and chosen, base and off
+same: waits: candidates tried and chosen, base and off
+same: waits-all: candidates tried and chosen, base and off
+same: differs: candidates tried and chosen, base and off
+same: elastic: candidates tried and chosen, base and off
+same: nofit: what the PodGroup and the pods report, base and off (byte for byte, node names as racks)
+same: pvc: pods running, claim, volume, base and off
+same: waits-all: the zone the job waits in, and where it runs once the terminating pods are removed, base and off
+same: ghost: where the job ran and which candidates were tried, base and off
+
+# off against alone: subGroupJobRankVerifyEnable without hyperNodeRankVerifyEnable is ignored
+same: zones: where the jobs ran, off and alone
+same: bestfails: where the jobs ran, off and alone
+same: plain: where the jobs ran, off and alone
+same: waits: where the jobs ran, off and alone
+same: waits-all: where the jobs ran, off and alone
+same: differs: where the jobs ran, off and alone
+same: elastic: where the jobs ran, off and alone
+same: zones: candidates tried and chosen, off and alone
+same: bestfails: candidates tried and chosen, off and alone
+same: plain: candidates tried and chosen, off and alone
+same: waits: candidates tried and chosen, off and alone
+same: waits-all: candidates tried and chosen, off and alone
+same: differs: candidates tried and chosen, off and alone
+same: elastic: candidates tried and chosen, off and alone
+same: nofit: what the PodGroup and the pods report, off and alone (byte for byte, node names as racks)
+same: pvc: pods running, claim, volume, off and alone
+same: waits-all: the zone the job waits in, and where it runs once the terminating pods are removed, off and alone
+as expected: alone: warnings logged (one scheduler start, 651 sessions): 1
+as expected: base: warnings logged: 0
+as expected: base-key: warnings logged: 0
+as expected: off: warnings logged: 0
+as expected: rank: warnings logged: 0
+as expected: on: warnings logged: 0
+as expected: on-all: warnings logged: 0
+
+# off against rank: hyperNodeRankVerifyEnable alone still tries a job with SubGroups in every candidate
+same: zones: where the jobs ran, off and rank
+same: bestfails: where the jobs ran, off and rank
+same: plain: where the jobs ran, off and rank
+same: waits: where the jobs ran, off and rank
+same: waits-all: where the jobs ran, off and rank
+same: differs: where the jobs ran, off and rank
+same: elastic: where the jobs ran, off and rank
+same: nofit: what the PodGroup and the pods report, off and rank (byte for byte, node names as racks)
+same: waits-all: the zone the job waits in, and where it runs once the terminating pods are removed, off and rank
+same: zones: candidates tried and chosen, off and rank
+same: bestfails: candidates tried and chosen, off and rank
+same: waits: candidates tried and chosen, off and rank
+same: waits-all: candidates tried and chosen, off and rank
+same: differs: candidates tried and chosen, off and rank
+same: elastic: candidates tried and chosen, off and rank
+as expected: plain: candidates tried for a job without SubGroups, off / rank: 4 / 1
+
+# rank against on: the job-level candidates of a job with SubGroups are ranked
+same: zones: where the jobs ran, rank and on
+same: bestfails: where the jobs ran, rank and on
+same: plain: where the jobs ran, rank and on
+same: waits: where the jobs ran, rank and on
+same: plain: candidates tried and chosen, rank and on
+same: nofit: what the PodGroup and the pods report, rank and on (byte for byte, node names as racks)
+same: nofit: what the PodGroup and the pods report, off and on (byte for byte, node names as racks)
+as expected: waits: pods running while a pod is terminating, rank / on (R1 of the regression review when on is 0/2): 2/2 / 2/2
+as expected: waits, on: candidates tried in the first session / rack the job runs in: rack-1a,rack-1b / rack-1b
+as expected: waits, on-all: candidates tried in the first session / rack the job runs in: rack-1a,rack-1b / rack-1b
+as expected: waits-all, on: pods running while the pods are terminating: 0/4
+as expected: waits-all, on: the best-ranked zone: zone-2
+as expected: waits-all, on: candidates tried in the first session / the zone it left the job in: zone-2 zone-1 zone-2 / zone-2
+as expected: waits-all, on: the zone the job was left in, over all sessions while it waited: zone-2
+as expected: waits-all, on: where the job runs once the terminating pods are removed, over the runs (2 runs): 4/4 zone-2 rack-2a+rack-2b
+as expected: waits-all, on-all: pods running while the pods are terminating: 0/4
+as expected: waits-all, on-all: the best-ranked zone: zone-2
+as expected: waits-all, on-all: candidates tried in the first session / the zone it left the job in: zone-2 zone-1 zone-2 / zone-2
+as expected: waits-all, on-all: the zone the job was left in, over all sessions while it waited: zone-2
+as expected: waits-all, on-all: where the job runs once the terminating pods are removed, over the runs (2 runs): 4/4 zone-2 rack-2a+rack-2b
+as expected: zones/zhard: candidates tried, rank / on: 2 / 1
+as expected: zones/zregion: candidates tried, rank / on: 2 / 1
+as expected: zones/zsoft: candidates tried, rank / on: 2 / 1
+as expected: zones/znone: candidates tried, rank / on: 2 / 1
+as expected: bestfails: candidates tried, rank / on: 2 / 2
+as expected: bestfails: order in which on tried the zones: zone-1,zone-2
+as expected: differs: zone of the job, rank / on: zone-2 / zone-1
+as expected: differs: candidates tried, rank / on: 2 / 1
+as expected: elastic: pods running and zone, rank / on: 8/8 zone-2 / 4/8 zone-1
+as expected: nofit: trials of the job per session, rank / on: 2.0 / 2.0
+as expected: nofit, base: the PodGroup is not written while the job is pending: yes 0
+as expected: nofit, base-key: the PodGroup is not written while the job is pending: yes 0
+as expected: nofit, off: the PodGroup is not written while the job is pending: yes 0
+as expected: nofit, alone: the PodGroup is not written while the job is pending: yes 0
+as expected: nofit, rank: the PodGroup is not written while the job is pending: yes 0
+as expected: nofit, on: the PodGroup is not written while the job is pending: yes 0
+as expected: nofit, on-all: the PodGroup is not written while the job is pending: yes 0
+
+# pvc: the claim binds on first use
+as expected: pvc, base: the job goes to the first zone by name (pvcfirst): claim / pods running: Pending / 5/6
+as expected: pvc, base: the job goes to the last zone by name (pvclast): claim / pods running: Pending / 5/6
+as expected: pvc, off: the job goes to the first zone by name (pvcfirst): claim / pods running: Pending / 5/6
+as expected: pvc, off: the job goes to the last zone by name (pvclast): claim / pods running: Pending / 5/6
+as expected: pvc, alone: the job goes to the first zone by name (pvcfirst): claim / pods running: Pending / 5/6
+as expected: pvc, alone: the job goes to the last zone by name (pvclast): claim / pods running: Pending / 5/6
+as expected: pvc, rank: the job goes to the first zone by name (pvcfirst): claim / pods running: Pending / 5/6
+as expected: pvc, rank: the job goes to the last zone by name (pvclast): claim / pods running: Bound / 6/6
+as expected: pvc, on: pvcfirst: claim / pods running / volume on the node of the pod: Bound / 6/6 / yes
+as expected: pvc, on: pvclast: claim / pods running / volume on the node of the pod: Bound / 6/6 / yes
+as expected: pvc, on-all: pvcfirst: claim / pods running / volume on the node of the pod: Bound / 6/6 / yes
+as expected: pvc, on-all: pvclast: claim / pods running / volume on the node of the pod: Bound / 6/6 / yes
+
+# on against on-all: with hyperNodeFitBoundEnable and deterministicTieBreakEnable as well
+same: zones: where the jobs ran, on and on-all
+same: bestfails: where the jobs ran, on and on-all
+same: plain: where the jobs ran, on and on-all
+same: waits: where the jobs ran, on and on-all
+same: waits-all: where the jobs ran, on and on-all
+same: differs: where the jobs ran, on and on-all
+same: elastic: where the jobs ran, on and on-all
+same: zones: candidates tried and chosen, on and on-all
+same: bestfails: candidates tried and chosen, on and on-all
+same: plain: candidates tried and chosen, on and on-all
+same: waits: candidates tried and chosen, on and on-all
+same: waits-all: candidates tried and chosen, on and on-all
+same: differs: candidates tried and chosen, on and on-all
+same: elastic: candidates tried and chosen, on and on-all
+same: pvc: pods running, claim, volume, on and on-all
+same: waits-all: the zone the job waits in, and where it runs once the terminating pods are removed, on and on-all
+note: nofit: on and on-all report the same
+
+# toggle: the arguments changed through the ConfigMap only
+    scheduler before: volcano-scheduler-5c885968-c4kbp uid=42fc51a0-4e7b-4a8b-96d3-291dc529aca9 restarts=0 image=volcanosh/vc-scheduler:dev-015-p6
+    on (after a restart): arguments {"hyperNodeRankVerifyEnable": true, "subGroupJobRankVerifyEnable": true}
+        03:42:42.712499 "Search options of the allocate action changed" deterministicTieBreak=false hyperNodeRankVerify=true hyperNodeFitBound=false subGroupJobRankVerify=true
+        trun: running=2/4 zones=zone-2 racks=rack-2b split=0 annotation=rack-2b phase=Running, restarts of its containers: 0 0   
+        tpend: running=0/4 zones= racks= split=0 annotation=- phase=Inqueue
+        sha256 of what trun and tpend report: 9dcf3fdfe10c1a41
+        tprobe: running=2/2 zones=zone-2 racks=rack-2b; candidates of the job tried: 1 (rack-2b); ranked: rack-2b=100, rack-1a=75, rack-2a=50, rack-1b=25
+    rank: arguments {"hyperNodeRankVerifyEnable": true} -> logged after 32s
+        03:43:52.263252 "Search options of the allocate action changed" deterministicTieBreak=false hyperNodeRankVerify=true hyperNodeFitBound=false subGroupJobRankVerify=false
+        trun: running=2/4 zones=zone-2 racks=rack-2b split=0 annotation=rack-2b phase=Running, restarts of its containers: 0 0   
+        tpend: running=0/4 zones= racks= split=0 annotation=- phase=Inqueue
+        sha256 of what trun and tpend report: 9dcf3fdfe10c1a41
+        tprobe: running=2/2 zones=zone-2 racks=rack-2b; candidates of the job tried: 4 (rack-1a,rack-1b,rack-2a,rack-2b); ranked: 
+        warnings since this change: 0 in 46 sessions
+    on: arguments {"hyperNodeRankVerifyEnable": true, "subGroupJobRankVerifyEnable": true} -> logged after 74s
+        03:45:20.991790 "Search options of the allocate action changed" deterministicTieBreak=false hyperNodeRankVerify=true hyperNodeFitBound=false subGroupJobRankVerify=true
+        trun: running=2/4 zones=zone-2 racks=rack-2b split=0 annotation=rack-2b phase=Running, restarts of its containers: 0 0   
+        tpend: running=0/4 zones= racks= split=0 annotation=- phase=Inqueue
+        sha256 of what trun and tpend report: 9dcf3fdfe10c1a41
+        tprobe: running=2/2 zones=zone-2 racks=rack-2b; candidates of the job tried: 1 (rack-2b); ranked: rack-2b=100, rack-1a=75, rack-2a=50, rack-1b=25
+        warnings since this change: 0 in 88 sessions
+    alone: arguments {"subGroupJobRankVerifyEnable": true} -> logged after 74s
+        03:46:48.864818 "Search options of the allocate action changed" deterministicTieBreak=false hyperNodeRankVerify=false hyperNodeFitBound=false subGroupJobRankVerify=false
+        trun: running=2/4 zones=zone-2 racks=rack-2b split=0 annotation=rack-2b phase=Running, restarts of its containers: 0 0   
+        tpend: running=0/4 zones= racks= split=0 annotation=- phase=Inqueue
+        sha256 of what trun and tpend report: 9dcf3fdfe10c1a41
+        tprobe: running=2/2 zones=zone-2 racks=rack-2b; candidates of the job tried: 4 (rack-1a,rack-1b,rack-2a,rack-2b); ranked: 
+        warnings since this change: 1 in 87 sessions
+    on: arguments {"hyperNodeRankVerifyEnable": true, "subGroupJobRankVerifyEnable": true} -> logged after 68s
+        03:48:11.655129 "Search options of the allocate action changed" deterministicTieBreak=false hyperNodeRankVerify=true hyperNodeFitBound=false subGroupJobRankVerify=true
+        trun: running=2/4 zones=zone-2 racks=rack-2b split=0 annotation=rack-2b phase=Running, restarts of its containers: 0 0   
+        tpend: running=0/4 zones= racks= split=0 annotation=- phase=Inqueue
+        sha256 of what trun and tpend report: 9dcf3fdfe10c1a41
+        tprobe: running=2/2 zones=zone-2 racks=rack-2b; candidates of the job tried: 1 (rack-2b); ranked: rack-2b=100, rack-1a=75, rack-2a=50, rack-1b=25
+        warnings since this change: 0 in 82 sessions
+    alone: arguments {"subGroupJobRankVerifyEnable": true} -> logged after 62s
+        03:49:27.363475 "Search options of the allocate action changed" deterministicTieBreak=false hyperNodeRankVerify=false hyperNodeFitBound=false subGroupJobRankVerify=false
+        trun: running=2/4 zones=zone-2 racks=rack-2b split=0 annotation=rack-2b phase=Running, restarts of its containers: 0 0   
+        tpend: running=0/4 zones= racks= split=0 annotation=- phase=Inqueue
+        sha256 of what trun and tpend report: 9dcf3fdfe10c1a41
+        tprobe: running=2/2 zones=zone-2 racks=rack-2b; candidates of the job tried: 4 (rack-1a,rack-1b,rack-2a,rack-2b); ranked: 
+        warnings since this change: 1 in 76 sessions
+    on: arguments {"hyperNodeRankVerifyEnable": true, "subGroupJobRankVerifyEnable": true} -> logged after 53s
+        03:50:33.072688 "Search options of the allocate action changed" deterministicTieBreak=false hyperNodeRankVerify=true hyperNodeFitBound=false subGroupJobRankVerify=true
+        trun: running=2/4 zones=zone-2 racks=rack-2b split=0 annotation=rack-2b phase=Running, restarts of its containers: 0 0   
+        tpend: running=0/4 zones= racks= split=0 annotation=- phase=Inqueue
+        sha256 of what trun and tpend report: 9dcf3fdfe10c1a41
+        tprobe: running=2/2 zones=zone-2 racks=rack-2b; candidates of the job tried: 1 (rack-2b); ranked: rack-2b=100, rack-1a=75, rack-2a=50, rack-1b=25
+        warnings since this change: 0 in 65 sessions
+    scheduler after:  volcano-scheduler-5c885968-c4kbp uid=42fc51a0-4e7b-4a8b-96d3-291dc529aca9 restarts=0 image=volcanosh/vc-scheduler:dev-015-p6
+    sessions since the scheduler started: 482 in 473 s (the period is 1 s); warnings since it started: 2
+        03:46:48.864792 Argument subGroupJobRankVerifyEnable of action allocate is ignored: it needs hyperNodeRankVerifyEnable, which is off
+        03:49:27.363463 Argument subGroupJobRankVerifyEnable of action allocate is ignored: it needs hyperNodeRankVerifyEnable, which is off
+    distinct reports of trun and tpend over the states: 1 (of 7 states)
+as expected: toggle: the scheduler pod is the same before and after: volcano-scheduler-5c885968-c4kbp uid=42fc51a0-4e7b-4a8b-96d3-291dc529aca9 restarts=0 image=volcanosh/vc-scheduler:dev-015-p6
+as expected: toggle: distinct reports of the pending and the running job over the states: 1
+as expected: toggle: candidates of the probe job tried, by state: 1 4 1 4 1 4 1
+as expected: toggle: warnings since each change, by state: 0 0 1 0 1 0
+as expected: toggle: warnings since the scheduler started (482 sessions): 2
+
+RESULT: everything is as expected

@@ -1,0 +1,8 @@
+== commit 08c43c019: go test -count=1 ./pkg/scheduler/metrics/ (the package gates.sh does not list)
+ok  	volcano.sh/volcano/pkg/scheduler/metrics	0.042s
+== tip 21618f104: gofmt -l pkg/ cmd/
+(end of gofmt output)
+== tip: go build ./pkg/... ./cmd/...
+exit 0
+== tip: go vet allocate framework conf metrics
+exit 0

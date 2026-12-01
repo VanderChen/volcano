@@ -1,0 +1,307 @@
+# tip 9eeffa322; mutation-check.py <worktree> mutations-p7b.json 'JobNodeFilter'
+unmutated: all tests of ./pkg/scheduler/actions/allocate/ matching '.' pass
+unmutated: all tests of ./pkg/scheduler/actions/allocate/ matching 'JobNodeFilter' pass
+unmutated: all tests of ./pkg/scheduler/actions/allocate/ matching 'JobNodeFilter|TestNodeViewJobNodeFilters' pass
+unmutated: all tests of ./pkg/scheduler/actions/allocate/ matching 'TestAllocateJobNodeFilterReasons' pass
+unmutated: all tests of ./pkg/scheduler/actions/allocate/ matching 'TestAllocateNominationWithJobNodeFilter' pass
+unmutated: all tests of ./pkg/scheduler/actions/allocate/ matching 'TestAllocateNominationWithJobNodeFilter|TestAllocateUsableRegionNomination' pass
+unmutated: all tests of ./pkg/scheduler/actions/allocate/ matching 'TestNodeViewJobNodeFilters' pass
+unmutated: all tests of ./pkg/scheduler/actions/allocate/ matching 'TestUpdateDecisionToJob' pass
+unmutated: all tests of ./pkg/scheduler/actions/allocate/ matching 'UsableRegion|TestAllocateWithRequiredPodGroupAntiAffinity|TestAllocateAfterPlacementAcrossZones' pass
+unmutated: all tests of ./pkg/scheduler/framework/ matching 'TestJobNodeFilterFn' pass
+unmutated: all tests of ./pkg/scheduler/plugins/group-topology-affinity/ matching '.' pass
+
+### f1 an answer that is not the input with nodes left out is ignored, and the job may use every node
+  fails: TestJobNodeFilterFn
+  fails: TestJobNodeFilterFn/a_node_that_a_filter_returns_and_was_not_given_is_not_added
+  fails: TestJobNodeFilterFn/of_a_filter_that_changes_the_order_the_nodes_it_returns_are_kept,_in_the_order_they_were_given
+  fails: TestJobNodeFilterFn/of_a_filter_that_returns_a_node_twice_the_nodes_it_returns_are_kept_once
+  fails: TestJobNodeFilterFn/of_a_filter_that_returns_copies_of_the_nodes_the_nodes_of_these_names_are_kept
+
+### f2 a breach of a job node filter is not logged
+  fails: TestJobNodeFilterFn
+  fails: TestJobNodeFilterFn/a_node_that_a_filter_returns_and_was_not_given_is_not_added
+  fails: TestJobNodeFilterFn/of_a_filter_that_changes_the_order_the_nodes_it_returns_are_kept,_in_the_order_they_were_given
+  fails: TestJobNodeFilterFn/of_a_filter_that_returns_a_node_twice_the_nodes_it_returns_are_kept_once
+  fails: TestJobNodeFilterFn/a_filter_that_returns_more_nodes_than_it_was_given_leaves_no_node_out
+  fails: TestJobNodeFilterFn/of_a_filter_that_returns_copies_of_the_nodes_the_nodes_of_these_names_are_kept
+
+### f3 a filter that returns its nodes in another order is taken at its word
+  fails: TestJobNodeFilterFn
+  fails: TestJobNodeFilterFn/a_node_that_a_filter_returns_and_was_not_given_is_not_added
+  fails: TestJobNodeFilterFn/of_a_filter_that_changes_the_order_the_nodes_it_returns_are_kept,_in_the_order_they_were_given
+  fails: TestJobNodeFilterFn/of_a_filter_that_returns_a_node_twice_the_nodes_it_returns_are_kept_once
+  fails: TestJobNodeFilterFn/of_a_filter_that_returns_copies_of_the_nodes_the_nodes_of_these_names_are_kept
+
+### f4 the nodes a filter leaves out are not reported
+  fails: TestJobNodeFilterFn
+  fails: TestJobNodeFilterFn/a_filter_leaves_nodes_out_and_gives_the_reason
+  fails: TestJobNodeFilterFn/a_later_filter_narrows_what_the_earlier_one_left,_and_a_filter_without_reason_is_named
+  fails: TestJobNodeFilterFn/a_node_is_left_out_for_the_first_filter_that_leaves_it_out
+  fails: TestJobNodeFilterFn/a_filter_may_leave_every_node_out
+  fails: TestJobNodeFilterFn/a_node_that_a_filter_returns_and_was_not_given_is_not_added
+  fails: TestJobNodeFilterFn/of_a_filter_that_changes_the_order_the_nodes_it_returns_are_kept,_in_the_order_they_were_given
+  fails: TestJobNodeFilterFn/of_a_filter_that_returns_a_node_twice_the_nodes_it_returns_are_kept_once
+  fails: TestJobNodeFilterFn/of_a_filter_that_returns_copies_of_the_nodes_the_nodes_of_these_names_are_kept
+
+### f5 a later filter is asked about all nodes again
+  fails: TestJobNodeFilterFn
+  fails: TestJobNodeFilterFn/a_filter_leaves_nodes_out_and_gives_the_reason
+  fails: TestJobNodeFilterFn/a_later_filter_narrows_what_the_earlier_one_left,_and_a_filter_without_reason_is_named
+  fails: TestJobNodeFilterFn/a_node_is_left_out_for_the_first_filter_that_leaves_it_out
+  fails: TestJobNodeFilterFn/a_filter_may_leave_every_node_out
+  fails: TestJobNodeFilterFn/a_node_that_a_filter_returns_and_was_not_given_is_not_added
+  fails: TestJobNodeFilterFn/of_a_filter_that_changes_the_order_the_nodes_it_returns_are_kept,_in_the_order_they_were_given
+  fails: TestJobNodeFilterFn/of_a_filter_that_returns_a_node_twice_the_nodes_it_returns_are_kept_once
+  fails: TestJobNodeFilterFn/of_a_filter_that_returns_copies_of_the_nodes_the_nodes_of_these_names_are_kept
+
+### f6 the filter of a plugin whose HyperNode gradient is disabled is asked
+  fails: TestJobNodeFilterFn
+  fails: TestJobNodeFilterFn/the_filter_of_a_plugin_whose_HyperNode_gradient_is_disabled_is_not_asked
+
+### f7 a filter without reason is not named
+  fails: TestJobNodeFilterFn
+  fails: TestJobNodeFilterFn/a_later_filter_narrows_what_the_earlier_one_left,_and_a_filter_without_reason_is_named
+
+### b1 the job node filters are not applied to the nodes that rank a HyperNode
+  fails: TestAllocateWithJobNodeFilter
+  fails: TestAllocateWithJobNodeFilter/a_rack_of_which_the_job_can_use_no_node_is_not_tried/rule=true
+  fails: TestAllocateWithJobNodeFilter/the_tasks_are_placed_on_the_nodes_of_a_rack_that_the_job_can_use/rule=true
+  fails: TestAllocateWithJobNodeFilter/resources_on_nodes_the_job_cannot_use_do_not_count_for_the_total_of_a_rack/rule=true
+  fails: TestAllocateWithJobNodeFilter/the_fit_bound_counts_the_nodes_the_job_can_use/rule=true
+  fails: TestAllocateWithJobNodeFilter/the_score_of_a_rack_counts_the_nodes_the_job_can_use/rule=true
+  fails: TestAllocateWithJobNodeFilter/a_trial_uses_the_nodes_that_neither_the_job_nor_its_queue_is_kept_off/rule=true
+  fails: TestAllocateWithJobNodeFilter/the_tasks_are_placed_on_the_nodes_that_the_job_and_its_queue_can_use/rule=true
+  fails: TestAllocateWithJobNodeFilter/a_job_that_is_kept_off_every_rack_is_tried_in_none/rule=true
+  fails: TestAllocateSubJobWithJobNodeFilter
+  fails: TestAllocateJobNodeFilterWithoutGradients
+  fails: TestAllocateJobNodeFilterWithoutGradients/the_job_is_kept_off_one_node
+  fails: TestAllocateJobNodeFilterWithoutGradients/the_job_is_kept_off_both_nodes
+  fails: TestAllocateJobNodeFilterReasons
+  fails: TestAllocateNominationWithJobNodeFilter
+  fails: TestAllocateNominationWithJobNodeFilter/a_nominated_node_the_job_cannot_use_is_not_tried_first
+  fails: TestAllocateNominationWithJobNodeFilter/a_rack_nominated_with_a_node_the_job_cannot_use_is_searched_as_without_the_nomination
+  fails: TestAllocateNominationWithJobNodeFilter/a_nomination_that_places_one_of_the_tasks_is_given_up,_and_the_rack_is_searched
+  fails: TestAllocateNominationTriedAgainWithJobNodeFilter
+  fails: TestAllocateNominationTriedAgainWithJobNodeFilter/nominations_that_place_every_task_are_used_in_the_second_trial_as_in_the_first
+  fails: TestAllocateNominationTriedAgainWithJobNodeFilter/a_nominated_node_the_job_is_kept_off_is_used_in_neither_trial
+  fails: TestAllocateNominationTriedAgainWithJobNodeFilter/a_nomination_that_places_one_of_its_tasks_is_given_up_in_both_trials
+
+### b9 the job node filters are asked again for every HyperNode
+  fails: TestAllocateWithJobNodeFilter
+  fails: TestAllocateWithJobNodeFilter/a_rack_of_which_the_job_can_use_no_node_is_not_tried/rule=true
+  fails: TestAllocateWithJobNodeFilter/resources_on_nodes_the_job_cannot_use_do_not_count_for_the_total_of_a_rack/rule=true
+  fails: TestAllocateWithJobNodeFilter/the_score_of_a_rack_counts_the_nodes_the_job_can_use/rule=true
+  fails: TestAllocateWithJobNodeFilter/a_trial_uses_the_nodes_that_neither_the_job_nor_its_queue_is_kept_off/rule=true
+  fails: TestAllocateWithJobNodeFilter/the_tasks_are_placed_on_the_nodes_that_the_job_and_its_queue_can_use/rule=true
+  fails: TestAllocateWithJobNodeFilter/a_job_that_is_kept_off_every_rack_is_tried_in_none/rule=true
+  fails: TestAllocateNominationTriedAgainWithJobNodeFilter
+  fails: TestAllocateNominationTriedAgainWithJobNodeFilter/nominations_that_place_every_task_are_used_in_the_second_trial_as_in_the_first
+  fails: TestAllocateNominationTriedAgainWithJobNodeFilter/a_nominated_node_the_job_is_kept_off_is_used_in_neither_trial
+  fails: TestAllocateNominationTriedAgainWithJobNodeFilter/a_nomination_that_places_one_of_its_tasks_is_given_up_in_both_trials
+  fails: TestNodeViewJobNodeFilters
+
+### b10 a job that is kept off nodes can be recorded in the unschedulable job cache
+  fails: TestAllocateJobNodeFilterUnschedulableJobCache
+  fails: TestAllocateJobNodeFilterUnschedulableJobCache/a_job_that_is_kept_off_a_rack_is_not_recorded
+  fails: TestAllocateJobNodeFilterUnschedulableJobCache/a_job_that_is_kept_off_a_node_of_a_rack_is_not_recorded
+
+### b11 the job node filters are not applied to the nodes the queue can use
+  fails: TestAllocateWithJobNodeFilter
+  fails: TestAllocateWithJobNodeFilter/a_trial_uses_the_nodes_that_neither_the_job_nor_its_queue_is_kept_off/rule=true
+  fails: TestAllocateWithJobNodeFilter/the_tasks_are_placed_on_the_nodes_that_the_job_and_its_queue_can_use/rule=true
+
+### b12 the node filter of the queue is dropped once a plugin narrows the nodes of jobs
+  fails: TestAllocateWithJobNodeFilter
+  fails: TestAllocateWithJobNodeFilter/a_trial_uses_the_nodes_that_neither_the_job_nor_its_queue_is_kept_off/rule=true
+  fails: TestAllocateWithJobNodeFilter/the_tasks_are_placed_on_the_nodes_that_the_job_and_its_queue_can_use/rule=true
+  fails: TestAllocateNominationWithJobNodeFilter
+  fails: TestAllocateNominationWithJobNodeFilter/nor_is_a_nominated_node_the_queue_of_the_job_cannot_use
+
+### b13 a HyperNode of which the job can use no node stays a candidate
+  fails: TestAllocateWithJobNodeFilter
+  fails: TestAllocateWithJobNodeFilter/a_rack_of_which_the_job_can_use_no_node_is_not_tried/rule=true
+  fails: TestAllocateWithJobNodeFilter/a_job_that_is_kept_off_every_rack_is_tried_in_none/rule=true
+  fails: TestAllocateSubJobWithJobNodeFilter
+  fails: TestAllocateJobNodeFilterWithoutGradients
+  fails: TestAllocateJobNodeFilterWithoutGradients/the_job_is_kept_off_both_nodes
+  fails: TestAllocateJobNodeFilterReasons
+  fails: TestAllocateNominationTriedAgainWithJobNodeFilter
+  fails: TestAllocateNominationTriedAgainWithJobNodeFilter/nominations_that_place_every_task_are_used_in_the_second_trial_as_in_the_first
+
+### b14 a HyperNode of which the job can use a part is reported as excluded
+  fails: TestAllocateWithJobNodeFilter
+  fails: TestAllocateWithJobNodeFilter/the_tasks_are_placed_on_the_nodes_of_a_rack_that_the_job_can_use/rule=true
+  fails: TestAllocateWithJobNodeFilter/resources_on_nodes_the_job_cannot_use_do_not_count_for_the_total_of_a_rack/rule=true
+  fails: TestAllocateWithJobNodeFilter/the_fit_bound_counts_the_nodes_the_job_can_use/rule=true
+  fails: TestAllocateWithJobNodeFilter/the_score_of_a_rack_counts_the_nodes_the_job_can_use/rule=true
+  fails: TestAllocateWithJobNodeFilter/a_trial_uses_the_nodes_that_neither_the_job_nor_its_queue_is_kept_off/rule=true
+  fails: TestAllocateWithJobNodeFilter/the_tasks_are_placed_on_the_nodes_that_the_job_and_its_queue_can_use/rule=true
+  fails: TestAllocateSubJobWithJobNodeFilter
+  fails: TestAllocateJobNodeFilterWithoutGradients
+  fails: TestAllocateJobNodeFilterWithoutGradients/the_job_is_kept_off_one_node
+  fails: TestAllocateJobNodeFilterReasons
+  fails: TestAllocateNominationWithJobNodeFilter
+  fails: TestAllocateNominationWithJobNodeFilter/a_nominated_node_the_job_cannot_use_is_not_tried_first
+  fails: TestAllocateNominationWithJobNodeFilter/nor_is_a_nominated_node_the_queue_of_the_job_cannot_use
+  fails: TestAllocateNominationWithJobNodeFilter/nodes_the_job_can_use,_nominated_with_their_rack,_place_the_tasks
+  fails: TestAllocateNominationWithJobNodeFilter/a_rack_nominated_with_a_node_the_job_cannot_use_is_searched_as_without_the_nomination
+  fails: TestAllocateNominationWithJobNodeFilter/a_nomination_that_places_one_of_the_tasks_is_given_up,_and_the_rack_is_searched
+  fails: TestAllocateNominationTriedAgainWithJobNodeFilter
+  fails: TestAllocateNominationTriedAgainWithJobNodeFilter/a_nominated_node_the_job_is_kept_off_is_used_in_neither_trial
+
+### b15 the HyperNodes of a unit are not counted when no plugin offered gradients (shows only in a session whose HyperNodes are not listed by tier: the summary then takes the totals of the tiers from this count; in other sessions the summary of such a unit, which TestAllocateJobNodeFilterWithoutGradients pins, does not read it)
+  NOT COVERED: no test failed, as recorded: the mutation is marked uncovered
+
+### b16 the reasons of a HyperNode are reported in the order of its nodes
+  fails: TestNodeViewJobNodeFilters
+  fails: TestNodeViewJobNodeFilters/reversed
+  fails: TestNodeViewJobNodeFilters/none
+
+### b17 a nominated node that is not used is logged for the node filter of the queue whatever keeps the job off it
+  fails: TestAllocateNominationWithJobNodeFilter
+  fails: TestAllocateNominationWithJobNodeFilter/a_nominated_node_the_job_cannot_use_is_not_tried_first
+  fails: TestAllocateNominationWithJobNodeFilter/a_rack_nominated_with_a_node_the_job_cannot_use_is_searched_as_without_the_nomination
+
+### b19 the HyperNodes a job can use no node of are tried for the job
+  fails: TestAllocateWithJobNodeFilter
+  fails: TestAllocateWithJobNodeFilter/a_rack_of_which_the_job_can_use_no_node_is_not_tried/rule=true
+  fails: TestAllocateWithJobNodeFilter/the_tasks_are_placed_on_the_nodes_of_a_rack_that_the_job_can_use/rule=true
+  fails: TestAllocateWithJobNodeFilter/resources_on_nodes_the_job_cannot_use_do_not_count_for_the_total_of_a_rack/rule=true
+  fails: TestAllocateWithJobNodeFilter/the_fit_bound_counts_the_nodes_the_job_can_use/rule=true
+  fails: TestAllocateWithJobNodeFilter/the_score_of_a_rack_counts_the_nodes_the_job_can_use/rule=true
+  fails: TestAllocateWithJobNodeFilter/a_trial_uses_the_nodes_that_neither_the_job_nor_its_queue_is_kept_off/rule=true
+  fails: TestAllocateWithJobNodeFilter/the_tasks_are_placed_on_the_nodes_that_the_job_and_its_queue_can_use/rule=true
+  fails: TestAllocateWithJobNodeFilter/a_job_that_is_kept_off_every_rack_is_tried_in_none/rule=true
+  fails: TestAllocateSubJobWithJobNodeFilter
+  fails: TestAllocateJobNodeFilterWithoutGradients
+  fails: TestAllocateJobNodeFilterWithoutGradients/the_job_is_kept_off_one_node
+  fails: TestAllocateJobNodeFilterWithoutGradients/the_job_is_kept_off_both_nodes
+  fails: TestAllocateJobNodeFilterReasons
+  fails: TestAllocateNominationTriedAgainWithJobNodeFilter
+  fails: TestAllocateNominationTriedAgainWithJobNodeFilter/nominations_that_place_every_task_are_used_in_the_second_trial_as_in_the_first
+
+### b20 the HyperNodes a job can use no node of are tried for its subJobs
+  fails: TestAllocateSubJobWithJobNodeFilter
+
+### b21 the HyperNodes a job can use no node of count when the subJob is checked for HyperNodes it was not tried in (equivalent: such a HyperNode is offered inside no candidate that is ranked, because a candidate without usable nodes has no usable HyperNode inside)
+  no test failed, as expected: the mutation is marked equivalent
+
+### b22 a job in a HyperNode it uses in part is recorded in that HyperNode
+  fails: TestAllocateUsableRegionPlacementRecord
+  fails: TestAllocateUsableRegionPlacementRecord/tasks_in_one_rack_of_a_zone_are_recorded_in_the_rack
+
+### b23 a nomination that places some of its tasks is kept although the nodes of the job were narrowed
+  fails: TestAllocateNominationWithJobNodeFilter
+  fails: TestAllocateNominationWithJobNodeFilter/a_nomination_that_places_one_of_the_tasks_is_given_up,_and_the_rack_is_searched
+
+### b24 what was noted for an earlier decision narrows a later one
+  fails: TestUpdateDecisionToJobWithPlacement
+  fails: TestUpdateDecisionToJobWithPlacement/a_later_decision_is_not_narrowed_by_what_was_noted_for_an_earlier_one
+
+### b25 a nominated node the job is kept off is tried first
+  fails: TestAllocateNominationWithJobNodeFilter
+  fails: TestAllocateNominationWithJobNodeFilter/a_nominated_node_the_job_cannot_use_is_not_tried_first
+  fails: TestAllocateNominationWithJobNodeFilter/nor_is_a_nominated_node_the_queue_of_the_job_cannot_use
+  fails: TestAllocateUsableRegionNomination
+  fails: TestAllocateUsableRegionNomination/tasks_nominated_to_a_free_node_of_the_occupied_zone_are_placed_elsewhere
+
+### b26 a nominated node that is not used is not logged
+  fails: TestAllocateNominationWithJobNodeFilter
+  fails: TestAllocateNominationWithJobNodeFilter/a_nominated_node_the_job_cannot_use_is_not_tried_first
+  fails: TestAllocateNominationWithJobNodeFilter/nor_is_a_nominated_node_the_queue_of_the_job_cannot_use
+
+### b28 the summary counts the HyperNodes before the job node filters as available
+  fails: TestAllocateWithJobNodeFilter
+  fails: TestAllocateWithJobNodeFilter/a_job_that_is_kept_off_every_rack_is_tried_in_none/rule=true
+  fails: TestAllocateJobNodeFilterWithoutGradients
+  fails: TestAllocateJobNodeFilterWithoutGradients/the_job_is_kept_off_both_nodes
+
+### b29 HyperNodes of which a job can use a part are not reported
+  fails: TestAllocateWithJobNodeFilter
+  fails: TestAllocateWithJobNodeFilter/the_tasks_are_placed_on_the_nodes_of_a_rack_that_the_job_can_use/rule=true
+  fails: TestAllocateWithJobNodeFilter/resources_on_nodes_the_job_cannot_use_do_not_count_for_the_total_of_a_rack/rule=true
+  fails: TestAllocateWithJobNodeFilter/the_fit_bound_counts_the_nodes_the_job_can_use/rule=true
+  fails: TestAllocateWithJobNodeFilter/the_score_of_a_rack_counts_the_nodes_the_job_can_use/rule=true
+  fails: TestAllocateWithJobNodeFilter/a_trial_uses_the_nodes_that_neither_the_job_nor_its_queue_is_kept_off/rule=true
+  fails: TestAllocateWithJobNodeFilter/the_tasks_are_placed_on_the_nodes_that_the_job_and_its_queue_can_use/rule=true
+  fails: TestAllocateSubJobWithJobNodeFilter
+  fails: TestAllocateJobNodeFilterWithoutGradients
+  fails: TestAllocateJobNodeFilterWithoutGradients/the_job_is_kept_off_one_node
+  fails: TestAllocateJobNodeFilterReasons
+
+### b30 the reasons of a tier are reported in the order of a map
+  fails: TestAllocateJobNodeFilterReasons
+
+### g1 the gradient excludes HyperNodes by name although the usable region applies
+  fails: TestNominationFastPathMatchesPluginGradients
+  fails: TestNominationFastPathMatchesPluginGradients/network=true/job=false/subJob=false/placed=false/usableRegion=true
+  fails: TestNominationFastPathMatchesPluginGradients/network=true/job=false/subJob=false/placed=true/usableRegion=true
+  fails: TestNominationFastPathMatchesPluginGradients/network=true/job=true/subJob=false/placed=false/usableRegion=true
+  fails: TestNominationFastPathMatchesPluginGradients/network=true/job=true/subJob=false/placed=true/usableRegion=true
+  fails: TestUsableRegionGradient
+  fails: TestUsableRegionGradient/with_the_usable_region_a_placement_is_searched_in_every_HyperNode
+  fails: TestUsableRegionKeepsCandidatesByNameFirst
+  fails: TestUsableRegionKeepsCandidatesByNameFirst/a_supernode_is_occupied
+  fails: TestUsableRegionKeepsCandidatesByNameFirst/two_supernodes_are_occupied
+  fails: TestUsableRegionKeepsCandidatesByNameFirst/no_supernode_is_occupied
+  fails: TestUsableRegionKeepsCandidatesByNameFirst/a_rack_is_occupied
+  fails: TestUsableRegionKeepsCandidatesByNameFirst/a_rack_is_occupied_for_one_term_and_a_supernode_for_another
+
+### g2 victims are searched in every HyperNode with the usable region
+  fails: TestUsableRegionGradient
+  fails: TestUsableRegionGradient/with_the_usable_region_victims_are_searched_in_the_HyperNodes_inside_free_domains
+
+### g3 the usable region is applied to a topology in which a node is in HyperNodes that are not ancestors of one another
+  fails: TestUsableRegionGradient
+  fails: TestUsableRegionGradient/the_usable_region_is_not_applied_to_a_topology_that_is_not_a_tree
+  fails: TestUsableRegionFilterRegistration
+  fails: TestUsableRegionFilterRegistration/a_topology_that_is_not_regular
+  fails: TestUsableRegionIrregularTopologyLog
+  fails: TestUsableRegionIrregularTopologyLog/the_topology_is_not_regular
+  fails: TestUsableRegionIrregularTopologyLog/it_still_is_not
+  fails: TestUsableRegionIrregularTopologyLog/nor_in_the_session_after_that
+  fails: TestUsableRegionIrregularTopologyLog/and_not_regular_once_more
+  fails: TestUsableRegionIrregularTopologyLog/and_on_again
+
+### g5 the usable region is applied when a HyperNode is not below the tier of its parent (equivalent according to the code review, which found the check implied, for every HyperNode that holds nodes, by the check for nodes in HyperNodes that are not ancestors of one another; the implementer did not verify this beyond the test topology)
+  no test failed, as expected: the mutation is marked equivalent
+
+### g7 a node without a domain at the tier of a term is usable
+  fails: TestUsableRegionNodes
+  fails: TestUsableRegionNodes/a_node_that_belongs_to_no_domain_of_the_tier_of_a_term_is_excluded
+
+### g8 terms that cannot be read exclude no node
+  fails: TestUsableRegionNodes
+  fails: TestUsableRegionNodes/a_term_whose_tier_is_unknown_excludes_every_node
+
+### g9 the node filter is registered in a session without a job that has a required term
+  fails: TestUsableRegionFilterRegistration
+  fails: TestUsableRegionFilterRegistration/no_job_with_a_required_term
+
+### g12 the fallback for a topology that is not regular is logged in every session
+  fails: TestUsableRegionIrregularTopologyLog
+  fails: TestUsableRegionIrregularTopologyLog/it_still_is_not
+  fails: TestUsableRegionIrregularTopologyLog/nor_in_the_session_after_that
+
+### g13 the fallback is not logged again after the topology was regular
+  fails: TestUsableRegionIrregularTopologyLog
+  fails: TestUsableRegionIrregularTopologyLog/and_not_regular_once_more
+
+### g14 the fallback is not logged again after the argument was off
+  fails: TestUsableRegionIrregularTopologyLog
+  fails: TestUsableRegionIrregularTopologyLog/and_on_again
+
+### b30p the reasons of the partly excluded HyperNodes of a tier are reported in the order of a map
+  fails: TestAllocateJobNodeFilterReasons
+
+### b31 (x3) the statement of a nomination that is given up is not discarded
+  fails: TestAllocateNominationWithJobNodeFilter
+  fails: TestAllocateNominationWithJobNodeFilter/a_nomination_that_places_one_of_the_tasks_is_given_up,_and_the_rack_is_searched
+
+### b32 (x6) a nomination that places some of its tasks is given up also for a job that can use every node
+  fails: TestAllocateNominationWithJobNodeFilter
+  fails: TestAllocateNominationWithJobNodeFilter/without_a_node_the_job_is_kept_off,_such_a_nomination_is_kept_and_the_job_is_not_placed
+
+restored: all tests pass
+exit status 0

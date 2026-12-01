@@ -1,0 +1,31 @@
+# Scheduler configuration of the queue node filter scenarios (P8). As
+# scheduler-conf.tmpl.yaml, with nodegroup in place of group-topology-affinity:
+# nodegroup limits a queue with an affinity to node groups to the nodes that
+# carry the label volcano.sh/nodegroup-name of one of them. "strict: false" lets
+# a queue without such an affinity use the nodes without the label.
+# __ALLOCATE_ARGUMENTS__ is replaced by the arguments of the allocate action.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: volcano-scheduler-configmap
+  namespace: volcano-system
+data:
+  volcano-scheduler.conf: |
+    actions: "enqueue, allocate, backfill"
+    configurations:
+    - name: allocate
+      arguments: __ALLOCATE_ARGUMENTS__
+    tiers:
+    - plugins:
+      - name: priority
+      - name: gang
+        enablePreemptable: false
+    - plugins:
+      - name: predicates
+      - name: network-topology-aware
+        arguments:
+          hypernode.binpack.resources: vc015.volcano.sh/slot
+          hypernode.binpack.resources.vc015.volcano.sh/slot: 10
+      - name: nodegroup
+        arguments:
+          strict: false

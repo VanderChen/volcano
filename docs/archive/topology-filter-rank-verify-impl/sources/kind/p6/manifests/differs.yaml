@@ -1,0 +1,98 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: differs-0-0
+  namespace: default
+  labels: {vc015/job: differs, role: worker, index: "0"}
+  annotations: {scheduling.k8s.io/group-name: differs}
+spec:
+  schedulerName: volcano
+  restartPolicy: Never
+  terminationGracePeriodSeconds: 0
+  containers:
+  - name: main
+    image: busybox:1.36
+    imagePullPolicy: IfNotPresent
+    command: ["sleep", "36000"]
+    resources:
+      requests: {vc015.volcano.sh/slot: "2"}
+      limits: {vc015.volcano.sh/slot: "2"}
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: differs-0-1
+  namespace: default
+  labels: {vc015/job: differs, role: worker, index: "0"}
+  annotations: {scheduling.k8s.io/group-name: differs}
+spec:
+  schedulerName: volcano
+  restartPolicy: Never
+  terminationGracePeriodSeconds: 0
+  containers:
+  - name: main
+    image: busybox:1.36
+    imagePullPolicy: IfNotPresent
+    command: ["sleep", "36000"]
+    resources:
+      requests: {vc015.volcano.sh/slot: "2"}
+      limits: {vc015.volcano.sh/slot: "2"}
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: differs-1-0
+  namespace: default
+  labels: {vc015/job: differs, role: worker, index: "1"}
+  annotations: {scheduling.k8s.io/group-name: differs}
+spec:
+  schedulerName: volcano
+  restartPolicy: Never
+  terminationGracePeriodSeconds: 0
+  containers:
+  - name: main
+    image: busybox:1.36
+    imagePullPolicy: IfNotPresent
+    command: ["sleep", "36000"]
+    resources:
+      requests: {vc015.volcano.sh/slot: "2"}
+      limits: {vc015.volcano.sh/slot: "2"}
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: differs-1-1
+  namespace: default
+  labels: {vc015/job: differs, role: worker, index: "1"}
+  annotations: {scheduling.k8s.io/group-name: differs}
+spec:
+  schedulerName: volcano
+  restartPolicy: Never
+  terminationGracePeriodSeconds: 0
+  containers:
+  - name: main
+    image: busybox:1.36
+    imagePullPolicy: IfNotPresent
+    command: ["sleep", "36000"]
+    resources:
+      requests: {vc015.volcano.sh/slot: "2"}
+      limits: {vc015.volcano.sh/slot: "2"}
+---
+apiVersion: scheduling.volcano.sh/v1beta1
+kind: PodGroup
+metadata:
+  name: differs
+  namespace: default
+  labels: {vc015/group: "true"}
+spec:
+  minMember: 4
+  minResources: {vc015.volcano.sh/slot: "8"}
+  queue: default
+  networkTopology: {mode: hard, highestTierAllowed: 2}
+  subGroupPolicy:
+  - name: worker
+    labelSelector: {matchLabels: {role: worker}}
+    matchLabelKeys: ["index"]
+    subGroupSize: 2
+    minSubGroups: 2
+    networkTopology: {mode: hard, highestTierAllowed: 1}

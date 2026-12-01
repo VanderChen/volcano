@@ -1,0 +1,15 @@
+retry-p9a-single-seed201: exit 0 3 chunks passed
+retry-prechecks-single-seed201: exit 0 3 chunks passed
+single seed 201 scenarios 0..159: placements, states, messages, nodes identical (960 sessions); tasks that wait with another stale node in their pod object 0; sessions with another cache record 60, with other callback counts 168; task attempts 23546 -> 17075
+single seed 201 scenarios 160..319: placements, states, messages, nodes identical (960 sessions); tasks that wait with another stale node in their pod object 0; sessions with another cache record 98, with other callback counts 192; task attempts 27722 -> 18777
+single seed 201 scenarios 320..479: placements, states, messages, nodes identical (960 sessions); tasks that wait with another stale node in their pod object 0; sessions with another cache record 92, with other callback counts 168; task attempts 25789 -> 16333
+retry-p9a-multi-seed202: exit 0 3 chunks passed
+retry-prechecks-multi-seed202: exit 0 3 chunks passed
+multi seed 202 scenarios 0..159: placements, states, messages, nodes identical (960 sessions); tasks that wait with another stale node in their pod object 0; sessions with another cache record 164, with other callback counts 282; task attempts 50891 -> 37194
+multi seed 202 scenarios 160..319: placements, states, messages, nodes identical (960 sessions); tasks that wait with another stale node in their pod object 0; sessions with another cache record 130, with other callback counts 288; task attempts 50928 -> 37336
+multi seed 202 scenarios 320..479: placements, states, messages, nodes identical (960 sessions); tasks that wait with another stale node in their pod object 0; sessions with another cache record 136, with other callback counts 342; task attempts 49509 -> 33261
+retry-p9a-strict-seed203: exit 0 3 chunks passed
+retry-prechecks-strict-seed203: exit 0 3 chunks passed
+strict seed 203 scenarios 0..159: placements, states, messages, nodes identical (960 sessions); tasks that wait with another stale node in their pod object 0; sessions with another cache record 66, with other callback counts 208; task attempts 23748 -> 16848
+strict seed 203 scenarios 160..319: placements, states, messages, nodes identical (960 sessions); tasks that wait with another stale node in their pod object 12; sessions with another cache record 64, with other callback counts 174; task attempts 21316 -> 15486
+strict seed 203 scenarios 320..479: placements, states, messages, nodes identical (960 sessions); tasks that wait with another stale node in their pod object 0; sessions with another cache record 58, with other callback counts 222; task attempts 26946 -> 17911

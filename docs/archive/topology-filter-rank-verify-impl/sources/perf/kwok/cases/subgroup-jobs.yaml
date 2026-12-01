@@ -1,0 +1,22 @@
+# Success path: jobs with SubGroups. The job must fit one spine (tier 2), each
+# partition of 4 pods one rack (tier 1). 40 jobs x 4 partitions x 4 pods x 4 CPU.
+jobs: 40
+
+jobTemplate:
+  name: subgroup-job
+  minAvailable: 16
+  queue: default
+  enableNetworkTopology: true
+  networkTopologyMode: hard
+  networkTopologyHighestTier: 2
+  tasks:
+    - name: worker
+      replicas: 16
+      cpu: "4"
+      memory: "8Gi"
+      enablePartitionPolicy: true
+      partitionTotalPartitions: 4
+      partitionSize: 4
+      enablePartitionNetworkTopology: true
+      partitionNetworkMode: hard
+      partitionHighestTier: 1

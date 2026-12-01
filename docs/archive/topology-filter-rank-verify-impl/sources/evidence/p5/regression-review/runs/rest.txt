@@ -1,0 +1,13 @@
+p5 off cases seed=1 masks=3,7 sessions=1 casespipe: 30 sessions, bf240e51d70fdb1c
+p5 on cases seed=1 masks=3,7 sessions=1 casespipe: 30 sessions, 67ac3afd9534d31e
+base off tight seed=31 masks=1,3,7,15,31,63,35,11 sessions=1 basekey: 960 sessions, 2b88ea4dabb0466e
+base on tight seed=31 masks=1,3,7,15,31,63,35,11 sessions=1 basekey: 960 sessions, 509d3eb42ba8921f
+p5 off tight seed=32 masks=0,1,5,13,29,61,4,8 sessions=20 alone: 960 sessions, 16bae6ec1a2d5c93
+p5 on tight seed=32 masks=0,1,5,13,29,61,4,8 sessions=20 alone: 960 sessions, fd86a8e80fa4c01a
+traffic churn: 80 processes, 0 failed
+traffic forget: 30 processes, 0 failed
+traffic delete: 60 processes, 0 failed
+traffic binding: 30 processes, 0 failed
+traffic base: 30 processes, 0 failed
+traffic switch: 120 processes, 0 failed
+cost: 81 processes, 0 failed

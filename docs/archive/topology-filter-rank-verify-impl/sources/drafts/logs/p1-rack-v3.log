@@ -1,0 +1,287 @@
+I1130 22:50:12.029527  222463 reflector.go:363] "The client used to build this informer/reflector doesn't support WatchList semantics. The feature will be disabled. This is expected in unit tests but not in production. For details, see the documentation of watchlist.DoesClientNotSupportWatchListSemantics()." logger="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343" feature="WatchListClient"
+I1130 22:50:12.029597  222463 reflector.go:363] "The client used to build this informer/reflector doesn't support WatchList semantics. The feature will be disabled. This is expected in unit tests but not in production. For details, see the documentation of watchlist.DoesClientNotSupportWatchListSemantics()." logger="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343" feature="WatchListClient"
+I1130 22:50:12.029639  222463 reflector.go:363] "The client used to build this informer/reflector doesn't support WatchList semantics. The feature will be disabled. This is expected in unit tests but not in production. For details, see the documentation of watchlist.DoesClientNotSupportWatchListSemantics()." logger="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343" feature="WatchListClient"
+I1130 22:50:12.029650  222463 reflector.go:363] "The client used to build this informer/reflector doesn't support WatchList semantics. The feature will be disabled. This is expected in unit tests but not in production. For details, see the documentation of watchlist.DoesClientNotSupportWatchListSemantics()." logger="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343" feature="WatchListClient"
+I1130 22:50:12.029650  222463 reflector.go:363] "The client used to build this informer/reflector doesn't support WatchList semantics. The feature will be disabled. This is expected in unit tests but not in production. For details, see the documentation of watchlist.DoesClientNotSupportWatchListSemantics()." logger="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343" feature="WatchListClient"
+I1130 22:50:12.029667  222463 reflector.go:425] "Starting reflector" type="*v1.Node" resyncPeriod="0s" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1130 22:50:12.029675  222463 reflector.go:425] "Starting reflector" type="*v1.ResourceQuota" resyncPeriod="0s" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1130 22:50:12.029682  222463 reflector.go:472] "Listing and watching" type="*v1.Node" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1130 22:50:12.029981  222463 reflector.go:363] "The client used to build this informer/reflector doesn't support WatchList semantics. The feature will be disabled. This is expected in unit tests but not in production. For details, see the documentation of watchlist.DoesClientNotSupportWatchListSemantics()." logger="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343" feature="WatchListClient"
+I1130 22:50:12.029955  222463 reflector.go:425] "Starting reflector" type="*v1.PriorityClass" resyncPeriod="0s" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1130 22:50:12.030017  222463 reflector.go:472] "Listing and watching" type="*v1.PriorityClass" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1130 22:50:12.030114  222463 reflector.go:363] "The client used to build this informer/reflector doesn't support WatchList semantics. The feature will be disabled. This is expected in unit tests but not in production. For details, see the documentation of watchlist.DoesClientNotSupportWatchListSemantics()." logger="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343" feature="WatchListClient"
+I1130 22:50:12.030165  222463 reflector.go:425] "Starting reflector" type="*v1.StorageClass" resyncPeriod="0s" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1130 22:50:12.030182  222463 reflector.go:472] "Listing and watching" type="*v1.StorageClass" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1130 22:50:12.030212  222463 reflector.go:363] "The client used to build this informer/reflector doesn't support WatchList semantics. The feature will be disabled. This is expected in unit tests but not in production. For details, see the documentation of watchlist.DoesClientNotSupportWatchListSemantics()." logger="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343" feature="WatchListClient"
+I1130 22:50:12.030238  222463 reflector.go:363] "The client used to build this informer/reflector doesn't support WatchList semantics. The feature will be disabled. This is expected in unit tests but not in production. For details, see the documentation of watchlist.DoesClientNotSupportWatchListSemantics()." logger="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343" feature="WatchListClient"
+I1130 22:50:12.030141  222463 reflector.go:363] "The client used to build this informer/reflector doesn't support WatchList semantics. The feature will be disabled. This is expected in unit tests but not in production. For details, see the documentation of watchlist.DoesClientNotSupportWatchListSemantics()." logger="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343" feature="WatchListClient"
+I1130 22:50:12.029559  222463 reflector.go:363] "The client used to build this informer/reflector doesn't support WatchList semantics. The feature will be disabled. This is expected in unit tests but not in production. For details, see the documentation of watchlist.DoesClientNotSupportWatchListSemantics()." logger="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343" feature="WatchListClient"
+I1130 22:50:12.029645  222463 reflector.go:363] "The client used to build this informer/reflector doesn't support WatchList semantics. The feature will be disabled. This is expected in unit tests but not in production. For details, see the documentation of watchlist.DoesClientNotSupportWatchListSemantics()." logger="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343" feature="WatchListClient"
+I1130 22:50:12.030294  222463 reflector.go:425] "Starting reflector" type="*v1.Service" resyncPeriod="0s" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1130 22:50:12.030296  222463 reflector.go:507] "Caches populated" type="*v1.StorageClass" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1130 22:50:12.030303  222463 reflector.go:425] "Starting reflector" type="*v1.ReplicaSet" resyncPeriod="0s" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1130 22:50:12.030309  222463 reflector.go:472] "Listing and watching" type="*v1.Service" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1130 22:50:12.030332  222463 reflector.go:472] "Listing and watching" type="*v1.ReplicaSet" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1130 22:50:12.030342  222463 reflector.go:425] "Starting reflector" type="*v1.Namespace" resyncPeriod="0s" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1130 22:50:12.030356  222463 reflector.go:472] "Listing and watching" type="*v1.Namespace" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1130 22:50:12.030395  222463 reflector.go:363] "The client used to build this informer/reflector doesn't support WatchList semantics. The feature will be disabled. This is expected in unit tests but not in production. For details, see the documentation of watchlist.DoesClientNotSupportWatchListSemantics()." logger="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343" feature="WatchListClient"
+I1130 22:50:12.030417  222463 reflector.go:507] "Caches populated" type="*v1.Namespace" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1130 22:50:12.030437  222463 reflector.go:425] "Starting reflector" type="*v1.ResourceClaim" resyncPeriod="0s" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1130 22:50:12.029584  222463 reflector.go:363] "The client used to build this informer/reflector doesn't support WatchList semantics. The feature will be disabled. This is expected in unit tests but not in production. For details, see the documentation of watchlist.DoesClientNotSupportWatchListSemantics()." logger="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343" feature="WatchListClient"
+I1130 22:50:12.030461  222463 reflector.go:472] "Listing and watching" type="*v1.ResourceClaim" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1130 22:50:12.030471  222463 reflector.go:363] "The client used to build this informer/reflector doesn't support WatchList semantics. The feature will be disabled. This is expected in unit tests but not in production. For details, see the documentation of watchlist.DoesClientNotSupportWatchListSemantics()." logger="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343" feature="WatchListClient"
+I1130 22:50:12.030480  222463 reflector.go:507] "Caches populated" type="*v1.ReplicaSet" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1130 22:50:12.030500  222463 reflector.go:363] "The client used to build this informer/reflector doesn't support WatchList semantics. The feature will be disabled. This is expected in unit tests but not in production. For details, see the documentation of watchlist.DoesClientNotSupportWatchListSemantics()." logger="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343" feature="WatchListClient"
+I1130 22:50:12.030262  222463 reflector.go:363] "The client used to build this informer/reflector doesn't support WatchList semantics. The feature will be disabled. This is expected in unit tests but not in production. For details, see the documentation of watchlist.DoesClientNotSupportWatchListSemantics()." logger="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343" feature="WatchListClient"
+I1130 22:50:12.029685  222463 reflector.go:425] "Starting reflector" type="*v1.CSIStorageCapacity" resyncPeriod="0s" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1130 22:50:12.030312  222463 reflector.go:425] "Starting reflector" type="*v1.VolumeAttachment" resyncPeriod="0s" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1130 22:50:12.030482  222463 reflector.go:425] "Starting reflector" type="*v1alpha1.Numatopology" resyncPeriod="0s" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1130 22:50:12.030552  222463 reflector.go:472] "Listing and watching" type="*v1.VolumeAttachment" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1130 22:50:12.030559  222463 reflector.go:472] "Listing and watching" type="*v1alpha1.Numatopology" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1130 22:50:12.030265  222463 reflector.go:363] "The client used to build this informer/reflector doesn't support WatchList semantics. The feature will be disabled. This is expected in unit tests but not in production. For details, see the documentation of watchlist.DoesClientNotSupportWatchListSemantics()." logger="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343" feature="WatchListClient"
+I1130 22:50:12.030282  222463 reflector.go:425] "Starting reflector" type="*v1.PodDisruptionBudget" resyncPeriod="0s" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1130 22:50:12.030396  222463 reflector.go:363] "The client used to build this informer/reflector doesn't support WatchList semantics. The feature will be disabled. This is expected in unit tests but not in production. For details, see the documentation of watchlist.DoesClientNotSupportWatchListSemantics()." logger="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343" feature="WatchListClient"
+I1130 22:50:12.030584  222463 reflector.go:472] "Listing and watching" type="*v1.PodDisruptionBudget" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1130 22:50:12.030592  222463 reflector.go:425] "Starting reflector" type="*v1.CSINode" resyncPeriod="0s" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1130 22:50:12.030598  222463 reflector.go:472] "Listing and watching" type="*v1.CSINode" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1130 22:50:12.030606  222463 reflector.go:425] "Starting reflector" type="*v1.Pod" resyncPeriod="0s" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1130 22:50:12.030616  222463 reflector.go:472] "Listing and watching" type="*v1.Pod" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1130 22:50:12.030629  222463 reflector.go:425] "Starting reflector" type="*v1alpha1.HyperNode" resyncPeriod="0s" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1130 22:50:12.030653  222463 reflector.go:507] "Caches populated" type="*v1.CSINode" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1130 22:50:12.030660  222463 reflector.go:472] "Listing and watching" type="*v1alpha1.HyperNode" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1130 22:50:12.030211  222463 reflector.go:425] "Starting reflector" type="*v1.StatefulSet" resyncPeriod="0s" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1130 22:50:12.030668  222463 reflector.go:507] "Caches populated" type="*v1.ResourceClaim" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1130 22:50:12.029569  222463 reflector.go:363] "The client used to build this informer/reflector doesn't support WatchList semantics. The feature will be disabled. This is expected in unit tests but not in production. For details, see the documentation of watchlist.DoesClientNotSupportWatchListSemantics()." logger="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343" feature="WatchListClient"
+I1130 22:50:12.030215  222463 reflector.go:507] "Caches populated" type="*v1.PriorityClass" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1130 22:50:12.030708  222463 reflector.go:507] "Caches populated" type="*v1.Service" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1130 22:50:12.030714  222463 reflector.go:507] "Caches populated" type="*v1.VolumeAttachment" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1130 22:50:12.030532  222463 reflector.go:472] "Listing and watching" type="*v1.ResourceQuota" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1130 22:50:12.030728  222463 reflector.go:425] "Starting reflector" type="*v1.PersistentVolume" resyncPeriod="0s" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1130 22:50:12.030734  222463 reflector.go:472] "Listing and watching" type="*v1.CSIStorageCapacity" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1130 22:50:12.030739  222463 reflector.go:507] "Caches populated" type="*v1alpha1.HyperNode" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1130 22:50:12.030680  222463 reflector.go:472] "Listing and watching" type="*v1.StatefulSet" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1130 22:50:12.030769  222463 reflector.go:425] "Starting reflector" type="*v1.DeviceTaintRule" resyncPeriod="0s" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1130 22:50:12.030785  222463 reflector.go:472] "Listing and watching" type="*v1.DeviceTaintRule" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1130 22:50:12.030737  222463 reflector.go:472] "Listing and watching" type="*v1.PersistentVolume" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1130 22:50:12.030758  222463 reflector.go:507] "Caches populated" type="*v1.PodDisruptionBudget" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1130 22:50:12.030881  222463 reflector.go:425] "Starting reflector" type="*v1.DeviceClass" resyncPeriod="0s" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1130 22:50:12.030926  222463 reflector.go:472] "Listing and watching" type="*v1.DeviceClass" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1130 22:50:12.030941  222463 reflector.go:425] "Starting reflector" type="*v1.CSIDriver" resyncPeriod="0s" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1130 22:50:12.030957  222463 reflector.go:472] "Listing and watching" type="*v1.CSIDriver" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1130 22:50:12.030927  222463 reflector.go:363] "The client used to build this informer/reflector doesn't support WatchList semantics. The feature will be disabled. This is expected in unit tests but not in production. For details, see the documentation of watchlist.DoesClientNotSupportWatchListSemantics()." logger="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343" feature="WatchListClient"
+I1130 22:50:12.030975  222463 reflector.go:363] "The client used to build this informer/reflector doesn't support WatchList semantics. The feature will be disabled. This is expected in unit tests but not in production. For details, see the documentation of watchlist.DoesClientNotSupportWatchListSemantics()." logger="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343" feature="WatchListClient"
+I1130 22:50:12.030989  222463 reflector.go:507] "Caches populated" type="*v1.Node" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1130 22:50:12.030990  222463 reflector.go:425] "Starting reflector" type="*v1beta1.Queue" resyncPeriod="0s" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1130 22:50:12.031005  222463 reflector.go:472] "Listing and watching" type="*v1beta1.Queue" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1130 22:50:12.031016  222463 reflector.go:507] "Caches populated" type="*v1.CSIStorageCapacity" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1130 22:50:12.030979  222463 reflector.go:507] "Caches populated" type="*v1.DeviceClass" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1130 22:50:12.031073  222463 reflector.go:507] "Caches populated" type="*v1.StatefulSet" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1130 22:50:12.031068  222463 reflector.go:425] "Starting reflector" type="*v1.PersistentVolumeClaim" resyncPeriod="0s" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1130 22:50:12.031088  222463 reflector.go:507] "Caches populated" type="*v1beta1.Queue" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1130 22:50:12.031092  222463 reflector.go:472] "Listing and watching" type="*v1.PersistentVolumeClaim" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1130 22:50:12.031095  222463 reflector.go:507] "Caches populated" type="*v1.ResourceQuota" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1130 22:50:12.031107  222463 reflector.go:363] "The client used to build this informer/reflector doesn't support WatchList semantics. The feature will be disabled. This is expected in unit tests but not in production. For details, see the documentation of watchlist.DoesClientNotSupportWatchListSemantics()." logger="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343" feature="WatchListClient"
+I1130 22:50:12.030943  222463 reflector.go:507] "Caches populated" type="*v1alpha1.Numatopology" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1130 22:50:12.031155  222463 reflector.go:507] "Caches populated" type="*v1.Pod" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1130 22:50:12.031165  222463 reflector.go:425] "Starting reflector" type="*v1beta1.PodGroup" resyncPeriod="0s" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1130 22:50:12.031170  222463 reflector.go:363] "The client used to build this informer/reflector doesn't support WatchList semantics. The feature will be disabled. This is expected in unit tests but not in production. For details, see the documentation of watchlist.DoesClientNotSupportWatchListSemantics()." logger="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343" feature="WatchListClient"
+I1130 22:50:12.031196  222463 reflector.go:425] "Starting reflector" type="*v1.ReplicationController" resyncPeriod="0s" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1130 22:50:12.031218  222463 reflector.go:472] "Listing and watching" type="*v1.ReplicationController" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1130 22:50:12.031201  222463 reflector.go:507] "Caches populated" type="*v1.PersistentVolumeClaim" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1130 22:50:12.031234  222463 reflector.go:363] "The client used to build this informer/reflector doesn't support WatchList semantics. The feature will be disabled. This is expected in unit tests but not in production. For details, see the documentation of watchlist.DoesClientNotSupportWatchListSemantics()." logger="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343" feature="WatchListClient"
+I1130 22:50:12.031246  222463 reflector.go:507] "Caches populated" type="*v1.PersistentVolume" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1130 22:50:12.031174  222463 reflector.go:472] "Listing and watching" type="*v1beta1.PodGroup" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1130 22:50:12.031272  222463 reflector.go:425] "Starting reflector" type="*v1.ResourceSlice" resyncPeriod="0s" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1130 22:50:12.031219  222463 reflector.go:507] "Caches populated" type="*v1.CSIDriver" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1130 22:50:12.031285  222463 reflector.go:472] "Listing and watching" type="*v1.ResourceSlice" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1130 22:50:12.031334  222463 reflector.go:507] "Caches populated" type="*v1.DeviceTaintRule" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1130 22:50:12.031389  222463 reflector.go:507] "Caches populated" type="*v1beta1.PodGroup" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1130 22:50:12.031522  222463 reflector.go:507] "Caches populated" type="*v1.ReplicationController" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1130 22:50:12.031668  222463 reflector.go:507] "Caches populated" type="*v1.ResourceSlice" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1130 22:50:12.032025  222463 cache.go:998] Start metrics collection, metricsConf is map[]
+I1130 22:50:12.032038  222463 cache.go:1003] The interval for querying metrics data is 30s
+I1130 22:50:12.032046  222463 cache.go:1010] skip waiting for handlers sync
+I1130 22:50:12.032067  222463 cache.go:1940] The metrics type is not set in the volcano scheduler configmap file. As a result, the CPU and memory load information of the node is not collected.
+I1130 22:50:12.032273  222463 event_handlers.go:577] Added pod <ns/group-0-pod-0> into cache.
+I1130 22:50:12.032288  222463 event_handlers.go:577] Added pod <ns/group-0-pod-1> into cache.
+I1130 22:50:12.032295  222463 event_handlers.go:577] Added pod <ns/group-1-pod-0> into cache.
+I1130 22:50:12.032299  222463 event_handlers.go:577] Added pod <ns/group-2-pod-0> into cache.
+I1130 22:50:12.032310  222463 event_handlers.go:577] Added pod <ns/other-pod> into cache.
+I1130 22:50:12.032514  222463 cache.go:1736] "SnapShot for scheduling" jobNum=2 QueueNum=1 NodeNum=2
+I1130 22:50:12.032567  222463 session.go:1065] Start adjusting jobs' network topology spec according to hyperNodeTierNameMap map[]
+I1130 22:50:12.032579  222463 session.go:1108] Finish adjusting jobs' network topology spec according to hyperNodeTierNameMap map[]
+I1130 22:50:12.032595  222463 session.go:317] Open Session 426bfde5-5db8-49b7-ae8b-b89f4de0b451 with <2> Job and <1> Queues. HyperNodesReadyToSchedule: true
+I1130 22:50:12.033934  222463 allocate.go:163] Try to allocate resource: 0 Queues with nominated jobs, 1 Queues with regular jobs
+I1130 22:50:12.033949  222463 allocate.go:350] "Allocating jobs without NominatedHyperNode" queues=1
+I1130 22:50:12.033959  222463 allocate.go:392] "Try to allocate resource for job contains hard topology or subjob policy" queue="q" job="ns/job" allocatedHyperNode="" subJobNum=3
+I1130 22:50:12.033997  222463 allocate.go:494] "Try to allocate resource for job in hyperNode" job="ns/job" hyperNode="rack-a"
+I1130 22:50:12.034009  222463 allocate.go:595] "Try to allocate resource for subJob" job="ns/job" subJob="ns/job/worker-0" allocatedHyperNode="" nominatedHyperNode="" taskNum=2
+I1130 22:50:12.034024  222463 allocate.go:632] "Try to allocate resource for tasks in subJob" job="ns/job" subJob="ns/job/worker-0" taskNum=2 hyperNode="rack-a"
+I1130 22:50:12.034042  222463 allocate.go:1006] There are <1> nodes for Job <ns/job>
+I1130 22:50:12.034065  222463 plugin.go:161] "getting namespace, assuming empty set of namespace labels" namespace="ns" err="namespace \"ns\" not found"
+I1130 22:50:12.034135  222463 allocate.go:1249] Binding Task <ns/group-0-pod-0> to node <node-a>
+I1130 22:50:12.034152  222463 statement.go:289] After allocated Task <ns/group-0-pod-0> to Node <node-a>: idle <cpu 0.00, memory 0.00, pods 8.00>, used <cpu 8000.00, memory 8589934592.00, pods 2.00>, releasing <cpu 0.00, memory 0.00>
+I1130 22:50:12.034192  222463 statement.go:319] Allocating operations ...
+I1130 22:50:12.034218  222463 allocate.go:1098] "SubJob ready, return statement" job="ns/job" subJob="ns/job/worker-0"
+I1130 22:50:12.034226  222463 statement.go:378] Discarding operations ...
+I1130 22:50:12.034231  222463 statement.go:359] Remove Task <group-0-pod-0> on node <node-a>
+I1130 22:50:12.034249  222463 statement.go:289] After allocated Task <ns/group-0-pod-0> to Node <node-a>: idle <cpu 0.00, memory 0.00, pods 8.00>, used <cpu 8000.00, memory 8589934592.00, pods 2.00>, releasing <cpu 0.00, memory 0.00>
+I1130 22:50:12.034270  222463 statement.go:319] Allocating operations ...
+I1130 22:50:12.034291  222463 allocate.go:684] "Allocate subJob to hyperNode success" subJob="ns/job/worker-0" hyperNode="rack-a" score=0 newAllocatedHyperNode="rack-a"
+I1130 22:50:12.034306  222463 allocate.go:595] "Try to allocate resource for subJob" job="ns/job" subJob="ns/job/worker-1" allocatedHyperNode="" nominatedHyperNode="" taskNum=1
+I1130 22:50:12.034331  222463 allocate.go:614] "No hyperNode gradient for subJob" job="ns/job" subJob="ns/job/worker-1" fitError="4/4 hyperNodes available: tier-3 1/1; tier-2 1/1; tier-1 2/2; subJob ns/job/worker-1: 0/4 hyperNodes available (minResource: cpu 2000.00, memory 2147483648.00, pods 1.00): tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 0/2 (1 networkTopology, 1 minResource)"
+I1130 22:50:12.034340  222463 allocate.go:595] "Try to allocate resource for subJob" job="ns/job" subJob="ns/job/worker-2" allocatedHyperNode="" nominatedHyperNode="" taskNum=1
+I1130 22:50:12.034355  222463 allocate.go:614] "No hyperNode gradient for subJob" job="ns/job" subJob="ns/job/worker-2" fitError="4/4 hyperNodes available: tier-3 1/1; tier-2 1/1; tier-1 2/2; subJob ns/job/worker-2: 0/4 hyperNodes available (minResource: cpu 2000.00, memory 2147483648.00, pods 1.00): tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 0/2 (1 networkTopology, 1 minResource)"
+I1130 22:50:12.034362  222463 allocate.go:595] "Try to allocate resource for subJob" job="ns/job" subJob="ns/job/worker-0" allocatedHyperNode="rack-a" nominatedHyperNode="" taskNum=1
+I1130 22:50:12.034371  222463 allocate.go:632] "Try to allocate resource for tasks in subJob" job="ns/job" subJob="ns/job/worker-0" taskNum=1 hyperNode="rack-a"
+I1130 22:50:12.034379  222463 allocate.go:1006] There are <1> nodes for Job <ns/job>
+I1130 22:50:12.034385  222463 plugin.go:161] "getting namespace, assuming empty set of namespace labels" namespace="ns" err="namespace \"ns\" not found"
+I1130 22:50:12.034414  222463 allocate.go:1098] "SubJob ready, return statement" job="ns/job" subJob="ns/job/worker-0"
+I1130 22:50:12.034423  222463 statement.go:378] Discarding operations ...
+I1130 22:50:12.034431  222463 statement.go:359] Remove Task <group-0-pod-0> on node <node-a>
+I1130 22:50:12.034437  222463 allocate.go:494] "Try to allocate resource for job in hyperNode" job="ns/job" hyperNode="rack-b"
+I1130 22:50:12.034443  222463 allocate.go:595] "Try to allocate resource for subJob" job="ns/job" subJob="ns/job/worker-0" allocatedHyperNode="" nominatedHyperNode="" taskNum=2
+I1130 22:50:12.034450  222463 allocate.go:632] "Try to allocate resource for tasks in subJob" job="ns/job" subJob="ns/job/worker-0" taskNum=2 hyperNode="rack-b"
+I1130 22:50:12.034457  222463 allocate.go:1006] There are <1> nodes for Job <ns/job>
+I1130 22:50:12.034463  222463 plugin.go:161] "getting namespace, assuming empty set of namespace labels" namespace="ns" err="namespace \"ns\" not found"
+I1130 22:50:12.034487  222463 allocate.go:1249] Binding Task <ns/group-0-pod-0> to node <node-b>
+I1130 22:50:12.034496  222463 statement.go:289] After allocated Task <ns/group-0-pod-0> to Node <node-b>: idle <cpu 6000.00, memory 6442450944.00, pods 9.00>, used <cpu 2000.00, memory 2147483648.00, pods 1.00>, releasing <cpu 0.00, memory 0.00>
+I1130 22:50:12.034515  222463 statement.go:319] Allocating operations ...
+I1130 22:50:12.034522  222463 allocate.go:1098] "SubJob ready, return statement" job="ns/job" subJob="ns/job/worker-0"
+I1130 22:50:12.034526  222463 statement.go:378] Discarding operations ...
+I1130 22:50:12.034530  222463 statement.go:359] Remove Task <group-0-pod-0> on node <node-b>
+I1130 22:50:12.034545  222463 statement.go:289] After allocated Task <ns/group-0-pod-0> to Node <node-b>: idle <cpu 6000.00, memory 6442450944.00, pods 9.00>, used <cpu 2000.00, memory 2147483648.00, pods 1.00>, releasing <cpu 0.00, memory 0.00>
+I1130 22:50:12.034574  222463 statement.go:319] Allocating operations ...
+I1130 22:50:12.034583  222463 allocate.go:684] "Allocate subJob to hyperNode success" subJob="ns/job/worker-0" hyperNode="rack-b" score=50 newAllocatedHyperNode="rack-b"
+I1130 22:50:12.034591  222463 allocate.go:595] "Try to allocate resource for subJob" job="ns/job" subJob="ns/job/worker-1" allocatedHyperNode="" nominatedHyperNode="" taskNum=1
+I1130 22:50:12.034603  222463 allocate.go:632] "Try to allocate resource for tasks in subJob" job="ns/job" subJob="ns/job/worker-1" taskNum=1 hyperNode="rack-b"
+I1130 22:50:12.034611  222463 allocate.go:1006] There are <1> nodes for Job <ns/job>
+I1130 22:50:12.034618  222463 plugin.go:161] "getting namespace, assuming empty set of namespace labels" namespace="ns" err="namespace \"ns\" not found"
+I1130 22:50:12.034644  222463 allocate.go:1249] Binding Task <ns/group-1-pod-0> to node <node-b>
+I1130 22:50:12.034654  222463 statement.go:289] After allocated Task <ns/group-1-pod-0> to Node <node-b>: idle <cpu 4000.00, memory 4294967296.00, pods 8.00>, used <cpu 4000.00, memory 4294967296.00, pods 2.00>, releasing <cpu 0.00, memory 0.00>
+I1130 22:50:12.034681  222463 statement.go:319] Allocating operations ...
+I1130 22:50:12.034690  222463 allocate.go:1098] "SubJob ready, return statement" job="ns/job" subJob="ns/job/worker-1"
+I1130 22:50:12.034697  222463 statement.go:378] Discarding operations ...
+I1130 22:50:12.034702  222463 statement.go:359] Remove Task <group-1-pod-0> on node <node-b>
+I1130 22:50:12.034722  222463 statement.go:289] After allocated Task <ns/group-1-pod-0> to Node <node-b>: idle <cpu 4000.00, memory 4294967296.00, pods 8.00>, used <cpu 4000.00, memory 4294967296.00, pods 2.00>, releasing <cpu 0.00, memory 0.00>
+I1130 22:50:12.034745  222463 statement.go:319] Allocating operations ...
+I1130 22:50:12.034752  222463 allocate.go:684] "Allocate subJob to hyperNode success" subJob="ns/job/worker-1" hyperNode="rack-b" score=50 newAllocatedHyperNode="rack-b"
+I1130 22:50:12.034759  222463 statement.go:378] Discarding operations ...
+I1130 22:50:12.034766  222463 statement.go:359] Remove Task <group-0-pod-0> on node <node-b>
+I1130 22:50:12.034769  222463 statement.go:378] Discarding operations ...
+I1130 22:50:12.034781  222463 statement.go:359] Remove Task <group-1-pod-0> on node <node-b>
+I1130 22:50:12.034791  222463 statement.go:289] After allocated Task <ns/group-0-pod-0> to Node <node-b>: idle <cpu 6000.00, memory 6442450944.00, pods 9.00>, used <cpu 2000.00, memory 2147483648.00, pods 1.00>, releasing <cpu 0.00, memory 0.00>
+I1130 22:50:12.034806  222463 statement.go:319] Allocating operations ...
+I1130 22:50:12.034813  222463 statement.go:289] After allocated Task <ns/group-1-pod-0> to Node <node-b>: idle <cpu 4000.00, memory 4294967296.00, pods 8.00>, used <cpu 4000.00, memory 4294967296.00, pods 2.00>, releasing <cpu 0.00, memory 0.00>
+I1130 22:50:12.034831  222463 statement.go:319] Allocating operations ...
+I1130 22:50:12.034840  222463 allocate.go:571] "Allocate job to hyperNode success" job="ns/job" hyperNode="rack-b"
+I1130 22:50:12.034846  222463 statement.go:405] Committing operations ...
+I1130 22:50:12.034902  222463 recorder.go:73] "update allocated hyperNode for job" job="ns/job" old="" new="rack-b"
+I1130 22:50:12.034909  222463 recorder.go:87] "update allocated hyperNode for subJob" subJob="ns/job/worker-0" old="" new="rack-b"
+I1130 22:50:12.034913  222463 recorder.go:87] "update allocated hyperNode for subJob" subJob="ns/job/worker-1" old="" new="rack-b"
+I1130 22:50:12.034918  222463 allocate.go:392] "Try to allocate resource for job contains hard topology or subjob policy" queue="q" job="ns/job" allocatedHyperNode="rack-b" subJobNum=2
+I1130 22:50:12.034932  222463 allocate.go:494] "Try to allocate resource for job in hyperNode" job="ns/job" hyperNode="rack-a"
+I1130 22:50:12.034936  222463 allocate.go:595] "Try to allocate resource for subJob" job="ns/job" subJob="ns/job/worker-2" allocatedHyperNode="" nominatedHyperNode="" taskNum=1
+I1130 22:50:12.034944  222463 allocate.go:632] "Try to allocate resource for tasks in subJob" job="ns/job" subJob="ns/job/worker-2" taskNum=1 hyperNode="rack-a"
+I1130 22:50:12.034951  222463 allocate.go:1006] There are <1> nodes for Job <ns/job>
+I1130 22:50:12.034958  222463 plugin.go:161] "getting namespace, assuming empty set of namespace labels" namespace="ns" err="namespace \"ns\" not found"
+I1130 22:50:12.034982  222463 allocate.go:1249] Binding Task <ns/group-2-pod-0> to node <node-a>
+I1130 22:50:12.034997  222463 statement.go:289] After allocated Task <ns/group-2-pod-0> to Node <node-a>: idle <cpu 0.00, memory 0.00, pods 8.00>, used <cpu 8000.00, memory 8589934592.00, pods 2.00>, releasing <cpu 0.00, memory 0.00>
+I1130 22:50:12.035022  222463 statement.go:319] Allocating operations ...
+I1130 22:50:12.035031  222463 allocate.go:1098] "SubJob ready, return statement" job="ns/job" subJob="ns/job/worker-2"
+I1130 22:50:12.035037  222463 statement.go:378] Discarding operations ...
+I1130 22:50:12.035043  222463 statement.go:359] Remove Task <group-2-pod-0> on node <node-a>
+I1130 22:50:12.035056  222463 statement.go:289] After allocated Task <ns/group-2-pod-0> to Node <node-a>: idle <cpu 0.00, memory 0.00, pods 8.00>, used <cpu 8000.00, memory 8589934592.00, pods 2.00>, releasing <cpu 0.00, memory 0.00>
+I1130 22:50:12.035073  222463 statement.go:319] Allocating operations ...
+I1130 22:50:12.035081  222463 allocate.go:684] "Allocate subJob to hyperNode success" subJob="ns/job/worker-2" hyperNode="rack-a" score=100 newAllocatedHyperNode="rack-a"
+I1130 22:50:12.035096  222463 statement.go:378] Discarding operations ...
+I1130 22:50:12.035102  222463 statement.go:359] Remove Task <group-2-pod-0> on node <node-a>
+I1130 22:50:12.035113  222463 allocate.go:494] "Try to allocate resource for job in hyperNode" job="ns/job" hyperNode="rack-b"
+I1130 22:50:12.035119  222463 allocate.go:595] "Try to allocate resource for subJob" job="ns/job" subJob="ns/job/worker-2" allocatedHyperNode="" nominatedHyperNode="" taskNum=1
+I1130 22:50:12.035126  222463 allocate.go:632] "Try to allocate resource for tasks in subJob" job="ns/job" subJob="ns/job/worker-2" taskNum=1 hyperNode="rack-b"
+I1130 22:50:12.035134  222463 allocate.go:1006] There are <1> nodes for Job <ns/job>
+I1130 22:50:12.035147  222463 plugin.go:161] "getting namespace, assuming empty set of namespace labels" namespace="ns" err="namespace \"ns\" not found"
+I1130 22:50:12.035168  222463 allocate.go:1249] Binding Task <ns/group-2-pod-0> to node <node-b>
+I1130 22:50:12.035176  222463 statement.go:289] After allocated Task <ns/group-2-pod-0> to Node <node-b>: idle <cpu 2000.00, memory 2147483648.00, pods 7.00>, used <cpu 6000.00, memory 6442450944.00, pods 3.00>, releasing <cpu 0.00, memory 0.00>
+I1130 22:50:12.035197  222463 statement.go:319] Allocating operations ...
+I1130 22:50:12.035205  222463 allocate.go:1098] "SubJob ready, return statement" job="ns/job" subJob="ns/job/worker-2"
+I1130 22:50:12.035209  222463 statement.go:378] Discarding operations ...
+I1130 22:50:12.035216  222463 statement.go:359] Remove Task <group-2-pod-0> on node <node-b>
+I1130 22:50:12.035226  222463 statement.go:289] After allocated Task <ns/group-2-pod-0> to Node <node-b>: idle <cpu 2000.00, memory 2147483648.00, pods 7.00>, used <cpu 6000.00, memory 6442450944.00, pods 3.00>, releasing <cpu 0.00, memory 0.00>
+I1130 22:50:12.035254  222463 statement.go:319] Allocating operations ...
+I1130 22:50:12.035261  222463 allocate.go:684] "Allocate subJob to hyperNode success" subJob="ns/job/worker-2" hyperNode="rack-b" score=75 newAllocatedHyperNode="rack-b"
+I1130 22:50:12.035267  222463 statement.go:378] Discarding operations ...
+I1130 22:50:12.035274  222463 statement.go:359] Remove Task <group-2-pod-0> on node <node-b>
+I1130 22:50:12.035285  222463 statement.go:289] After allocated Task <ns/group-2-pod-0> to Node <node-a>: idle <cpu 0.00, memory 0.00, pods 8.00>, used <cpu 8000.00, memory 8589934592.00, pods 2.00>, releasing <cpu 0.00, memory 0.00>
+I1130 22:50:12.035307  222463 statement.go:319] Allocating operations ...
+I1130 22:50:12.035314  222463 allocate.go:571] "Allocate job to hyperNode success" job="ns/job" hyperNode="rack-a"
+I1130 22:50:12.035318  222463 statement.go:405] Committing operations ...
+I1130 22:50:12.035331  222463 recorder.go:73] "update allocated hyperNode for job" job="ns/job" old="rack-b" new="zone"
+I1130 22:50:12.035337  222463 recorder.go:87] "update allocated hyperNode for subJob" subJob="ns/job/worker-0" old="rack-b" new="zone"
+I1130 22:50:12.035341  222463 recorder.go:87] "update allocated hyperNode for subJob" subJob="ns/job/worker-2" old="" new="rack-a"
+I1130 22:50:12.035345  222463 allocate.go:392] "Try to allocate resource for job contains hard topology or subjob policy" queue="q" job="ns/job" allocatedHyperNode="zone" subJobNum=1
+I1130 22:50:12.035358  222463 allocate.go:494] "Try to allocate resource for job in hyperNode" job="ns/job" hyperNode="rack-a"
+I1130 22:50:12.035364  222463 allocate.go:595] "Try to allocate resource for subJob" job="ns/job" subJob="ns/job/worker-0" allocatedHyperNode="zone" nominatedHyperNode="" taskNum=1
+E1130 22:50:12.035394  222463 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: get highest allowed hyperNode failed: allocated hyperNode zone tier is greater than highest allowed tier 1" subJob="ns/job/worker-0" hyperNode="rack-a" highestAllowedTier=1 allocatedHyperNode="zone"
+I1130 22:50:12.035409  222463 allocate.go:614] "No hyperNode gradient for subJob" job="ns/job" subJob="ns/job/worker-0" fitError="4/4 hyperNodes available: tier-3 1/1; tier-2 1/1; tier-1 2/2; subJob ns/job/worker-0: 0/4 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 0/2 (2 networkTopology)"
+I1130 22:50:12.035416  222463 allocate.go:494] "Try to allocate resource for job in hyperNode" job="ns/job" hyperNode="rack-b"
+I1130 22:50:12.035420  222463 allocate.go:595] "Try to allocate resource for subJob" job="ns/job" subJob="ns/job/worker-0" allocatedHyperNode="zone" nominatedHyperNode="" taskNum=1
+E1130 22:50:12.035429  222463 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: get highest allowed hyperNode failed: allocated hyperNode zone tier is greater than highest allowed tier 1" subJob="ns/job/worker-0" hyperNode="rack-b" highestAllowedTier=1 allocatedHyperNode="zone"
+I1130 22:50:12.035437  222463 allocate.go:614] "No hyperNode gradient for subJob" job="ns/job" subJob="ns/job/worker-0" fitError="4/4 hyperNodes available: tier-3 1/1; tier-2 1/1; tier-1 2/2; subJob ns/job/worker-0: 0/4 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 0/2 (2 networkTopology)"
+I1130 22:50:12.035445  222463 allocate.go:494] "Try to allocate resource for job in hyperNode" job="ns/job" hyperNode="zone"
+I1130 22:50:12.035448  222463 allocate.go:595] "Try to allocate resource for subJob" job="ns/job" subJob="ns/job/worker-0" allocatedHyperNode="zone" nominatedHyperNode="" taskNum=1
+E1130 22:50:12.035456  222463 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: get highest allowed hyperNode failed: allocated hyperNode zone tier is greater than highest allowed tier 1" subJob="ns/job/worker-0" hyperNode="zone" highestAllowedTier=1 allocatedHyperNode="zone"
+I1130 22:50:12.035465  222463 allocate.go:614] "No hyperNode gradient for subJob" job="ns/job" subJob="ns/job/worker-0" fitError="4/4 hyperNodes available: tier-3 1/1; tier-2 1/1; tier-1 2/2; subJob ns/job/worker-0: 0/4 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 0/2 (2 networkTopology)"
+I1130 22:50:12.035471  222463 allocate.go:494] "Try to allocate resource for job in hyperNode" job="ns/job" hyperNode="<cluster-top-hypernode>"
+I1130 22:50:12.035475  222463 allocate.go:595] "Try to allocate resource for subJob" job="ns/job" subJob="ns/job/worker-0" allocatedHyperNode="zone" nominatedHyperNode="" taskNum=1
+E1130 22:50:12.035480  222463 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: get highest allowed hyperNode failed: allocated hyperNode zone tier is greater than highest allowed tier 1" subJob="ns/job/worker-0" hyperNode="<cluster-top-hypernode>" highestAllowedTier=1 allocatedHyperNode="zone"
+I1130 22:50:12.035491  222463 allocate.go:614] "No hyperNode gradient for subJob" job="ns/job" subJob="ns/job/worker-0" fitError="4/4 hyperNodes available: tier-3 1/1; tier-2 1/1; tier-1 2/2; subJob ns/job/worker-0: 0/4 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 0/2 (2 networkTopology)"
+I1130 22:50:12.035824  222463 cache.go:1227] Updating pod condition for ns/group-0-pod-1 to (PodScheduled==False)
+I1130 22:50:12.035897  222463 session.go:563] Close Session 426bfde5-5db8-49b7-ae8b-b89f4de0b451
+I1130 22:50:12.035994  222463 reflector.go:434] "Stopping reflector" type="*v1.ResourceSlice" resyncPeriod="0s" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1130 22:50:12.036042  222463 reflector.go:434] "Stopping reflector" type="*v1.ReplicationController" resyncPeriod="0s" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1130 22:50:12.036052  222463 reflector.go:434] "Stopping reflector" type="*v1.Pod" resyncPeriod="0s" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+--- FAIL: TestAllocateSubGroupAllocatedHyperNode (0.01s)
+    --- FAIL: TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_rack (0.01s)
+        zz_recorder_stale_upstream_test.go:183: 
+            	Error Trace:	<workspace>/.015-recorder-scratch/wt/pkg/scheduler/actions/allocate/zz_recorder_stale_upstream_test.go:183
+            	Error:      	Not equal: 
+            	            	expected: map[string]string{"0":"rack-b", "1":"rack-b", "2":"rack-a"}
+            	            	actual  : map[string]string{"0":"zone", "1":"rack-b", "2":"rack-a"}
+            	            	
+            	            	Diff:
+            	            	--- Expected
+            	            	+++ Actual
+            	            	@@ -1,3 +1,3 @@
+            	            	 (map[string]string) (len=3) {
+            	            	- (string) (len=1) "0": (string) (len=6) "rack-b",
+            	            	+ (string) (len=1) "0": (string) (len=4) "zone",
+            	            	  (string) (len=1) "1": (string) (len=6) "rack-b",
+            	Test:       	TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_rack
+            	Messages:   	HyperNode recorded for each SubGroup; its pods are on map[group-0-pod-0:node-b group-1-pod-0:node-b group-2-pod-0:node-a]
+        zz_recorder_stale_upstream_test.go:184: 
+            	Error Trace:	<workspace>/.015-recorder-scratch/wt/pkg/scheduler/actions/allocate/zz_recorder_stale_upstream_test.go:184
+            	Error:      	Not equal: 
+            	            	expected: map[string]string{"group-0-pod-0":"node-b", "group-0-pod-1":"node-b", "group-1-pod-0":"node-b", "group-2-pod-0":"node-a"}
+            	            	actual  : map[string]string{"group-0-pod-0":"node-b", "group-1-pod-0":"node-b", "group-2-pod-0":"node-a"}
+            	            	
+            	            	Diff:
+            	            	--- Expected
+            	            	+++ Actual
+            	            	@@ -1,4 +1,3 @@
+            	            	-(map[string]string) (len=4) {
+            	            	+(map[string]string) (len=3) {
+            	            	  (string) (len=13) "group-0-pod-0": (string) (len=6) "node-b",
+            	            	- (string) (len=13) "group-0-pod-1": (string) (len=6) "node-b",
+            	            	  (string) (len=13) "group-1-pod-0": (string) (len=6) "node-b",
+            	Test:       	TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_rack
+            	Messages:   	nodes of the placed pods; not placed: [group-0-pod-1 is Unschedulable: HyperNode: 4/4 hyperNodes available: tier-3 1/1; tier-2 1/1; tier-1 2/2; subJob ns/job/worker-0: 0/4 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 0/2 (2 networkTopology)]
+I1130 22:50:12.036060  222463 reflector.go:434] "Stopping reflector" type="*v1.PriorityClass" resyncPeriod="0s" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1130 22:50:12.036067  222463 reflector.go:434] "Stopping reflector" type="*v1.PersistentVolume" resyncPeriod="0s" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1130 22:50:12.036074  222463 reflector.go:434] "Stopping reflector" type="*v1beta1.PodGroup" resyncPeriod="0s" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1130 22:50:12.036073  222463 reflector.go:434] "Stopping reflector" type="*v1.CSIStorageCapacity" resyncPeriod="0s" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+FAIL
+I1130 22:50:12.036090  222463 reflector.go:434] "Stopping reflector" type="*v1.DeviceTaintRule" resyncPeriod="0s" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1130 22:50:12.036089  222463 reflector.go:434] "Stopping reflector" type="*v1alpha1.Numatopology" resyncPeriod="0s" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+FAIL	volcano.sh/volcano/pkg/scheduler/actions/allocate	0.039s
+FAIL

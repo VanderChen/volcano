@@ -1,0 +1,45 @@
+# An elastic job that must share one rack (tier 1): it runs with one of its two
+# pods. The large pod asks for 5 slots, more than any node has, and is tried
+# first; the small pod asks for 2 slots.
+apiVersion: batch.volcano.sh/v1alpha1
+kind: Job
+metadata:
+  name: leftover
+  namespace: default
+spec:
+  schedulerName: volcano
+  minAvailable: 1
+  queue: default
+  networkTopology:
+    mode: hard
+    highestTierAllowed: 1
+  tasks:
+  - name: large
+    replicas: 1
+    template:
+      metadata:
+        annotations:
+          volcano.sh/task-priority: "100"
+      spec:
+        terminationGracePeriodSeconds: 0
+        containers:
+        - name: main
+          image: busybox:1.36
+          imagePullPolicy: IfNotPresent
+          command: ["sleep", "3600"]
+          resources:
+            requests: {vc015.volcano.sh/slot: "5"}
+            limits: {vc015.volcano.sh/slot: "5"}
+  - name: small
+    replicas: 1
+    template:
+      spec:
+        terminationGracePeriodSeconds: 0
+        containers:
+        - name: main
+          image: busybox:1.36
+          imagePullPolicy: IfNotPresent
+          command: ["sleep", "3600"]
+          resources:
+            requests: {vc015.volcano.sh/slot: "2"}
+            limits: {vc015.volcano.sh/slot: "2"}

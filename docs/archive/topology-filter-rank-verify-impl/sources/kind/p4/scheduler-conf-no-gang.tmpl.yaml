@@ -1,0 +1,26 @@
+# As scheduler-conf.tmpl.yaml, without the gang plugin: no plugin decides whether
+# a job is ready, so every pod that finds a node is bound. network-topology-aware
+# scores a rack by how full it would be after placing the job (binpack) on the
+# extended resource vc015.volcano.sh/slot, which models the capacity; the pods
+# request neither CPU nor memory. No plugin scores nodes.
+# __ALLOCATE_ARGUMENTS__ is replaced by the arguments of the allocate action.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: volcano-scheduler-configmap
+  namespace: volcano-system
+data:
+  volcano-scheduler.conf: |
+    actions: "enqueue, allocate, backfill"
+    configurations:
+    - name: allocate
+      arguments: __ALLOCATE_ARGUMENTS__
+    tiers:
+    - plugins:
+      - name: priority
+    - plugins:
+      - name: predicates
+      - name: network-topology-aware
+        arguments:
+          hypernode.binpack.resources: vc015.volcano.sh/slot
+          hypernode.binpack.resources.vc015.volcano.sh/slot: 10

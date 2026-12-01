@@ -1,0 +1,14 @@
+$ GOTOOLCHAIN=go1.26.11 make lint
+level=info msg="[runner/exclusion_paths] Skipped 1 issues by pattern \"example\""
+level=info msg="[runner/exclusion_paths] Skipped 36 issues by pattern \"third_party\""
+level=info msg="[runner/exclusion_paths] Skipped 0 issues by pattern \"vendor\""
+level=info msg="[runner/exclusion_paths] Skipped 366 issues by pattern \"test\""
+level=info msg="[runner/exclusion_rules] Skipped 0 issues by rules: [Path: \"third_party\", Linters: \"gofmt, goimports\"]"
+level=info msg="[runner/exclusion_rules] Skipped 0 issues by rules: [Path: \".*_test.go\", Linters: \"all\"]"
+level=info msg="[runner/exclusion_rules] Skipped 0 issues by rules: [Path: \"vendor\", Linters: \"gofmt, goimports\"]"
+level=info msg="[runner/exclusion_rules] Skipped 0 issues by rules: [Path: \"test\", Linters: \"gofmt, goimports\"]"
+level=info msg="[runner/exclusion_rules] Skipped 0 issues by rules: [Path: \"example\", Linters: \"gofmt, goimports\"]"
+level=info msg="[runner] processing took 744.418µs with stages: path_relativity: 479.826µs, exclusion_paths: 127.301µs, generated_file_filter: 41.37µs, cgo: 26.86µs, exclusion_rules: 23.22µs, invalid_issue: 18.591µs, path_absoluter: 16.139µs, filename_unadjuster: 5.42µs, sort_results: 1.22µs, max_same_issues: 1.21µs, nolint_filter: 1.07µs, path_shortener: 391ns, fixer: 360ns, path_prettifier: 350ns, diff: 290ns, uniq_by_line: 230ns, max_from_linter: 200ns, severity-rules: 180ns, max_per_file_from_linter: 100ns, source_code: 90ns"
+0 issues.
+SUCCESS: golangci-lint verified.
+(exit 0)

@@ -1,0 +1,40 @@
+# Replay of the analyst's scenario (family kinds, seed 8, scenario 79, argument set tie, with subJobOrderRetryEnable) on the P9b tree (63d708fa7 = the tree of e39182339),
+# with its harness: REGR_FAMILY=kinds REGR_SEED=8 REGR_SKIP=79 REGR_N=1 REGR_KEYSETS=0 REGR_RETRY=1 REGR_V=4 REGR_KEEP_LINES=1 <binary> -test.run 'TestP9RegrOffLogs$'
+# Kept: the lines of the retry, and where the pods of job0, which is handled first, are bound (the state job1 starts from:
+# rack 0 has 8 and 6 CPUs free, every other node of the pool is full). The lines are sorted, not in the order they were logged.
+
+"Job does not fit hyperNode with another order of its subJobs" job="ns/job1" hyperNode="zone-0" retry=1 blocked=["ns/job1/p1-4"] frontUnplaced=false
+"Job does not fit hyperNode with another order of its subJobs" job="ns/job1" hyperNode="zone-0" retry=2 blocked=["ns/job1/p0-3"] frontUnplaced=false
+"Job does not fit hyperNode with another order of its subJobs" job="ns/job1" hyperNode="zone-0" retry=3 blocked=["ns/job1/p0-2"] frontUnplaced=false
+"Job does not fit hyperNode with another order of its subJobs" job="ns/job1" hyperNode="zone-0" retry=4 blocked=["ns/job1/p0-1"] frontUnplaced=false
+"Job does not fit hyperNode with another order of its subJobs" job="ns/job1" hyperNode="zone-0-rack-0" retry=1 blocked=["ns/job1/p1-4"] frontUnplaced=false
+"Job does not fit hyperNode with another order of its subJobs" job="ns/job1" hyperNode="zone-0-rack-0" retry=2 blocked=["ns/job1/p0-3"] frontUnplaced=false
+"Job does not fit hyperNode with another order of its subJobs" job="ns/job1" hyperNode="zone-0-rack-0" retry=3 blocked=["ns/job1/p0-2"] frontUnplaced=false
+"Job does not fit hyperNode with another order of its subJobs" job="ns/job1" hyperNode="zone-0-rack-0" retry=4 blocked=["ns/job1/p0-1"] frontUnplaced=false
+"Retry of job in hyperNode with other orders of its subJobs ended" job="ns/job1" hyperNode="<cluster-top-hypernode>" retries=0 endReason="same_usable_nodes" promoted=null kinds=2 maxSteps=5
+"Retry of job in hyperNode with other orders of its subJobs ended" job="ns/job1" hyperNode="zone-0" retries=4 endReason="step_bound" promoted=["ns/job1/p0-1","ns/job1/p0-0","ns/job1/p0-2","ns/job1/p0-3","ns/job1/p1-4","ns/job1/p1-5"] kinds=2 maxSteps=5
+"Retry of job in hyperNode with other orders of its subJobs ended" job="ns/job1" hyperNode="zone-0-rack-0" retries=4 endReason="step_bound" promoted=["ns/job1/p0-1","ns/job1/p0-0","ns/job1/p0-2","ns/job1/p0-3","ns/job1/p1-4","ns/job1/p1-5"] kinds=2 maxSteps=5
+"Try job in hyperNode again with another order of its subJobs" job="ns/job1" hyperNode="zone-0" retry=1 first=["ns/job1/p1-5"]
+"Try job in hyperNode again with another order of its subJobs" job="ns/job1" hyperNode="zone-0" retry=2 first=["ns/job1/p1-4","ns/job1/p1-5"]
+"Try job in hyperNode again with another order of its subJobs" job="ns/job1" hyperNode="zone-0" retry=3 first=["ns/job1/p0-3","ns/job1/p1-4","ns/job1/p1-5"]
+"Try job in hyperNode again with another order of its subJobs" job="ns/job1" hyperNode="zone-0" retry=4 first=["ns/job1/p0-2","ns/job1/p0-3","ns/job1/p1-4","ns/job1/p1-5"]
+"Try job in hyperNode again with another order of its subJobs" job="ns/job1" hyperNode="zone-0-rack-0" retry=1 first=["ns/job1/p1-5"]
+"Try job in hyperNode again with another order of its subJobs" job="ns/job1" hyperNode="zone-0-rack-0" retry=2 first=["ns/job1/p1-4","ns/job1/p1-5"]
+"Try job in hyperNode again with another order of its subJobs" job="ns/job1" hyperNode="zone-0-rack-0" retry=3 first=["ns/job1/p0-3","ns/job1/p1-4","ns/job1/p1-5"]
+"Try job in hyperNode again with another order of its subJobs" job="ns/job1" hyperNode="zone-0-rack-0" retry=4 first=["ns/job1/p0-2","ns/job1/p0-3","ns/job1/p1-4","ns/job1/p1-5"]
+Binding Task <ns/job0-p0-g0-0> to node <zone-0-rack-2-node-0>
+Binding Task <ns/job0-p0-g0-1> to node <zone-0-rack-2-node-0>
+Binding Task <ns/job0-p0-g1-0> to node <zone-0-rack-2-node-0>
+Binding Task <ns/job0-p0-g1-1> to node <zone-0-rack-1-node-1>
+Binding Task <ns/job0-p0-g2-0> to node <zone-0-rack-1-node-0>
+Binding Task <ns/job0-p0-g2-1> to node <zone-0-rack-1-node-0>
+Binding Task <ns/job0-p0-g3-0> to node <zone-0-rack-1-node-0>
+Binding Task <ns/job0-p0-g3-1> to node <zone-0-rack-3-node-1>
+Binding Task <ns/job0-p0-g4-0> to node <zone-0-rack-3-node-1>
+Binding Task <ns/job0-p0-g4-1> to node <zone-0-rack-3-node-0>
+Binding Task <ns/job0-p1-g5-0> to node <zone-0-rack-1-node-1>
+Binding Task <ns/job0-p1-g5-1> to node <zone-0-rack-3-node-1>
+Binding Task <ns/job0-p1-g6-0> to node <zone-0-rack-1-node-0>
+Binding Task <ns/job0-p1-g6-1> to node <zone-0-rack-3-node-1>
+Binding Task <ns/job0-p1-g7-0> to node <zone-0-rack-3-node-0>
+Binding Task <ns/job0-p1-g7-1> to node <zone-0-rack-0-node-1>

@@ -1,0 +1,21 @@
+# after the rebase onto c9478ca04 -> after the second review pass (N1, N2, nit); base c9478ca04 unchanged
+4df427abe -> 4df427abe refactor(allocate): read the nodes of HyperNodes through a node view            (unchanged)
+a1b7a5ac8 -> a1b7a5ac8 feat(network-topology-aware): score a HyperNode by the nodes it is given       (unchanged)
+bf81fb2cc -> bf81fb2cc feat(api,framework): let plugins narrow the nodes a job can use                (unchanged)
+2f214203d -> fccd1ad2e feat(allocate): place a job on the nodes of a HyperNode it can use             (job_node_filter_test.go only)
+b86a87c09 -> 0be9c637c feat(group-topology-affinity): add the usable region of required anti-affinity (same tree change, new parent)
+e5b00d367 -> 20b836371 test(allocate): place jobs with required anti-affinity across free domains     (same tree change, new parent)
+a8a4a0984 -> 0fe0e2655 feat(allocate): record a job where its tasks are in a HyperNode it uses in part (same tree change, new parent)
+ba434833e -> 9eeffa322 docs: describe the usable region of required PodGroup anti-affinity           (same tree change, new parent)
+c8aeb789d -> cf34ecbff feat(allocate): add an option to compare HyperNodes by the nodes the queue can use (fit_bound.go, tests, message)
+f1fb72001 -> 1a520955f docs: describe hyperNodeQueueNodeFilterEnable                                 (one note of the guide)
+
+branch tips: p7a a1b7a5ac8 (unchanged), p7b 9eeffa322, p8 1a520955f
+
+files that differ, ba434833e..9eeffa322 (P7b):
+  pkg/scheduler/actions/allocate/job_node_filter_test.go
+files that differ, f1fb72001..1a520955f (P8, holds the P7b change):
+  docs/user-guide/how_to_configure_scheduler.md
+  pkg/scheduler/actions/allocate/fit_bound.go
+  pkg/scheduler/actions/allocate/job_node_filter_test.go
+  pkg/scheduler/actions/allocate/queue_node_filter_test.go

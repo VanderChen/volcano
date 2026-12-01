@@ -1,0 +1,135 @@
+## 1. syntax
+ok: bash -n verify.sh
+ok: bash -n run.sh
+ok: bash -n lib.sh
+ok: bash -n toggle.sh
+ok: bash -n compare.sh
+ok: bash -n selftest/final-tip.sh
+ok: bash -n selftest/fabricate-launcher.sh
+ok: bash -n selftest/selftest.sh
+ok: expect.env sets the four expectations
+ok: selftest/expect-9b972fccd.env sets the four expectations
+ok: selftest/expect-8f3f6bd99.env sets the four expectations
+ok: selftest/expect-final.env sets the four expectations
+
+## 2. functions of lib.sh without a cluster
+ok: job c01: two pods of 4 slots that select pool p, no role
+ok: job c01: the PodGroup needs two pods in a rack (hard, tier 1), queue default
+ok: job k13: the pods carry the id as label, the role of the policy and the index of their SubGroup; their names begin with the name
+ok: job k13: one policy with a name of its own that selects by the role, SubGroups of two pods in a rack; no network topology of the job
+ok: job k11p: priority class, minResources, a policy without network topology
+ok: job vlow: preemptable pods of low priority that ignore the termination signal for 12 s
+ok: job cbf: two pods of 4 slots and a launcher without resource requests that selects pool l; the PodGroup needs all three
+ok: job c03: hard in the region, required PodGroup anti-affinity at the zone tier
+ok: job c04: queue team
+ok: vcjob cvj: one task of two pods of 4 slots that select pool p, the job hard in a rack
+ok: occupant: bound to the fourth worker by nodeName, 5 slots
+ok: scheduler configuration: the plugins of the template
+ok: scheduler configuration: no placeholder is left
+ok: scheduler configuration: the arguments of the allocate action and of group-topology-affinity
+ok: scheduler configuration: the actions by default
+ok: scheduler configuration: other actions
+ok: scheduler configuration: with the nodegroup plugin, last in the second tier, strict: false
+ok: sessions and marks
+ok: search_log: the job that waits
+ok: search_log: the job behind it; what was logged before the first session is left out
+ok: the lines of the record and the warnings are counted
+ok: log_kinds: file and message, without what differs from line to line
+ok: search_of: a summary before the part Node:
+ok: search_of: a summary at the end of the message
+ok: search_of: no summary
+ok: encoded
+
+## 3. compare.sh on the results of a complete run on 9b972fccd
+ok: the model with the expectations of 9b972fccd: 0 RESULT: everything is as expected (767 checks ok)
+ok: the model with records of the scenario launcher added by hand: 0 RESULT: everything is as expected (834 checks ok)
+
+## 4. compare.sh on the results rewritten as the final tip is expected to report them
+ok: rewritten, with the expectations of the final tip: 0 RESULT: everything is as expected (834 checks ok)
+ok: rewritten, with the expectations of 9b972fccd: deviations: 1 RESULT: 37 deviations (813 checks ok)
+ok: the model, with the expectations of the final tip: deviations: 1 RESULT: 37 deviations (813 checks ok)
+ok: rewritten, with the expectations of 8f3f6bd99: deviations (the job with the launcher reports a summary): 1 RESULT: 4 deviations (830 checks ok)
+ok: these deviations are those of cbf only (4)
+ok: rewritten with the summary of the job with the launcher hidden, with the expectations of 8f3f6bd99: 0 RESULT: everything is as expected (834 checks ok)
+ok: the same, with the expectations of the final tip: deviations: 1 RESULT: 4 deviations (830 checks ok)
+
+## 5. single records changed: every change must be reported
+ok: a scenario left no record: reported (1 deviations)
+ok: the binary in the pod is not that of the image: reported (2 deviations)
+ok: a scheduler pod was restarted: reported (1 deviations)
+ok: the options the scheduler logged: reported (1 deviations)
+ok: the argument alone: no warning: reported (1 deviations)
+ok: a warning that the argument is ignored where it is in effect: reported (1 deviations)
+ok: the summary of c01: reported (1 deviations)
+ok: the summary of cfit without the fit bound: reported (1 deviations)
+ok: a summary without the argument: reported (1 deviations)
+ok: a summary the scheduler logged in one session: reported (1 deviations)
+ok: the summary of c03 with the usable region: reported (1 deviations)
+ok: the summary of c04 with the queue node filter: reported (1 deviations)
+ok: the summary of c07b: reported (1 deviations)
+ok: a job that waits reports a summary: reported (1 deviations)
+ok: the part in a pod condition: reported (1 deviations)
+ok: the part in a condition without the argument: reported (3 deviations)
+ok: counts that do not add up: reported (1 deviations)
+ok: the rest of a message differs from the scheduler before P5: reported (1 deviations)
+ok: an event differs from the scheduler before P5: reported (1 deviations)
+ok: off: a condition differs from before: reported (1 deviations)
+ok: base-key: a condition differs from base: reported (1 deviations)
+ok: the event of the PodGroup does not hold the message: reported (1 deviations)
+ok: the message of k13 is short: reported (2 deviations)
+ok: the event of the Volcano Job has no summary: reported (1 deviations)
+ok: the event of the Volcano Job has a summary without the argument: reported (1 deviations)
+ok: a PodGroup is written in an unchanged cluster: reported (1 deviations)
+ok: a pod is written in an unchanged cluster: reported (1 deviations)
+ok: a resourceVersion changed in an unchanged cluster: reported (1 deviations)
+ok: too few sessions observed: reported (1 deviations)
+ok: more PodGroup writes since the creation than before P5: reported (1 deviations)
+ok: two event objects for one PodGroup: reported (1 deviations)
+ok: K4: the PodGroup of c01 is not written with the argument: reported (1 deviations)
+ok: K4: a pod of c01 is written: reported (2 deviations)
+ok: K4: the PodGroup of c01 is written without the argument: reported (2 deviations)
+ok: K4: a PodGroup whose summary did not change is written more often: reported (1 deviations)
+ok: K12: a PodGroup is written after the restart: reported (1 deviations)
+ok: K15: the PodGroup of the job behind is written without the argument: reported (1 deviations)
+ok: K15: the PodGroup of the job behind is not written with the argument: reported (2 deviations)
+ok: K15: the job that waits does not change its rack: reported (1 deviations)
+ok: K15: the job behind is searched first: reported (1 deviations)
+ok: K15: a pod of the job behind is written: reported (1 deviations)
+ok: K15: the PodGroup of the job behind is written with the cache: reported (1 deviations)
+ok: K6: the event of the ready job is recorded three times: reported (1 deviations)
+ok: K6: the event of the ready job has no summary: reported (1 deviations)
+ok: K6: the ready job has an Unschedulable condition: reported (1 deviations)
+ok: a placed job on another node: reported (1 deviations)
+ok: a placed job without its line: reported (1 deviations)
+ok: a line of the record without the argument: reported (1 deviations)
+ok: series of the record without the argument: reported (1 deviations)
+ok: series of the record before the first search: reported (1 deviations)
+ok: a label that names a job: reported (1 deviations)
+ok: the counter of the decisions and the log disagree: reported (2 deviations)
+ok: a table of the record at verbosity 3: reported (1 deviations)
+ok: a metric family more without the argument: reported (1 deviations)
+ok: a kind of log line more without the argument: reported (1 deviations)
+ok: more log lines per session without the argument: reported (1 deviations)
+ok: K11: no message with Pipelined tasks was seen: reported (1 deviations)
+ok: K11: no summary next to Pipelined tasks (expected at 9b972fccd): reported (1 deviations)
+ok: K11: a summary without the argument: reported (1 deviations)
+ok: K11: the preemptor does not run: reported (1 deviations)
+ok: launcher: no summary although the argument is in effect: reported (1 deviations)
+ok: launcher: a summary without the argument: reported (1 deviations)
+ok: launcher: the scheduler logged another summary: reported (1 deviations)
+ok: launcher: the message counts no Allocated task: reported (1 deviations)
+ok: launcher: backfill gave the launcher a node in two sessions only: reported (1 deviations)
+ok: launcher: the launcher runs: reported (1 deviations)
+ok: launcher: the PodGroup is written more often than before P5: reported (1 deviations)
+ok: launcher: a pod reports another text than before P5: reported (1 deviations)
+ok: toggle: another scheduler pod in step 3: reported (1 deviations)
+ok: toggle: the summary stays after the argument is removed: reported (1 deviations)
+ok: toggle: a PodGroup is written twice when the argument is removed: reported (1 deviations)
+ok: toggle: the PodGroup that runs loses its condition: reported (1 deviations)
+ok: toggle: no warning for a value that is no boolean: reported (1 deviations)
+ok: toggle: a warning of the scheduler before P5 names the key: reported (1 deviations)
+ok: toggle: an error line of the unmodified scheduler: reported (1 deviations)
+ok: toggle: the counters move while the argument is off: reported (1 deviations)
+changes tried: 76
+
+SELFTEST: everything is as expected

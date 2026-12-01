@@ -1,0 +1,84 @@
+traces/p6-cache.txt: rank-d against rank+sg-d
+  SubGroup job: 5627
+  SubGroup job: placed or waiting with off: 4312
+  SubGroup job: searched after a job that is placed differently (side effects): 64
+  SubGroup job: unplaced with both: 1251
+  block identical: 1905
+  bound with one, only waiting with the other (off bound): 20  e.g. cases [1668, 1868, 2020, 2322, 2581, 2854]
+  cases: 6000
+  count allocates lower with on: 3760  e.g. cases [0, 2, 3, 4, 5, 6]
+  count attempts higher with on: 1  e.g. cases [4283]
+  count attempts lower with on: 2814  e.g. cases [2, 3, 4, 5, 6, 8]
+  count deallocates lower with on: 3759  e.g. cases [0, 2, 3, 4, 5, 6]
+  count orders higher with on: 3513  e.g. cases [0, 2, 3, 4, 5, 8]
+  count orders lower with on: 53  e.g. cases [6, 108, 299, 324, 343, 433]
+  count predicates higher with on: 1  e.g. cases [4283]
+  count predicates lower with on: 2814  e.g. cases [2, 3, 4, 5, 6, 8]
+  elastic: fewer tasks with on: 9  e.g. cases [1555, 1581, 1668, 2119, 2501, 2569]
+  elastic: more tasks with on: 8  e.g. cases [39, 120, 2295, 2499, 2993, 3169]
+  job without SubGroups: 2182
+  job without SubGroups: identical: 2163
+  job without SubGroups: searched after a job that is placed differently (side effects): 19
+  not elastic: number of racks used higher with on: 3  e.g. cases [1861, 4403, 5672]
+  not elastic: number of racks used lower with on: 1  e.g. cases [1535]
+  placed with both: other zone(s): 165  e.g. cases [14, 35, 59, 67, 114, 145]
+  placed with both: placement differs: 227  e.g. cases [12, 14, 20, 35, 39, 59]
+  placed with both: same nodes: 4085
+  placed with both: same zone and HyperNode, other nodes: 16  e.g. cases [12, 120, 522, 777, 856, 2322]
+  placed with both: same zone, other HyperNode recorded: 46  e.g. cases [20, 39, 108, 152, 218, 662]
+  placed: cache record only with off: 752  e.g. cases [5, 11, 14, 19, 21, 33]
+  placed: cache record only with on: 10  e.g. cases [67, 415, 1990, 2180, 2569, 2752]
+  placed: cache record with both: 172  e.g. cases [0, 22, 31, 43, 74, 94]
+  placed: cache record with both, content differs: 1  e.g. cases [2863]
+  same placement: PodGroup condition differs: 5  e.g. cases [267, 936, 4558, 5113, 5291]
+  same placement: job summary differs: 991  e.g. cases [0, 4, 19, 22, 38, 71]
+  same placement: task message differs, same reason: 386  e.g. cases [4, 73, 77, 92, 97, 112]
+  same placement: task reason Schedulable -> Unschedulable: 26  e.g. cases [94, 94, 1593, 1593, 1690, 1862]
+  side effect: a later job is placed elsewhere: 53  e.g. cases [85, 85, 104, 104, 145, 227]
+  side effect: a later job is placed with off and not with on: 1  e.g. cases [746]
+  side effect: a later job reports differently: 9  e.g. cases [14, 1158, 1792, 1911, 2375, 3761]
+  tier of the recorded HyperNode differs (1 -> 0) NOT elastic (a side waits): 14  e.g. cases [1868, 2581, 2854, 3282, 3663, 3821]
+  tier of the recorded HyperNode differs (1 -> 0) elastic (a side waits): 2  e.g. cases [1668, 5254]
+  tier of the recorded HyperNode differs (1 -> 2) NOT elastic: 1  e.g. cases [5670]
+  tier of the recorded HyperNode differs (1 -> 2) elastic: 1  e.g. cases [39]
+  tier of the recorded HyperNode differs (1 -> 3) NOT elastic: 1  e.g. cases [5349]
+  tier of the recorded HyperNode differs (2 -> 1) NOT elastic: 1  e.g. cases [2705]
+  tier of the recorded HyperNode differs (2 -> 1) NOT elastic (a side waits): 1  e.g. cases [3609]
+  tier of the recorded HyperNode differs (2 -> 1) elastic: 4  e.g. cases [218, 2501, 2915, 5203]
+  tier of the recorded HyperNode differs (2 -> 3) NOT elastic: 1  e.g. cases [1840]
+  tier of the recorded HyperNode differs (2 -> 3) elastic: 3  e.g. cases [1833, 4657, 5766]
+  tier of the recorded HyperNode differs (3 -> 1) NOT elastic: 3  e.g. cases [702, 3861, 5956]
+  tier of the recorded HyperNode differs (3 -> 1) elastic: 1  e.g. cases [1979]
+  tier of the recorded HyperNode differs (3 -> 2) NOT elastic: 2  e.g. cases [4714, 5726]
+  sum off allocates: 77673
+  sum off attempts: 72083
+  sum off deallocates: 53462
+  sum off orders: 49616
+  sum off predicates: 136764
+  sum on allocates: 36343
+  sum on attempts: 45940
+  sum on deallocates: 12136
+  sum on orders: 76003
+  sum on predicates: 84648
+  sum single SubGroup job, placed with both: cases: 2311
+  sum single SubGroup job, placed with both: off allocates: 37737
+  sum single SubGroup job, placed with both: off attempts: 31418
+  sum single SubGroup job, placed with both: off deallocates: 27011
+  sum single SubGroup job, placed with both: off orders: 20499
+  sum single SubGroup job, placed with both: off predicates: 58473
+  sum single SubGroup job, placed with both: on allocates: 14508
+  sum single SubGroup job, placed with both: on attempts: 16930
+  sum single SubGroup job, placed with both: on deallocates: 3785
+  sum single SubGroup job, placed with both: on orders: 32242
+  sum single SubGroup job, placed with both: on predicates: 29502
+  sum single SubGroup job, unplaced with both: cases: 673
+  sum single SubGroup job, unplaced with both: off allocates: 3308
+  sum single SubGroup job, unplaced with both: off attempts: 5701
+  sum single SubGroup job, unplaced with both: off deallocates: 3308
+  sum single SubGroup job, unplaced with both: off orders: 3453
+  sum single SubGroup job, unplaced with both: off predicates: 9373
+  sum single SubGroup job, unplaced with both: on allocates: 3308
+  sum single SubGroup job, unplaced with both: on attempts: 5701
+  sum single SubGroup job, unplaced with both: on deallocates: 3308
+  sum single SubGroup job, unplaced with both: on orders: 7428
+  sum single SubGroup job, unplaced with both: on predicates: 9373

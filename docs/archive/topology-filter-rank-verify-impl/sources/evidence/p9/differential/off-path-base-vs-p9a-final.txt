@@ -1,0 +1,32 @@
+# Argument off: the final tree of p9a against 1a520955f, byte for byte.
+# trees: base = 1a520955f; p9a = the tree of 5ec9d5bbf, which has the production code of the final tip 188a426f9 (the tip adds tests and documentation only).
+# command: P9_WITH_KINDS=1 scripts/off-dump.sh s4-off-p9a base p9a   (harness: evidence/p9b/harness/; 2,240 scenarios x 6 sets of the other arguments,
+# chunks of 160 scenarios = 960 sessions per process, one process after the other, cap 16G; 14:05-14:10 UTC)
+# Each dump holds, per session: placements, task states, messages, node resources, cache records, callback counts.
+
+off-base-single-seed101: exit 0 3 chunks passed
+off-p9a-single-seed101: exit 0 3 chunks passed
+single seed 101 scenarios 0..159: identical, 3166213 bytes, sha256 f778e8256b4edc82 / f778e8256b4edc82, 960 sessions
+single seed 101 scenarios 160..319: identical, 3225881 bytes, sha256 a6f59d37bd3d344c / a6f59d37bd3d344c, 960 sessions
+single seed 101 scenarios 320..479: identical, 3160685 bytes, sha256 e3aa271712c3170f / e3aa271712c3170f, 960 sessions
+off-base-multi-seed102: exit 0 3 chunks passed
+off-p9a-multi-seed102: exit 0 3 chunks passed
+multi seed 102 scenarios 0..159: identical, 4885675 bytes, sha256 d12c407155b1cc5a / d12c407155b1cc5a, 960 sessions
+multi seed 102 scenarios 160..319: identical, 5272647 bytes, sha256 46ea77b24877fd12 / 46ea77b24877fd12, 960 sessions
+multi seed 102 scenarios 320..479: identical, 5346632 bytes, sha256 55b1163e0333efda / 55b1163e0333efda, 960 sessions
+off-base-noterminating-seed103: exit 0 2 chunks passed
+off-p9a-noterminating-seed103: exit 0 2 chunks passed
+noterminating seed 103 scenarios 0..159: identical, 4386623 bytes, sha256 4fdc0ef54c440063 / 4fdc0ef54c440063, 960 sessions
+noterminating seed 103 scenarios 160..319: identical, 4111416 bytes, sha256 60629a2aa02cc502 / 60629a2aa02cc502, 960 sessions
+off-base-priority-seed104: exit 0 2 chunks passed
+off-p9a-priority-seed104: exit 0 2 chunks passed
+priority seed 104 scenarios 0..159: identical, 4918326 bytes, sha256 2373a5eb456ef7b7 / 2373a5eb456ef7b7, 960 sessions
+priority seed 104 scenarios 160..319: identical, 4982256 bytes, sha256 bc9130d47a46be5f / bc9130d47a46be5f, 960 sessions
+off-base-kinds-seed105: exit 0 2 chunks passed
+off-p9a-kinds-seed105: exit 0 2 chunks passed
+kinds seed 105 scenarios 0..159: identical, 5153228 bytes, sha256 47b6c59341682a3e / 47b6c59341682a3e, 960 sessions
+kinds seed 105 scenarios 160..319: identical, 5447739 bytes, sha256 d5ca79d8b9fbfa38 / d5ca79d8b9fbfa38, 960 sessions
+off-base-mixed-seed106: exit 0 2 chunks passed
+off-p9a-mixed-seed106: exit 0 2 chunks passed
+mixed seed 106 scenarios 0..159: identical, 6073306 bytes, sha256 286ab434dc7f3955 / 286ab434dc7f3955, 960 sessions
+mixed seed 106 scenarios 160..319: identical, 6434968 bytes, sha256 550b9451b9ed4f1f / 550b9451b9ed4f1f, 960 sessions

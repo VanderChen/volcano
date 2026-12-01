@@ -1,0 +1,32 @@
+# A PodGroup with a fixed name whose only pod must be placed inside one rack
+# (tier 1). A Volcano Job would not do: the name of its PodGroup contains the
+# UID of the Job, so every submission would be a different job to the tie key.
+apiVersion: scheduling.volcano.sh/v1beta1
+kind: PodGroup
+metadata:
+  name: fixed
+  namespace: default
+spec:
+  minMember: 1
+  queue: default
+  networkTopology:
+    mode: hard
+    highestTierAllowed: 1
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: fixed-0
+  namespace: default
+  annotations:
+    scheduling.k8s.io/group-name: fixed
+spec:
+  schedulerName: volcano
+  terminationGracePeriodSeconds: 0
+  containers:
+  - name: main
+    image: busybox:1.36
+    imagePullPolicy: IfNotPresent
+    command: ["sleep", "3600"]
+    resources:
+      requests: {cpu: 10m}

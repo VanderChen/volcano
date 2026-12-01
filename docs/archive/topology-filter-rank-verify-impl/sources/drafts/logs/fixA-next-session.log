@@ -1,0 +1,89 @@
+=== RUN   TestAllocateSubGroupAllocatedHyperNodeInNextSession
+=== RUN   TestAllocateSubGroupAllocatedHyperNodeInNextSession/no_other_pod_is_waiting
+E1130 22:47:57.294339  205190 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable rack-a and hyperNodeHighestAllowed rack-b" subJob="ns/job/worker-0" hyperNode="rack-a" highestAllowedTier=1 allocatedHyperNode="rack-b"
+    zz_recorder_stale_next_session_test.go:178: session 1 after allocate: SubGroup 0 recorded in "rack-b"; group-0-pod-1 is Binding: HyperNode: 4/4 hyperNodes available: tier-3 1/1; tier-2 1/1; tier-1 2/2
+    zz_recorder_stale_next_session_test.go:179: 
+        	Error Trace:	<workspace>/.015-recorder-scratch/wt/pkg/scheduler/actions/allocate/zz_recorder_stale_next_session_test.go:179
+        	Error:      	Not equal: 
+        	            	expected: "zone"
+        	            	actual  : "rack-b"
+        	            	
+        	            	Diff:
+        	            	--- Expected
+        	            	+++ Actual
+        	            	@@ -1 +1 @@
+        	            	-zone
+        	            	+rack-b
+        	Test:       	TestAllocateSubGroupAllocatedHyperNodeInNextSession/no_other_pod_is_waiting
+        	Messages:   	session 1 records SubGroup 0 above its rack
+    zz_recorder_stale_next_session_test.go:180: 
+        	Error Trace:	<workspace>/.015-recorder-scratch/wt/pkg/scheduler/actions/allocate/zz_recorder_stale_next_session_test.go:180
+        	Error:      	Not equal: 
+        	            	expected: 1
+        	            	actual  : 8
+        	Test:       	TestAllocateSubGroupAllocatedHyperNodeInNextSession/no_other_pod_is_waiting
+        	Messages:   	session 1 leaves group-0-pod-1
+    zz_recorder_stale_next_session_test.go:190: cache after session 1: SubGroup 0 recorded in ""
+    zz_recorder_stale_next_session_test.go:196: session 2 when opened: SubGroup 0 recorded in "rack-b"
+    zz_recorder_stale_next_session_test.go:201: session 2 after allocate: SubGroup 0 recorded in "rack-b"; group-0-pod-1 is Binding on "node-b": 
+=== RUN   TestAllocateSubGroupAllocatedHyperNodeInNextSession/a_pod_of_a_job_ordered_later_is_waiting
+E1130 22:47:57.298464  205190 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable rack-a and hyperNodeHighestAllowed rack-b" subJob="ns/job/worker-0" hyperNode="rack-a" highestAllowedTier=1 allocatedHyperNode="rack-b"
+    zz_recorder_stale_next_session_test.go:178: session 1 after allocate: SubGroup 0 recorded in "rack-b"; group-0-pod-1 is Binding: HyperNode: 4/4 hyperNodes available: tier-3 1/1; tier-2 1/1; tier-1 2/2
+    zz_recorder_stale_next_session_test.go:179: 
+        	Error Trace:	<workspace>/.015-recorder-scratch/wt/pkg/scheduler/actions/allocate/zz_recorder_stale_next_session_test.go:179
+        	Error:      	Not equal: 
+        	            	expected: "zone"
+        	            	actual  : "rack-b"
+        	            	
+        	            	Diff:
+        	            	--- Expected
+        	            	+++ Actual
+        	            	@@ -1 +1 @@
+        	            	-zone
+        	            	+rack-b
+        	Test:       	TestAllocateSubGroupAllocatedHyperNodeInNextSession/a_pod_of_a_job_ordered_later_is_waiting
+        	Messages:   	session 1 records SubGroup 0 above its rack
+    zz_recorder_stale_next_session_test.go:180: 
+        	Error Trace:	<workspace>/.015-recorder-scratch/wt/pkg/scheduler/actions/allocate/zz_recorder_stale_next_session_test.go:180
+        	Error:      	Not equal: 
+        	            	expected: 1
+        	            	actual  : 8
+        	Test:       	TestAllocateSubGroupAllocatedHyperNodeInNextSession/a_pod_of_a_job_ordered_later_is_waiting
+        	Messages:   	session 1 leaves group-0-pod-1
+    zz_recorder_stale_next_session_test.go:183: session 1 after allocate: other-pod-1 is Pending on ""
+    zz_recorder_stale_next_session_test.go:184: 
+        	Error Trace:	<workspace>/.015-recorder-scratch/wt/pkg/scheduler/actions/allocate/zz_recorder_stale_next_session_test.go:184
+        	Error:      	Not equal: 
+        	            	expected: 8
+        	            	actual  : 1
+        	Test:       	TestAllocateSubGroupAllocatedHyperNodeInNextSession/a_pod_of_a_job_ordered_later_is_waiting
+        	Messages:   	session 1 places other-pod-1
+    zz_recorder_stale_next_session_test.go:185: 
+        	Error Trace:	<workspace>/.015-recorder-scratch/wt/pkg/scheduler/actions/allocate/zz_recorder_stale_next_session_test.go:185
+        	Error:      	Not equal: 
+        	            	expected: "node-b"
+        	            	actual  : ""
+        	            	
+        	            	Diff:
+        	            	--- Expected
+        	            	+++ Actual
+        	            	@@ -1 +1 @@
+        	            	-node-b
+        	            	+
+        	Test:       	TestAllocateSubGroupAllocatedHyperNodeInNextSession/a_pod_of_a_job_ordered_later_is_waiting
+    zz_recorder_stale_next_session_test.go:190: cache after session 1: SubGroup 0 recorded in ""
+    zz_recorder_stale_next_session_test.go:196: session 2 when opened: SubGroup 0 recorded in "rack-b"
+    zz_recorder_stale_next_session_test.go:201: session 2 after allocate: SubGroup 0 recorded in "rack-b"; group-0-pod-1 is Binding on "node-b": 
+    zz_recorder_stale_next_session_test.go:204: 
+        	Error Trace:	<workspace>/.015-recorder-scratch/wt/pkg/scheduler/actions/allocate/zz_recorder_stale_next_session_test.go:204
+        	Error:      	Not equal: 
+        	            	expected: 1
+        	            	actual  : 8
+        	Test:       	TestAllocateSubGroupAllocatedHyperNodeInNextSession/a_pod_of_a_job_ordered_later_is_waiting
+        	Messages:   	session 2 leaves group-0-pod-1
+--- FAIL: TestAllocateSubGroupAllocatedHyperNodeInNextSession (0.01s)
+    --- FAIL: TestAllocateSubGroupAllocatedHyperNodeInNextSession/no_other_pod_is_waiting (0.01s)
+    --- FAIL: TestAllocateSubGroupAllocatedHyperNodeInNextSession/a_pod_of_a_job_ordered_later_is_waiting (0.00s)
+FAIL
+FAIL	volcano.sh/volcano/pkg/scheduler/actions/allocate	0.035s
+FAIL

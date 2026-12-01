@@ -1,0 +1,11 @@
+    zz_e8_scratch_test.go:81: E8 job without SubGroups, 4 racks / no argument: samples=8 placedTasks=2 allocateEvents=18
+    zz_e8_scratch_test.go:81: E8 job without SubGroups, 4 racks / rankVerify: samples=2 placedTasks=2 allocateEvents=2
+    zz_e8_scratch_test.go:81: E8 job without SubGroups, 4 racks / rankVerify+subGroupJobRank: samples=2 placedTasks=2 allocateEvents=2
+    zz_e8_scratch_test.go:81: E8 job with 2 SubGroups, 2 zones / no argument: samples=8 placedTasks=2 allocateEvents=18
+    zz_e8_scratch_test.go:81: E8 job with 2 SubGroups, 2 zones / rankVerify: samples=8 placedTasks=2 allocateEvents=10
+    zz_e8_scratch_test.go:81: E8 job with 2 SubGroups, 2 zones / rankVerify+subGroupJobRank: samples=2 placedTasks=2 allocateEvents=2
+    zz_e8_scratch_test.go:81: E8 job with 2 SubGroups that waits, 2 zones / no argument: samples=6 placedTasks=2 allocateEvents=12
+    zz_e8_scratch_test.go:81: E8 job with 2 SubGroups that waits, 2 zones / rankVerify: samples=4 placedTasks=2 allocateEvents=6
+    zz_e8_scratch_test.go:81: E8 job with 2 SubGroups that waits, 2 zones / rankVerify+subGroupJobRank: samples=6 placedTasks=2 allocateEvents=6
+--- PASS: TestE8LatencySamples (0.04s)
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	0.066s

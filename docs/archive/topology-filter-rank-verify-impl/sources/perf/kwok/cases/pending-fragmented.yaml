@@ -1,0 +1,432 @@
+# Jobs that stay pending while the cases of run-matrix.sh run (VC015_PENDING).
+# For 1024 KWOK nodes of 32 CPUs,
+# 64 racks of 16 nodes (tier 1), 4 spines of 16 racks (tier 2).
+#
+# pending-rack-N (10 jobs): 17 pods of 20 CPUs that must share one rack. A node
+#   holds one such pod, so a rack holds 16: the total of every rack suffices
+#   (340 of 512 CPUs) and the job fits none. The unmodified search dry-runs the
+#   job in all 64 racks every session.
+# pending-subgroups-N (2 jobs): 17 partitions of 16 such pods, each partition in
+#   one rack, the job in one spine. A spine has 16 racks: 16 partitions fit, the
+#   17th has no rack. This is the job the retry with other SubGroup orders is
+#   most expensive for (interchangeable SubGroups, one rack short).
+---
+apiVersion: batch.volcano.sh/v1alpha1
+kind: Job
+metadata:
+  name: pending-rack-0
+  namespace: default
+  labels:
+    vc015.volcano.sh/pending: "true"
+spec:
+  schedulerName: volcano
+  minAvailable: 17
+  queue: default
+  networkTopology:
+    mode: hard
+    highestTierAllowed: 1
+  tasks:
+    - name: worker
+      replicas: 17
+      template:
+        spec:
+          schedulerName: volcano
+          containers:
+            - name: worker
+              image: busybox:1.36
+              imagePullPolicy: IfNotPresent
+              resources:
+                requests: {cpu: "20", memory: 8Gi}
+                limits: {cpu: "20", memory: 8Gi}
+          nodeSelector:
+            type: kwok
+          tolerations:
+            - key: kwok.x-k8s.io/node
+              operator: Exists
+              effect: NoSchedule
+---
+apiVersion: batch.volcano.sh/v1alpha1
+kind: Job
+metadata:
+  name: pending-rack-1
+  namespace: default
+  labels:
+    vc015.volcano.sh/pending: "true"
+spec:
+  schedulerName: volcano
+  minAvailable: 17
+  queue: default
+  networkTopology:
+    mode: hard
+    highestTierAllowed: 1
+  tasks:
+    - name: worker
+      replicas: 17
+      template:
+        spec:
+          schedulerName: volcano
+          containers:
+            - name: worker
+              image: busybox:1.36
+              imagePullPolicy: IfNotPresent
+              resources:
+                requests: {cpu: "20", memory: 8Gi}
+                limits: {cpu: "20", memory: 8Gi}
+          nodeSelector:
+            type: kwok
+          tolerations:
+            - key: kwok.x-k8s.io/node
+              operator: Exists
+              effect: NoSchedule
+---
+apiVersion: batch.volcano.sh/v1alpha1
+kind: Job
+metadata:
+  name: pending-rack-2
+  namespace: default
+  labels:
+    vc015.volcano.sh/pending: "true"
+spec:
+  schedulerName: volcano
+  minAvailable: 17
+  queue: default
+  networkTopology:
+    mode: hard
+    highestTierAllowed: 1
+  tasks:
+    - name: worker
+      replicas: 17
+      template:
+        spec:
+          schedulerName: volcano
+          containers:
+            - name: worker
+              image: busybox:1.36
+              imagePullPolicy: IfNotPresent
+              resources:
+                requests: {cpu: "20", memory: 8Gi}
+                limits: {cpu: "20", memory: 8Gi}
+          nodeSelector:
+            type: kwok
+          tolerations:
+            - key: kwok.x-k8s.io/node
+              operator: Exists
+              effect: NoSchedule
+---
+apiVersion: batch.volcano.sh/v1alpha1
+kind: Job
+metadata:
+  name: pending-rack-3
+  namespace: default
+  labels:
+    vc015.volcano.sh/pending: "true"
+spec:
+  schedulerName: volcano
+  minAvailable: 17
+  queue: default
+  networkTopology:
+    mode: hard
+    highestTierAllowed: 1
+  tasks:
+    - name: worker
+      replicas: 17
+      template:
+        spec:
+          schedulerName: volcano
+          containers:
+            - name: worker
+              image: busybox:1.36
+              imagePullPolicy: IfNotPresent
+              resources:
+                requests: {cpu: "20", memory: 8Gi}
+                limits: {cpu: "20", memory: 8Gi}
+          nodeSelector:
+            type: kwok
+          tolerations:
+            - key: kwok.x-k8s.io/node
+              operator: Exists
+              effect: NoSchedule
+---
+apiVersion: batch.volcano.sh/v1alpha1
+kind: Job
+metadata:
+  name: pending-rack-4
+  namespace: default
+  labels:
+    vc015.volcano.sh/pending: "true"
+spec:
+  schedulerName: volcano
+  minAvailable: 17
+  queue: default
+  networkTopology:
+    mode: hard
+    highestTierAllowed: 1
+  tasks:
+    - name: worker
+      replicas: 17
+      template:
+        spec:
+          schedulerName: volcano
+          containers:
+            - name: worker
+              image: busybox:1.36
+              imagePullPolicy: IfNotPresent
+              resources:
+                requests: {cpu: "20", memory: 8Gi}
+                limits: {cpu: "20", memory: 8Gi}
+          nodeSelector:
+            type: kwok
+          tolerations:
+            - key: kwok.x-k8s.io/node
+              operator: Exists
+              effect: NoSchedule
+---
+apiVersion: batch.volcano.sh/v1alpha1
+kind: Job
+metadata:
+  name: pending-rack-5
+  namespace: default
+  labels:
+    vc015.volcano.sh/pending: "true"
+spec:
+  schedulerName: volcano
+  minAvailable: 17
+  queue: default
+  networkTopology:
+    mode: hard
+    highestTierAllowed: 1
+  tasks:
+    - name: worker
+      replicas: 17
+      template:
+        spec:
+          schedulerName: volcano
+          containers:
+            - name: worker
+              image: busybox:1.36
+              imagePullPolicy: IfNotPresent
+              resources:
+                requests: {cpu: "20", memory: 8Gi}
+                limits: {cpu: "20", memory: 8Gi}
+          nodeSelector:
+            type: kwok
+          tolerations:
+            - key: kwok.x-k8s.io/node
+              operator: Exists
+              effect: NoSchedule
+---
+apiVersion: batch.volcano.sh/v1alpha1
+kind: Job
+metadata:
+  name: pending-rack-6
+  namespace: default
+  labels:
+    vc015.volcano.sh/pending: "true"
+spec:
+  schedulerName: volcano
+  minAvailable: 17
+  queue: default
+  networkTopology:
+    mode: hard
+    highestTierAllowed: 1
+  tasks:
+    - name: worker
+      replicas: 17
+      template:
+        spec:
+          schedulerName: volcano
+          containers:
+            - name: worker
+              image: busybox:1.36
+              imagePullPolicy: IfNotPresent
+              resources:
+                requests: {cpu: "20", memory: 8Gi}
+                limits: {cpu: "20", memory: 8Gi}
+          nodeSelector:
+            type: kwok
+          tolerations:
+            - key: kwok.x-k8s.io/node
+              operator: Exists
+              effect: NoSchedule
+---
+apiVersion: batch.volcano.sh/v1alpha1
+kind: Job
+metadata:
+  name: pending-rack-7
+  namespace: default
+  labels:
+    vc015.volcano.sh/pending: "true"
+spec:
+  schedulerName: volcano
+  minAvailable: 17
+  queue: default
+  networkTopology:
+    mode: hard
+    highestTierAllowed: 1
+  tasks:
+    - name: worker
+      replicas: 17
+      template:
+        spec:
+          schedulerName: volcano
+          containers:
+            - name: worker
+              image: busybox:1.36
+              imagePullPolicy: IfNotPresent
+              resources:
+                requests: {cpu: "20", memory: 8Gi}
+                limits: {cpu: "20", memory: 8Gi}
+          nodeSelector:
+            type: kwok
+          tolerations:
+            - key: kwok.x-k8s.io/node
+              operator: Exists
+              effect: NoSchedule
+---
+apiVersion: batch.volcano.sh/v1alpha1
+kind: Job
+metadata:
+  name: pending-rack-8
+  namespace: default
+  labels:
+    vc015.volcano.sh/pending: "true"
+spec:
+  schedulerName: volcano
+  minAvailable: 17
+  queue: default
+  networkTopology:
+    mode: hard
+    highestTierAllowed: 1
+  tasks:
+    - name: worker
+      replicas: 17
+      template:
+        spec:
+          schedulerName: volcano
+          containers:
+            - name: worker
+              image: busybox:1.36
+              imagePullPolicy: IfNotPresent
+              resources:
+                requests: {cpu: "20", memory: 8Gi}
+                limits: {cpu: "20", memory: 8Gi}
+          nodeSelector:
+            type: kwok
+          tolerations:
+            - key: kwok.x-k8s.io/node
+              operator: Exists
+              effect: NoSchedule
+---
+apiVersion: batch.volcano.sh/v1alpha1
+kind: Job
+metadata:
+  name: pending-rack-9
+  namespace: default
+  labels:
+    vc015.volcano.sh/pending: "true"
+spec:
+  schedulerName: volcano
+  minAvailable: 17
+  queue: default
+  networkTopology:
+    mode: hard
+    highestTierAllowed: 1
+  tasks:
+    - name: worker
+      replicas: 17
+      template:
+        spec:
+          schedulerName: volcano
+          containers:
+            - name: worker
+              image: busybox:1.36
+              imagePullPolicy: IfNotPresent
+              resources:
+                requests: {cpu: "20", memory: 8Gi}
+                limits: {cpu: "20", memory: 8Gi}
+          nodeSelector:
+            type: kwok
+          tolerations:
+            - key: kwok.x-k8s.io/node
+              operator: Exists
+              effect: NoSchedule
+---
+apiVersion: batch.volcano.sh/v1alpha1
+kind: Job
+metadata:
+  name: pending-subgroups-0
+  namespace: default
+  labels:
+    vc015.volcano.sh/pending: "true"
+spec:
+  schedulerName: volcano
+  minAvailable: 272
+  queue: default
+  networkTopology:
+    mode: hard
+    highestTierAllowed: 2
+  tasks:
+    - name: worker
+      replicas: 272
+      partitionPolicy:
+        totalPartitions: 17
+        partitionSize: 16
+        networkTopology:
+          mode: hard
+          highestTierAllowed: 1
+      template:
+        spec:
+          schedulerName: volcano
+          containers:
+            - name: worker
+              image: busybox:1.36
+              imagePullPolicy: IfNotPresent
+              resources:
+                requests: {cpu: "20", memory: 8Gi}
+                limits: {cpu: "20", memory: 8Gi}
+          nodeSelector:
+            type: kwok
+          tolerations:
+            - key: kwok.x-k8s.io/node
+              operator: Exists
+              effect: NoSchedule
+---
+apiVersion: batch.volcano.sh/v1alpha1
+kind: Job
+metadata:
+  name: pending-subgroups-1
+  namespace: default
+  labels:
+    vc015.volcano.sh/pending: "true"
+spec:
+  schedulerName: volcano
+  minAvailable: 272
+  queue: default
+  networkTopology:
+    mode: hard
+    highestTierAllowed: 2
+  tasks:
+    - name: worker
+      replicas: 272
+      partitionPolicy:
+        totalPartitions: 17
+        partitionSize: 16
+        networkTopology:
+          mode: hard
+          highestTierAllowed: 1
+      template:
+        spec:
+          schedulerName: volcano
+          containers:
+            - name: worker
+              image: busybox:1.36
+              imagePullPolicy: IfNotPresent
+              resources:
+                requests: {cpu: "20", memory: 8Gi}
+                limits: {cpu: "20", memory: 8Gi}
+          nodeSelector:
+            type: kwok
+          tolerations:
+            - key: kwok.x-k8s.io/node
+              operator: Exists
+              effect: NoSchedule

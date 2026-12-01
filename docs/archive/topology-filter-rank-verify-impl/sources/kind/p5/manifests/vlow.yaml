@@ -1,0 +1,54 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: vlow-v-0
+  namespace: default
+  labels: {vc015/job: vlow, role: "none", index: "0"}
+  annotations: {scheduling.k8s.io/group-name: vlow, volcano.sh/preemptable: "true"}
+spec:
+  schedulerName: volcano
+  restartPolicy: Never
+  terminationGracePeriodSeconds: 12
+  priorityClassName: vc015-low
+  nodeSelector: {vc015.volcano.sh/pool-v: "true"}
+  containers:
+  - name: main
+    image: busybox:1.36
+    imagePullPolicy: IfNotPresent
+    command: ["sh", "-c", "trap '' TERM; while true; do sleep 1; done"]
+    resources:
+      requests: {vc015.volcano.sh/slot: "8"}
+      limits: {vc015.volcano.sh/slot: "8"}
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: vlow-v-1
+  namespace: default
+  labels: {vc015/job: vlow, role: "none", index: "0"}
+  annotations: {scheduling.k8s.io/group-name: vlow, volcano.sh/preemptable: "true"}
+spec:
+  schedulerName: volcano
+  restartPolicy: Never
+  terminationGracePeriodSeconds: 12
+  priorityClassName: vc015-low
+  nodeSelector: {vc015.volcano.sh/pool-v: "true"}
+  containers:
+  - name: main
+    image: busybox:1.36
+    imagePullPolicy: IfNotPresent
+    command: ["sh", "-c", "trap '' TERM; while true; do sleep 1; done"]
+    resources:
+      requests: {vc015.volcano.sh/slot: "8"}
+      limits: {vc015.volcano.sh/slot: "8"}
+---
+apiVersion: scheduling.volcano.sh/v1beta1
+kind: PodGroup
+metadata:
+  name: vlow
+  namespace: default
+  labels: {vc015/group: "true"}
+spec:
+  minMember: 2
+  queue: default
+  priorityClassName: vc015-low

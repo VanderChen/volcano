@@ -1,0 +1,84 @@
+# off: <workspace>/volcano-015 @ b2b68d08e, search options off
+# go version go1.27.3 linux/amd64; 32 CPUs; 2026-11-28T18:43:34Z; load average 1.30 1.79 2.37
+# arguments: -bench BenchmarkAllocateWithoutTopologyTracking -benchtime=5x
+goos: linux
+goarch: amd64
+pkg: volcano.sh/volcano/pkg/scheduler/actions/allocate
+cpu: AMD EPYC 9474F 48-Core Processor               
+BenchmarkAllocateWithoutTopologyTracking/nodes=100/tasks=100-32         	       5	  19493469 ns/op	 7650065 B/op	   99036 allocs/op
+BenchmarkAllocateWithoutTopologyTracking/nodes=1000/tasks=100-32        	       5	  59541881 ns/op	29917139 B/op	  358519 allocs/op
+BenchmarkAllocateWithoutTopologyTracking/nodes=1000/tasks=1000-32       	       5	 604450746 ns/op	299302132 B/op	 3606150 allocs/op
+BenchmarkAllocateWithoutTopologyTracking/nodes=5000/tasks=1000-32       	       5	 811764068 ns/op	477601793 B/op	 4250889 allocs/op
+PASS
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	9.606s
+goos: linux
+goarch: amd64
+pkg: volcano.sh/volcano/pkg/scheduler/actions/allocate
+cpu: AMD EPYC 9474F 48-Core Processor               
+BenchmarkAllocateWithoutTopologyTracking/nodes=100/tasks=100-32         	       5	  19757448 ns/op	 7661369 B/op	   99087 allocs/op
+BenchmarkAllocateWithoutTopologyTracking/nodes=1000/tasks=100-32        	       5	  60503467 ns/op	29913699 B/op	  358546 allocs/op
+BenchmarkAllocateWithoutTopologyTracking/nodes=1000/tasks=1000-32       	       5	 609666747 ns/op	299302299 B/op	 3606356 allocs/op
+BenchmarkAllocateWithoutTopologyTracking/nodes=5000/tasks=1000-32       	       5	 816801525 ns/op	477623865 B/op	 4251220 allocs/op
+PASS
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	9.712s
+goos: linux
+goarch: amd64
+pkg: volcano.sh/volcano/pkg/scheduler/actions/allocate
+cpu: AMD EPYC 9474F 48-Core Processor               
+BenchmarkAllocateWithoutTopologyTracking/nodes=100/tasks=100-32         	       5	  19349863 ns/op	 7657144 B/op	   99089 allocs/op
+BenchmarkAllocateWithoutTopologyTracking/nodes=1000/tasks=100-32        	       5	  60805901 ns/op	29927564 B/op	  358683 allocs/op
+BenchmarkAllocateWithoutTopologyTracking/nodes=1000/tasks=1000-32       	       5	 612203681 ns/op	299299438 B/op	 3606124 allocs/op
+BenchmarkAllocateWithoutTopologyTracking/nodes=5000/tasks=1000-32       	       5	 819109982 ns/op	477623742 B/op	 4251287 allocs/op
+PASS
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	9.676s
+goos: linux
+goarch: amd64
+pkg: volcano.sh/volcano/pkg/scheduler/actions/allocate
+cpu: AMD EPYC 9474F 48-Core Processor               
+BenchmarkAllocateWithoutTopologyTracking/nodes=100/tasks=100-32         	       5	  19601002 ns/op	 7666484 B/op	   99150 allocs/op
+BenchmarkAllocateWithoutTopologyTracking/nodes=1000/tasks=100-32        	       5	  59642046 ns/op	29914734 B/op	  358513 allocs/op
+BenchmarkAllocateWithoutTopologyTracking/nodes=1000/tasks=1000-32       	       5	 610782088 ns/op	299293526 B/op	 3606005 allocs/op
+BenchmarkAllocateWithoutTopologyTracking/nodes=5000/tasks=1000-32       	       5	 810243468 ns/op	477630846 B/op	 4251387 allocs/op
+PASS
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	9.654s
+goos: linux
+goarch: amd64
+pkg: volcano.sh/volcano/pkg/scheduler/actions/allocate
+cpu: AMD EPYC 9474F 48-Core Processor               
+BenchmarkAllocateWithoutTopologyTracking/nodes=100/tasks=100-32         	       5	  20072342 ns/op	 7662905 B/op	   99143 allocs/op
+BenchmarkAllocateWithoutTopologyTracking/nodes=1000/tasks=100-32        	       5	  54405265 ns/op	29919475 B/op	  358579 allocs/op
+BenchmarkAllocateWithoutTopologyTracking/nodes=1000/tasks=1000-32       	       5	 611809582 ns/op	299280992 B/op	 3605785 allocs/op
+BenchmarkAllocateWithoutTopologyTracking/nodes=5000/tasks=1000-32       	       5	 813985288 ns/op	477577624 B/op	 4250574 allocs/op
+PASS
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	9.620s
+goos: linux
+goarch: amd64
+pkg: volcano.sh/volcano/pkg/scheduler/actions/allocate
+cpu: AMD EPYC 9474F 48-Core Processor               
+BenchmarkAllocateWithoutTopologyTracking/nodes=100/tasks=100-32         	       5	  19086738 ns/op	 7670128 B/op	   99114 allocs/op
+BenchmarkAllocateWithoutTopologyTracking/nodes=1000/tasks=100-32        	       5	  60867177 ns/op	29921043 B/op	  358518 allocs/op
+BenchmarkAllocateWithoutTopologyTracking/nodes=1000/tasks=1000-32       	       5	 601501365 ns/op	299295731 B/op	 3606072 allocs/op
+BenchmarkAllocateWithoutTopologyTracking/nodes=5000/tasks=1000-32       	       5	 798973188 ns/op	477593876 B/op	 4250757 allocs/op
+PASS
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	9.517s
+goos: linux
+goarch: amd64
+pkg: volcano.sh/volcano/pkg/scheduler/actions/allocate
+cpu: AMD EPYC 9474F 48-Core Processor               
+BenchmarkAllocateWithoutTopologyTracking/nodes=100/tasks=100-32         	       5	  20340349 ns/op	 7657444 B/op	   99076 allocs/op
+BenchmarkAllocateWithoutTopologyTracking/nodes=1000/tasks=100-32        	       5	  59681899 ns/op	29930625 B/op	  358588 allocs/op
+BenchmarkAllocateWithoutTopologyTracking/nodes=1000/tasks=1000-32       	       5	 605877888 ns/op	299277779 B/op	 3605901 allocs/op
+BenchmarkAllocateWithoutTopologyTracking/nodes=5000/tasks=1000-32       	       5	 811315344 ns/op	477601024 B/op	 4250830 allocs/op
+PASS
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	9.609s
+goos: linux
+goarch: amd64
+pkg: volcano.sh/volcano/pkg/scheduler/actions/allocate
+cpu: AMD EPYC 9474F 48-Core Processor               
+BenchmarkAllocateWithoutTopologyTracking/nodes=100/tasks=100-32         	       5	  19519051 ns/op	 7660243 B/op	   99048 allocs/op
+BenchmarkAllocateWithoutTopologyTracking/nodes=1000/tasks=100-32        	       5	  61725398 ns/op	29925126 B/op	  358546 allocs/op
+BenchmarkAllocateWithoutTopologyTracking/nodes=1000/tasks=1000-32       	       5	 605379785 ns/op	299276417 B/op	 3605684 allocs/op
+BenchmarkAllocateWithoutTopologyTracking/nodes=5000/tasks=1000-32       	       5	 810687264 ns/op	477572060 B/op	 4250448 allocs/op
+PASS
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	9.589s
+# load average at end: 3.28 2.93 2.73

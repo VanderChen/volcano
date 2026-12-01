@@ -1,0 +1,166 @@
+== commits 1a520955f..8f3f6bd99
+== commit 85d3e7223 feat(metrics): count the candidates and the trials of the retry with other orders of the SubGroups
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	40.771s
+ok  	volcano.sh/volcano/pkg/scheduler/framework	0.062s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/gang	0.041s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/network-topology-aware	0.136s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/group-topology-affinity	0.091s
+ok  	volcano.sh/volcano/pkg/scheduler/util	0.026s
+ok  	volcano.sh/volcano/pkg/scheduler/api	0.105s
+ok  	volcano.sh/volcano/pkg/scheduler/unschedulable	0.024s
+== commit d52e23894 feat(allocate): let the Recorder drop and restore the decisions for the subJobs of a job
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	40.639s
+ok  	volcano.sh/volcano/pkg/scheduler/framework	0.065s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/gang	0.040s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/network-topology-aware	0.135s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/group-topology-affinity	0.091s
+ok  	volcano.sh/volcano/pkg/scheduler/util	0.026s
+ok  	volcano.sh/volcano/pkg/scheduler/api	0.112s
+ok  	volcano.sh/volcano/pkg/scheduler/unschedulable	0.023s
+== commit e537c05e4 feat(allocate): add an option to try a job again with other orders of its SubGroups
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	47.846s
+ok  	volcano.sh/volcano/pkg/scheduler/framework	0.065s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/gang	0.041s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/network-topology-aware	0.131s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/group-topology-affinity	0.092s
+ok  	volcano.sh/volcano/pkg/scheduler/util	0.026s
+ok  	volcano.sh/volcano/pkg/scheduler/api	0.118s
+ok  	volcano.sh/volcano/pkg/scheduler/unschedulable	0.025s
+== commit 8ff897968 test(allocate): benchmark a job that is one rack short in every zone
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	48.068s
+ok  	volcano.sh/volcano/pkg/scheduler/framework	0.069s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/gang	0.042s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/network-topology-aware	0.130s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/group-topology-affinity	0.091s
+ok  	volcano.sh/volcano/pkg/scheduler/util	0.029s
+ok  	volcano.sh/volcano/pkg/scheduler/api	0.107s
+ok  	volcano.sh/volcano/pkg/scheduler/unschedulable	0.026s
+== commit 188a426f9 docs: describe subJobOrderRetryEnable
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	47.736s
+ok  	volcano.sh/volcano/pkg/scheduler/framework	0.068s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/gang	0.038s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/network-topology-aware	0.138s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/group-topology-affinity	0.099s
+ok  	volcano.sh/volcano/pkg/scheduler/util	0.028s
+ok  	volcano.sh/volcano/pkg/scheduler/api	0.113s
+ok  	volcano.sh/volcano/pkg/scheduler/unschedulable	0.026s
+== commit f3d8a5eee feat(metrics): count the HyperNodes that are not tried again with other orders of the SubGroups
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	47.667s
+ok  	volcano.sh/volcano/pkg/scheduler/framework	0.068s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/gang	0.043s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/network-topology-aware	0.136s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/group-topology-affinity	0.091s
+ok  	volcano.sh/volcano/pkg/scheduler/util	0.028s
+ok  	volcano.sh/volcano/pkg/scheduler/api	0.113s
+ok  	volcano.sh/volcano/pkg/scheduler/unschedulable	0.022s
+== commit bf6fe65b5 feat(allocate): leave a HyperNode out of the retry when its free resources cannot hold the job
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	47.450s
+ok  	volcano.sh/volcano/pkg/scheduler/framework	0.061s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/gang	0.043s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/network-topology-aware	0.131s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/group-topology-affinity	0.098s
+ok  	volcano.sh/volcano/pkg/scheduler/util	0.029s
+ok  	volcano.sh/volcano/pkg/scheduler/api	0.102s
+ok  	volcano.sh/volcano/pkg/scheduler/unschedulable	0.023s
+== commit c3bef561a docs: describe the candidates that subJobOrderRetryEnable does not try again
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	47.727s
+ok  	volcano.sh/volcano/pkg/scheduler/framework	0.066s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/gang	0.040s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/network-topology-aware	0.133s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/group-topology-affinity	0.092s
+ok  	volcano.sh/volcano/pkg/scheduler/util	0.025s
+ok  	volcano.sh/volcano/pkg/scheduler/api	0.103s
+ok  	volcano.sh/volcano/pkg/scheduler/unschedulable	0.024s
+== commit 8234bd8ba feat(framework): let a plugin declare the labels and annotations of a pod it reads
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	47.564s
+ok  	volcano.sh/volcano/pkg/scheduler/framework	0.068s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/gang	0.041s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/network-topology-aware	0.144s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/group-topology-affinity	0.101s
+ok  	volcano.sh/volcano/pkg/scheduler/util	0.028s
+ok  	volcano.sh/volcano/pkg/scheduler/api	0.111s
+ok  	volcano.sh/volcano/pkg/scheduler/unschedulable	0.022s
+== commit 26f8aea49 feat(plugins): declare what the plugins read of a pod when they decide where it goes
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	47.319s
+ok  	volcano.sh/volcano/pkg/scheduler/framework	0.063s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/gang	0.041s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/network-topology-aware	0.131s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/group-topology-affinity	0.096s
+ok  	volcano.sh/volcano/pkg/scheduler/util	0.028s
+ok  	volcano.sh/volcano/pkg/scheduler/api	0.104s
+ok  	volcano.sh/volcano/pkg/scheduler/unschedulable	0.025s
+== commit 4ee3b19bf feat(allocate): take SubGroups of one kind to be interchangeable in the retry with other orders
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	47.584s
+ok  	volcano.sh/volcano/pkg/scheduler/framework	0.063s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/gang	0.042s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/network-topology-aware	0.131s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/group-topology-affinity	0.097s
+ok  	volcano.sh/volcano/pkg/scheduler/util	0.026s
+ok  	volcano.sh/volcano/pkg/scheduler/api	0.110s
+ok  	volcano.sh/volcano/pkg/scheduler/unschedulable	0.025s
+== commit d7d736063 test(allocate): benchmark the retry for SubGroups of one kind
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	47.873s
+ok  	volcano.sh/volcano/pkg/scheduler/framework	0.062s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/gang	0.041s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/network-topology-aware	0.130s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/group-topology-affinity	0.090s
+ok  	volcano.sh/volcano/pkg/scheduler/util	0.026s
+ok  	volcano.sh/volcano/pkg/scheduler/api	0.115s
+ok  	volcano.sh/volcano/pkg/scheduler/unschedulable	0.022s
+== commit e39182339 docs: describe the kinds of SubGroups in the retry with other orders
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	48.074s
+ok  	volcano.sh/volcano/pkg/scheduler/framework	0.062s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/gang	0.040s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/network-topology-aware	0.128s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/group-topology-affinity	0.092s
+ok  	volcano.sh/volcano/pkg/scheduler/util	0.026s
+ok  	volcano.sh/volcano/pkg/scheduler/api	0.107s
+ok  	volcano.sh/volcano/pkg/scheduler/unschedulable	0.021s
+== commit 4bf098494 feat(metrics): count the searches of the allocate action for a HyperNode
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	47.812s
+ok  	volcano.sh/volcano/pkg/scheduler/framework	0.061s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/gang	0.042s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/network-topology-aware	0.130s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/group-topology-affinity	0.100s
+ok  	volcano.sh/volcano/pkg/scheduler/util	0.028s
+ok  	volcano.sh/volcano/pkg/scheduler/api	0.108s
+ok  	volcano.sh/volcano/pkg/scheduler/unschedulable	0.027s
+== commit 99b81afd9 feat(api): let a job report a summary of its search for a HyperNode
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	48.210s
+ok  	volcano.sh/volcano/pkg/scheduler/framework	0.059s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/gang	0.043s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/network-topology-aware	0.128s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/group-topology-affinity	0.097s
+ok  	volcano.sh/volcano/pkg/scheduler/util	0.029s
+ok  	volcano.sh/volcano/pkg/scheduler/api	0.109s
+ok  	volcano.sh/volcano/pkg/scheduler/unschedulable	0.025s
+== commit 6c1936eb9 feat(allocate): add the record of what a search decides about HyperNodes
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	47.724s
+ok  	volcano.sh/volcano/pkg/scheduler/framework	0.062s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/gang	0.044s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/network-topology-aware	0.144s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/group-topology-affinity	0.131s
+ok  	volcano.sh/volcano/pkg/scheduler/util	0.032s
+ok  	volcano.sh/volcano/pkg/scheduler/api	0.157s
+ok  	volcano.sh/volcano/pkg/scheduler/unschedulable	0.030s
+== commit 2a096fa62 feat(allocate): add an option to record what the search decides about HyperNodes
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	50.369s
+ok  	volcano.sh/volcano/pkg/scheduler/framework	0.057s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/gang	0.043s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/network-topology-aware	0.125s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/group-topology-affinity	0.095s
+ok  	volcano.sh/volcano/pkg/scheduler/util	0.026s
+ok  	volcano.sh/volcano/pkg/scheduler/api	0.104s
+ok  	volcano.sh/volcano/pkg/scheduler/unschedulable	0.024s
+== commit 8f3f6bd99 docs: describe hyperNodeDecisionRecordEnable
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	50.690s
+ok  	volcano.sh/volcano/pkg/scheduler/framework	0.063s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/gang	0.040s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/network-topology-aware	0.132s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/group-topology-affinity	0.094s
+ok  	volcano.sh/volcano/pkg/scheduler/util	0.026s
+ok  	volcano.sh/volcano/pkg/scheduler/api	0.106s
+ok  	volcano.sh/volcano/pkg/scheduler/unschedulable	0.024s
+== head 8f3f6bd99
+== go test -race -count=1 ./pkg/scheduler/...
+== stopped by the coordinator at 20:52:48 during the race suite at 8f3f6bd99: the P5 commits are rebuilt once more (second review pass); the per-commit results above stand for the 13 commits of P9a, P9c, P9b; P5 is gated again on its final commits

@@ -1,0 +1,10 @@
+cleanup at 2026-12-01T00:05:46Z, exit status of the run 0
+kind get clusters: No kind clusters found. 
+Kind nodes on the host: 0
+docker images | grep dev-015-p5: 
+unmodified images still there: vc-scheduler vc-controller-manager vc-webhook-manager 
+records of the Docker build cache that the builds of this run added: 12; still there after the cleanup: 0
+kubeconfig <workspace>/.015-p5-kind-scratch/kube/vc-015-p5.kubeconfig: removed
+temporary directory <workspace>/.015-p5-kind-scratch/tmp: removed
+kubectl followers (logs -f, --watch) on the host: 0
+root file system at the end: 504G, 205G used, 274G available, 43%

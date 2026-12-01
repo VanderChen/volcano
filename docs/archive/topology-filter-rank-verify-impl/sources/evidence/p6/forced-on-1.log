@@ -1,0 +1,99 @@
+# go-test-with-options.sh <worktree> 'rankVerify: true' -count=1 ./pkg/scheduler/... 2>&1 | grep -E '^(\s*--- FAIL|FAIL|ok)'
+ok  	volcano.sh/volcano/pkg/scheduler	0.077s
+--- FAIL: TestParseArgs (0.03s)
+    --- FAIL: TestParseArgs/set_cache_false (0.00s)
+    --- FAIL: TestParseArgs/search_options_are_off_unless_they_are_set (0.00s)
+    --- FAIL: TestParseArgs/a_search_option_whose_key_is_removed_returns_to_its_default (0.00s)
+    --- FAIL: TestParseArgs/set_a_search_option_again (0.00s)
+    --- FAIL: TestParseArgs/nor_does_another_one (0.00s)
+    --- FAIL: TestParseArgs/the_rank_for_jobs_with_SubGroups_is_ignored_without_the_rank_of_HyperNodes (0.00s)
+    --- FAIL: TestParseArgs/and_is_reported_once_while_the_arguments_stay (0.00s)
+    --- FAIL: TestParseArgs/and_is_reported_again_when_it_is_ignored_again (0.00s)
+    --- FAIL: TestParseArgs/set_a_search_option_once_more (0.00s)
+    --- FAIL: TestParseArgs/a_search_option_whose_value_is_not_a_boolean_returns_to_its_default (0.00s)
+--- FAIL: TestAllocateTopologyRejectionsRespectHighestAllowedTier (2.20s)
+    --- FAIL: TestAllocateTopologyRejectionsRespectHighestAllowedTier/sibling_HyperNodes_remain_eligible_within_the_allowed_tier (0.37s)
+--- FAIL: TestAllocateForJobCallbacks (0.03s)
+    --- FAIL: TestAllocateForJobCallbacks/the_only_rack_is_tried_once (0.00s)
+    --- FAIL: TestAllocateForJobCallbacks/every_rack_that_fits_is_tried (0.00s)
+    --- FAIL: TestAllocateForJobCallbacks/the_trials_grow_with_the_number_of_racks (0.00s)
+    --- FAIL: TestAllocateForJobCallbacks/racks_that_fit_no_task_are_not_scored (0.00s)
+    --- FAIL: TestAllocateForJobCallbacks/racks_with_room_for_two_of_the_four_tasks_are_tried_in_vain (0.00s)
+    --- FAIL: TestAllocateForJobCallbacks/fit_bound:_racks_with_room_for_two_of_the_four_tasks_are_not_tried (0.00s)
+    --- FAIL: TestAllocateForJobCallbacks/fit_bound:_racks_that_fit_are_tried_as_without_it (0.00s)
+    --- FAIL: TestAllocateForJobCallbacks/fit_bound:_racks_whose_nodes_reject_the_tasks_are_tried (0.00s)
+--- FAIL: TestAllocateRankVerifyMatchesTryingAllHyperNodes (0.05s)
+    --- FAIL: TestAllocateRankVerifyMatchesTryingAllHyperNodes/jobs_limited_to_one_rack_are_placed (0.01s)
+--- FAIL: TestAllocateRankVerifyLeftoverTasks (0.03s)
+    --- FAIL: TestAllocateRankVerifyLeftoverTasks/the_task_fits_no_rack,_and_the_chosen_rack_is_not_the_last_one_by_name (0.00s)
+    --- FAIL: TestAllocateRankVerifyLeftoverTasks/the_task_was_placed_by_the_trial_of_a_better-scored_rack_that_failed (0.00s)
+--- FAIL: TestAllocateRankVerifyTiedRacks (0.48s)
+    --- FAIL: TestAllocateRankVerifyTiedRacks/a_SubGroup_that_does_not_fit_its_best-scored_rack (0.09s)
+    --- FAIL: TestAllocateRankVerifyTiedRacks/a_job_with_SubGroups_whose_tasks_are_placed_in_several_searches (0.18s)
+--- FAIL: TestAllocateRankVerifyLayers (0.04s)
+    --- FAIL: TestAllocateRankVerifyLayers/zones_whose_racks_failed_are_ranked (0.01s)
+    --- FAIL: TestAllocateRankVerifyLayers/zones_whose_racks_are_too_small_are_ranked (0.00s)
+    --- FAIL: TestAllocateRankVerifyLayers/zones_with_racks_that_were_not_tried_are_tried_all (0.00s)
+--- FAIL: TestAllocateRankVerifyNomination (0.03s)
+    --- FAIL: TestAllocateRankVerifyNomination/nominated_to_the_best-scored_rack,_which_is_the_first_one_by_name/a_job_without_SubGroups/trying_all (0.00s)
+--- FAIL: TestAllocateRankVerifyUnschedulableJobCache (0.02s)
+    --- FAIL: TestAllocateRankVerifyUnschedulableJobCache/a_SubGroup_that_may_use_the_racks_of_its_zone/trying_all (0.00s)
+FAIL
+FAIL	volcano.sh/volcano/pkg/scheduler/actions/allocate	38.727s
+ok  	volcano.sh/volcano/pkg/scheduler/actions/backfill	1.507s
+ok  	volcano.sh/volcano/pkg/scheduler/actions/enqueue	1.923s
+ok  	volcano.sh/volcano/pkg/scheduler/actions/gangpreempt	0.075s
+ok  	volcano.sh/volcano/pkg/scheduler/actions/gangreclaim	0.105s
+ok  	volcano.sh/volcano/pkg/scheduler/actions/preempt	12.315s
+ok  	volcano.sh/volcano/pkg/scheduler/actions/reclaim	4.431s
+ok  	volcano.sh/volcano/pkg/scheduler/actions/shuffle	0.455s
+ok  	volcano.sh/volcano/pkg/scheduler/actions/utils	1.524s
+ok  	volcano.sh/volcano/pkg/scheduler/api	0.253s
+ok  	volcano.sh/volcano/pkg/scheduler/api/devices/ascend/hami	0.058s
+ok  	volcano.sh/volcano/pkg/scheduler/api/devices/config	0.058s
+ok  	volcano.sh/volcano/pkg/scheduler/api/devices/nvidia/gpushare	0.063s
+ok  	volcano.sh/volcano/pkg/scheduler/api/devices/nvidia/vgpu	0.041s
+ok  	volcano.sh/volcano/pkg/scheduler/api/helpers	0.066s
+ok  	volcano.sh/volcano/pkg/scheduler/cache	2.591s
+ok  	volcano.sh/volcano/pkg/scheduler/framework	0.241s
+ok  	volcano.sh/volcano/pkg/scheduler/metrics	0.079s
+ok  	volcano.sh/volcano/pkg/scheduler/metrics/source	0.081s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins	0.130s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/binpack	0.160s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/capacity	17.966s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/capacity/hintprovider	0.088s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/cdp	0.094s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/conformance	0.102s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/deviceshare	0.113s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/drf	0.121s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/extender	0.215s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/fairshare	0.833s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/gang	0.114s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/group-topology-affinity	0.131s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/network-topology-aware	0.235s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/nodegroup	0.179s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/nodeorder	3.125s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/numaaware	0.062s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/numaaware/policy	0.066s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/numaaware/provider/cpumanager	0.060s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/overcommit	0.096s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/pdb	0.048s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/predicates	2.321s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/predicates/hintprovider	0.045s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/priority	0.772s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/proportion	11.713s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/proportion/hintprovider	0.034s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/resource-strategy-fit	0.965s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/resourcequota	0.447s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/sla	0.098s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/task-topology	0.043s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/tdm	7.326s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/usage	0.101s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/util	0.051s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/util/hintutil	0.054s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/util/k8s	0.046s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/util/nodelock	0.038s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/util/nodescore	0.067s
+ok  	volcano.sh/volcano/pkg/scheduler/unschedulable	0.041s
+ok  	volcano.sh/volcano/pkg/scheduler/util	0.047s
+FAIL

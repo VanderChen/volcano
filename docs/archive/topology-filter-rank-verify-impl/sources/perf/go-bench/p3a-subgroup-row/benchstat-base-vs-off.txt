@@ -1,0 +1,35 @@
+goos: linux
+goarch: amd64
+pkg: volcano.sh/volcano/pkg/scheduler/actions/allocate
+cpu: AMD EPYC 9474F 48-Core Processor               
+                                                                                                    │  base.txt  │           off.txt            │
+                                                                                                    │   sec/op   │   sec/op    vs base          │
+AllocateWithHyperNodeSearch/success/subgroup-jobs/racks=64/nodes=1024/jobs=8/subgroups=4/tasks=4-32   2.269 ± 3%   2.280 ± 1%  ~ (p=0.799 n=12)
+
+                                                                                                    │      base.txt      │                off.txt                 │
+                                                                                                    │ allocate-events/op │ allocate-events/op  vs base            │
+AllocateWithHyperNodeSearch/success/subgroup-jobs/racks=64/nodes=1024/jobs=8/subgroups=4/tasks=4-32          16.51k ± 0%          16.51k ± 0%  ~ (p=1.000 n=12) ¹
+¹ all samples are equal
+
+                                                                                                    │       base.txt       │                 off.txt                  │
+                                                                                                    │ deallocate-events/op │ deallocate-events/op  vs base            │
+AllocateWithHyperNodeSearch/success/subgroup-jobs/racks=64/nodes=1024/jobs=8/subgroups=4/tasks=4-32            16.38k ± 0%            16.38k ± 0%  ~ (p=1.000 n=12) ¹
+¹ all samples are equal
+
+                                                                                                    │   base.txt    │              off.txt              │
+                                                                                                    │ predicates/op │ predicates/op  vs base            │
+AllocateWithHyperNodeSearch/success/subgroup-jobs/racks=64/nodes=1024/jobs=8/subgroups=4/tasks=4-32     131.0k ± 0%     131.0k ± 0%  ~ (p=1.000 n=12) ¹
+¹ all samples are equal
+
+                                                                                                    │     base.txt     │               off.txt                │
+                                                                                                    │ task-attempts/op │ task-attempts/op  vs base            │
+AllocateWithHyperNodeSearch/success/subgroup-jobs/racks=64/nodes=1024/jobs=8/subgroups=4/tasks=4-32        8.192k ± 0%        8.192k ± 0%  ~ (p=1.000 n=12) ¹
+¹ all samples are equal
+
+                                                                                                    │   base.txt   │            off.txt             │
+                                                                                                    │     B/op     │     B/op      vs base          │
+AllocateWithHyperNodeSearch/success/subgroup-jobs/racks=64/nodes=1024/jobs=8/subgroups=4/tasks=4-32   730.4Mi ± 0%   730.5Mi ± 0%  ~ (p=0.843 n=12)
+
+                                                                                                    │  base.txt   │            off.txt            │
+                                                                                                    │  allocs/op  │  allocs/op   vs base          │
+AllocateWithHyperNodeSearch/success/subgroup-jobs/racks=64/nodes=1024/jobs=8/subgroups=4/tasks=4-32   8.224M ± 0%   8.225M ± 0%  ~ (p=0.410 n=12)

@@ -1,0 +1,107 @@
+# label=texts-proto-d-rank-fit-retry-scope worktree=<workspace>/.015-beh-scratch/proto commit=2006640ed881e632119eedb9d3fac82819402301 dirty=9
+# env: VC_PROBE_RANK_THEN_VERIFY=1 VC_PROBE_FIT_BOUND=1 VC_PROBE_REPAIR_RULE=double VC_PROBE_REPAIR_KEY=limit-recent VC_PROBE_REPAIR_DEDUP=1 VC_PROBE_REPAIR_STOP=1 VC_PROBE_REPAIR_PRECHECK=nodes VC_PROBE_SCOPE_UNION=1
+# overlay dirs: <workspace>/issues/features/004-topology-scheduling-refactor-reexamination-IP/probes/common <workspace>/issues/features/015-topology-filter-rank-verify-impl-IP/subagents/behavior-regression-analysis/scripts/../probes <workspace>/issues/features/015-topology-filter-rank-verify-impl-IP/subagents/behavior-regression-analysis/scripts/../probes-proto
+# overlay extra files: <none>
+# cmd: go test -overlay <json> ./pkg/scheduler/actions/allocate/ -count=1 -run 'TestBeh015UserVisibleTexts$' -v 
+# start: 2026-11-28T08:04:33Z
+=== RUN   TestBeh015UserVisibleTexts
+    zz_beh015_texts_test.go:252: switches: VC_PROBE_FIT_BOUND=1 VC_PROBE_RANK_THEN_VERIFY=1 VC_PROBE_REPAIR_DEDUP=1 VC_PROBE_REPAIR_KEY=limit-recent VC_PROBE_REPAIR_PRECHECK=nodes VC_PROBE_REPAIR_RULE=double VC_PROBE_REPAIR_STOP=1 VC_PROBE_SCOPE_UNION=1
+=== RUN   TestBeh015UserVisibleTexts/i-every-rack-fragmented
+    zz_beh015_texts_test.go:255: scenario: every rack has 8 idle CPU in total (passes the minResources check) but only 2 idle CPU per node: no rack can host even one 4-CPU pod
+    zz_beh015_texts_test.go:277: after allocate: task job-p00 status=Pending node=""
+    zz_beh015_texts_test.go:277: after allocate: task job-p01 status=Pending node=""
+    zz_beh015_texts_test.go:279: after allocate: JobFitErrors = "4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4"
+    zz_beh015_texts_test.go:280: after allocate: FitError()   = "pod group is not ready, 2 Pending, 2 minAvailable; Pending: 2 Unschedulable. HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: job-p00: resources fit at most 0 of 2 required pods"
+    zz_beh015_texts_test.go:282: decision record (in memory only): subJob c1/job within z0-r02 layer 0: #1 z0-r02(tier 1) score=54.69 prunedByFitBound[resources fit at most 0 of 2 required pods];
+    zz_beh015_texts_test.go:282: decision record (in memory only): subJob c1/job within z0-r03 layer 0: #1 z0-r03(tier 1) score=54.69 prunedByFitBound[resources fit at most 0 of 2 required pods];
+    zz_beh015_texts_test.go:282: decision record (in memory only): subJob c1/job within z0-r00 layer 0: #1 z0-r00(tier 1) score=54.69 prunedByFitBound[resources fit at most 0 of 2 required pods];
+    zz_beh015_texts_test.go:282: decision record (in memory only): subJob c1/job within z0-r01 layer 0: #1 z0-r01(tier 1) score=54.69 prunedByFitBound[resources fit at most 0 of 2 required pods];
+    zz_beh015_texts_test.go:282: decision record (in memory only): job c1/job within  layer 0: #1 z0-r02(tier 1) score=54.69 failedVerify[job-p00: resources fit at most 0 of 2 required pods]; #2 z0-r03(tier 1) score=54.69 failedVerify[job-p00: resources fit at most 0 of 2 required pods]; #3 z0-r00(tier 1) score=54.69 failedVerify[job-p00: resources fit at most 0 of 2 required pods]; #4 z0-r01(tier 1) score=54.69 failedVerify[job-p00: resources fit at most 0 of 2 required pods];
+    zz_beh015_texts_test.go:285: nodes that preempt/reclaim would still consider for job-p00 (FilterOutUnschedulableAndUnresolvableNodesForTask): 16 of 16
+    zz_beh015_texts_test.go:285: nodes that preempt/reclaim would still consider for job-p01 (FilterOutUnschedulableAndUnresolvableNodesForTask): 16 of 16
+    zz_beh015_texts_test.go:287: plugin callbacks: taskAttempts=0 predicate=0 nodeOrder=0 allocate=0 deallocate=0 hyperNodeOrderCalls=8
+    zz_beh015_texts_test.go:300: POD job-p00 PodScheduled: status=False reason=Unschedulable message="HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: resources fit at most 0 of 2 required pods"
+    zz_beh015_texts_test.go:300: POD job-p01 PodScheduled: status=False reason=Unschedulable message="HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4"
+    zz_beh015_texts_test.go:303: PODGROUP job condition: type=Unschedulable status=True reason=NotEnoughResources message="2/2 tasks in gang unschedulable: pod group is not ready, 2 Pending, 2 minAvailable; Pending: 2 Unschedulable. HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: job-p00: resources fit at most 0 of 2 required pods"
+    zz_beh015_texts_test.go:312: EVENT: Warning Unschedulable 2/2 tasks in gang unschedulable: pod group is not ready, 2 Pending, 2 minAvailable; Pending: 2 Unschedulable. HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: job-p00: resources fit at most 0 of 2 required pods
+    zz_beh015_texts_test.go:312: EVENT: Normal Scheduled pod group is ready
+    zz_beh015_texts_test.go:312: EVENT: Warning FailedScheduling HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4
+    zz_beh015_texts_test.go:312: EVENT: Warning FailedScheduling HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: resources fit at most 0 of 2 required pods
+    zz_beh015_texts_test.go:314: binds: map[]
+=== RUN   TestBeh015UserVisibleTexts/iii-one-of-two-fits-in-every-rack
+    zz_beh015_texts_test.go:255: scenario: every rack has idle 4+2+2+0 CPU: one 4-CPU pod fits, the second does not; today the first pod is dry-run and reported Schedulable
+    zz_beh015_texts_test.go:277: after allocate: task job-p00 status=Pending node=""
+    zz_beh015_texts_test.go:277: after allocate: task job-p01 status=Pending node=""
+    zz_beh015_texts_test.go:279: after allocate: JobFitErrors = "4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4"
+    zz_beh015_texts_test.go:280: after allocate: FitError()   = "pod group is not ready, 2 Pending, 2 minAvailable; Pending: 2 Unschedulable. HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: job-p00: resources fit at most 1 of 2 required pods"
+    zz_beh015_texts_test.go:282: decision record (in memory only): subJob c1/job within z0-r02 layer 0: #1 z0-r02(tier 1) score=54.69 prunedByFitBound[resources fit at most 1 of 2 required pods];
+    zz_beh015_texts_test.go:282: decision record (in memory only): subJob c1/job within z0-r03 layer 0: #1 z0-r03(tier 1) score=54.69 prunedByFitBound[resources fit at most 1 of 2 required pods];
+    zz_beh015_texts_test.go:282: decision record (in memory only): subJob c1/job within z0-r00 layer 0: #1 z0-r00(tier 1) score=54.69 prunedByFitBound[resources fit at most 1 of 2 required pods];
+    zz_beh015_texts_test.go:282: decision record (in memory only): subJob c1/job within z0-r01 layer 0: #1 z0-r01(tier 1) score=54.69 prunedByFitBound[resources fit at most 1 of 2 required pods];
+    zz_beh015_texts_test.go:282: decision record (in memory only): job c1/job within  layer 0: #1 z0-r02(tier 1) score=54.69 failedVerify[job-p00: resources fit at most 1 of 2 required pods]; #2 z0-r03(tier 1) score=54.69 failedVerify[job-p00: resources fit at most 1 of 2 required pods]; #3 z0-r00(tier 1) score=54.69 failedVerify[job-p00: resources fit at most 1 of 2 required pods]; #4 z0-r01(tier 1) score=54.69 failedVerify[job-p00: resources fit at most 1 of 2 required pods];
+    zz_beh015_texts_test.go:285: nodes that preempt/reclaim would still consider for job-p00 (FilterOutUnschedulableAndUnresolvableNodesForTask): 16 of 16
+    zz_beh015_texts_test.go:285: nodes that preempt/reclaim would still consider for job-p01 (FilterOutUnschedulableAndUnresolvableNodesForTask): 16 of 16
+    zz_beh015_texts_test.go:287: plugin callbacks: taskAttempts=0 predicate=0 nodeOrder=0 allocate=0 deallocate=0 hyperNodeOrderCalls=8
+    zz_beh015_texts_test.go:300: POD job-p00 PodScheduled: status=False reason=Unschedulable message="HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: resources fit at most 1 of 2 required pods"
+    zz_beh015_texts_test.go:300: POD job-p01 PodScheduled: status=False reason=Unschedulable message="HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4"
+    zz_beh015_texts_test.go:303: PODGROUP job condition: type=Unschedulable status=True reason=NotEnoughResources message="2/2 tasks in gang unschedulable: pod group is not ready, 2 Pending, 2 minAvailable; Pending: 2 Unschedulable. HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: job-p00: resources fit at most 1 of 2 required pods"
+    zz_beh015_texts_test.go:312: EVENT: Warning Unschedulable 2/2 tasks in gang unschedulable: pod group is not ready, 2 Pending, 2 minAvailable; Pending: 2 Unschedulable. HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: job-p00: resources fit at most 1 of 2 required pods
+    zz_beh015_texts_test.go:312: EVENT: Warning FailedScheduling HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: resources fit at most 1 of 2 required pods
+    zz_beh015_texts_test.go:312: EVENT: Normal Scheduled pod group is ready
+    zz_beh015_texts_test.go:312: EVENT: Warning FailedScheduling HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4
+    zz_beh015_texts_test.go:314: binds: map[]
+=== RUN   TestBeh015UserVisibleTexts/ii-a-top-ranked-rack-tainted-job-fits-elsewhere
+    zz_beh015_texts_test.go:255: scenario: r03 is the fullest rack that still fits the Job (best bin-packing score) and all its nodes are tainted; r02, r01, r00 are emptier and fit
+    zz_beh015_texts_test.go:277: after allocate: task job-p00 status=Binding node="z0-r02-n2"
+    zz_beh015_texts_test.go:277: after allocate: task job-p01 status=Binding node="z0-r02-n3"
+    zz_beh015_texts_test.go:279: after allocate: JobFitErrors = "4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4"
+    zz_beh015_texts_test.go:280: after allocate: FitError()   = "pod group is ready, 2 Binding, 2 minAvailable. HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4"
+    zz_beh015_texts_test.go:282: decision record (in memory only): subJob c1/job within z0-r03 layer 0: #1 z0-r03(tier 1) score=53.91 failedVerify[job-p00: In hyperNode z0-r03: 0/4 nodes are unavailable: 1 node(s) had untolerated taint(s), 3 Insufficient cpu.];
+    zz_beh015_texts_test.go:282: decision record (in memory only): subJob c1/job within z0-r02 layer 0: #1 z0-r02(tier 1) score=40.62 selected;
+    zz_beh015_texts_test.go:282: decision record (in memory only): job c1/job within  layer 0: #1 z0-r03(tier 1) score=53.91 failedVerify[job-p00: In hyperNode z0-r03: 0/4 nodes are unavailable: 1 node(s) had untolerated taint(s), 3 Insufficient cpu.]; #2 z0-r02(tier 1) score=40.62 selected; #3 z0-r01(tier 1) score=27.34 notEvaluated; #4 z0-r00(tier 1) score=14.06 notEvaluated;
+    zz_beh015_texts_test.go:285: nodes that preempt/reclaim would still consider for job-p00 (FilterOutUnschedulableAndUnresolvableNodesForTask): 16 of 16
+    zz_beh015_texts_test.go:285: nodes that preempt/reclaim would still consider for job-p01 (FilterOutUnschedulableAndUnresolvableNodesForTask): 16 of 16
+    zz_beh015_texts_test.go:287: plugin callbacks: taskAttempts=3 predicate=4 nodeOrder=4 allocate=2 deallocate=0 hyperNodeOrderCalls=6
+    zz_beh015_texts_test.go:289: metric changed during allocate: volcano_e2e_job_scheduling_duration{job_name=job,job_namespace=c1,queue=q1} gauge written
+    zz_beh015_texts_test.go:289: metric changed during allocate: volcano_e2e_job_scheduling_last_time{job_name=job,job_namespace=c1,queue=q1} gauge written
+    zz_beh015_texts_test.go:289: metric changed during allocate: volcano_e2e_job_scheduling_latency_milliseconds{} observations +2
+    zz_beh015_texts_test.go:289: metric changed during allocate: volcano_scheduling_stage_duration_milliseconds{stage=Predicate} observations +3
+    zz_beh015_texts_test.go:289: metric changed during allocate: volcano_scheduling_stage_duration_milliseconds{stage=Scoring} observations +2
+    zz_beh015_texts_test.go:289: metric changed during allocate: volcano_task_scheduling_latency_milliseconds{stage=Assumed} observations +2
+    zz_beh015_texts_test.go:297: POD job-p00: no PodScheduled condition written (status updates: 0)
+    zz_beh015_texts_test.go:297: POD job-p01: no PodScheduled condition written (status updates: 0)
+    zz_beh015_texts_test.go:303: PODGROUP job condition: type=Scheduled status=True reason=tasks in gang are ready to be scheduled message=""
+    zz_beh015_texts_test.go:312: EVENT: Normal Scheduled pod group is ready
+    zz_beh015_texts_test.go:312: EVENT: Warning Unschedulable 0/2 tasks in gang unschedulable: pod group is ready, 2 Binding, 2 minAvailable. HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4
+    zz_beh015_texts_test.go:314: binds: map[]
+=== RUN   TestBeh015UserVisibleTexts/ii-b-top-ranked-rack-tainted-others-fragmented
+    zz_beh015_texts_test.go:255: scenario: r03 (idle 8+0+0+0, score 100) is tainted; r00/r01/r02 have idle 4+3+3+3, 4+3+3+2, 4+3+2+2: one pod fits, the second does not
+    zz_beh015_texts_test.go:277: after allocate: task job-p00 status=Pending node=""
+    zz_beh015_texts_test.go:277: after allocate: task job-p01 status=Pending node=""
+    zz_beh015_texts_test.go:279: after allocate: JobFitErrors = "4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4"
+    zz_beh015_texts_test.go:280: after allocate: FitError()   = "pod group is not ready, 2 Pending, 2 minAvailable; Pending: 2 Unschedulable. HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: job-p00: resources fit at most 1 of 2 required pods"
+    zz_beh015_texts_test.go:282: decision record (in memory only): subJob c1/job within z0-r03 layer 0: #1 z0-r03(tier 1) score=53.91 failedVerify[job-p00: In hyperNode z0-r03: 0/4 nodes are unavailable: 1 node(s) had untolerated taint(s), 3 Insufficient cpu.];
+    zz_beh015_texts_test.go:282: decision record (in memory only): subJob c1/job within z0-r02 layer 0: #1 z0-r02(tier 1) score=50.00 prunedByFitBound[resources fit at most 1 of 2 required pods];
+    zz_beh015_texts_test.go:282: decision record (in memory only): subJob c1/job within z0-r01 layer 0: #1 z0-r01(tier 1) score=48.44 prunedByFitBound[resources fit at most 1 of 2 required pods];
+    zz_beh015_texts_test.go:282: decision record (in memory only): subJob c1/job within z0-r00 layer 0: #1 z0-r00(tier 1) score=46.88 prunedByFitBound[resources fit at most 1 of 2 required pods];
+    zz_beh015_texts_test.go:282: decision record (in memory only): job c1/job within  layer 0: #1 z0-r03(tier 1) score=53.91 failedVerify[job-p00: In hyperNode z0-r03: 0/4 nodes are unavailable: 1 node(s) had untolerated taint(s), 3 Insufficient cpu.]; #2 z0-r02(tier 1) score=50.00 failedVerify[job-p00: resources fit at most 1 of 2 required pods]; #3 z0-r01(tier 1) score=48.44 failedVerify[job-p00: resources fit at most 1 of 2 required pods]; #4 z0-r00(tier 1) score=46.88 failedVerify[job-p00: resources fit at most 1 of 2 required pods];
+    zz_beh015_texts_test.go:285: nodes that preempt/reclaim would still consider for job-p00 (FilterOutUnschedulableAndUnresolvableNodesForTask): 16 of 16
+    zz_beh015_texts_test.go:285: nodes that preempt/reclaim would still consider for job-p01 (FilterOutUnschedulableAndUnresolvableNodesForTask): 16 of 16
+    zz_beh015_texts_test.go:287: plugin callbacks: taskAttempts=1 predicate=0 nodeOrder=0 allocate=0 deallocate=0 hyperNodeOrderCalls=8
+    zz_beh015_texts_test.go:289: metric changed during allocate: volcano_scheduling_stage_duration_milliseconds{stage=Predicate} observations +1
+    zz_beh015_texts_test.go:300: POD job-p00 PodScheduled: status=False reason=Unschedulable message="HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: resources fit at most 1 of 2 required pods"
+    zz_beh015_texts_test.go:300: POD job-p01 PodScheduled: status=False reason=Unschedulable message="HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4"
+    zz_beh015_texts_test.go:303: PODGROUP job condition: type=Unschedulable status=True reason=NotEnoughResources message="2/2 tasks in gang unschedulable: pod group is not ready, 2 Pending, 2 minAvailable; Pending: 2 Unschedulable. HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: job-p00: resources fit at most 1 of 2 required pods"
+    zz_beh015_texts_test.go:312: EVENT: Normal Scheduled pod group is ready
+    zz_beh015_texts_test.go:312: EVENT: Warning Unschedulable 2/2 tasks in gang unschedulable: pod group is not ready, 2 Pending, 2 minAvailable; Pending: 2 Unschedulable. HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: job-p00: resources fit at most 1 of 2 required pods
+    zz_beh015_texts_test.go:312: EVENT: Warning FailedScheduling HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: resources fit at most 1 of 2 required pods
+    zz_beh015_texts_test.go:312: EVENT: Warning FailedScheduling HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4
+    zz_beh015_texts_test.go:314: binds: map[]
+--- PASS: TestBeh015UserVisibleTexts (0.02s)
+    --- PASS: TestBeh015UserVisibleTexts/i-every-rack-fragmented (0.01s)
+    --- PASS: TestBeh015UserVisibleTexts/iii-one-of-two-fits-in-every-rack (0.00s)
+    --- PASS: TestBeh015UserVisibleTexts/ii-a-top-ranked-rack-tainted-job-fits-elsewhere (0.00s)
+    --- PASS: TestBeh015UserVisibleTexts/ii-b-top-ranked-rack-tainted-others-fragmented (0.00s)
+PASS
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	0.048s
+# end: 2026-11-28T08:04:38Z exit=0

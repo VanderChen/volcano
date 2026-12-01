@@ -1,0 +1,143 @@
+
+--- on against off (delete after session 0, unschedulable job cache off)
+      1051  compared
+       551  compared, with a job that stays unplaced in some session
+         0  compared, with a job the retry placed
+       162  compared, with trials of the retry
+      1080  scenario x argument set
+      5255  sessions compared
+       736  sessions compared with trials of the retry
+        29  with a job the retry places (not compared)
+    writes per session index, off: s1: 6725 pod status, 3190 PodGroup, 9915 events; s2: 1202 pod status, 148 PodGroup, 2983 events; s3: 804 pod status, 55 PodGroup, 2585 events; s4: 608 pod status, 37 PodGroup, 2389 events; s5: 637 pod status, 33 PodGroup, 2418 events
+    writes per session index, on: s1: 6725 pod status, 3190 PodGroup, 9915 events; s2: 1202 pod status, 148 PodGroup, 2983 events; s3: 804 pod status, 55 PodGroup, 2585 events; s4: 608 pod status, 37 PodGroup, 2389 events; s5: 637 pod status, 33 PodGroup, 2418 events
+    PROBLEMS: 0
+
+--- the argument only in the first session (onoff) against off (delete after session 0, unschedulable job cache off)
+      1052  compared
+       552  compared, with a job that stays unplaced in some session
+         0  compared, with a job the retry placed
+       162  compared, with trials of the retry
+      1080  scenario x argument set
+      5260  sessions compared
+       162  sessions compared with trials of the retry
+        28  with a job the retry places (not compared)
+    writes per session index, off: s1: 6738 pod status, 3193 PodGroup, 9931 events; s2: 1202 pod status, 148 PodGroup, 2984 events; s3: 804 pod status, 55 PodGroup, 2586 events; s4: 608 pod status, 37 PodGroup, 2390 events; s5: 637 pod status, 33 PodGroup, 2419 events
+    writes per session index, onoff: s1: 6738 pod status, 3193 PodGroup, 9931 events; s2: 1202 pod status, 148 PodGroup, 2984 events; s3: 804 pod status, 55 PodGroup, 2586 events; s4: 608 pod status, 37 PodGroup, 2390 events; s5: 637 pod status, 33 PodGroup, 2419 events
+    PROBLEMS: 0
+
+--- the argument only in the first session (onoff) against always on, from session 2, where on makes no trial later (delete after session 0, unschedulable job cache off)
+       925  compared
+       410  compared, with a job that stays unplaced in some session
+        29  compared, with a job the retry placed
+        36  compared, with trials of the retry
+      1080  scenario x argument set
+      3700  sessions compared
+         0  sessions compared with trials of the retry
+       155  with trials of the retry in a later session (not compared)
+    writes per session index, on: s1: 4792 pod status, 2764 PodGroup, 7556 events; s2: 788 pod status, 109 PodGroup, 2298 events; s3: 426 pod status, 27 PodGroup, 1936 events; s4: 327 pod status, 16 PodGroup, 1837 events; s5: 353 pod status, 17 PodGroup, 1863 events
+    writes per session index, onoff: s1: 4792 pod status, 2764 PodGroup, 7556 events; s2: 788 pod status, 109 PodGroup, 2298 events; s3: 426 pod status, 27 PodGroup, 1936 events; s4: 327 pod status, 16 PodGroup, 1837 events; s5: 353 pod status, 17 PodGroup, 1863 events
+    PROBLEMS: 0
+
+--- on against off (delete after session 2, unschedulable job cache off)
+      1050  compared
+       550  compared, with a job that stays unplaced in some session
+         0  compared, with a job the retry placed
+       176  compared, with trials of the retry
+      1080  scenario x argument set
+      5250  sessions compared
+       738  sessions compared with trials of the retry
+        30  with a job the retry places (not compared)
+    writes per session index, off: s1: 6716 pod status, 3187 PodGroup, 9903 events; s2: 1192 pod status, 147 PodGroup, 2970 events; s3: 1934 pod status, 1338 PodGroup, 4720 events; s4: 760 pod status, 69 PodGroup, 2538 events; s5: 730 pod status, 34 PodGroup, 2508 events
+    writes per session index, on: s1: 6716 pod status, 3187 PodGroup, 9903 events; s2: 1192 pod status, 147 PodGroup, 2970 events; s3: 1934 pod status, 1338 PodGroup, 4720 events; s4: 760 pod status, 69 PodGroup, 2538 events; s5: 730 pod status, 34 PodGroup, 2508 events
+    PROBLEMS: 0
+
+--- the argument only in the first session (onoff) against off (delete after session 2, unschedulable job cache off)
+      1052  compared
+       552  compared, with a job that stays unplaced in some session
+         0  compared, with a job the retry placed
+       162  compared, with trials of the retry
+      1080  scenario x argument set
+      5260  sessions compared
+       162  sessions compared with trials of the retry
+        28  with a job the retry places (not compared)
+    writes per session index, off: s1: 6738 pod status, 3193 PodGroup, 9931 events; s2: 1202 pod status, 148 PodGroup, 2984 events; s3: 1956 pod status, 1342 PodGroup, 4748 events; s4: 770 pod status, 69 PodGroup, 2552 events; s5: 744 pod status, 35 PodGroup, 2526 events
+    writes per session index, onoff: s1: 6738 pod status, 3193 PodGroup, 9931 events; s2: 1202 pod status, 148 PodGroup, 2984 events; s3: 1956 pod status, 1342 PodGroup, 4748 events; s4: 770 pod status, 69 PodGroup, 2552 events; s5: 744 pod status, 35 PodGroup, 2526 events
+    PROBLEMS: 0
+
+--- the argument only in the first session (onoff) against always on, from session 2, where on makes no trial later (delete after session 2, unschedulable job cache off)
+       904  compared
+       389  compared, with a job that stays unplaced in some session
+        30  compared, with a job the retry placed
+        30  compared, with trials of the retry
+      1080  scenario x argument set
+      3616  sessions compared
+         0  sessions compared with trials of the retry
+       176  with trials of the retry in a later session (not compared)
+    writes per session index, on: s1: 4505 pod status, 2694 PodGroup, 7199 events; s2: 726 pod status, 102 PodGroup, 2193 events; s3: 1165 pod status, 1075 PodGroup, 3505 events; s4: 362 pod status, 33 PodGroup, 1829 events; s5: 357 pod status, 16 PodGroup, 1824 events
+    writes per session index, onoff: s1: 4505 pod status, 2694 PodGroup, 7199 events; s2: 726 pod status, 102 PodGroup, 2193 events; s3: 1165 pod status, 1075 PodGroup, 3505 events; s4: 362 pod status, 33 PodGroup, 1829 events; s5: 357 pod status, 16 PodGroup, 1824 events
+    PROBLEMS: 0
+
+--- on against off WITH the cache: differences are expected where one arm caches the job (delete after session 2, unschedulable job cache on)
+      1048  compared
+       548  compared, with a job that stays unplaced in some session
+         0  compared, with a job the retry placed
+       176  compared, with trials of the retry
+      1080  scenario x argument set
+      5240  sessions compared
+       738  sessions compared with trials of the retry
+       663  sessions that differ
+        32  with a job the retry places (not compared)
+    writes per session index, off: s1: 6700 pod status, 3183 PodGroup, 9883 events; s2: 3701 pod status, 441 PodGroup, 5477 events; s3: 2616 pod status, 1363 PodGroup, 5398 events; s4: 2239 pod status, 232 PodGroup, 4015 events; s5: 321 pod status, 21 PodGroup, 2097 events
+    writes per session index, on: s1: 6700 pod status, 3183 PodGroup, 9883 events; s2: 2881 pod status, 347 PodGroup, 4657 events; s3: 2876 pod status, 1408 PodGroup, 5658 events; s4: 2285 pod status, 232 PodGroup, 4061 events; s5: 477 pod status, 23 PodGroup, 2253 events
+    PROBLEMS: 663
+      sub s1 scenario 3 [all] session 4: differs in ['start', 'podWrites', 'pgWrites', 'events', 'job0.report', 'job0.state', 'counts']
+      sub s1 scenario 3 [all] session 5: differs in ['start', 'podWrites', 'pgWrites', 'events', 'job0.report', 'job0.state', 'counts']
+      sub s1 scenario 3 [tie] session 4: differs in ['start', 'podWrites', 'pgWrites', 'events', 'job0.report', 'job0.state', 'counts']
+      sub s1 scenario 3 [tie] session 5: differs in ['start', 'podWrites', 'pgWrites', 'events', 'job0.report', 'job0.state', 'counts']
+      sub s1 scenario 5 [tie] session 2: differs in ['start', 'podWrites', 'pgWrites', 'events', 'job2.report', 'job2.state']
+      sub s1 scenario 5 [tie] session 3: differs in ['start', 'events', 'job2.report', 'job2.state']
+      sub s1 scenario 5 [tie] session 4: differs in ['start', 'events', 'job2.report', 'job2.state']
+      sub s1 scenario 5 [tie] session 5: differs in ['start', 'events', 'job2.report', 'job2.state']
+      sub s1 scenario 8 [all] session 2: differs in ['start', 'podWrites', 'pgWrites', 'events', 'job2.report', 'job2.state']
+      sub s1 scenario 8 [all] session 3: differs in ['start', 'podWrites', 'events', 'job2.state']
+      sub s1 scenario 8 [all] session 4: differs in ['start', 'podWrites', 'events']
+      sub s1 scenario 8 [tie] session 2: differs in ['start', 'podWrites', 'pgWrites', 'events', 'job2.report', 'job2.state']
+      sub s1 scenario 8 [tie] session 3: differs in ['start', 'podWrites', 'events', 'job2.state']
+      sub s1 scenario 8 [tie] session 4: differs in ['start', 'podWrites', 'pgWrites', 'events', 'job2.report', 'job2.state']
+      sub s1 scenario 8 [tie] session 5: differs in ['start', 'events', 'job2.report', 'job2.state']
+      sub s1 scenario 9 [all] session 2: differs in ['start', 'podWrites', 'pgWrites', 'events', 'job0.report', 'job0.state']
+      sub s1 scenario 9 [all] session 3: differs in ['start', 'podWrites', 'pgWrites', 'events', 'job0.state']
+      sub s1 scenario 9 [all] session 4: differs in ['start', 'podWrites', 'pgWrites', 'events', 'job0.report', 'job0.state']
+      sub s1 scenario 9 [all] session 5: differs in ['start', 'podWrites', 'events', 'job0.report', 'job0.state']
+      sub s1 scenario 9 [tie] session 2: differs in ['start', 'podWrites', 'pgWrites', 'events', 'job0.report', 'job0.state']
+      sub s1 scenario 9 [tie] session 3: differs in ['start', 'podWrites', 'pgWrites', 'events', 'job0.state']
+      sub s1 scenario 9 [tie] session 4: differs in ['start', 'podWrites', 'pgWrites', 'events', 'job0.report', 'job0.state']
+      sub s1 scenario 9 [tie] session 5: differs in ['start', 'podWrites', 'events', 'job0.report', 'job0.state']
+      sub s1 scenario 24 [tie] session 3: differs in ['start', 'podWrites', 'pgWrites', 'events', 'job1.report', 'job1.state', 'counts']
+      sub s1 scenario 24 [tie] session 4: differs in ['start', 'podWrites', 'pgWrites', 'events']
+
+--- unschedulable job cache, arm off: jobs left unplaced at the end that the run without the cache places (delete after session 2)
+      1860  jobs
+       439  jobs left out by the cache in at least one session
+        15  placed on other nodes
+        10  placed without the cache, unplaced with it at the end
+      1080  scenario x argument set
+         1  unplaced without the cache, placed with it at the end
+      sub s2 scenario 6 [tie] job0: left out in 4 sessions; without the cache ['nothing', 'nothing', 'waiting', 'nothing', 'waiting']; with it ['nothing', 'nothing', 'nothing', 'nothing', 'nothing']
+      sub s2 scenario 58 [all] job0: left out in 3 sessions; without the cache ['nothing', 'nothing', 'waiting', 'waiting', 'waiting']; with it ['nothing', 'nothing', 'nothing', 'nothing', 'nothing']
+      sub s2 scenario 58 [tie] job0: left out in 3 sessions; without the cache ['nothing', 'nothing', 'waiting', 'waiting', 'waiting']; with it ['nothing', 'nothing', 'nothing', 'nothing', 'nothing']
+      queue s1 scenario 30 [tie] job0: left out in 4 sessions; without the cache ['nothing', 'nothing', 'bound', 'bound', 'bound']; with it ['nothing', 'nothing', 'nothing', 'nothing', 'nothing']
+      queue s2 scenario 63 [tie] job2: left out in 4 sessions; without the cache ['nothing', 'nothing', 'bound', 'bound', 'bound']; with it ['nothing', 'nothing', 'nothing', 'nothing', 'nothing']
+      queue s2 scenario 85 [tie] job0: left out in 4 sessions; without the cache ['nothing', 'nothing', 'bound', 'bound', 'bound']; with it ['nothing', 'nothing', 'nothing', 'nothing', 'nothing']
+      anti s1 scenario 88 [all] job2: left out in 3 sessions; without the cache ['nothing', 'nothing', 'nothing', 'bound', 'bound']; with it ['nothing', 'nothing', 'nothing', 'nothing', 'nothing']
+      anti s2 scenario 1 [tie] job0: left out in 3 sessions; without the cache ['nothing', 'nothing', 'nothing', 'waiting', 'waiting']; with it ['nothing', 'nothing', 'nothing', 'nothing', 'nothing']
+      anti s2 scenario 32 [tie] job0: left out in 4 sessions; without the cache ['nothing', 'nothing', 'bound', 'bound', 'bound']; with it ['nothing', 'nothing', 'nothing', 'nothing', 'nothing']
+      anti s2 scenario 79 [tie] job0: left out in 3 sessions; without the cache ['waiting', 'nothing', 'bound', 'bound', 'bound']; with it ['waiting', 'nothing', 'nothing', 'nothing', 'nothing']
+
+--- unschedulable job cache, arm on: jobs left unplaced at the end that the run without the cache places (delete after session 2)
+      1860  jobs
+       298  jobs left out by the cache in at least one session
+        11  placed on other nodes
+      1080  scenario x argument set
+
+TOTAL PROBLEMS without the cache: 0

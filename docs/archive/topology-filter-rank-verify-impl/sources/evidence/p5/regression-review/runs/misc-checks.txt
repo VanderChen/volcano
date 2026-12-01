@@ -1,0 +1,34 @@
+== metric series exported by the default registry (TestP5RegrMetricSeries)
+  base process start                                                          families: ['volcano_subjob_order_retry_trials_total']; series of the decision record: 0
+  base after a session without the argument (tie+rank+fit)                    families: ['volcano_subjob_order_retry_trials_total']; series of the decision record: 0
+  base after a session with the argument and without rankVerify (ignored)     families: ['volcano_subjob_order_retry_trials_total']; series of the decision record: 0
+  base after a session with the argument (tie+rank+fit)                       families: ['volcano_subjob_order_retry_trials_total']; series of the decision record: 0
+  base after a further session without the argument                           families: ['volcano_subjob_order_retry_trials_total']; series of the decision record: 0
+  p5   process start                                                          families: ['volcano_subjob_order_retry_trials_total']; series of the decision record: 0
+  p5   after a session without the argument (tie+rank+fit)                    families: ['volcano_subjob_order_retry_trials_total']; series of the decision record: 0
+  p5   after a session with the argument and without rankVerify (ignored)     families: ['volcano_subjob_order_retry_trials_total']; series of the decision record: 0
+  p5   after a session with the argument (tie+rank+fit)                       families: ['volcano_hypernode_search_candidates', 'volcano_hypernode_search_candidates_left_out', 'volcano_hypernode_search_decisions_total', 'volcano_hypernode_search_trials', 'volcano_subjob_order_retry_trials_total']; series of the decision record: 15
+  p5   after a further session without the argument                           families: ['volcano_hypernode_search_candidates', 'volcano_hypernode_search_candidates_left_out', 'volcano_hypernode_search_decisions_total', 'volcano_hypernode_search_trials', 'volcano_subjob_order_retry_trials_total']; series of the decision record: 15
+  p5, series of the decision record after the session with the argument:
+      volcano_hypernode_search_candidates_left_out{unit=job}_count 1
+      volcano_hypernode_search_candidates_left_out{unit=job}_sum 2
+      volcano_hypernode_search_candidates_left_out{unit=subjob}_count 4
+      volcano_hypernode_search_candidates_left_out{unit=subjob}_sum 0
+      volcano_hypernode_search_candidates{unit=job}_count 1
+      volcano_hypernode_search_candidates{unit=job}_sum 4
+      volcano_hypernode_search_candidates{unit=subjob}_count 4
+      volcano_hypernode_search_candidates{unit=subjob}_sum 2
+      volcano_hypernode_search_decisions_total{result=no_placement,unit=subjob} 2
+      volcano_hypernode_search_decisions_total{result=not_found,unit=job} 1
+      volcano_hypernode_search_decisions_total{result=not_found,unit=subjob} 2
+      volcano_hypernode_search_trials{unit=job}_count 1
+      volcano_hypernode_search_trials{unit=job}_sum 2
+      volcano_hypernode_search_trials{unit=subjob}_count 4
+      volcano_hypernode_search_trials{unit=subjob}_sum 2
+
+== e39182339 given the key against e39182339 without it (tight seed 31, 120 scenarios x 8 tie-break sets)
+  sessions 960, differ 0
+
+== the argument without hyperNodeRankVerifyEnable over 20 sessions (tight seed 32, 6 scenarios x 8 sets without rank)
+  (first session?, warning lines; klog writes a warning twice to the one writer of the harness) -> sessions: {(True, 2): 48, (False, 0): 912}
+  tie-break sets: 600 sessions compared, 0 differ; sessions with "Search:" anywhere: 0

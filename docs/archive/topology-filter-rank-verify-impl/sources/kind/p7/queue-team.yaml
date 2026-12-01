@@ -1,0 +1,13 @@
+# A queue that is limited to the nodes of the node group "team", which are the
+# nodes with the label volcano.sh/nodegroup-name=team (nodegroup plugin).
+apiVersion: scheduling.volcano.sh/v1beta1
+kind: Queue
+metadata:
+  name: team
+spec:
+  weight: 1
+  reclaimable: false
+  affinity:
+    nodeGroupAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+      - team

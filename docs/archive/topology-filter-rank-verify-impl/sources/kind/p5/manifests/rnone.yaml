@@ -1,0 +1,96 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: rnone-s-0
+  namespace: default
+  labels: {vc015/job: rnone, role: "w", index: "0"}
+  annotations: {scheduling.k8s.io/group-name: rnone}
+spec:
+  schedulerName: volcano
+  restartPolicy: Never
+  terminationGracePeriodSeconds: 0
+  containers:
+  - name: main
+    image: busybox:1.36
+    imagePullPolicy: IfNotPresent
+    command: ["sleep", "36000"]
+    resources:
+      requests: {vc015.volcano.sh/slot: "2"}
+      limits: {vc015.volcano.sh/slot: "2"}
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: rnone-s-1
+  namespace: default
+  labels: {vc015/job: rnone, role: "w", index: "0"}
+  annotations: {scheduling.k8s.io/group-name: rnone}
+spec:
+  schedulerName: volcano
+  restartPolicy: Never
+  terminationGracePeriodSeconds: 0
+  containers:
+  - name: main
+    image: busybox:1.36
+    imagePullPolicy: IfNotPresent
+    command: ["sleep", "36000"]
+    resources:
+      requests: {vc015.volcano.sh/slot: "2"}
+      limits: {vc015.volcano.sh/slot: "2"}
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: rnone-t-0
+  namespace: default
+  labels: {vc015/job: rnone, role: "w", index: "1"}
+  annotations: {scheduling.k8s.io/group-name: rnone}
+spec:
+  schedulerName: volcano
+  restartPolicy: Never
+  terminationGracePeriodSeconds: 0
+  containers:
+  - name: main
+    image: busybox:1.36
+    imagePullPolicy: IfNotPresent
+    command: ["sleep", "36000"]
+    resources:
+      requests: {vc015.volcano.sh/slot: "2"}
+      limits: {vc015.volcano.sh/slot: "2"}
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: rnone-t-1
+  namespace: default
+  labels: {vc015/job: rnone, role: "w", index: "1"}
+  annotations: {scheduling.k8s.io/group-name: rnone}
+spec:
+  schedulerName: volcano
+  restartPolicy: Never
+  terminationGracePeriodSeconds: 0
+  containers:
+  - name: main
+    image: busybox:1.36
+    imagePullPolicy: IfNotPresent
+    command: ["sleep", "36000"]
+    resources:
+      requests: {vc015.volcano.sh/slot: "2"}
+      limits: {vc015.volcano.sh/slot: "2"}
+---
+apiVersion: scheduling.volcano.sh/v1beta1
+kind: PodGroup
+metadata:
+  name: rnone
+  namespace: default
+  labels: {vc015/group: "true"}
+spec:
+  minMember: 4
+  queue: default
+  subGroupPolicy:
+  - name: "w"
+    labelSelector: {matchLabels: {role: "w"}}
+    matchLabelKeys: ["index"]
+    subGroupSize: 2
+    minSubGroups: 2
+    networkTopology: {mode: hard, highestTierAllowed: 1}

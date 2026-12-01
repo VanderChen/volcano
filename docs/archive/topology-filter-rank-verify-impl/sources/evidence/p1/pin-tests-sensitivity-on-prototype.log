@@ -1,0 +1,171 @@
+# Sensitivity of the P1 pin tests (hypernode_search_test.go) to the behaviours they pin.
+# worktree: 2006640ed + 004 prototype-round8 patch + behavior analyst proto-p6-env.patch; go version go1.27.3 linux/amd64
+# The same test file passes 30 consecutive runs on the unmodified commit (volcano-015 worktree).
+
+### env: X=1
+--- PASS: TestAllocateForJobCallbacks (0.02s)
+    --- PASS: TestAllocateForJobCallbacks/the_only_rack_is_tried_once (0.01s)
+    --- PASS: TestAllocateForJobCallbacks/every_rack_that_fits_is_tried (0.01s)
+    --- PASS: TestAllocateForJobCallbacks/the_trials_grow_with_the_number_of_racks (0.01s)
+    --- PASS: TestAllocateForJobCallbacks/racks_that_fit_no_task_are_not_scored (0.00s)
+--- PASS: TestAllocateForJobFitErrors (0.01s)
+    --- PASS: TestAllocateForJobFitErrors/no_node_of_any_rack_fits_a_task (0.00s)
+    --- PASS: TestAllocateForJobFitErrors/every_rack_fits_one_of_the_two_tasks (0.00s)
+    --- PASS: TestAllocateForJobFitErrors/the_reasons_of_the_last_rack_win_over_those_of_the_other_racks (0.00s)
+--- PASS: TestAllocateForJobSubGroupScores (0.01s)
+    --- PASS: TestAllocateForJobSubGroupScores/the_loose_zone_is_listed_last (0.00s)
+    --- PASS: TestAllocateForJobSubGroupScores/the_loose_zone_is_listed_first (0.00s)
+--- PASS: TestAllocateForJobWithoutJobReadyPlugin (0.01s)
+    --- PASS: TestAllocateForJobWithoutJobReadyPlugin/gang_commits_nothing_below_minAvailable (0.00s)
+    --- PASS: TestAllocateForJobWithoutJobReadyPlugin/the_tasks_that_fit_are_committed (0.00s)
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	0.077s
+
+### env: VC_PROBE_RANK_THEN_VERIFY=1
+        	            	expected: allocate.searchCallbackCounts{taskAttempts:4, predicates:10, allocates:12, deallocates:8, hyperNodeOrders:1}
+        	            	actual  : allocate.searchCallbackCounts{taskAttempts:4, predicates:10, allocates:4, deallocates:0, hyperNodeOrders:2}
+        	            	expected: allocate.searchCallbackCounts{taskAttempts:16, predicates:40, allocates:36, deallocates:32, hyperNodeOrders:4}
+        	            	actual  : allocate.searchCallbackCounts{taskAttempts:4, predicates:10, allocates:4, deallocates:0, hyperNodeOrders:5}
+        	            	expected: allocate.searchCallbackCounts{taskAttempts:64, predicates:160, allocates:132, deallocates:128, hyperNodeOrders:16}
+        	            	actual  : allocate.searchCallbackCounts{taskAttempts:4, predicates:10, allocates:4, deallocates:0, hyperNodeOrders:17}
+        	            	expected: allocate.searchCallbackCounts{taskAttempts:4, predicates:16, allocates:0, deallocates:0, hyperNodeOrders:0}
+        	            	actual  : allocate.searchCallbackCounts{taskAttempts:4, predicates:16, allocates:0, deallocates:0, hyperNodeOrders:8}
+--- FAIL: TestAllocateForJobCallbacks (0.02s)
+    --- FAIL: TestAllocateForJobCallbacks/the_only_rack_is_tried_once (0.01s)
+    --- FAIL: TestAllocateForJobCallbacks/every_rack_that_fits_is_tried (0.00s)
+    --- FAIL: TestAllocateForJobCallbacks/the_trials_grow_with_the_number_of_racks (0.00s)
+    --- FAIL: TestAllocateForJobCallbacks/racks_that_fit_no_task_are_not_scored (0.00s)
+        	            	expected: "pod group is not ready, 2 Pending, 2 minAvailable; Pending: 2 Unschedulable. HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: job-task-0: In hyperNode zone-0-rack-3: 0/4 nodes are unavailable: 4 Insufficient cpu."
+        	            	actual  : "pod group is not ready, 2 Pending, 2 minAvailable; Pending: 2 Unschedulable. HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: job-task-0: In hyperNode zone-0-rack-1: 0/4 nodes are unavailable: 4 Insufficient cpu."
+        	            	expected: "HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: In hyperNode zone-0-rack-3: 0/4 nodes are unavailable: 4 Insufficient cpu."
+        	            	actual  : "HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: In hyperNode zone-0-rack-1: 0/4 nodes are unavailable: 4 Insufficient cpu."
+        	            	expected: "pod group is not ready, 2 Pending, 2 minAvailable; Pending: 1 Schedulable, 1 Unschedulable. HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: job-task-1: In hyperNode zone-0-rack-3: 0/4 nodes are unavailable: 4 Insufficient cpu."
+        	            	actual  : "pod group is not ready, 2 Pending, 2 minAvailable; Pending: 1 Schedulable, 1 Unschedulable. HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: job-task-1: In hyperNode zone-0-rack-1: 0/4 nodes are unavailable: 4 Insufficient cpu."
+        	            	expected: "Pod ns/job-task-0 can possibly be assigned to zone-0-rack-3-node-0, once minAvailable is satisfied; HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4"
+        	            	actual  : "Pod ns/job-task-0 can possibly be assigned to zone-0-rack-1-node-0, once minAvailable is satisfied; HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4"
+        	            	expected: "HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: In hyperNode zone-0-rack-3: 0/4 nodes are unavailable: 4 Insufficient cpu."
+        	            	actual  : "HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: In hyperNode zone-0-rack-1: 0/4 nodes are unavailable: 4 Insufficient cpu."
+        	            	expected: "pod group is not ready, 2 Pending, 2 minAvailable; Pending: 1 Schedulable, 1 Unschedulable. HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: job-task-0: In hyperNode zone-0-rack-3: 0/4 nodes are unavailable: 1 node(s) had untolerated taint(s), 3 Insufficient cpu."
+        	            	actual  : "pod group is not ready, 2 Pending, 2 minAvailable; Pending: 1 Schedulable, 1 Unschedulable. HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: job-task-1: In hyperNode zone-0-rack-0: 0/4 nodes are unavailable: 4 Insufficient cpu."
+        	            	expected: "Pod ns/job-task-0 can possibly be assigned to zone-0-rack-2-node-0, once minAvailable is satisfied; HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4"
+        	            	actual  : "Pod ns/job-task-0 can possibly be assigned to zone-0-rack-0-node-0, once minAvailable is satisfied; HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4"
+        	            	expected: "HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4"
+        	            	actual  : "HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: In hyperNode zone-0-rack-0: 0/4 nodes are unavailable: 4 Insufficient cpu."
+--- FAIL: TestAllocateForJobFitErrors (0.01s)
+    --- FAIL: TestAllocateForJobFitErrors/no_node_of_any_rack_fits_a_task (0.00s)
+    --- FAIL: TestAllocateForJobFitErrors/every_rack_fits_one_of_the_two_tasks (0.00s)
+    --- FAIL: TestAllocateForJobFitErrors/the_reasons_of_the_last_rack_win_over_those_of_the_other_racks (0.00s)
+--- PASS: TestAllocateForJobSubGroupScores (0.01s)
+    --- PASS: TestAllocateForJobSubGroupScores/the_loose_zone_is_listed_last (0.00s)
+    --- PASS: TestAllocateForJobSubGroupScores/the_loose_zone_is_listed_first (0.01s)
+--- PASS: TestAllocateForJobWithoutJobReadyPlugin (0.00s)
+    --- PASS: TestAllocateForJobWithoutJobReadyPlugin/gang_commits_nothing_below_minAvailable (0.00s)
+    --- PASS: TestAllocateForJobWithoutJobReadyPlugin/the_tasks_that_fit_are_committed (0.00s)
+FAIL
+FAIL	volcano.sh/volcano/pkg/scheduler/actions/allocate	0.067s
+FAIL
+
+### env: VC_PROBE_RANK_THEN_VERIFY=1 VC_PROBE_FIT_BOUND=1
+        	            	expected: allocate.searchCallbackCounts{taskAttempts:4, predicates:10, allocates:12, deallocates:8, hyperNodeOrders:1}
+        	            	actual  : allocate.searchCallbackCounts{taskAttempts:4, predicates:10, allocates:4, deallocates:0, hyperNodeOrders:2}
+        	            	expected: allocate.searchCallbackCounts{taskAttempts:16, predicates:40, allocates:36, deallocates:32, hyperNodeOrders:4}
+        	            	actual  : allocate.searchCallbackCounts{taskAttempts:4, predicates:10, allocates:4, deallocates:0, hyperNodeOrders:5}
+        	            	expected: allocate.searchCallbackCounts{taskAttempts:64, predicates:160, allocates:132, deallocates:128, hyperNodeOrders:16}
+        	            	actual  : allocate.searchCallbackCounts{taskAttempts:4, predicates:10, allocates:4, deallocates:0, hyperNodeOrders:17}
+        	            	expected: allocate.searchCallbackCounts{taskAttempts:4, predicates:16, allocates:0, deallocates:0, hyperNodeOrders:0}
+        	            	actual  : allocate.searchCallbackCounts{taskAttempts:4, predicates:16, allocates:0, deallocates:0, hyperNodeOrders:8}
+--- FAIL: TestAllocateForJobCallbacks (0.02s)
+    --- FAIL: TestAllocateForJobCallbacks/the_only_rack_is_tried_once (0.01s)
+    --- FAIL: TestAllocateForJobCallbacks/every_rack_that_fits_is_tried (0.00s)
+    --- FAIL: TestAllocateForJobCallbacks/the_trials_grow_with_the_number_of_racks (0.00s)
+    --- FAIL: TestAllocateForJobCallbacks/racks_that_fit_no_task_are_not_scored (0.00s)
+        	            	expected: "pod group is not ready, 2 Pending, 2 minAvailable; Pending: 2 Unschedulable. HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: job-task-0: In hyperNode zone-0-rack-3: 0/4 nodes are unavailable: 4 Insufficient cpu."
+        	            	actual  : "pod group is not ready, 2 Pending, 2 minAvailable; Pending: 2 Unschedulable. HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: job-task-0: resources fit at most 0 of 2 required pods"
+        	            	expected: "HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: In hyperNode zone-0-rack-3: 0/4 nodes are unavailable: 4 Insufficient cpu."
+        	            	actual  : "HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: resources fit at most 0 of 2 required pods"
+        	            	expected: "pod group is not ready, 2 Pending, 2 minAvailable; Pending: 1 Schedulable, 1 Unschedulable. HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: job-task-1: In hyperNode zone-0-rack-3: 0/4 nodes are unavailable: 4 Insufficient cpu."
+        	            	actual  : "pod group is not ready, 2 Pending, 2 minAvailable; Pending: 2 Unschedulable. HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: job-task-0: resources fit at most 1 of 2 required pods"
+        	            	expected: "Schedulable"
+        	            	actual  : "Unschedulable"
+        	            	expected: "Pod ns/job-task-0 can possibly be assigned to zone-0-rack-3-node-0, once minAvailable is satisfied; HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4"
+        	            	actual  : "HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: resources fit at most 1 of 2 required pods"
+        	            	expected: "HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: In hyperNode zone-0-rack-3: 0/4 nodes are unavailable: 4 Insufficient cpu."
+        	            	actual  : "HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4"
+        	            	expected: "pod group is not ready, 2 Pending, 2 minAvailable; Pending: 1 Schedulable, 1 Unschedulable. HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: job-task-0: In hyperNode zone-0-rack-3: 0/4 nodes are unavailable: 1 node(s) had untolerated taint(s), 3 Insufficient cpu."
+        	            	actual  : "pod group is not ready, 2 Pending, 2 minAvailable; Pending: 2 Unschedulable. HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: job-task-0: resources fit at most 1 of 2 required pods"
+        	            	expected: "Schedulable"
+        	            	actual  : "Unschedulable"
+        	            	expected: "Pod ns/job-task-0 can possibly be assigned to zone-0-rack-2-node-0, once minAvailable is satisfied; HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4"
+        	            	actual  : "HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: resources fit at most 1 of 2 required pods"
+--- FAIL: TestAllocateForJobFitErrors (0.01s)
+    --- FAIL: TestAllocateForJobFitErrors/no_node_of_any_rack_fits_a_task (0.00s)
+    --- FAIL: TestAllocateForJobFitErrors/every_rack_fits_one_of_the_two_tasks (0.00s)
+    --- FAIL: TestAllocateForJobFitErrors/the_reasons_of_the_last_rack_win_over_those_of_the_other_racks (0.00s)
+--- PASS: TestAllocateForJobSubGroupScores (0.01s)
+    --- PASS: TestAllocateForJobSubGroupScores/the_loose_zone_is_listed_last (0.00s)
+    --- PASS: TestAllocateForJobSubGroupScores/the_loose_zone_is_listed_first (0.00s)
+--- FAIL: TestAllocateForJobWithoutJobReadyPlugin (0.01s)
+    --- PASS: TestAllocateForJobWithoutJobReadyPlugin/gang_commits_nothing_below_minAvailable (0.00s)
+    --- FAIL: TestAllocateForJobWithoutJobReadyPlugin/the_tasks_that_fit_are_committed (0.00s)
+FAIL
+FAIL	volcano.sh/volcano/pkg/scheduler/actions/allocate	0.066s
+FAIL
+
+### env: VC_PROBE_RANK_THEN_VERIFY=1 VC_PROBE_SUBGROUP_JOB_TOPK=1
+        	            	expected: allocate.searchCallbackCounts{taskAttempts:4, predicates:10, allocates:12, deallocates:8, hyperNodeOrders:1}
+        	            	actual  : allocate.searchCallbackCounts{taskAttempts:4, predicates:10, allocates:4, deallocates:0, hyperNodeOrders:2}
+        	            	expected: allocate.searchCallbackCounts{taskAttempts:16, predicates:40, allocates:36, deallocates:32, hyperNodeOrders:4}
+        	            	actual  : allocate.searchCallbackCounts{taskAttempts:4, predicates:10, allocates:4, deallocates:0, hyperNodeOrders:5}
+        	            	expected: allocate.searchCallbackCounts{taskAttempts:64, predicates:160, allocates:132, deallocates:128, hyperNodeOrders:16}
+        	            	actual  : allocate.searchCallbackCounts{taskAttempts:4, predicates:10, allocates:4, deallocates:0, hyperNodeOrders:17}
+        	            	expected: allocate.searchCallbackCounts{taskAttempts:4, predicates:16, allocates:0, deallocates:0, hyperNodeOrders:0}
+        	            	actual  : allocate.searchCallbackCounts{taskAttempts:4, predicates:16, allocates:0, deallocates:0, hyperNodeOrders:8}
+--- FAIL: TestAllocateForJobCallbacks (0.02s)
+    --- FAIL: TestAllocateForJobCallbacks/the_only_rack_is_tried_once (0.01s)
+    --- FAIL: TestAllocateForJobCallbacks/every_rack_that_fits_is_tried (0.00s)
+    --- FAIL: TestAllocateForJobCallbacks/the_trials_grow_with_the_number_of_racks (0.00s)
+    --- FAIL: TestAllocateForJobCallbacks/racks_that_fit_no_task_are_not_scored (0.00s)
+        	            	expected: "pod group is not ready, 2 Pending, 2 minAvailable; Pending: 2 Unschedulable. HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: job-task-0: In hyperNode zone-0-rack-3: 0/4 nodes are unavailable: 4 Insufficient cpu."
+        	            	actual  : "pod group is not ready, 2 Pending, 2 minAvailable; Pending: 2 Unschedulable. HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: job-task-0: In hyperNode zone-0-rack-1: 0/4 nodes are unavailable: 4 Insufficient cpu."
+        	            	expected: "HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: In hyperNode zone-0-rack-3: 0/4 nodes are unavailable: 4 Insufficient cpu."
+        	            	actual  : "HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: In hyperNode zone-0-rack-1: 0/4 nodes are unavailable: 4 Insufficient cpu."
+        	            	expected: "pod group is not ready, 2 Pending, 2 minAvailable; Pending: 1 Schedulable, 1 Unschedulable. HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: job-task-1: In hyperNode zone-0-rack-3: 0/4 nodes are unavailable: 4 Insufficient cpu."
+        	            	actual  : "pod group is not ready, 2 Pending, 2 minAvailable; Pending: 1 Schedulable, 1 Unschedulable. HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: job-task-1: In hyperNode zone-0-rack-1: 0/4 nodes are unavailable: 4 Insufficient cpu."
+        	            	expected: "Pod ns/job-task-0 can possibly be assigned to zone-0-rack-3-node-0, once minAvailable is satisfied; HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4"
+        	            	actual  : "Pod ns/job-task-0 can possibly be assigned to zone-0-rack-1-node-0, once minAvailable is satisfied; HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4"
+        	            	expected: "HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: In hyperNode zone-0-rack-3: 0/4 nodes are unavailable: 4 Insufficient cpu."
+        	            	actual  : "HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: In hyperNode zone-0-rack-1: 0/4 nodes are unavailable: 4 Insufficient cpu."
+        	            	expected: "pod group is not ready, 2 Pending, 2 minAvailable; Pending: 1 Schedulable, 1 Unschedulable. HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: job-task-0: In hyperNode zone-0-rack-3: 0/4 nodes are unavailable: 1 node(s) had untolerated taint(s), 3 Insufficient cpu."
+        	            	actual  : "pod group is not ready, 2 Pending, 2 minAvailable; Pending: 1 Schedulable, 1 Unschedulable. HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: job-task-1: In hyperNode zone-0-rack-0: 0/4 nodes are unavailable: 4 Insufficient cpu."
+        	            	expected: "Pod ns/job-task-0 can possibly be assigned to zone-0-rack-2-node-0, once minAvailable is satisfied; HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4"
+        	            	actual  : "Pod ns/job-task-0 can possibly be assigned to zone-0-rack-0-node-0, once minAvailable is satisfied; HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4"
+        	            	expected: "HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4"
+        	            	actual  : "HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: In hyperNode zone-0-rack-0: 0/4 nodes are unavailable: 4 Insufficient cpu."
+--- FAIL: TestAllocateForJobFitErrors (0.01s)
+    --- FAIL: TestAllocateForJobFitErrors/no_node_of_any_rack_fits_a_task (0.00s)
+    --- FAIL: TestAllocateForJobFitErrors/every_rack_fits_one_of_the_two_tasks (0.00s)
+    --- FAIL: TestAllocateForJobFitErrors/the_reasons_of_the_last_rack_win_over_those_of_the_other_racks (0.00s)
+        	            	expected: "zone-1"
+        	            	actual  : "zone-0"
+        	            	expected: "zone-1"
+        	            	actual  : "zone-0"
+        	            	expected: "zone-1"
+        	            	actual  : "zone-0"
+        	            	expected: "zone-1"
+        	            	actual  : "zone-0"
+        	            	expected: "zone-0"
+        	            	actual  : "zone-1"
+        	            	expected: "zone-0"
+        	            	actual  : "zone-1"
+        	            	expected: "zone-0"
+        	            	actual  : "zone-1"
+        	            	expected: "zone-0"
+        	            	actual  : "zone-1"
+--- FAIL: TestAllocateForJobSubGroupScores (0.01s)
+    --- FAIL: TestAllocateForJobSubGroupScores/the_loose_zone_is_listed_last (0.00s)
+    --- FAIL: TestAllocateForJobSubGroupScores/the_loose_zone_is_listed_first (0.00s)
+--- PASS: TestAllocateForJobWithoutJobReadyPlugin (0.01s)
+    --- PASS: TestAllocateForJobWithoutJobReadyPlugin/gang_commits_nothing_below_minAvailable (0.00s)
+    --- PASS: TestAllocateForJobWithoutJobReadyPlugin/the_tasks_that_fit_are_committed (0.00s)
+FAIL
+FAIL	volcano.sh/volcano/pkg/scheduler/actions/allocate	0.067s
+FAIL

@@ -1,0 +1,5 @@
+$ go test -race -shuffle=on -count=1 ./pkg/scheduler/actions/allocate/ ./pkg/scheduler/framework/ ./pkg/scheduler/plugins/gang/
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	51.363s
+ok  	volcano.sh/volcano/pkg/scheduler/framework	1.252s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/gang	1.154s
+(exit 0)

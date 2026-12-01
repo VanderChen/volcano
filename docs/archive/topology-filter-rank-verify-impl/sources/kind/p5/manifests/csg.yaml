@@ -1,0 +1,101 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: csg-a-0
+  namespace: default
+  labels: {vc015/job: csg, role: "w", index: "0"}
+  annotations: {scheduling.k8s.io/group-name: csg}
+spec:
+  schedulerName: volcano
+  restartPolicy: Never
+  terminationGracePeriodSeconds: 0
+  nodeSelector: {vc015.volcano.sh/pool-p: "true"}
+  containers:
+  - name: main
+    image: busybox:1.36
+    imagePullPolicy: IfNotPresent
+    command: ["sleep", "36000"]
+    resources:
+      requests: {vc015.volcano.sh/slot: "4"}
+      limits: {vc015.volcano.sh/slot: "4"}
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: csg-a-1
+  namespace: default
+  labels: {vc015/job: csg, role: "w", index: "0"}
+  annotations: {scheduling.k8s.io/group-name: csg}
+spec:
+  schedulerName: volcano
+  restartPolicy: Never
+  terminationGracePeriodSeconds: 0
+  nodeSelector: {vc015.volcano.sh/pool-p: "true"}
+  containers:
+  - name: main
+    image: busybox:1.36
+    imagePullPolicy: IfNotPresent
+    command: ["sleep", "36000"]
+    resources:
+      requests: {vc015.volcano.sh/slot: "4"}
+      limits: {vc015.volcano.sh/slot: "4"}
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: csg-b-0
+  namespace: default
+  labels: {vc015/job: csg, role: "w", index: "1"}
+  annotations: {scheduling.k8s.io/group-name: csg}
+spec:
+  schedulerName: volcano
+  restartPolicy: Never
+  terminationGracePeriodSeconds: 0
+  nodeSelector: {vc015.volcano.sh/pool-p: "true"}
+  containers:
+  - name: main
+    image: busybox:1.36
+    imagePullPolicy: IfNotPresent
+    command: ["sleep", "36000"]
+    resources:
+      requests: {vc015.volcano.sh/slot: "4"}
+      limits: {vc015.volcano.sh/slot: "4"}
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: csg-b-1
+  namespace: default
+  labels: {vc015/job: csg, role: "w", index: "1"}
+  annotations: {scheduling.k8s.io/group-name: csg}
+spec:
+  schedulerName: volcano
+  restartPolicy: Never
+  terminationGracePeriodSeconds: 0
+  nodeSelector: {vc015.volcano.sh/pool-p: "true"}
+  containers:
+  - name: main
+    image: busybox:1.36
+    imagePullPolicy: IfNotPresent
+    command: ["sleep", "36000"]
+    resources:
+      requests: {vc015.volcano.sh/slot: "4"}
+      limits: {vc015.volcano.sh/slot: "4"}
+---
+apiVersion: scheduling.volcano.sh/v1beta1
+kind: PodGroup
+metadata:
+  name: csg
+  namespace: default
+  labels: {vc015/group: "true"}
+spec:
+  minMember: 4
+  queue: default
+  networkTopology: {mode: hard, highestTierAllowed: 2}
+  subGroupPolicy:
+  - name: "w"
+    labelSelector: {matchLabels: {role: "w"}}
+    matchLabelKeys: ["index"]
+    subGroupSize: 2
+    minSubGroups: 2
+    networkTopology: {mode: hard, highestTierAllowed: 1}

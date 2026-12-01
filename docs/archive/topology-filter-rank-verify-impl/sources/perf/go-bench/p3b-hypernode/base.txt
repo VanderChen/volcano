@@ -1,0 +1,81 @@
+# base: /tmp/vc015-base @ 9723e8291
+# go version go1.27.3 linux/amd64; 32 CPUs; 2026-11-29T00:37:19Z; load average 1.73 1.24 1.94
+# arguments: -bench BenchmarkAllocateWithHyperNodeSearch/.*/.*/racks=(64|8|32)$ -benchtime=1x
+goos: linux
+goarch: amd64
+pkg: volcano.sh/volcano/pkg/scheduler/actions/allocate
+cpu: AMD EPYC 9474F 48-Core Processor               
+BenchmarkAllocateWithHyperNodeSearch/success/rack-jobs/racks=64/nodes=1024/jobs=20/tasks=8-32         	       1	2873696962 ns/op	     20576 allocate-events/op	     20416 deallocate-events/op	    163208 predicates/op	     10208 task-attempts/op	936319112 B/op	 9591730 allocs/op
+BenchmarkAllocateWithHyperNodeSearch/success/rack-jobs/racks=8/nodes=1024/jobs=20/tasks=8-32          	       1	1034387696 ns/op	      2720 allocate-events/op	      2560 deallocate-events/op	    133452 predicates/op	      1280 task-attempts/op	291731816 B/op	 3557244 allocs/op
+BenchmarkAllocateWithHyperNodeSearch/success/subgroup-jobs/racks=64/nodes=1024/jobs=8/subgroups=4/tasks=4-32         	       1	2196855581 ns/op	     16512 allocate-events/op	     16384 deallocate-events/op	    130952 predicates/op	      8192 task-attempts/op	758566416 B/op	 8221918 allocs/op
+BenchmarkAllocateWithHyperNodeSearch/success/subgroup-jobs/racks=64/nodes=64/jobs=8/subgroups=4/tasks=8-32           	       1	 468320934 ns/op	     12800 allocate-events/op	     12544 deallocate-events/op	     12032 predicates/op	     12032 task-attempts/op	322181472 B/op	 3477862 allocs/op
+BenchmarkAllocateWithHyperNodeSearch/failure/fragmented/racks=64/nodes=1024/jobs=20/tasks=8-32                       	       1	  93476061 ns/op	         0 allocate-events/op	         0 deallocate-events/op	         0 predicates/op	      1280 task-attempts/op	49883416 B/op	  704672 allocs/op
+BenchmarkAllocateWithHyperNodeSearch/failure/fragmented/racks=64/nodes=1024/jobs=8/subgroups=4/tasks=4-32            	       1	 124838349 ns/op	         0 allocate-events/op	         0 deallocate-events/op	         0 predicates/op	      2048 task-attempts/op	68527784 B/op	  974384 allocs/op
+BenchmarkAllocateWithHyperNodeSearch/failure/unmatched-selector/racks=64/nodes=1024/jobs=20/tasks=8-32               	       1	 102541717 ns/op	         0 allocate-events/op	         0 deallocate-events/op	     20480 predicates/op	      1280 task-attempts/op	55345560 B/op	  830045 allocs/op
+PASS
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	7.088s
+goos: linux
+goarch: amd64
+pkg: volcano.sh/volcano/pkg/scheduler/actions/allocate
+cpu: AMD EPYC 9474F 48-Core Processor               
+BenchmarkAllocateWithHyperNodeSearch/success/rack-jobs/racks=64/nodes=1024/jobs=20/tasks=8-32         	       1	2774876845 ns/op	     20576 allocate-events/op	     20416 deallocate-events/op	    163208 predicates/op	     10208 task-attempts/op	937338568 B/op	 9591452 allocs/op
+BenchmarkAllocateWithHyperNodeSearch/success/rack-jobs/racks=8/nodes=1024/jobs=20/tasks=8-32          	       1	1011406903 ns/op	      2720 allocate-events/op	      2560 deallocate-events/op	    133499 predicates/op	      1280 task-attempts/op	290873952 B/op	 3557632 allocs/op
+BenchmarkAllocateWithHyperNodeSearch/success/subgroup-jobs/racks=64/nodes=1024/jobs=8/subgroups=4/tasks=4-32         	       1	2176976292 ns/op	     16512 allocate-events/op	     16384 deallocate-events/op	    130952 predicates/op	      8192 task-attempts/op	759279736 B/op	 8222044 allocs/op
+BenchmarkAllocateWithHyperNodeSearch/success/subgroup-jobs/racks=64/nodes=64/jobs=8/subgroups=4/tasks=8-32           	       1	 484170199 ns/op	     12800 allocate-events/op	     12544 deallocate-events/op	     12032 predicates/op	     12032 task-attempts/op	322117328 B/op	 3477172 allocs/op
+BenchmarkAllocateWithHyperNodeSearch/failure/fragmented/racks=64/nodes=1024/jobs=20/tasks=8-32                       	       1	 103735713 ns/op	         0 allocate-events/op	         0 deallocate-events/op	         0 predicates/op	      1280 task-attempts/op	49849896 B/op	  704593 allocs/op
+BenchmarkAllocateWithHyperNodeSearch/failure/fragmented/racks=64/nodes=1024/jobs=8/subgroups=4/tasks=4-32            	       1	 118216354 ns/op	         0 allocate-events/op	         0 deallocate-events/op	         0 predicates/op	      2048 task-attempts/op	68575760 B/op	  974415 allocs/op
+BenchmarkAllocateWithHyperNodeSearch/failure/unmatched-selector/racks=64/nodes=1024/jobs=20/tasks=8-32               	       1	 103212577 ns/op	         0 allocate-events/op	         0 deallocate-events/op	     20480 predicates/op	      1280 task-attempts/op	55318848 B/op	  830010 allocs/op
+PASS
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	6.960s
+goos: linux
+goarch: amd64
+pkg: volcano.sh/volcano/pkg/scheduler/actions/allocate
+cpu: AMD EPYC 9474F 48-Core Processor               
+BenchmarkAllocateWithHyperNodeSearch/success/rack-jobs/racks=64/nodes=1024/jobs=20/tasks=8-32         	       1	2886374841 ns/op	     20576 allocate-events/op	     20416 deallocate-events/op	    163208 predicates/op	     10208 task-attempts/op	935150152 B/op	 9591079 allocs/op
+BenchmarkAllocateWithHyperNodeSearch/success/rack-jobs/racks=8/nodes=1024/jobs=20/tasks=8-32          	       1	1024937027 ns/op	      2720 allocate-events/op	      2560 deallocate-events/op	    133332 predicates/op	      1280 task-attempts/op	290449816 B/op	 3556227 allocs/op
+BenchmarkAllocateWithHyperNodeSearch/success/subgroup-jobs/racks=64/nodes=1024/jobs=8/subgroups=4/tasks=4-32         	       1	2207095680 ns/op	     16512 allocate-events/op	     16384 deallocate-events/op	    130952 predicates/op	      8192 task-attempts/op	758771816 B/op	 8222089 allocs/op
+BenchmarkAllocateWithHyperNodeSearch/success/subgroup-jobs/racks=64/nodes=64/jobs=8/subgroups=4/tasks=8-32           	       1	 456656300 ns/op	     12800 allocate-events/op	     12544 deallocate-events/op	     12032 predicates/op	     12032 task-attempts/op	321987528 B/op	 3477843 allocs/op
+BenchmarkAllocateWithHyperNodeSearch/failure/fragmented/racks=64/nodes=1024/jobs=20/tasks=8-32                       	       1	  98151049 ns/op	         0 allocate-events/op	         0 deallocate-events/op	         0 predicates/op	      1280 task-attempts/op	49851280 B/op	  704494 allocs/op
+BenchmarkAllocateWithHyperNodeSearch/failure/fragmented/racks=64/nodes=1024/jobs=8/subgroups=4/tasks=4-32            	       1	 121021880 ns/op	         0 allocate-events/op	         0 deallocate-events/op	         0 predicates/op	      2048 task-attempts/op	68555992 B/op	  974417 allocs/op
+BenchmarkAllocateWithHyperNodeSearch/failure/unmatched-selector/racks=64/nodes=1024/jobs=20/tasks=8-32               	       1	  99712787 ns/op	         0 allocate-events/op	         0 deallocate-events/op	     20480 predicates/op	      1280 task-attempts/op	55314232 B/op	  830039 allocs/op
+PASS
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	7.087s
+goos: linux
+goarch: amd64
+pkg: volcano.sh/volcano/pkg/scheduler/actions/allocate
+cpu: AMD EPYC 9474F 48-Core Processor               
+BenchmarkAllocateWithHyperNodeSearch/success/rack-jobs/racks=64/nodes=1024/jobs=20/tasks=8-32         	       1	2908998810 ns/op	     20576 allocate-events/op	     20416 deallocate-events/op	    163208 predicates/op	     10208 task-attempts/op	935769568 B/op	 9590861 allocs/op
+BenchmarkAllocateWithHyperNodeSearch/success/rack-jobs/racks=8/nodes=1024/jobs=20/tasks=8-32          	       1	1044390991 ns/op	      2720 allocate-events/op	      2560 deallocate-events/op	    133280 predicates/op	      1280 task-attempts/op	289754432 B/op	 3555357 allocs/op
+BenchmarkAllocateWithHyperNodeSearch/success/subgroup-jobs/racks=64/nodes=1024/jobs=8/subgroups=4/tasks=4-32         	       1	2239210120 ns/op	     16512 allocate-events/op	     16384 deallocate-events/op	    130952 predicates/op	      8192 task-attempts/op	760466624 B/op	 8222195 allocs/op
+BenchmarkAllocateWithHyperNodeSearch/success/subgroup-jobs/racks=64/nodes=64/jobs=8/subgroups=4/tasks=8-32           	       1	 458172964 ns/op	     12800 allocate-events/op	     12544 deallocate-events/op	     12032 predicates/op	     12032 task-attempts/op	322256480 B/op	 3478619 allocs/op
+BenchmarkAllocateWithHyperNodeSearch/failure/fragmented/racks=64/nodes=1024/jobs=20/tasks=8-32                       	       1	 100349136 ns/op	         0 allocate-events/op	         0 deallocate-events/op	         0 predicates/op	      1280 task-attempts/op	49844368 B/op	  704602 allocs/op
+BenchmarkAllocateWithHyperNodeSearch/failure/fragmented/racks=64/nodes=1024/jobs=8/subgroups=4/tasks=4-32            	       1	 121446055 ns/op	         0 allocate-events/op	         0 deallocate-events/op	         0 predicates/op	      2048 task-attempts/op	68530944 B/op	  974338 allocs/op
+BenchmarkAllocateWithHyperNodeSearch/failure/unmatched-selector/racks=64/nodes=1024/jobs=20/tasks=8-32               	       1	 102246948 ns/op	         0 allocate-events/op	         0 deallocate-events/op	     20480 predicates/op	      1280 task-attempts/op	55318072 B/op	  830032 allocs/op
+PASS
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	7.178s
+goos: linux
+goarch: amd64
+pkg: volcano.sh/volcano/pkg/scheduler/actions/allocate
+cpu: AMD EPYC 9474F 48-Core Processor               
+BenchmarkAllocateWithHyperNodeSearch/success/rack-jobs/racks=64/nodes=1024/jobs=20/tasks=8-32         	       1	2846259767 ns/op	     20576 allocate-events/op	     20416 deallocate-events/op	    163208 predicates/op	     10208 task-attempts/op	935815336 B/op	 9591898 allocs/op
+BenchmarkAllocateWithHyperNodeSearch/success/rack-jobs/racks=8/nodes=1024/jobs=20/tasks=8-32          	       1	1011236292 ns/op	      2720 allocate-events/op	      2560 deallocate-events/op	    133442 predicates/op	      1280 task-attempts/op	290298976 B/op	 3556763 allocs/op
+BenchmarkAllocateWithHyperNodeSearch/success/subgroup-jobs/racks=64/nodes=1024/jobs=8/subgroups=4/tasks=4-32         	       1	2184853997 ns/op	     16512 allocate-events/op	     16384 deallocate-events/op	    130952 predicates/op	      8192 task-attempts/op	760175392 B/op	 8222055 allocs/op
+BenchmarkAllocateWithHyperNodeSearch/success/subgroup-jobs/racks=64/nodes=64/jobs=8/subgroups=4/tasks=8-32           	       1	 472821213 ns/op	     12800 allocate-events/op	     12544 deallocate-events/op	     12032 predicates/op	     12032 task-attempts/op	321994504 B/op	 3477850 allocs/op
+BenchmarkAllocateWithHyperNodeSearch/failure/fragmented/racks=64/nodes=1024/jobs=20/tasks=8-32                       	       1	  98512596 ns/op	         0 allocate-events/op	         0 deallocate-events/op	         0 predicates/op	      1280 task-attempts/op	49847112 B/op	  704522 allocs/op
+BenchmarkAllocateWithHyperNodeSearch/failure/fragmented/racks=64/nodes=1024/jobs=8/subgroups=4/tasks=4-32            	       1	 121297064 ns/op	         0 allocate-events/op	         0 deallocate-events/op	         0 predicates/op	      2048 task-attempts/op	68520864 B/op	  974364 allocs/op
+BenchmarkAllocateWithHyperNodeSearch/failure/unmatched-selector/racks=64/nodes=1024/jobs=20/tasks=8-32               	       1	 102522892 ns/op	         0 allocate-events/op	         0 deallocate-events/op	     20480 predicates/op	      1280 task-attempts/op	55307056 B/op	  829910 allocs/op
+PASS
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	7.033s
+goos: linux
+goarch: amd64
+pkg: volcano.sh/volcano/pkg/scheduler/actions/allocate
+cpu: AMD EPYC 9474F 48-Core Processor               
+BenchmarkAllocateWithHyperNodeSearch/success/rack-jobs/racks=64/nodes=1024/jobs=20/tasks=8-32         	       1	2824114101 ns/op	     20576 allocate-events/op	     20416 deallocate-events/op	    163208 predicates/op	     10208 task-attempts/op	934167912 B/op	 9590827 allocs/op
+BenchmarkAllocateWithHyperNodeSearch/success/rack-jobs/racks=8/nodes=1024/jobs=20/tasks=8-32          	       1	1023317507 ns/op	      2720 allocate-events/op	      2560 deallocate-events/op	    133391 predicates/op	      1280 task-attempts/op	290812408 B/op	 3556579 allocs/op
+BenchmarkAllocateWithHyperNodeSearch/success/subgroup-jobs/racks=64/nodes=1024/jobs=8/subgroups=4/tasks=4-32         	       1	2202080650 ns/op	     16512 allocate-events/op	     16384 deallocate-events/op	    130952 predicates/op	      8192 task-attempts/op	759218096 B/op	 8222127 allocs/op
+BenchmarkAllocateWithHyperNodeSearch/success/subgroup-jobs/racks=64/nodes=64/jobs=8/subgroups=4/tasks=8-32           	       1	 454116738 ns/op	     12800 allocate-events/op	     12544 deallocate-events/op	     12032 predicates/op	     12032 task-attempts/op	321945016 B/op	 3477417 allocs/op
+BenchmarkAllocateWithHyperNodeSearch/failure/fragmented/racks=64/nodes=1024/jobs=20/tasks=8-32                       	       1	  94177535 ns/op	         0 allocate-events/op	         0 deallocate-events/op	         0 predicates/op	      1280 task-attempts/op	49864976 B/op	  704608 allocs/op
+BenchmarkAllocateWithHyperNodeSearch/failure/fragmented/racks=64/nodes=1024/jobs=8/subgroups=4/tasks=4-32            	       1	 115647630 ns/op	         0 allocate-events/op	         0 deallocate-events/op	         0 predicates/op	      2048 task-attempts/op	68519040 B/op	  974324 allocs/op
+BenchmarkAllocateWithHyperNodeSearch/failure/unmatched-selector/racks=64/nodes=1024/jobs=20/tasks=8-32               	       1	 100615642 ns/op	         0 allocate-events/op	         0 deallocate-events/op	     20480 predicates/op	      1280 task-attempts/op	55315016 B/op	  829953 allocs/op
+PASS
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	7.015s

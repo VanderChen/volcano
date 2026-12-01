@@ -1,0 +1,113 @@
+== commits 188a426f9..c3bef561a
+== commit f3d8a5eee feat(metrics): count the HyperNodes that are not tried again with other orders of the SubGroups
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	47.180s
+ok  	volcano.sh/volcano/pkg/scheduler/framework	0.061s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/gang	0.038s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/network-topology-aware	0.121s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/group-topology-affinity	0.088s
+ok  	volcano.sh/volcano/pkg/scheduler/util	0.030s
+ok  	volcano.sh/volcano/pkg/scheduler/api	0.116s
+ok  	volcano.sh/volcano/pkg/scheduler/unschedulable	0.022s
+== commit bf6fe65b5 feat(allocate): leave a HyperNode out of the retry when its free resources cannot hold the job
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	46.481s
+ok  	volcano.sh/volcano/pkg/scheduler/framework	0.064s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/gang	0.040s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/network-topology-aware	0.123s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/group-topology-affinity	0.087s
+ok  	volcano.sh/volcano/pkg/scheduler/util	0.024s
+ok  	volcano.sh/volcano/pkg/scheduler/api	0.113s
+ok  	volcano.sh/volcano/pkg/scheduler/unschedulable	0.023s
+== commit c3bef561a docs: describe the candidates that subJobOrderRetryEnable does not try again
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	46.640s
+ok  	volcano.sh/volcano/pkg/scheduler/framework	0.061s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/gang	0.038s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/network-topology-aware	0.115s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/group-topology-affinity	0.087s
+ok  	volcano.sh/volcano/pkg/scheduler/util	0.024s
+ok  	volcano.sh/volcano/pkg/scheduler/api	0.103s
+ok  	volcano.sh/volcano/pkg/scheduler/unschedulable	0.025s
+== head c3bef561a
+== go test -race -count=1 ./pkg/scheduler/...
+ok  	volcano.sh/volcano/pkg/scheduler	1.099s
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	88.993s
+ok  	volcano.sh/volcano/pkg/scheduler/actions/backfill	2.557s
+ok  	volcano.sh/volcano/pkg/scheduler/actions/enqueue	2.890s
+ok  	volcano.sh/volcano/pkg/scheduler/actions/gangpreempt	1.109s
+ok  	volcano.sh/volcano/pkg/scheduler/actions/gangreclaim	1.104s
+ok  	volcano.sh/volcano/pkg/scheduler/actions/preempt	13.458s
+ok  	volcano.sh/volcano/pkg/scheduler/actions/reclaim	5.460s
+ok  	volcano.sh/volcano/pkg/scheduler/actions/shuffle	1.502s
+ok  	volcano.sh/volcano/pkg/scheduler/actions/utils	2.543s
+ok  	volcano.sh/volcano/pkg/scheduler/api	1.845s
+ok  	volcano.sh/volcano/pkg/scheduler/api/devices/ascend/hami	1.082s
+ok  	volcano.sh/volcano/pkg/scheduler/api/devices/config	1.036s
+ok  	volcano.sh/volcano/pkg/scheduler/api/devices/nvidia/gpushare	1.044s
+ok  	volcano.sh/volcano/pkg/scheduler/api/devices/nvidia/vgpu	1.058s
+ok  	volcano.sh/volcano/pkg/scheduler/api/helpers	1.078s
+ok  	volcano.sh/volcano/pkg/scheduler/cache	3.603s
+ok  	volcano.sh/volcano/pkg/scheduler/framework	1.210s
+ok  	volcano.sh/volcano/pkg/scheduler/metrics	1.113s
+ok  	volcano.sh/volcano/pkg/scheduler/metrics/source	1.148s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins	1.112s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/binpack	1.116s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/capacity	19.061s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/capacity/hintprovider	1.081s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/cdp	1.099s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/conformance	1.105s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/deviceshare	1.100s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/drf	1.152s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/extender	1.413s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/fairshare	1.852s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/gang	1.130s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/group-topology-affinity	1.344s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/network-topology-aware	1.572s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/nodegroup	1.268s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/nodeorder	4.143s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/numaaware	1.095s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/numaaware/policy	1.075s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/numaaware/provider/cpumanager	1.077s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/overcommit	1.125s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/pdb	1.102s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/predicates	3.384s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/predicates/hintprovider	1.080s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/priority	1.832s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/proportion	12.746s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/proportion/hintprovider	1.082s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/resource-strategy-fit	1.900s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/resourcequota	1.469s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/sla	1.136s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/task-topology	1.091s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/tdm	8.402s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/usage	1.155s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/util	1.076s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/util/hintutil	1.080s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/util/k8s	1.099s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/util/nodelock	1.048s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/util/nodescore	1.082s
+ok  	volcano.sh/volcano/pkg/scheduler/unschedulable	1.086s
+ok  	volcano.sh/volcano/pkg/scheduler/util	1.101s
+== go test -race -shuffle=on -count=1 allocate framework gang
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	86.362s
+ok  	volcano.sh/volcano/pkg/scheduler/framework	1.218s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/gang	1.137s
+== lint
+level=info msg="File cache stats: 0 entries of total size 0B"
+level=info msg="Memory: 86 samples, avg is 421.9MB, max is 2081.8MB"
+level=info msg="Execution took 8.598129286s"
+SUCCESS: golangci-lint verified.
+== verify
+Generating clientset for batch:v1alpha1 bus:v1alpha1 scheduling:v1beta1 at volcano.sh/apis/pkg/client/clientset
+Generating listers for batch:v1alpha1 bus:v1alpha1 scheduling:v1beta1 at volcano.sh/apis/pkg/client/listers
+Generating informers for batch:v1alpha1 bus:v1alpha1 scheduling:v1beta1 at volcano.sh/apis/pkg/client/informers
+Generating deepcopy funcs
+Generating conversions
+diffing hack/../pkg against freshly generated codegen
+hack/../pkg up to date.
+#hack/verify-vendor-licenses.sh
+== git status after verify
+?? staging/src/volcano.sh/apis/pkg/apis/scheduling/v1beta1/zz_generated.conversion
+?? staging/src/volcano.sh/apis/pkg/apis/scheduling/v1beta1/zz_generated.deepcopy
+?? staging/src/volcano.sh/apis/pkg/apis/scheduling/zz_generated.deepcopy
+?? volcano.sh/
+== git status after cleanup
+== done

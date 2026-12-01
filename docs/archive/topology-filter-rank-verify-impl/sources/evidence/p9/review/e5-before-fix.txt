@@ -1,0 +1,67 @@
+# E5 (second pass of the code review, finding S2-1): the reviewer's row, unchanged, added to TestAllocateOrderRetry at d942869d7 (P9a tip before the fix).
+# go test ./pkg/scheduler/actions/allocate/ -run 'TestAllocateOrderRetry$/a_SubGroup_whose_other_pods_the_search_places_before' -count=1
+# Result: CONFIRMED - the job is unplaced, {0, step_bound} in the rack, the zone and the cluster, in all three searches.
+--- FAIL: TestAllocateOrderRetry (0.08s)
+    --- FAIL: TestAllocateOrderRetry/a_SubGroup_whose_other_pods_the_search_places_before_the_other_pods_of_the_next_SubGroup/trying_all (0.01s)
+            	Error:      	Not equal: 
+            	            	expected: map[string]string{"job-a-0":"zone-0-rack-0-node-0", "job-a-1":"zone-0-rack-0-node-0", "job-b-0":"zone-0-rack-0-node-0", "job-b-1":"zone-0-rack-0-node-0"}
+            	            	actual  : map[string]string{}
+            	            	--- Expected
+            	Error:      	Not equal: 
+            	            	expected: map[string]allocate.orderRetryEnd{"zone-0-rack-0":allocate.orderRetryEnd{retries:1, end:"succeeded"}}
+            	            	actual  : map[string]allocate.orderRetryEnd{"<cluster-top-hypernode>":allocate.orderRetryEnd{retries:0, end:"step_bound"}, "zone-0":allocate.orderRetryEnd{retries:0, end:"step_bound"}, "zone-0-rack-0":allocate.orderRetryEnd{retries:0, end:"step_bound"}}
+            	            	--- Expected
+            	Error:      	Not equal: 
+            	            	expected: map[string]float64{"succeeded":4}
+            	            	actual  : map[string]float64{"step_bound":3, "succeeded":3}
+            	            	--- Expected
+            	Error:      	Not equal: 
+            	            	expected: 4
+            	            	actual  : 3
+            	Error:      	Not equal: 
+            	            	expected: map[string]int{"<cluster-top-hypernode>":1, "zone-0":1, "zone-0-rack-0":2}
+            	            	actual  : map[string]int{"<cluster-top-hypernode>":1, "zone-0":1, "zone-0-rack-0":1}
+            	            	--- Expected
+    --- FAIL: TestAllocateOrderRetry/a_SubGroup_whose_other_pods_the_search_places_before_the_other_pods_of_the_next_SubGroup/rankVerify (0.01s)
+            	Error:      	Not equal: 
+            	            	expected: map[string]string{"job-a-0":"zone-0-rack-0-node-0", "job-a-1":"zone-0-rack-0-node-0", "job-b-0":"zone-0-rack-0-node-0", "job-b-1":"zone-0-rack-0-node-0"}
+            	            	actual  : map[string]string{}
+            	            	--- Expected
+            	Error:      	Not equal: 
+            	            	expected: map[string]allocate.orderRetryEnd{"zone-0-rack-0":allocate.orderRetryEnd{retries:1, end:"succeeded"}}
+            	            	actual  : map[string]allocate.orderRetryEnd{"<cluster-top-hypernode>":allocate.orderRetryEnd{retries:0, end:"step_bound"}, "zone-0":allocate.orderRetryEnd{retries:0, end:"step_bound"}, "zone-0-rack-0":allocate.orderRetryEnd{retries:0, end:"step_bound"}}
+            	            	--- Expected
+            	Error:      	Not equal: 
+            	            	expected: map[string]float64{"step_bound":3, "succeeded":4}
+            	            	actual  : map[string]float64{"step_bound":6, "succeeded":3}
+            	            	--- Expected
+            	Error:      	Not equal: 
+            	            	expected: 4
+            	            	actual  : 3
+            	Error:      	Not equal: 
+            	            	expected: map[string]int{"<cluster-top-hypernode>":1, "zone-0":1, "zone-0-rack-0":2}
+            	            	actual  : map[string]int{"<cluster-top-hypernode>":1, "zone-0":1, "zone-0-rack-0":1}
+            	            	--- Expected
+    --- FAIL: TestAllocateOrderRetry/a_SubGroup_whose_other_pods_the_search_places_before_the_other_pods_of_the_next_SubGroup/every_other_argument (0.01s)
+            	Error:      	Not equal: 
+            	            	expected: map[string]string{"job-a-0":"zone-0-rack-0-node-0", "job-a-1":"zone-0-rack-0-node-0", "job-b-0":"zone-0-rack-0-node-0", "job-b-1":"zone-0-rack-0-node-0"}
+            	            	actual  : map[string]string{}
+            	            	--- Expected
+            	Error:      	Not equal: 
+            	            	expected: map[string]allocate.orderRetryEnd{"zone-0-rack-0":allocate.orderRetryEnd{retries:1, end:"succeeded"}}
+            	            	actual  : map[string]allocate.orderRetryEnd{"<cluster-top-hypernode>":allocate.orderRetryEnd{retries:0, end:"step_bound"}, "zone-0":allocate.orderRetryEnd{retries:0, end:"step_bound"}, "zone-0-rack-0":allocate.orderRetryEnd{retries:0, end:"step_bound"}}
+            	            	--- Expected
+            	Error:      	Not equal: 
+            	            	expected: map[string]float64{"step_bound":6, "succeeded":4}
+            	            	actual  : map[string]float64{"step_bound":9, "succeeded":3}
+            	            	--- Expected
+            	Error:      	Not equal: 
+            	            	expected: 4
+            	            	actual  : 3
+            	Error:      	Not equal: 
+            	            	expected: map[string]int{"<cluster-top-hypernode>":1, "zone-0":1, "zone-0-rack-0":2}
+            	            	actual  : map[string]int{"<cluster-top-hypernode>":1, "zone-0":1, "zone-0-rack-0":1}
+            	            	--- Expected
+FAIL
+FAIL	volcano.sh/volcano/pkg/scheduler/actions/allocate	0.112s
+FAIL

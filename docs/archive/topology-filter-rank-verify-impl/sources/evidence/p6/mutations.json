@@ -1,0 +1,276 @@
+[
+ {
+  "name": "rank: a single candidate is scored",
+  "file": "pkg/scheduler/actions/allocate/rank_verify.go",
+  "old": "\tif len(hyperNodes) == 1 {\n\t\treturn []rankedHyperNode{{hyperNode: hyperNodes[0]}}, true\n\t}\n\n\t// The scores are added up",
+  "new": "\tif false {\n\t\treturn []rankedHyperNode{{hyperNode: hyperNodes[0]}}, true\n\t}\n\n\t// The scores are added up"
+ },
+ {
+  "name": "rank: the subJobs are not sorted (shows only when the last bit of a sum differs between two sessions and that flips two candidates whose scores tie mathematically)",
+  "file": "pkg/scheduler/actions/allocate/rank_verify.go",
+  "old": "\tsort.Slice(subJobs, func(i, j int) bool { return subJobs[i].UID < subJobs[j].UID })\n",
+  "new": "\tsort.Slice(subJobs, func(i, j int) bool { return false })\n",
+  "uncovered": true
+ },
+ {
+  "name": "rank: the last score instead of the sum",
+  "file": "pkg/scheduler/actions/allocate/rank_verify.go",
+  "old": "candidate.score += score",
+  "new": "candidate.score = score"
+ },
+ {
+  "name": "rank: unusable scores are used",
+  "file": "pkg/scheduler/actions/allocate/rank_verify.go",
+  "old": "\t\t\t\tif !rankable(score) {\n\t\t\t\t\tklog.V(4).InfoS(\"Not ranking hyperNodes for job, trying all of them: a hyperNode has no usable score\",\n\t\t\t\t\t\t\"job\", job.UID, \"subJob\", subJob.UID,",
+  "new": "\t\t\t\tif false {\n\t\t\t\t\tklog.V(4).InfoS(\"Not ranking hyperNodes for job, trying all of them: a hyperNode has no usable score\",\n\t\t\t\t\t\t\"job\", job.UID, \"subJob\", subJob.UID,"
+ },
+ {
+  "name": "rank: a scoring error is ignored",
+  "file": "pkg/scheduler/actions/allocate/rank_verify.go",
+  "old": "\t\t\tif err != nil {\n\t\t\t\tklog.ErrorS(err, \"Cannot rank hyperNodes for job, trying all of them\", \"job\", job.UID, \"subJob\", subJob.UID,",
+  "new": "\t\t\tif false {\n\t\t\t\tklog.ErrorS(err, \"Cannot rank hyperNodes for job, trying all of them\", \"job\", job.UID, \"subJob\", subJob.UID,"
+ },
+ {
+  "name": "rank: ties are not ordered by the job",
+  "file": "pkg/scheduler/actions/allocate/rank_verify.go",
+  "old": "\t\tranked = append(ranked, candidate)\n\t}\n\talloc.sortRankedHyperNodes(ranked, string(job.UID), job.UID)",
+  "new": "\t\tranked = append(ranked, candidate)\n\t}\n\talloc.sortRankedHyperNodes(ranked, \"\", job.UID)"
+ },
+ {
+  "name": "rank: a candidate is scored together with another one",
+  "file": "pkg/scheduler/actions/allocate/rank_verify.go",
+  "old": "\t\tnodes := map[string][]*api.NodeInfo{hyperNode.Name: ssn.RealNodesList[hyperNode.Name]}\n\t\tcandidate := rankedHyperNode{hyperNode: hyperNode}",
+  "new": "\t\tnodes := map[string][]*api.NodeInfo{hyperNode.Name: ssn.RealNodesList[hyperNode.Name], hyperNodes[0].Name: ssn.RealNodesList[hyperNodes[0].Name]}\n\t\tcandidate := rankedHyperNode{hyperNode: hyperNode}"
+ },
+ {
+  "name": "rank: every subJob of the job counts",
+  "file": "pkg/scheduler/actions/allocate/rank_verify.go",
+  "old": "\tfor item := range jobWorksheet.subJobs.All() {\n\t\tsubJobs = append(subJobs, item.(*api.SubJobInfo))\n\t}",
+  "new": "\tfor _, subJob := range job.SubJobs {\n\t\tsubJobs = append(subJobs, subJob)\n\t}"
+ },
+ {
+  "name": "rank: lowest score first",
+  "file": "pkg/scheduler/actions/allocate/rank_verify.go",
+  "old": "\t\tranked = append(ranked, candidate)\n\t}\n\talloc.sortRankedHyperNodes(ranked, string(job.UID), job.UID)\n\tif klog.V(4).Enabled() {\n\t\tklog.V(4).InfoS(\"Ranked hyperNodes for job\", \"job\", job.UID, \"ranked\", describeRanked(ranked))\n\t}",
+  "new": "\t\tranked = append(ranked, candidate)\n\t}\n\talloc.sortRankedHyperNodes(ranked, string(job.UID), job.UID)\n\tsort.SliceStable(ranked, func(i, j int) bool { return ranked[i].score < ranked[j].score })\n\tif klog.V(4).Enabled() {\n\t\tklog.V(4).InfoS(\"Ranked hyperNodes for job\", \"job\", job.UID, \"ranked\", describeRanked(ranked))\n\t}"
+ },
+ {
+  "name": "search: jobs with SubGroups are never ranked",
+  "file": "pkg/scheduler/actions/allocate/allocate.go",
+  "old": "rankSubGroupJobCandidates := alloc.options.subGroupJobRank && job.ContainsSubJobPolicy()",
+  "new": "rankSubGroupJobCandidates := false"
+ },
+ {
+  "name": "search: jobs with SubGroups are always ranked",
+  "file": "pkg/scheduler/actions/allocate/allocate.go",
+  "old": "rankSubGroupJobCandidates := alloc.options.subGroupJobRank && job.ContainsSubJobPolicy()",
+  "new": "rankSubGroupJobCandidates := job.ContainsSubJobPolicy()"
+ },
+ {
+  "name": "search: the option alone ranks every job (a job without SubGroup policy that reaches the search has its default subJob and is ranked by rankVerify)",
+  "file": "pkg/scheduler/actions/allocate/allocate.go",
+  "old": "rankSubGroupJobCandidates := alloc.options.subGroupJobRank && job.ContainsSubJobPolicy()",
+  "new": "rankSubGroupJobCandidates := alloc.options.subGroupJobRank",
+  "equivalent": true
+ },
+ {
+  "name": "arguments: the key is not read",
+  "file": "pkg/scheduler/actions/allocate/allocate.go",
+  "old": "\targuments.GetBool(&options.subGroupJobRank, conf.EnableSubGroupJobRankVerifyKey)\n",
+  "new": ""
+ },
+ {
+  "name": "arguments: the option does not need rankVerify",
+  "file": "pkg/scheduler/actions/allocate/allocate.go",
+  "old": "ignored := options.subGroupJobRank && !options.rankVerify",
+  "new": "ignored := false"
+ },
+ {
+  "name": "arguments: the option is ignored with rankVerify too",
+  "file": "pkg/scheduler/actions/allocate/allocate.go",
+  "old": "ignored := options.subGroupJobRank && !options.rankVerify",
+  "new": "ignored := options.subGroupJobRank"
+ },
+ {
+  "name": "arguments: an ignored option stays on",
+  "file": "pkg/scheduler/actions/allocate/allocate.go",
+  "old": "\tif ignored {\n\t\toptions.subGroupJobRank = false\n",
+  "new": "\tif ignored {\n"
+ },
+ {
+  "name": "arguments: the warning is logged in every session",
+  "file": "pkg/scheduler/actions/allocate/allocate.go",
+  "old": "if !alloc.subGroupJobRankIgnored {",
+  "new": "if true {"
+ },
+ {
+  "name": "arguments: the warning is never logged",
+  "file": "pkg/scheduler/actions/allocate/allocate.go",
+  "old": "if !alloc.subGroupJobRankIgnored {",
+  "new": "if false {"
+ },
+ {
+  "name": "arguments: the warning is logged once for good",
+  "file": "pkg/scheduler/actions/allocate/allocate.go",
+  "old": "alloc.subGroupJobRankIgnored = ignored",
+  "new": "alloc.subGroupJobRankIgnored = alloc.subGroupJobRankIgnored || ignored"
+ },
+ {
+  "name": "verify: the subJobs of a job with SubGroups are not scored where they have one candidate",
+  "file": "pkg/scheduler/actions/allocate/rank_verify.go",
+  "old": "needScore := job.ContainsSubJobPolicy()",
+  "new": "needScore := false"
+ },
+ {
+  "name": "verify: a failed trial of a job with SubGroups is not discarded",
+  "file": "pkg/scheduler/actions/allocate/rank_verify.go",
+  "old": "\t\tfor _, stmt := range trial.statements {\n\t\t\tstmt.Discard()\n\t\t}\n\t\tdiagnosis.observeJob(candidate.hyperNode.Name)",
+  "new": "\t\t_ = trial\n\t\tdiagnosis.observeJob(candidate.hyperNode.Name)"
+ },
+ {
+  "name": "verify: a failed layer is left as the last trial left it",
+  "file": "pkg/scheduler/actions/allocate/rank_verify.go",
+  "old": "\tdiagnosis.restoreJob()\n\treturn nil\n}",
+  "new": "\treturn nil\n}"
+ },
+ {
+  "name": "verify: the last transactions are kept when the trial of a job is kept",
+  "file": "pkg/scheduler/actions/allocate/rank_verify.go",
+  "old": "\t\tkeepJobWinner(job)\n\t\tfinalStmt := framework.NewStatement(alloc.session)",
+  "new": "\t\tfinalStmt := framework.NewStatement(alloc.session)"
+ },
+ {
+  "name": "verify: untried candidates do not keep the job out of the cache",
+  "file": "pkg/scheduler/actions/allocate/rank_verify.go",
+  "old": "\t\talloc.markUncacheableForUntried(job.UID, candidate.hyperNode.Name, untried, hardMode, highestAllowedTier)\n",
+  "new": "\t\t_, _, _ = untried, hardMode, highestAllowedTier\n"
+ },
+ {
+  "name": "verify: only the statement of the first subJob is kept",
+  "file": "pkg/scheduler/actions/allocate/rank_verify.go",
+  "old": "finalStmt.Merge(trial.statements...)",
+  "new": "finalStmt.Merge(trial.statements[:1]...)"
+ },
+ {
+  "name": "search: a job that is placed by the ranked search after a HyperNode was left out stays cacheable",
+  "file": "pkg/scheduler/actions/allocate/allocate.go",
+  "old": "\t\t\tif stmt != nil {\n\t\t\t\talloc.placedWithLeftOut(job)\n\t\t\t\treturn stmt\n",
+  "new": "\t\t\tif stmt != nil {\n\t\t\t\treturn stmt\n"
+ },
+ {
+  "name": "rank: a score of positive infinity is not usable (reviewer's R21)",
+  "file": "pkg/scheduler/actions/allocate/rank_verify.go",
+  "old": "\treturn score > math.Inf(-1)\n",
+  "new": "\treturn score > math.Inf(-1) && score < math.Inf(1)\n"
+ },
+ {
+  "name": "arguments: the warning is logged again when another option changes (reviewer's R24)",
+  "file": "pkg/scheduler/actions/allocate/allocate.go",
+  "old": "if !alloc.subGroupJobRankIgnored {",
+  "new": "if !alloc.subGroupJobRankIgnored || options != alloc.options {"
+ },
+ {
+  "name": "verify: the rejections of a failed trial are not added to those of the job",
+  "file": "pkg/scheduler/actions/allocate/rank_verify.go",
+  "old": "\t\tif !works {\n\t\t\t*failed = append(*failed, trial.rejections...)\n",
+  "new": "\t\tif !works {\n"
+ },
+ {
+  "name": "verify: the rejections of a failed trial of a job with SubGroups are not added to those of the job (reviewer's R7)",
+  "file": "pkg/scheduler/actions/allocate/rank_verify.go",
+  "old": "\t\tif !works {\n\t\t\t*failed = append(*failed, trial.rejections...)\n",
+  "new": "\t\tif !works {\n\t\t\tif !job.ContainsSubJobPolicy() {\n\t\t\t\t*failed = append(*failed, trial.rejections...)\n\t\t\t}\n"
+ },
+ {
+  "name": "verify: the rejections of the kept trial are dropped",
+  "file": "pkg/scheduler/actions/allocate/rank_verify.go",
+  "old": "alloc.adoptJobWinner(job, candidate.hyperNode.Name, rejectionsByHyperNode)",
+  "new": "alloc.adoptJobWinner(job, candidate.hyperNode.Name, nil)"
+ },
+ {
+  "name": "verify: the rejections of the kept trial of a job with SubGroups are dropped (reviewer's R17)",
+  "file": "pkg/scheduler/actions/allocate/rank_verify.go",
+  "old": "\t\talloc.adoptJobWinner(job, candidate.hyperNode.Name, rejectionsByHyperNode)\n",
+  "new": "\t\tif job.ContainsSubJobPolicy() {\n\t\t\trejectionsByHyperNode = nil\n\t\t}\n\t\talloc.adoptJobWinner(job, candidate.hyperNode.Name, rejectionsByHyperNode)\n"
+ },
+ {
+  "name": "ready: a trial that leaves a job with SubGroups waiting is kept at once",
+  "file": "pkg/scheduler/actions/allocate/rank_verify.go",
+  "old": "preferReady := job.ContainsSubJobPolicy() && len(ranked) > 1",
+  "new": "preferReady := false"
+ },
+ {
+  "name": "ready: a job without SubGroups gives up a trial that leaves it waiting too",
+  "file": "pkg/scheduler/actions/allocate/rank_verify.go",
+  "old": "preferReady := job.ContainsSubJobPolicy() && len(ranked) > 1",
+  "new": "preferReady := len(ranked) > 1"
+ },
+ {
+  "name": "ready: a job that is ready counts as waiting",
+  "file": "pkg/scheduler/actions/allocate/rank_verify.go",
+  "old": "if preferReady && !alloc.session.JobReady(job) && (",
+  "new": "if preferReady && alloc.session.JobPipelined(job) && ("
+ },
+ {
+  "name": "ready: the trial in the last candidate is discarded although no other one waits",
+  "file": "pkg/scheduler/actions/allocate/rank_verify.go",
+  "old": "&& (i+1 < len(ranked) || len(waiting) > 0) {",
+  "new": "&& true {"
+ },
+ {
+  "name": "ready: the trial in the last candidate is kept although a better-ranked one waits",
+  "file": "pkg/scheduler/actions/allocate/rank_verify.go",
+  "old": "&& (i+1 < len(ranked) || len(waiting) > 0) {",
+  "new": "&& i+1 < len(ranked) {"
+ },
+ {
+  "name": "ready: the candidates in which the job waits are not tried again",
+  "file": "pkg/scheduler/actions/allocate/rank_verify.go",
+  "old": "\tfor _, candidate := range waiting {\n",
+  "new": "\tfor _, candidate := range waiting[:0] {\n"
+ },
+ {
+  "name": "ready: the candidates in which the job waits are tried again from the last one",
+  "file": "pkg/scheduler/actions/allocate/rank_verify.go",
+  "old": "\tfor _, candidate := range waiting {\n",
+  "new": "\tfor i := range waiting {\n\t\tcandidate := waiting[len(waiting)-1-i]\n"
+ },
+ {
+  "name": "ready: a candidate is tried again without the nominations of its first trial",
+  "file": "pkg/scheduler/actions/allocate/rank_verify.go",
+  "old": "\t\tcandidate.nominations.restore()\n",
+  "new": ""
+ },
+ {
+  "name": "ready: the nominated nodes of the tasks are not restored",
+  "file": "pkg/scheduler/actions/allocate/rank_verify.go",
+  "old": "\t\ttask.Pod.Status.NominatedNodeName = node\n",
+  "new": "\t\t_, _ = task, node\n"
+ },
+ {
+  "name": "ready: the nominated HyperNodes of the subJobs are not restored",
+  "file": "pkg/scheduler/actions/allocate/rank_verify.go",
+  "old": "\t\tsubJob.NominatedHyperNode = hyperNode\n",
+  "new": "\t\t_, _ = subJob, hyperNode\n"
+ },
+ {
+  "name": "ready: the nominations are those of the moment the candidate is tried again",
+  "file": "pkg/scheduler/actions/allocate/rank_verify.go",
+  "old": "\t\tif preferReady {\n\t\t\tbefore = captureNominations(jobWorksheet)\n\t\t}\n\t\ttrial, works := try(candidate)\n",
+  "new": "\t\ttrial, works := try(candidate)\n\t\tif preferReady {\n\t\t\tbefore = captureNominations(jobWorksheet)\n\t\t}\n"
+ },
+ {
+  "name": "ready: the rejections of a first trial stay when the candidate is tried again (shows only when the second trial of a candidate leaves no rejection where its first trial left some, which a trial that is repeated does not)",
+  "file": "pkg/scheduler/actions/allocate/rank_verify.go",
+  "old": "\t\tdelete(rejectionsByHyperNode, candidate.hyperNode.Name)\n",
+  "new": "",
+  "uncovered": true
+ },
+ {
+  "name": "ready: a second trial that fails is kept (shows only when the second trial of a candidate fails where its first trial left the job waiting, which a trial that is repeated does not)",
+  "file": "pkg/scheduler/actions/allocate/rank_verify.go",
+  "old": "\t\tif works {\n\t\t\treturn keep(candidate.rankedHyperNode, trial, nil)\n\t\t}\n",
+  "new": "\t\tif works || true {\n\t\t\treturn keep(candidate.rankedHyperNode, trial, nil)\n\t\t}\n",
+  "uncovered": true
+ }
+]

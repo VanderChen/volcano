@@ -1,0 +1,78 @@
+diff --git a/pkg/scheduler/actions/allocate/rank_verify.go b/pkg/scheduler/actions/allocate/rank_verify.go
+index 366fa83b5..7d68b1d14 100644
+--- a/pkg/scheduler/actions/allocate/rank_verify.go
++++ b/pkg/scheduler/actions/allocate/rank_verify.go
+@@ -393,6 +393,22 @@ func (alloc *Action) verifyRankedForJob(
+ 	needScore := job.ContainsSubJobPolicy()
+ 	diagnosis := newTrialDiagnosis(job, maps.Keys(job.Tasks), ranked)
+ 	var rejectionsByHyperNode map[string][]unschedulable.Rejection
++	keep := func(i int, trial jobTrial) *framework.Statement {
++		candidate := ranked[i]
++		hardMode, highestAllowedTier := job.IsHardTopologyMode()
++		alloc.markUncacheableForUntried(job.UID, candidate.hyperNode.Name, ranked[i+1:], hardMode, highestAllowedTier)
++		keepJobWinner(job)
++		finalStmt := framework.NewStatement(alloc.session)
++		finalStmt.Merge(trial.statements...)
++		jobWorksheet.ShallowCopyFrom(trial.worksheet)
++		alloc.adoptJobWinner(job, candidate.hyperNode.Name, rejectionsByHyperNode)
++		return finalStmt
++	}
++	// PROTOTYPE of the fix suggested for R1 of the regression review: a job
++	// with SubGroup policy that can only wait in a candidate goes on to the
++	// candidates that follow, and returns to the first one in which it can
++	// wait when it is ready in none.
++	waiting := -1
+ 	for i, candidate := range ranked {
+ 		trial := alloc.tryJobInHyperNode(job, jobWorksheet, candidate.hyperNode, jobHyperNodeFitErrorBaseline, needScore)
+ 		if len(trial.rejections) > 0 {
+@@ -404,25 +420,37 @@ func (alloc *Action) verifyRankedForJob(
+ 
+ 		if !alloc.jobTrialSucceeded(job, trial) {
+ 			*failed = append(*failed, trial.rejections...)
+-			// A job with SubGroup policy can have placed some of its subJobs
+-			// and still be neither ready nor pipelined. The only subJob of a
+-			// job without it is ready or pipelined exactly when the job is,
+-			// so its failed trial has nothing left to discard.
+ 			for _, stmt := range trial.statements {
+ 				stmt.Discard()
+ 			}
+ 			diagnosis.observeJob(candidate.hyperNode.Name)
+ 			continue
+ 		}
+-
+-		hardMode, highestAllowedTier := job.IsHardTopologyMode()
+-		alloc.markUncacheableForUntried(job.UID, candidate.hyperNode.Name, ranked[i+1:], hardMode, highestAllowedTier)
+-		keepJobWinner(job)
+-		finalStmt := framework.NewStatement(alloc.session)
+-		finalStmt.Merge(trial.statements...)
+-		jobWorksheet.ShallowCopyFrom(trial.worksheet)
+-		alloc.adoptJobWinner(job, candidate.hyperNode.Name, rejectionsByHyperNode)
+-		return finalStmt
++		if needScore && !alloc.session.JobReady(job) && len(ranked) > 1 {
++			if waiting < 0 {
++				waiting = i
++			}
++			for _, stmt := range trial.statements {
++				stmt.Discard()
++			}
++			continue
++		}
++		return keep(i, trial)
++	}
++	if waiting >= 0 {
++		trial := alloc.tryJobInHyperNode(job, jobWorksheet, ranked[waiting].hyperNode, jobHyperNodeFitErrorBaseline, needScore)
++		if len(trial.rejections) > 0 {
++			if rejectionsByHyperNode == nil {
++				rejectionsByHyperNode = make(map[string][]unschedulable.Rejection)
++			}
++			rejectionsByHyperNode[ranked[waiting].hyperNode.Name] = trial.rejections
++		}
++		if alloc.jobTrialSucceeded(job, trial) {
++			return keep(waiting, trial)
++		}
++		for _, stmt := range trial.statements {
++			stmt.Discard()
++		}
+ 	}
+ 	diagnosis.restoreJob()
+ 	return nil

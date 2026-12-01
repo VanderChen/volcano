@@ -1,0 +1,21 @@
+# Off path after the review fixes: 1a520955f (base) against the P9a tree at wip 27416a6dd (= the tree of the final P9a tip, see the report).
+# TestP9Dump of evidence/p9/harness/zz_p9_gen_test.go, 6 argument sets without subJobOrderRetryEnable, chunks of 160 scenarios (960 sessions per process), memory cap 16G.
+# The dumps (placements, task states and messages, job fit errors, node resources, cache records, callback counts) are compared byte by byte and not kept.
+off-base-single-seed101: exit 0 3 chunks passed
+off-p9a-single-seed101: exit 0 3 chunks passed
+single seed 101 scenarios 0..159: identical, 3159323 bytes, sha256 0087ff2fb7106090 / 0087ff2fb7106090, 960 sessions
+single seed 101 scenarios 160..319: identical, 3218667 bytes, sha256 558c24a359072e80 / 558c24a359072e80, 960 sessions
+single seed 101 scenarios 320..479: identical, 3153822 bytes, sha256 0a94bebee78a3ab7 / 0a94bebee78a3ab7, 960 sessions
+off-base-multi-seed102: exit 0 3 chunks passed
+off-p9a-multi-seed102: exit 0 3 chunks passed
+multi seed 102 scenarios 0..159: identical, 4873463 bytes, sha256 63f4e3e758b40af2 / 63f4e3e758b40af2, 960 sessions
+multi seed 102 scenarios 160..319: identical, 5259594 bytes, sha256 2daac08732525228 / 2daac08732525228, 960 sessions
+multi seed 102 scenarios 320..479: identical, 5333751 bytes, sha256 6d8665966d4d0d0e / 6d8665966d4d0d0e, 960 sessions
+off-base-noterminating-seed103: exit 0 2 chunks passed
+off-p9a-noterminating-seed103: exit 0 2 chunks passed
+noterminating seed 103 scenarios 0..159: identical, 4375904 bytes, sha256 a2455d7a17079e8f / a2455d7a17079e8f, 960 sessions
+noterminating seed 103 scenarios 160..319: identical, 4101357 bytes, sha256 02bbf1fb59ad03b2 / 02bbf1fb59ad03b2, 960 sessions
+off-base-priority-seed104: exit 0 2 chunks passed
+off-p9a-priority-seed104: exit 0 2 chunks passed
+priority seed 104 scenarios 0..159: identical, 4907844 bytes, sha256 6d8a9b0cedb72be3 / 6d8a9b0cedb72be3, 960 sessions
+priority seed 104 scenarios 160..319: identical, 4971483 bytes, sha256 3f1dbaa1b895a25f / 3f1dbaa1b895a25f, 960 sessions

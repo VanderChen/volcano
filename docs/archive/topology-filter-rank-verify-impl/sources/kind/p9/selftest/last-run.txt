@@ -1,0 +1,73 @@
+## 1. syntax
+ok: bash -n verify.sh
+ok: bash -n run.sh
+ok: bash -n lib.sh
+ok: bash -n toggle.sh
+ok: bash -n compare.sh
+ok: bash -n selftest/fabricate.sh
+ok: bash -n selftest/selftest.sh
+
+## 2. functions of lib.sh without a cluster
+ok: vcjob kind1: one task of 6 partitions of 1 pod, hard at tier 1, pool r5, 10 slots
+ok: job lim: the pods, their SubGroup (index) and their slots
+ok: job lim: the PodGroup needs four pods; one policy of two SubGroups that are placed with two pods, hard at tier 1
+ok: reader: bound to n8, no slots, a preferred pod anti-affinity term that selects by the label and no required one
+ok: scheduler configuration: the plugins of the template
+ok: scheduler configuration: no placeholder is left
+ok: scheduler configuration: the extra plugin comes last, in the tier of the plugins that filter
+ok: scheduler configuration: the extra plugin is in the second tier
+ok: retry_log: a job that the search places
+ok: limit_stats: a job that the search places in its first session
+ok: retry_log: a job that another order places
+ok: limit_stats: a job that another order places in its first session
+ok: retry_log: a job of one kind that is not placed and is cached
+ok: limit_stats: a job of one kind that is not placed
+ok: summary_values: the kinds and the step bound of the summaries of a session
+
+## 3. compare.sh on the results of a run without P9b
+ok: compare.sh as it is now, on results-p9-accepted-d942869d7-079edaa8e (compare.txt of that run: 456 ok; now: 460 ok)
+
+## 4. compare.sh on these results with records of P9b added by hand
+ok: compare.sh on the fabricated results (786 ok)
+
+## 5. single records changed: each change must be reported
+ok: the unmodified scheduler with the argument places k4: reported (2 deviations: NOT AS EXPECTED: base-key differs from base: k4 (the first record of each; base has 1, base-key has 2))
+ok: K36 with kinds takes four retries: reported (1 deviations: NOT AS EXPECTED: p9b-on: k36: three retries in zone-1, of which the third works (the design's number): ends is not zone-1:3:succeeded)
+ok: K36 without kinds takes three retries: reported (1 deviations: NOT AS EXPECTED: p9c-on: k36: four retries in zone-1, of which the fourth works: ends is not zone-1:4:succeeded)
+ok: K4 with P9b has one kind: reported (1 deviations: NOT AS EXPECTED: p9b-on: k4: every SubGroup is a kind of its own: 2 kinds, step bound 2: kinds is not 2)
+ok: K5 with kinds is retried twice: reported (1 deviations: NOT AS EXPECTED: p9b-on: k5: at most 1 retry in a candidate: max-retries is not 1)
+ok: K5 with kinds reports something else: reported (1 deviations: NOT AS EXPECTED: p9b-on differs from off: k5: the conditions of the PodGroup and the messages of the pods)
+ok: K32 with kinds has 24 kinds: reported (1 deviations: NOT AS EXPECTED: p9b-on: k32: three kinds of eight SubGroups: kinds is not 3)
+ok: K32 with kinds costs what P9c costs: reported (1 deviations: NOT AS EXPECTED: p9b-on against p9c-on: k32: the tasks of a SubGroup are placed less often in a session: task-attempts-per-session is 1485.0 against 1)
+ok: kind1 with kinds makes a trial: reported (1 deviations: NOT AS EXPECTED: p9b-on: kind1: the retry counts no trial: trials-counted is not 0)
+ok: kind1 with kinds has six kinds: reported (1 deviations: NOT AS EXPECTED: p9b-on: kind1: the six SubGroups are one kind, although the controller numbers their pods: kinds is not 1)
+ok: kind1 with kinds costs more than without the argument: reported (1 deviations: NOT AS EXPECTED: p9b-on differs from off: kind1: the tasks of a SubGroup are placed as often in a session as without the argument: task-attempts-per-s)
+ok: kind1 with kinds takes the time of P9c: reported (1 deviations: NOT AS EXPECTED: p9b-on: kind1: the time of the allocate action per session is not nearer to off than to p9c-on: off 12.500 ms, p9b-on 70.000 ms, p9c-)
+ok: kind1 reports something else with P9b: reported (2 deviations: NOT AS EXPECTED: p9b-on differs from base: kind1: the conditions of the PodGroup and the messages of the pods)
+ok: kind1 without the argument is retried on P9b: reported (2 deviations: NOT AS EXPECTED: p9b-off: kind1: no retry: summaries is not 0)
+ok: the reader does not separate the SubGroups: reported (1 deviations: NOT AS EXPECTED: p9b-on: reader: the six SubGroups are six kinds while the label is read: kinds is not 6)
+ok: one kind is not restored after the reader: reported (1 deviations: NOT AS EXPECTED: p9b-on: reader: one kind again after the pod is deleted: kinds is not 1)
+ok: kind1c with kinds is not cached: reported (1 deviations: NOT AS EXPECTED: p9b-on: kind1c is not cached (searched in 11 of 11 sessions), where it is without the argument (left out in 11 of 11))
+ok: kind1c without kinds is cached: reported (1 deviations: NOT AS EXPECTED: p9c-on: kind1c, which was tried again, is never left out by the cache: skipped-sessions is not 0)
+ok: the fallback keeps the kinds: reported (2 deviations: NOT AS EXPECTED: p9b-on: kind1f: every SubGroup is a kind of its own: six kinds: kinds is not 6)
+ok: the fallback places k36f in three retries: reported (1 deviations: NOT AS EXPECTED: p9b-on: k36f: four retries in zone-1, as where every SubGroup is a kind of its own: ends is not zone-1:4:succeeded)
+ok: a scheduler pod of P9b without the extra plugin reports a plugin that does not declare: reported (1 deviations: NOT AS EXPECTED: p9b-on: log lines of the retry about a plugin that does not declare what it reads of a pod: instance-1: 7 such lines;)
+ok: the scheduler pod with the extra plugin does not report it: reported (1 deviations: NOT AS EXPECTED: p9b-on: log lines of the retry about a plugin that does not declare what it reads of a pod: instance-5: an extra plugin and 0 such li)
+ok: skip: P9b places the job: reported (1 deviations: NOT AS EXPECTED: p9b-on: skip is not placed with kinds: running is not 0/8)
+ok: skip: P9b tries three of the SubGroups first: reported (1 deviations: NOT AS EXPECTED: p9b-on: skip: after two of the SubGroups of w, four go first; three never do: its-orders is not 1:first=w-7:blocked=w-6;2:first=w-6,w)
+ok: skip: P9c does not place the job: reported (1 deviations: NOT AS EXPECTED: p9c-on: skip runs: running is not 8/8)
+ok: skipf: the fallback does not place the job of skip: reported (1 deviations: NOT AS EXPECTED: p9b-on: skipf runs: with every SubGroup a kind of its own the retry places the job of skip: running is not 8/8)
+ok: kind1 with every argument reports something else than its control: reported (1 deviations: NOT AS EXPECTED: p9b-on-all: kind1: the job reports something else than with the same arguments without the retry (or the control recorded nothing))
+ok: kind1 with every argument costs more than its control: reported (1 deviations: NOT AS EXPECTED: p9b-on-all: kind1: task attempts per session 21.0, with the same arguments without the retry 18.0)
+ok: limit: P9b places a job by another order: reported (2 deviations: NOT AS EXPECTED: p9b-on-all: limit: no trial of the retry is made: retry-trials is not 0)
+ok: limit: P9b has two kinds: reported (1 deviations: NOT AS EXPECTED: p9b-on-all: limit: the two SubGroups are one kind: kinds is not 1|-)
+ok: limit: P9c leaves a job pending: reported (1 deviations: NOT AS EXPECTED: p9c-on-all: limit: every job is placed within 20 s: running is not 4/4)
+ok: limit: a job is placed on other nodes: reported (1 deviations: NOT AS EXPECTED: p9c-on-all: limit: a job is placed otherwise)
+ok: P9b runs the binary of P9c: reported (1 deviations: NOT AS EXPECTED: p9b-off and p9b-on were expected to run the same binary)
+ok: a scenario of P9b recorded nothing: reported (15 deviations: NOT AS EXPECTED: p9b-on: kind1f stays pending: no record of kind1f pending: in fallback.txt)
+
+SELFTEST: everything is as expected
+
+real	11m47.756s
+user	5m2.254s
+sys	13m25.440s

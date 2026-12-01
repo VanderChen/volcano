@@ -1,0 +1,47 @@
+# P5 tip a3f12ac8e without and with hyperNodeDecisionRecordEnable (TestP5Differential, diff-all.sh).
+# Argument sets with hyperNodeRankVerifyEnable: tie+rank, tie+rank+fit, tie+rank+fit+sg, all; a scenario is one session
+# without and one with the argument for each set; 120 scenarios (960 sessions) in a process.
+# Compared: callback counts, nodes, every job (placement, reports, HyperNodes, nominations, cache record), every status
+# write and event with the summary taken out, the V(5) logs with the lines of the record taken out; checked: the invariants
+# of every record (assertDecisionInvariants), the grammar of every summary, no summary on a pod.
+
+file                             scenarios  processes passed  failed  sessions  decisions  summaries  problems
+diff-multi-seed11.txt            480        4         4       0       1920      3644       1538       0   {jobs:3 terminating:true strictOnly:false priority:false} []
+diff-noterminating-seed31.txt    240        2         2       0       960       956        386        0   {jobs:1 terminating:false strictOnly:false priority:false} []
+diff-priority-seed41.txt         240        2         2       0       960       1452       620        0   {jobs:2 terminating:true strictOnly:false priority:true} []
+diff-retry-multi-seed52.txt      240        2         2       0       960       1764       698        0   {jobs:3 terminating:true strictOnly:false priority:false} [subJobOrderRetryEnable]
+diff-retry-priority-seed54.txt   240        2         2       0       960       1424       638        0   {jobs:2 terminating:true strictOnly:false priority:true} [subJobOrderRetryEnable]
+diff-retry-single-seed51.txt     480        4         4       0       1920      1912       736        0   {jobs:1 terminating:true strictOnly:false priority:false} [subJobOrderRetryEnable]
+diff-retry-strict-seed53.txt     240        2         2       0       960       960        344        0   {jobs:1 terminating:true strictOnly:true priority:false} [subJobOrderRetryEnable]
+diff-single-seed1.txt            480        4         4       0       1920      1908       704        0   {jobs:1 terminating:true strictOnly:false priority:false} []
+diff-single-seed2.txt            480        4         4       0       1920      1904       704        0   {jobs:1 terminating:true strictOnly:false priority:false} []
+diff-strict-seed21.txt           240        2         2       0       960       960        344        0   {jobs:1 terminating:true strictOnly:true priority:false} []
+
+total: 3360 scenarios, 28 processes, 28 passed, 0 failed, 13440 sessions with the record (and as many without)
+
+Sums over all processes (records are the last search of each job of a session; log lines count every search):
+  candidates                                                                 91664
+  decisions                                                                  16884
+  jobs that report a summary                                                 6712
+  log lines "No hyperNode found for job"                                     6728
+  log lines "Selected hyperNode for job"                                     12590
+  log lines "Verdicts of the candidate hyperNodes of job"                    31190
+  log lines "Verdicts of the candidate hyperNodes of subJob"                 214544
+  removed before ranking                                                     19992
+  result: no placement exists                                                284
+  result: no placement exists, no hyperNode is available                     920
+  result: no placement found                                                 5524
+  result: placed                                                             6480
+  result: placed by the retry                                                108
+  result: placed in a layer that was tried as a whole                        3452
+  result: placed where the job waits after every candidate                   116
+  retry candidates                                                           7266
+  sessions with the record                                                   13440
+  subJob candidates                                                          272804
+  subJob searches                                                            263380
+  summaries that are not reported: a task of the job waits or is allocated   16
+  verdict failed verification                                                40598
+  verdict not evaluated                                                      31620
+  verdict not selected                                                       3050
+  verdict selected                                                           10156
+  verdict skipped by resources                                               6240

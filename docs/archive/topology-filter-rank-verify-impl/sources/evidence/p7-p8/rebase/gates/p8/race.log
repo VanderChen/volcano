@@ -1,0 +1,5 @@
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	51.379s
+ok  	volcano.sh/volcano/pkg/scheduler/framework	1.274s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/gang	1.167s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/group-topology-affinity	1.306s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/network-topology-aware	1.561s

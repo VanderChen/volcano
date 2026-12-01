@@ -1,0 +1,333 @@
+[
+ {
+  "name": "M1 the subJob level ignores the option and tries all HyperNodes",
+  "file": "pkg/scheduler/actions/allocate/allocate.go",
+  "old": "\t\tif alloc.options.rankVerify {\n\t\t\t// A layer that cannot be ranked is searched the way that tries all.\n\t\t\tif ranked, scored, ok :=",
+  "new": "\t\tif false {\n\t\t\t// A layer that cannot be ranked is searched the way that tries all.\n\t\t\tif ranked, scored, ok :="
+ },
+ {
+  "name": "M2 the job level ignores the option and tries all HyperNodes",
+  "file": "pkg/scheduler/actions/allocate/allocate.go",
+  "old": "rankJobCandidates := alloc.options.rankVerify && !job.ContainsSubJobPolicy() && hasDefaultSubJob",
+  "new": "rankJobCandidates := false && !job.ContainsSubJobPolicy() && hasDefaultSubJob"
+ },
+ {
+  "name": "M3 the option is on without being configured",
+  "file": "pkg/scheduler/actions/allocate/allocate.go",
+  "old": "\targuments.GetBool(&options.rankVerify, conf.EnableHyperNodeRankVerifyKey)\n",
+  "new": "\toptions.rankVerify = true\n"
+ },
+ {
+  "name": "M4 the option is never read",
+  "file": "pkg/scheduler/actions/allocate/allocate.go",
+  "old": "\targuments.GetBool(&options.rankVerify, conf.EnableHyperNodeRankVerifyKey)\n",
+  "new": ""
+ },
+ {
+  "name": "M5 the rank-verify key turns on the tie-break as well",
+  "file": "pkg/scheduler/actions/allocate/allocate.go",
+  "old": "\targuments.GetBool(&options.rankVerify, conf.EnableHyperNodeRankVerifyKey)\n",
+  "new": "\targuments.GetBool(&options.rankVerify, conf.EnableHyperNodeRankVerifyKey)\n\toptions.deterministicTieBreak = options.deterministicTieBreak || options.rankVerify\n"
+ },
+ {
+  "name": "M6 a trial that leaves the job neither ready nor pipelined counts as success",
+  "file": "pkg/scheduler/actions/allocate/allocate.go",
+  "old": "return len(trial.statements) > 0 && (alloc.session.JobReady(job) || alloc.session.JobPipelined(job))",
+  "new": "return len(trial.statements) > 0"
+ },
+ {
+  "name": "M7 without the tie-break the lowest score is tried first",
+  "file": "pkg/scheduler/actions/allocate/rank_verify.go",
+  "old": "sort.SliceStable(ranked, func(i, j int) bool { return ranked[i].score > ranked[j].score })",
+  "new": "sort.SliceStable(ranked, func(i, j int) bool { return ranked[i].score < ranked[j].score })"
+ },
+ {
+  "name": "M8 with the tie-break the lowest score is tried first",
+  "file": "pkg/scheduler/actions/allocate/rank_verify.go",
+  "old": "\t\t\t\treturn ranked[i].score > ranked[j].score\n",
+  "new": "\t\t\t\treturn ranked[i].score < ranked[j].score\n"
+ },
+ {
+  "name": "M9 without the tie-break equally scored HyperNodes keep the order of their names",
+  "file": "pkg/scheduler/actions/allocate/rank_verify.go",
+  "old": "\trand.Shuffle(len(ranked), func(i, j int) { ranked[i], ranked[j] = ranked[j], ranked[i] })\n",
+  "new": "\trand.Shuffle(0, func(int, int) {})\n"
+ },
+ {
+  "name": "M10 with the tie-break the order of equally scored HyperNodes ignores the unit and the round",
+  "file": "pkg/scheduler/actions/allocate/rank_verify.go",
+  "old": "order := newTieOrder(unit, alloc.tieRounds.of(job))",
+  "new": "order := newTieOrder(\"\", 0*alloc.tieRounds.of(job))"
+ },
+ {
+  "name": "M11 with the tie-break the scores are ignored",
+  "file": "pkg/scheduler/actions/allocate/rank_verify.go",
+  "old": "\t\t\tif ranked[i].score != ranked[j].score {\n\t\t\t\treturn ranked[i].score > ranked[j].score\n\t\t\t}\n",
+  "new": ""
+ },
+ {
+  "name": "M12 the reasons of a subJob that fits no HyperNode are those of the last one tried",
+  "file": "pkg/scheduler/actions/allocate/rank_verify.go",
+  "old": "\tdiagnosis.restoreSubJob(subJob.UID)\n",
+  "new": ""
+ },
+ {
+  "name": "M13 the reasons of a job that fits no HyperNode are those of the last one tried",
+  "file": "pkg/scheduler/actions/allocate/rank_verify.go",
+  "old": "\tdiagnosis.restoreJob()\n",
+  "new": ""
+ },
+ {
+  "name": "M14 the last transactions are not restored",
+  "file": "pkg/scheduler/actions/allocate/rank_verify.go",
+  "old": "\t\t\ttask.LastTransaction = left.transaction\n",
+  "new": "\t\t\t_, _ = task, left\n"
+ },
+ {
+  "name": "M15 the last transaction of the first candidate that placed a task is kept",
+  "file": "pkg/scheduler/actions/allocate/rank_verify.go",
+  "old": "\t\tif d.left[i].hyperNode > hyperNode {\n\t\t\tcontinue\n\t\t}\n",
+  "new": "\t\tif d.left[i].hyperNode != \"\" {\n\t\t\tcontinue\n\t\t}\n"
+ },
+ {
+  "name": "M16 the fit errors of a job are captured from every candidate",
+  "file": "pkg/scheduler/actions/allocate/rank_verify.go",
+  "old": "func (d *trialDiagnosis) observeJob(hyperNode string) {\n\tif d == nil {\n\t\treturn\n\t}\n\td.observeTransactions(hyperNode)\n\tif hyperNode != d.greatest {\n\t\treturn\n\t}\n",
+  "new": "func (d *trialDiagnosis) observeJob(hyperNode string) {\n\tif d == nil {\n\t\treturn\n\t}\n\td.observeTransactions(hyperNode)\n"
+ },
+ {
+  "name": "M17 a job that stopped early is never kept out of the cache",
+  "file": "pkg/scheduler/actions/allocate/rank_verify.go",
+  "old": "\t\t\talloc.session.MarkJobUncacheable(job)\n\t\t\treturn\n",
+  "new": "\t\t\treturn\n"
+ },
+ {
+  "name": "M18 a job that stopped early is kept out of the cache even when the untried HyperNodes are out of reach",
+  "file": "pkg/scheduler/actions/allocate/rank_verify.go",
+  "old": "if candidateStaysReachable(alloc.session, bestHyperNode, candidate.hyperNode.Name, hardTopology, highestAllowedTier) {",
+  "new": "if candidate.hyperNode != nil {"
+ },
+ {
+  "name": "M19 the job-level trial that failed is not discarded (equivalent in this phase: the only subJob of a job without SubGroups is ready or pipelined exactly when the job is, so such a trial has no statement)",
+  "file": "pkg/scheduler/actions/allocate/rank_verify.go",
+  "old": "\t\t\tfor _, stmt := range trial.statements {\n\t\t\t\tstmt.Discard()\n\t\t\t}\n\t\t\tdiagnosis.observeJob(candidate.hyperNode.Name)\n",
+  "new": "\t\t\tdiagnosis.observeJob(candidate.hyperNode.Name)\n",
+  "equivalent": true
+ },
+ {
+  "name": "M20 a layer with a HyperNode that scores negative infinity or NaN is ranked, without that HyperNode",
+  "file": "pkg/scheduler/actions/allocate/rank_verify.go",
+  "old": "\t\tif !rankable(score) {\n\t\t\tklog.V(4).InfoS(\"Not ranking hyperNodes for subJob, trying all of them: a hyperNode has no usable score\",\n\t\t\t\t\"job\", subJob.Job, \"subJob\", subJob.UID, \"hyperNode\", hyperNode.Name, \"score\", strconv.FormatFloat(score, 'g', -1, 64))\n\t\t\treturn nil, false, false\n\t\t}\n",
+  "new": "\t\tif !rankable(score) {\n\t\t\tcontinue\n\t\t}\n"
+ },
+ {
+  "name": "M21 the job-level winner is discarded and replayed",
+  "file": "pkg/scheduler/actions/allocate/rank_verify.go",
+  "old": "\t\tfinalStmt := framework.NewStatement(alloc.session)\n\t\tfinalStmt.Merge(trial.statements...)\n",
+  "new": "\t\tsaved := framework.SaveOperations(trial.statements...)\n\t\tfor _, stmt := range trial.statements {\n\t\t\tstmt.Discard()\n\t\t}\n\t\tfinalStmt := framework.NewStatement(alloc.session)\n\t\tif err := finalStmt.RecoverOperations(saved); err != nil {\n\t\t\treturn nil\n\t\t}\n"
+ },
+ {
+  "name": "M22 the HyperNode placement is not restored before the subJob winner is adopted (equivalent: the trial leaves the placement that adopting computes)",
+  "file": "pkg/scheduler/actions/allocate/rank_verify.go",
+  "old": "\t\trestoreHyperNodePlacement(job, subJob, trial.placementBefore)\n\n\t\tif trial.statement == nil || len(trial.statement.Operations()) == 0 {\n",
+  "new": "\t\tif trial.statement == nil || len(trial.statement.Operations()) == 0 {\n\t\t\trestoreHyperNodePlacement(job, subJob, trial.placementBefore)\n",
+  "equivalent": true
+ },
+ {
+  "name": "M23 the rejections of the HyperNodes tried before the subJob winner are dropped",
+  "file": "pkg/scheduler/actions/allocate/rank_verify.go",
+  "old": "alloc.adoptSubJobWinner(job, subJob, hyperNodeForJob, candidate.hyperNode.Name, rejectionsByHyperNode)",
+  "new": "alloc.adoptSubJobWinner(job, subJob, hyperNodeForJob, candidate.hyperNode.Name, nil)"
+ },
+ {
+  "name": "M24 the rejections of the HyperNodes a job failed in are dropped",
+  "file": "pkg/scheduler/actions/allocate/rank_verify.go",
+  "old": "\t\tif !alloc.jobTrialSucceeded(job, trial) {\n\t\t\t*failed = append(*failed, trial.rejections...)\n",
+  "new": "\t\tif !alloc.jobTrialSucceeded(job, trial) {\n"
+ },
+ {
+  "name": "M25 the candidates of a job are scored together",
+  "file": "pkg/scheduler/actions/allocate/rank_verify.go",
+  "old": "\t\tnodes := map[string][]*api.NodeInfo{hyperNode.Name: ssn.RealNodesList[hyperNode.Name]}\n\t\thyperNodesByScore, err := util.PrioritizeHyperNodes(nodes, subJob, ssn.HyperNodeOrderMapFn)\n",
+  "new": "\t\tnodes := map[string][]*api.NodeInfo{}\n\t\tfor _, other := range hyperNodes {\n\t\t\tnodes[other.Name] = ssn.RealNodesList[other.Name]\n\t\t}\n\t\tallByScore, err := util.PrioritizeHyperNodes(nodes, subJob, ssn.HyperNodeOrderMapFn)\n\t\thyperNodesByScore := map[float64][]string{}\n\t\tfor score, names := range allByScore {\n\t\t\tfor _, name := range names {\n\t\t\t\tif name == hyperNode.Name {\n\t\t\t\t\thyperNodesByScore[score] = []string{name}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n"
+ },
+ {
+  "name": "M26 a single candidate of a subJob is scored although the caller does not read the score",
+  "file": "pkg/scheduler/actions/allocate/rank_verify.go",
+  "old": "\tif !needScore && len(hyperNodes) == 1 {\n",
+  "new": "\tif false {\n"
+ },
+ {
+  "name": "M27 a single candidate of a subJob is not scored although the caller reads the score",
+  "file": "pkg/scheduler/actions/allocate/rank_verify.go",
+  "old": "\tif !needScore && len(hyperNodes) == 1 {\n",
+  "new": "\tif len(hyperNodes) == 1 {\n"
+ },
+ {
+  "name": "M28 the tasks placed by the kept trial of a subJob keep the last transaction of a trial that was discarded",
+  "file": "pkg/scheduler/actions/allocate/rank_verify.go",
+  "old": "\t\tif found && (task.Status == api.Allocated || task.Status == api.Pipelined) {\n\t\t\ttask.ClearLastTxContext()\n\t\t}\n",
+  "new": "\t\t_, _ = task, found\n"
+ },
+ {
+  "name": "M29 a SubGroup that stopped early does not keep the job out of the cache",
+  "file": "pkg/scheduler/actions/allocate/rank_verify.go",
+  "old": "\t\thardMode, highestAllowedTier := subJob.IsHardTopologyMode()\n\t\talloc.markUncacheableForUntried(job.UID, candidate.hyperNode.Name, ranked[i+1:], hardMode, highestAllowedTier)\n",
+  "new": "\t\t_ = i\n"
+ },
+ {
+  "name": "M30 a job that stopped early does not keep itself out of the cache",
+  "file": "pkg/scheduler/actions/allocate/rank_verify.go",
+  "old": "\t\thardMode, highestAllowedTier := job.IsHardTopologyMode()\n\t\talloc.markUncacheableForUntried(job.UID, candidate.hyperNode.Name, ranked[i+1:], hardMode, highestAllowedTier)\n",
+  "new": "\t\t_ = i\n"
+ },
+ {
+  "name": "M31 the kept trial of a subJob drops the last transaction of every task of the subJob",
+  "file": "pkg/scheduler/actions/allocate/rank_verify.go",
+  "old": "\t\tif found && (task.Status == api.Allocated || task.Status == api.Pipelined) {\n",
+  "new": "\t\tif found {\n"
+ },
+ {
+  "name": "M32 the kept trial of a subJob drops the last transaction of allocated tasks only, not of tasks that wait",
+  "file": "pkg/scheduler/actions/allocate/rank_verify.go",
+  "old": "\t\tif found && (task.Status == api.Allocated || task.Status == api.Pipelined) {\n",
+  "new": "\t\tif found && task.Status == api.Allocated {\n"
+ },
+ {
+  "name": "M33 the kept trial of a job drops the last transaction of the tasks it placed only",
+  "file": "pkg/scheduler/actions/allocate/rank_verify.go",
+  "old": "\tfor _, task := range job.Tasks {\n\t\ttask.ClearLastTxContext()\n\t}\n",
+  "new": "\tfor _, task := range job.Tasks {\n\t\tif task.Status == api.Allocated || task.Status == api.Pipelined {\n\t\t\ttask.ClearLastTxContext()\n\t\t}\n\t}\n"
+ },
+ {
+  "name": "M34 a trial that placed nothing counts as success when the job is ready already",
+  "file": "pkg/scheduler/actions/allocate/allocate.go",
+  "old": "return len(trial.statements) > 0 && (alloc.session.JobReady(job) || alloc.session.JobPipelined(job))",
+  "new": "return alloc.session.JobReady(job) || alloc.session.JobPipelined(job)"
+ },
+ {
+  "name": "M35 the candidates of a job are ranked although they hold HyperNodes the job was not tried in",
+  "file": "pkg/scheduler/actions/allocate/rank_verify.go",
+  "old": "\tif candidate, inner, found := alloc.untriedHyperNodeInside(subJob, hyperNodes, unfitLayers); found {\n",
+  "new": "\tif candidate, inner, found := alloc.untriedHyperNodeInside(subJob, hyperNodes, unfitLayers); found && false {\n"
+ },
+ {
+  "name": "M36 candidates that hold smaller HyperNodes are never ranked, even when the job fits none of those",
+  "file": "pkg/scheduler/actions/allocate/rank_verify.go",
+  "old": "\t\t\t\tif smaller.Name != hyperNode.Name && !unfit.Has(smaller.Name) {\n",
+  "new": "\t\t\t\tif smaller.Name != hyperNode.Name {\n"
+ },
+ {
+  "name": "M37 the layers the job does not fit are not handed to the ranking of the next layer",
+  "file": "pkg/scheduler/actions/allocate/allocate.go",
+  "old": "alloc.rankHyperNodesForJob(job, defaultSubJob, hyperNodes, unfitLayers)",
+  "new": "alloc.rankHyperNodesForJob(job, defaultSubJob, hyperNodes, nil)"
+ },
+ {
+  "name": "M38 a layer that was searched by trying all counts as one the job does not fit",
+  "file": "pkg/scheduler/actions/allocate/allocate.go",
+  "old": "\t\t\t\tunfitLayers = append(unfitLayers, hyperNodes)\n\t\t\t\tklog.V(5).InfoS(\"Find solution for job fail\", \"job\", job.UID, \"gradient\", gradient)\n\t\t\t\tcontinue // try next gradient\n\t\t\t}\n\t\t}\n",
+  "new": "\t\t\t\tunfitLayers = append(unfitLayers, hyperNodes)\n\t\t\t\tklog.V(5).InfoS(\"Find solution for job fail\", \"job\", job.UID, \"gradient\", gradient)\n\t\t\t\tcontinue // try next gradient\n\t\t\t}\n\t\t\tunfitLayers = append(unfitLayers, hyperNodes)\n\t\t}\n"
+ },
+ {
+  "name": "M39 the smaller HyperNodes inside a candidate are not filtered by what the subJob needs",
+  "file": "pkg/scheduler/actions/allocate/rank_verify.go",
+  "old": "\t\tgradients, _ = FilterGradientsByMinResource(ssn, gradients, minResource, subJob.AllocatedHyperNode)\n",
+  "new": ""
+ },
+ {
+  "name": "M40 the HyperNodes inside a candidate are looked up even when it holds none (equivalent: only saves work)",
+  "file": "pkg/scheduler/actions/allocate/rank_verify.go",
+  "old": "\t\tif len(hyperNode.Children) == 0 {\n\t\t\tcontinue // nothing smaller inside\n\t\t}\n",
+  "new": "",
+  "equivalent": true
+ },
+ {
+  "name": "M41 a layer of a subJob that cannot be scored is given up instead of trying all its HyperNodes",
+  "file": "pkg/scheduler/actions/allocate/rank_verify.go",
+  "old": "\t\tklog.ErrorS(err, \"Cannot rank hyperNodes for subJob, trying all of them\", \"job\", subJob.Job, \"subJob\", subJob.UID,\n\t\t\t\"within\", hyperNodeForJob.Name)\n\t\treturn nil, false, false\n",
+  "new": "\t\tklog.ErrorS(err, \"Cannot rank hyperNodes for subJob, trying all of them\", \"job\", subJob.Job, \"subJob\", subJob.UID,\n\t\t\t\"within\", hyperNodeForJob.Name)\n\t\treturn nil, true, true\n"
+ },
+ {
+  "name": "M42 a layer of a job with a HyperNode that cannot be scored is ranked with the HyperNodes scored before it",
+  "file": "pkg/scheduler/actions/allocate/rank_verify.go",
+  "old": "\t\t\tklog.ErrorS(err, \"Cannot rank hyperNodes for job, trying all of them\", \"job\", job.UID, \"hyperNode\", hyperNode.Name)\n\t\t\treturn nil, false\n",
+  "new": "\t\t\tklog.ErrorS(err, \"Cannot rank hyperNodes for job, trying all of them\", \"job\", job.UID, \"hyperNode\", hyperNode.Name)\n\t\t\treturn ranked, true\n"
+ },
+ {
+  "name": "M43 a layer of a job with a HyperNode that scores negative infinity or NaN is ranked, without that HyperNode",
+  "file": "pkg/scheduler/actions/allocate/rank_verify.go",
+  "old": "\t\t\tif !rankable(score) {\n\t\t\t\tklog.V(4).InfoS(\"Not ranking hyperNodes for job, trying all of them: a hyperNode has no usable score\",\n\t\t\t\t\t\"job\", job.UID, \"hyperNode\", hyperNode.Name, \"score\", strconv.FormatFloat(score, 'g', -1, 64))\n\t\t\t\treturn nil, false\n\t\t\t}\n",
+  "new": "\t\t\tif !rankable(score) {\n\t\t\t\tcontinue\n\t\t\t}\n"
+ },
+ {
+  "name": "M44 the candidates of a subJob are scored one at a time",
+  "file": "pkg/scheduler/actions/allocate/rank_verify.go",
+  "old": "\thyperNodesByScore, err := util.PrioritizeHyperNodes(nodes, subJob, ssn.HyperNodeOrderMapFn)\n\tif err != nil {\n\t\tklog.ErrorS(err, \"Cannot rank hyperNodes for subJob, trying all of them\"",
+  "new": "\thyperNodesByScore := map[float64][]string{}\n\tvar err error\n\tfor name, group := range nodes {\n\t\tvar one map[float64][]string\n\t\tif one, err = util.PrioritizeHyperNodes(map[string][]*api.NodeInfo{name: group}, subJob, ssn.HyperNodeOrderMapFn); err != nil {\n\t\t\tbreak\n\t\t}\n\t\tfor score, names := range one {\n\t\t\thyperNodesByScore[score] = append(hyperNodesByScore[score], names...)\n\t\t}\n\t}\n\tif err != nil {\n\t\tklog.ErrorS(err, \"Cannot rank hyperNodes for subJob, trying all of them\""
+ },
+ {
+  "name": "M45 the ties among the HyperNodes of a subJob are ordered by the job, not by the subJob",
+  "file": "pkg/scheduler/actions/allocate/rank_verify.go",
+  "old": "\talloc.sortRankedHyperNodes(ranked, string(subJob.UID), subJob.Job)\n",
+  "new": "\talloc.sortRankedHyperNodes(ranked, string(subJob.Job), subJob.Job)\n"
+ },
+ {
+  "name": "M46 a job with SubGroups and a task outside them is ranked by that task alone",
+  "file": "pkg/scheduler/actions/allocate/allocate.go",
+  "old": "rankJobCandidates := alloc.options.rankVerify && !job.ContainsSubJobPolicy() && hasDefaultSubJob",
+  "new": "rankJobCandidates := alloc.options.rankVerify && hasDefaultSubJob"
+ },
+ {
+  "name": "M47 a layer of one candidate is diagnosed like any other (equivalent: there is one order to try it in)",
+  "file": "pkg/scheduler/actions/allocate/rank_verify.go",
+  "old": "\tif len(ranked) < 2 {\n\t\treturn nil\n\t}\n",
+  "new": "",
+  "equivalent": true
+ },
+ {
+  "name": "M48 the fit errors of every subJob are captured for the diagnosis of one subJob (equivalent: the trials of a subJob leave the fit errors of the other subJobs alone, so restoring them changes nothing)",
+  "file": "pkg/scheduler/actions/allocate/rank_verify.go",
+  "old": "\t\tif d.job.TaskToSubJob[id] == subJob {\n\t\t\td.fitErrors[id] = fitErrors\n\t\t}\n",
+  "new": "\t\td.fitErrors[id] = fitErrors\n",
+  "equivalent": true
+ },
+ {
+  "name": "M49 restoring a subJob keeps the fit errors of the last trial next to the restored ones",
+  "file": "pkg/scheduler/actions/allocate/rank_verify.go",
+  "old": "\td.job.ResetSubJobFitErr(subJob)\n\tmaps.Copy(d.job.NodesFitErrors, d.fitErrors)\n",
+  "new": "\tmaps.Copy(d.job.NodesFitErrors, d.fitErrors)\n"
+ },
+ {
+  "name": "M50 restoring a job does not restore the HyperNode summary",
+  "file": "pkg/scheduler/actions/allocate/rank_verify.go",
+  "old": "\td.job.NodesFitErrors = d.fitErrors\n\td.job.JobFitErrors = d.jobFitErrors\n",
+  "new": "\td.job.NodesFitErrors = d.fitErrors\n"
+ },
+ {
+  "name": "M51 only the first statement of a kept job trial is merged (equivalent in effect: a trial of a job without SubGroups has a second statement only when the job waits, and a job that waits is kept without being committed, so which statement holds the operations is not observable)",
+  "file": "pkg/scheduler/actions/allocate/rank_verify.go",
+  "old": "\t\tfinalStmt.Merge(trial.statements...)\n",
+  "new": "\t\tfinalStmt.Merge(trial.statements[0])\n",
+  "equivalent": true
+ },
+ {
+  "name": "M52 a task that a trial did not touch counts as discarded by it",
+  "file": "pkg/scheduler/actions/allocate/rank_verify.go",
+  "old": "\t\td.seen[i] = task.LastTransaction\n",
+  "new": ""
+ },
+ {
+  "name": "M53 an untried HyperNode of a unit that is not held to its HyperNode keeps the job out of the cache",
+  "file": "pkg/scheduler/actions/allocate/allocate.go",
+  "old": "\tif !hardTopology {\n\t\treturn false\n\t}\n\tcommonAncestor",
+  "new": "\tif !hardTopology {\n\t\treturn true\n\t}\n\tcommonAncestor"
+ },
+ {
+  "name": "M54 the kept trial of a job drops the last transaction of pending tasks only (equivalent: the tasks it placed lost theirs when the trial of the subJob was kept, or were replayed without one)",
+  "file": "pkg/scheduler/actions/allocate/rank_verify.go",
+  "old": "\tfor _, task := range job.Tasks {\n\t\ttask.ClearLastTxContext()\n\t}\n",
+  "new": "\tfor _, task := range job.Tasks {\n\t\tif task.Status == api.Pending {\n\t\t\ttask.ClearLastTxContext()\n\t\t}\n\t}\n",
+  "equivalent": true
+ }
+]

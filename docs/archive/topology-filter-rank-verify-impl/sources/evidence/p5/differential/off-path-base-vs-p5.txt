@@ -1,0 +1,50 @@
+# Off path: base e39182339 (final P9b tip) against the P5 tip a3f12ac8e (after the second pass of the code review), harness evidence/p5/harness (off-dump.sh).
+# 'base' is the tree at e39182339, 'tip' the tree at a3f12ac8e; both test binaries were built for this run (2026-11-30 21:17 UTC).
+# A chunk is one test process of at most 960 sessions; a dump holds, for every session, the state of the jobs and nodes,
+# the record of the unschedulable job cache, every status write and event, the callback counts and the hash of the logs.
+# Every chunk has the sha256 it had at the reviewed tip 9b972fccd (reviewed-9b972fccd/differential/off-path-base-vs-p5.txt),
+# on a1fcebe69 (review/first-run-a1fcebe69/differential/) and on 8f3f6bd99 (review/second-pass-reviewed-8f3f6bd99/differential/).
+# the argument off: the six argument sets of the P9 harness (tie, tie+rank, tie+fit, tie+rank+fit, tie+rank+fit+sg, all)
+off-base-single-seed101: exit 0 3 chunks passed, 2880 sessions
+off-tip-single-seed101: exit 0 3 chunks passed, 2880 sessions
+single seed 101 scenarios 0..159: identical, 5898315 bytes, sha256 7d41545ce6cd1fad / 7d41545ce6cd1fad, 960 sessions
+single seed 101 scenarios 160..319: identical, 6008215 bytes, sha256 0e69ccc63f96ce65 / 0e69ccc63f96ce65, 960 sessions
+single seed 101 scenarios 320..479: identical, 5583202 bytes, sha256 5d0eeddeeac58029 / 5d0eeddeeac58029, 960 sessions
+off-base-multi-seed102: exit 0 3 chunks passed, 2880 sessions
+off-tip-multi-seed102: exit 0 3 chunks passed, 2880 sessions
+multi seed 102 scenarios 0..159: identical, 9377142 bytes, sha256 b62486de2ed76b6f / b62486de2ed76b6f, 960 sessions
+multi seed 102 scenarios 160..319: identical, 10503823 bytes, sha256 57a3c2615f85d01a / 57a3c2615f85d01a, 960 sessions
+multi seed 102 scenarios 320..479: identical, 10582409 bytes, sha256 88acce2adbf0deda / 88acce2adbf0deda, 960 sessions
+off-base-noterminating-seed103: exit 0 2 chunks passed, 1920 sessions
+off-tip-noterminating-seed103: exit 0 2 chunks passed, 1920 sessions
+noterminating seed 103 scenarios 0..159: identical, 8314483 bytes, sha256 66e832bad0f3696a / 66e832bad0f3696a, 960 sessions
+noterminating seed 103 scenarios 160..319: identical, 8027510 bytes, sha256 93dd28daf0c6568c / 93dd28daf0c6568c, 960 sessions
+off-base-priority-seed104: exit 0 2 chunks passed, 1920 sessions
+off-tip-priority-seed104: exit 0 2 chunks passed, 1920 sessions
+priority seed 104 scenarios 0..159: identical, 9782007 bytes, sha256 932de02b03af7c28 / 932de02b03af7c28, 960 sessions
+priority seed 104 scenarios 160..319: identical, 9898527 bytes, sha256 87434845c7dba1ad / 87434845c7dba1ad, 960 sessions
+# the argument off, with the retry (subJobOrderRetryEnable) in every set
+off-base-retry-single-seed105: exit 0 3 chunks passed, 2880 sessions
+off-tip-retry-single-seed105: exit 0 3 chunks passed, 2880 sessions
+retry-single seed 105 scenarios 0..159: identical, 5539052 bytes, sha256 4be2a17d1e970763 / 4be2a17d1e970763, 960 sessions
+retry-single seed 105 scenarios 160..319: identical, 5664131 bytes, sha256 5b73481221e9474a / 5b73481221e9474a, 960 sessions
+retry-single seed 105 scenarios 320..479: identical, 5924233 bytes, sha256 77d6a474bf04d18a / 77d6a474bf04d18a, 960 sessions
+off-base-retry-multi-seed106: exit 0 2 chunks passed, 1920 sessions
+off-tip-retry-multi-seed106: exit 0 2 chunks passed, 1920 sessions
+retry-multi seed 106 scenarios 0..159: identical, 10358365 bytes, sha256 1e5f26c350ca0e29 / 1e5f26c350ca0e29, 960 sessions
+retry-multi seed 106 scenarios 160..319: identical, 10083775 bytes, sha256 0356ea2a5973f0c3 / 0356ea2a5973f0c3, 960 sessions
+off-base-retry-priority-seed107: exit 0 2 chunks passed, 1920 sessions
+off-tip-retry-priority-seed107: exit 0 2 chunks passed, 1920 sessions
+retry-priority seed 107 scenarios 0..159: identical, 10742388 bytes, sha256 e2e27192f814366a / e2e27192f814366a, 960 sessions
+retry-priority seed 107 scenarios 160..319: identical, 9327243 bytes, sha256 6e50af319e653a05 / 6e50af319e653a05, 960 sessions
+# the argument on the tip without hyperNodeRankVerifyEnable (sets tie and tie+fit), against the starting commit without it;
+# the warning that the argument is ignored is left out of the logs that are compared
+off-base-ignored-single-seed111: exit 0 1 chunks passed, 960 sessions
+off-tip-ignored-single-seed111: exit 0 1 chunks passed, 960 sessions
+ignored-single seed 111 scenarios 0..479: identical, 6292531 bytes, sha256 5cc62adea3af4325 / 5cc62adea3af4325, 960 sessions
+off-base-ignored-multi-seed112: exit 0 1 chunks passed, 960 sessions
+off-tip-ignored-multi-seed112: exit 0 1 chunks passed, 960 sessions
+ignored-multi seed 112 scenarios 0..479: identical, 10169539 bytes, sha256 1ec1abe0ccaa226c / 1ec1abe0ccaa226c, 960 sessions
+off-base-ignored-retry-seed113: exit 0 1 chunks passed, 960 sessions
+off-tip-ignored-retry-seed113: exit 0 1 chunks passed, 960 sessions
+ignored-retry seed 113 scenarios 0..479: identical, 8602750 bytes, sha256 2239a9127d36b8bd / 2239a9127d36b8bd, 960 sessions

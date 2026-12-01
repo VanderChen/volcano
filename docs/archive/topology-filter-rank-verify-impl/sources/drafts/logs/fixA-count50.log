@@ -1,0 +1,352 @@
+=== RUN   TestAllocateSubGroupAllocatedHyperNode
+=== RUN   TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_rack
+E1130 22:43:53.106293  174168 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable rack-a and hyperNodeHighestAllowed rack-b" subJob="ns/job/worker-0" hyperNode="rack-a" highestAllowedTier=1 allocatedHyperNode="rack-b"
+=== RUN   TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_zone
+--- PASS: TestAllocateSubGroupAllocatedHyperNode (0.01s)
+    --- PASS: TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_rack (0.01s)
+    --- PASS: TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_zone (0.00s)
+=== RUN   TestAllocateSubGroupAllocatedHyperNode
+=== RUN   TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_rack
+E1130 22:43:53.113374  174168 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable rack-a and hyperNodeHighestAllowed rack-b" subJob="ns/job/worker-0" hyperNode="rack-a" highestAllowedTier=1 allocatedHyperNode="rack-b"
+=== RUN   TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_zone
+--- PASS: TestAllocateSubGroupAllocatedHyperNode (0.01s)
+    --- PASS: TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_rack (0.00s)
+    --- PASS: TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_zone (0.00s)
+=== RUN   TestAllocateSubGroupAllocatedHyperNode
+=== RUN   TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_rack
+E1130 22:43:53.120068  174168 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable rack-a and hyperNodeHighestAllowed rack-b" subJob="ns/job/worker-0" hyperNode="rack-a" highestAllowedTier=1 allocatedHyperNode="rack-b"
+=== RUN   TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_zone
+--- PASS: TestAllocateSubGroupAllocatedHyperNode (0.00s)
+    --- PASS: TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_rack (0.00s)
+    --- PASS: TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_zone (0.00s)
+=== RUN   TestAllocateSubGroupAllocatedHyperNode
+=== RUN   TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_rack
+E1130 22:43:53.126283  174168 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable rack-a and hyperNodeHighestAllowed rack-b" subJob="ns/job/worker-0" hyperNode="rack-a" highestAllowedTier=1 allocatedHyperNode="rack-b"
+=== RUN   TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_zone
+--- PASS: TestAllocateSubGroupAllocatedHyperNode (0.01s)
+    --- PASS: TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_rack (0.00s)
+    --- PASS: TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_zone (0.00s)
+=== RUN   TestAllocateSubGroupAllocatedHyperNode
+=== RUN   TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_rack
+E1130 22:43:53.130690  174168 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable rack-a and hyperNodeHighestAllowed rack-b" subJob="ns/job/worker-0" hyperNode="rack-a" highestAllowedTier=1 allocatedHyperNode="rack-b"
+=== RUN   TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_zone
+--- PASS: TestAllocateSubGroupAllocatedHyperNode (0.00s)
+    --- PASS: TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_rack (0.00s)
+    --- PASS: TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_zone (0.00s)
+=== RUN   TestAllocateSubGroupAllocatedHyperNode
+=== RUN   TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_rack
+E1130 22:43:53.136616  174168 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable rack-a and hyperNodeHighestAllowed rack-b" subJob="ns/job/worker-0" hyperNode="rack-a" highestAllowedTier=1 allocatedHyperNode="rack-b"
+=== RUN   TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_zone
+--- PASS: TestAllocateSubGroupAllocatedHyperNode (0.01s)
+    --- PASS: TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_rack (0.00s)
+    --- PASS: TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_zone (0.00s)
+=== RUN   TestAllocateSubGroupAllocatedHyperNode
+=== RUN   TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_rack
+E1130 22:43:53.140915  174168 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable rack-a and hyperNodeHighestAllowed rack-b" subJob="ns/job/worker-0" hyperNode="rack-a" highestAllowedTier=1 allocatedHyperNode="rack-b"
+=== RUN   TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_zone
+--- PASS: TestAllocateSubGroupAllocatedHyperNode (0.00s)
+    --- PASS: TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_rack (0.00s)
+    --- PASS: TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_zone (0.00s)
+=== RUN   TestAllocateSubGroupAllocatedHyperNode
+=== RUN   TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_rack
+E1130 22:43:53.145826  174168 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable rack-a and hyperNodeHighestAllowed rack-b" subJob="ns/job/worker-0" hyperNode="rack-a" highestAllowedTier=1 allocatedHyperNode="rack-b"
+=== RUN   TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_zone
+--- PASS: TestAllocateSubGroupAllocatedHyperNode (0.01s)
+    --- PASS: TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_rack (0.00s)
+    --- PASS: TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_zone (0.00s)
+=== RUN   TestAllocateSubGroupAllocatedHyperNode
+=== RUN   TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_rack
+E1130 22:43:53.152461  174168 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable rack-a and hyperNodeHighestAllowed rack-b" subJob="ns/job/worker-0" hyperNode="rack-a" highestAllowedTier=1 allocatedHyperNode="rack-b"
+=== RUN   TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_zone
+--- PASS: TestAllocateSubGroupAllocatedHyperNode (0.01s)
+    --- PASS: TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_rack (0.00s)
+    --- PASS: TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_zone (0.00s)
+=== RUN   TestAllocateSubGroupAllocatedHyperNode
+=== RUN   TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_rack
+E1130 22:43:53.156954  174168 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable rack-a and hyperNodeHighestAllowed rack-b" subJob="ns/job/worker-0" hyperNode="rack-a" highestAllowedTier=1 allocatedHyperNode="rack-b"
+=== RUN   TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_zone
+--- PASS: TestAllocateSubGroupAllocatedHyperNode (0.00s)
+    --- PASS: TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_rack (0.00s)
+    --- PASS: TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_zone (0.00s)
+=== RUN   TestAllocateSubGroupAllocatedHyperNode
+=== RUN   TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_rack
+E1130 22:43:53.161553  174168 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable rack-a and hyperNodeHighestAllowed rack-b" subJob="ns/job/worker-0" hyperNode="rack-a" highestAllowedTier=1 allocatedHyperNode="rack-b"
+=== RUN   TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_zone
+--- PASS: TestAllocateSubGroupAllocatedHyperNode (0.00s)
+    --- PASS: TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_rack (0.00s)
+    --- PASS: TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_zone (0.00s)
+=== RUN   TestAllocateSubGroupAllocatedHyperNode
+=== RUN   TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_rack
+E1130 22:43:53.166190  174168 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable rack-a and hyperNodeHighestAllowed rack-b" subJob="ns/job/worker-0" hyperNode="rack-a" highestAllowedTier=1 allocatedHyperNode="rack-b"
+=== RUN   TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_zone
+--- PASS: TestAllocateSubGroupAllocatedHyperNode (0.00s)
+    --- PASS: TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_rack (0.00s)
+    --- PASS: TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_zone (0.00s)
+=== RUN   TestAllocateSubGroupAllocatedHyperNode
+=== RUN   TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_rack
+E1130 22:43:53.174054  174168 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable rack-a and hyperNodeHighestAllowed rack-b" subJob="ns/job/worker-0" hyperNode="rack-a" highestAllowedTier=1 allocatedHyperNode="rack-b"
+=== RUN   TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_zone
+--- PASS: TestAllocateSubGroupAllocatedHyperNode (0.01s)
+    --- PASS: TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_rack (0.01s)
+    --- PASS: TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_zone (0.00s)
+=== RUN   TestAllocateSubGroupAllocatedHyperNode
+=== RUN   TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_rack
+E1130 22:43:53.178628  174168 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable rack-a and hyperNodeHighestAllowed rack-b" subJob="ns/job/worker-0" hyperNode="rack-a" highestAllowedTier=1 allocatedHyperNode="rack-b"
+=== RUN   TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_zone
+--- PASS: TestAllocateSubGroupAllocatedHyperNode (0.00s)
+    --- PASS: TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_rack (0.00s)
+    --- PASS: TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_zone (0.00s)
+=== RUN   TestAllocateSubGroupAllocatedHyperNode
+=== RUN   TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_rack
+E1130 22:43:53.183540  174168 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable rack-a and hyperNodeHighestAllowed rack-b" subJob="ns/job/worker-0" hyperNode="rack-a" highestAllowedTier=1 allocatedHyperNode="rack-b"
+=== RUN   TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_zone
+--- PASS: TestAllocateSubGroupAllocatedHyperNode (0.00s)
+    --- PASS: TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_rack (0.00s)
+    --- PASS: TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_zone (0.00s)
+=== RUN   TestAllocateSubGroupAllocatedHyperNode
+=== RUN   TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_rack
+E1130 22:43:53.187918  174168 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable rack-a and hyperNodeHighestAllowed rack-b" subJob="ns/job/worker-0" hyperNode="rack-a" highestAllowedTier=1 allocatedHyperNode="rack-b"
+=== RUN   TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_zone
+--- PASS: TestAllocateSubGroupAllocatedHyperNode (0.00s)
+    --- PASS: TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_rack (0.00s)
+    --- PASS: TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_zone (0.00s)
+=== RUN   TestAllocateSubGroupAllocatedHyperNode
+=== RUN   TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_rack
+E1130 22:43:53.192327  174168 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable rack-a and hyperNodeHighestAllowed rack-b" subJob="ns/job/worker-0" hyperNode="rack-a" highestAllowedTier=1 allocatedHyperNode="rack-b"
+=== RUN   TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_zone
+--- PASS: TestAllocateSubGroupAllocatedHyperNode (0.00s)
+    --- PASS: TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_rack (0.00s)
+    --- PASS: TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_zone (0.00s)
+=== RUN   TestAllocateSubGroupAllocatedHyperNode
+=== RUN   TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_rack
+E1130 22:43:53.197151  174168 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable rack-a and hyperNodeHighestAllowed rack-b" subJob="ns/job/worker-0" hyperNode="rack-a" highestAllowedTier=1 allocatedHyperNode="rack-b"
+=== RUN   TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_zone
+--- PASS: TestAllocateSubGroupAllocatedHyperNode (0.00s)
+    --- PASS: TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_rack (0.00s)
+    --- PASS: TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_zone (0.00s)
+=== RUN   TestAllocateSubGroupAllocatedHyperNode
+=== RUN   TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_rack
+E1130 22:43:53.204912  174168 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable rack-a and hyperNodeHighestAllowed rack-b" subJob="ns/job/worker-0" hyperNode="rack-a" highestAllowedTier=1 allocatedHyperNode="rack-b"
+=== RUN   TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_zone
+--- PASS: TestAllocateSubGroupAllocatedHyperNode (0.01s)
+    --- PASS: TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_rack (0.01s)
+    --- PASS: TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_zone (0.00s)
+=== RUN   TestAllocateSubGroupAllocatedHyperNode
+=== RUN   TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_rack
+E1130 22:43:53.211265  174168 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable rack-a and hyperNodeHighestAllowed rack-b" subJob="ns/job/worker-0" hyperNode="rack-a" highestAllowedTier=1 allocatedHyperNode="rack-b"
+=== RUN   TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_zone
+--- PASS: TestAllocateSubGroupAllocatedHyperNode (0.00s)
+    --- PASS: TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_rack (0.00s)
+    --- PASS: TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_zone (0.00s)
+=== RUN   TestAllocateSubGroupAllocatedHyperNode
+=== RUN   TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_rack
+E1130 22:43:53.215741  174168 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable rack-a and hyperNodeHighestAllowed rack-b" subJob="ns/job/worker-0" hyperNode="rack-a" highestAllowedTier=1 allocatedHyperNode="rack-b"
+=== RUN   TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_zone
+--- PASS: TestAllocateSubGroupAllocatedHyperNode (0.00s)
+    --- PASS: TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_rack (0.00s)
+    --- PASS: TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_zone (0.00s)
+=== RUN   TestAllocateSubGroupAllocatedHyperNode
+=== RUN   TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_rack
+E1130 22:43:53.220113  174168 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable rack-a and hyperNodeHighestAllowed rack-b" subJob="ns/job/worker-0" hyperNode="rack-a" highestAllowedTier=1 allocatedHyperNode="rack-b"
+=== RUN   TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_zone
+--- PASS: TestAllocateSubGroupAllocatedHyperNode (0.00s)
+    --- PASS: TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_rack (0.00s)
+    --- PASS: TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_zone (0.00s)
+=== RUN   TestAllocateSubGroupAllocatedHyperNode
+=== RUN   TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_rack
+E1130 22:43:53.224319  174168 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable rack-a and hyperNodeHighestAllowed rack-b" subJob="ns/job/worker-0" hyperNode="rack-a" highestAllowedTier=1 allocatedHyperNode="rack-b"
+=== RUN   TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_zone
+--- PASS: TestAllocateSubGroupAllocatedHyperNode (0.00s)
+    --- PASS: TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_rack (0.00s)
+    --- PASS: TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_zone (0.00s)
+=== RUN   TestAllocateSubGroupAllocatedHyperNode
+=== RUN   TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_rack
+E1130 22:43:53.229041  174168 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable rack-a and hyperNodeHighestAllowed rack-b" subJob="ns/job/worker-0" hyperNode="rack-a" highestAllowedTier=1 allocatedHyperNode="rack-b"
+=== RUN   TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_zone
+--- PASS: TestAllocateSubGroupAllocatedHyperNode (0.00s)
+    --- PASS: TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_rack (0.00s)
+    --- PASS: TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_zone (0.00s)
+=== RUN   TestAllocateSubGroupAllocatedHyperNode
+=== RUN   TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_rack
+E1130 22:43:53.233647  174168 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable rack-a and hyperNodeHighestAllowed rack-b" subJob="ns/job/worker-0" hyperNode="rack-a" highestAllowedTier=1 allocatedHyperNode="rack-b"
+=== RUN   TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_zone
+--- PASS: TestAllocateSubGroupAllocatedHyperNode (0.00s)
+    --- PASS: TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_rack (0.00s)
+    --- PASS: TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_zone (0.00s)
+=== RUN   TestAllocateSubGroupAllocatedHyperNode
+=== RUN   TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_rack
+E1130 22:43:53.238011  174168 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable rack-a and hyperNodeHighestAllowed rack-b" subJob="ns/job/worker-0" hyperNode="rack-a" highestAllowedTier=1 allocatedHyperNode="rack-b"
+=== RUN   TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_zone
+--- PASS: TestAllocateSubGroupAllocatedHyperNode (0.00s)
+    --- PASS: TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_rack (0.00s)
+    --- PASS: TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_zone (0.00s)
+=== RUN   TestAllocateSubGroupAllocatedHyperNode
+=== RUN   TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_rack
+E1130 22:43:53.242366  174168 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable rack-a and hyperNodeHighestAllowed rack-b" subJob="ns/job/worker-0" hyperNode="rack-a" highestAllowedTier=1 allocatedHyperNode="rack-b"
+=== RUN   TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_zone
+--- PASS: TestAllocateSubGroupAllocatedHyperNode (0.00s)
+    --- PASS: TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_rack (0.00s)
+    --- PASS: TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_zone (0.00s)
+=== RUN   TestAllocateSubGroupAllocatedHyperNode
+=== RUN   TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_rack
+E1130 22:43:53.250094  174168 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable rack-a and hyperNodeHighestAllowed rack-b" subJob="ns/job/worker-0" hyperNode="rack-a" highestAllowedTier=1 allocatedHyperNode="rack-b"
+=== RUN   TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_zone
+--- PASS: TestAllocateSubGroupAllocatedHyperNode (0.01s)
+    --- PASS: TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_rack (0.01s)
+    --- PASS: TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_zone (0.00s)
+=== RUN   TestAllocateSubGroupAllocatedHyperNode
+=== RUN   TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_rack
+E1130 22:43:53.257236  174168 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable rack-a and hyperNodeHighestAllowed rack-b" subJob="ns/job/worker-0" hyperNode="rack-a" highestAllowedTier=1 allocatedHyperNode="rack-b"
+=== RUN   TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_zone
+--- PASS: TestAllocateSubGroupAllocatedHyperNode (0.01s)
+    --- PASS: TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_rack (0.00s)
+    --- PASS: TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_zone (0.00s)
+=== RUN   TestAllocateSubGroupAllocatedHyperNode
+=== RUN   TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_rack
+E1130 22:43:53.262271  174168 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable rack-a and hyperNodeHighestAllowed rack-b" subJob="ns/job/worker-0" hyperNode="rack-a" highestAllowedTier=1 allocatedHyperNode="rack-b"
+=== RUN   TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_zone
+--- PASS: TestAllocateSubGroupAllocatedHyperNode (0.00s)
+    --- PASS: TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_rack (0.00s)
+    --- PASS: TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_zone (0.00s)
+=== RUN   TestAllocateSubGroupAllocatedHyperNode
+=== RUN   TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_rack
+E1130 22:43:53.266778  174168 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable rack-a and hyperNodeHighestAllowed rack-b" subJob="ns/job/worker-0" hyperNode="rack-a" highestAllowedTier=1 allocatedHyperNode="rack-b"
+=== RUN   TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_zone
+--- PASS: TestAllocateSubGroupAllocatedHyperNode (0.00s)
+    --- PASS: TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_rack (0.00s)
+    --- PASS: TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_zone (0.00s)
+=== RUN   TestAllocateSubGroupAllocatedHyperNode
+=== RUN   TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_rack
+E1130 22:43:53.270828  174168 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable rack-a and hyperNodeHighestAllowed rack-b" subJob="ns/job/worker-0" hyperNode="rack-a" highestAllowedTier=1 allocatedHyperNode="rack-b"
+=== RUN   TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_zone
+--- PASS: TestAllocateSubGroupAllocatedHyperNode (0.00s)
+    --- PASS: TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_rack (0.00s)
+    --- PASS: TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_zone (0.00s)
+=== RUN   TestAllocateSubGroupAllocatedHyperNode
+=== RUN   TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_rack
+E1130 22:43:53.275086  174168 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable rack-a and hyperNodeHighestAllowed rack-b" subJob="ns/job/worker-0" hyperNode="rack-a" highestAllowedTier=1 allocatedHyperNode="rack-b"
+=== RUN   TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_zone
+--- PASS: TestAllocateSubGroupAllocatedHyperNode (0.00s)
+    --- PASS: TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_rack (0.00s)
+    --- PASS: TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_zone (0.00s)
+=== RUN   TestAllocateSubGroupAllocatedHyperNode
+=== RUN   TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_rack
+E1130 22:43:53.279294  174168 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable rack-a and hyperNodeHighestAllowed rack-b" subJob="ns/job/worker-0" hyperNode="rack-a" highestAllowedTier=1 allocatedHyperNode="rack-b"
+=== RUN   TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_zone
+--- PASS: TestAllocateSubGroupAllocatedHyperNode (0.00s)
+    --- PASS: TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_rack (0.00s)
+    --- PASS: TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_zone (0.00s)
+=== RUN   TestAllocateSubGroupAllocatedHyperNode
+=== RUN   TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_rack
+E1130 22:43:53.283500  174168 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable rack-a and hyperNodeHighestAllowed rack-b" subJob="ns/job/worker-0" hyperNode="rack-a" highestAllowedTier=1 allocatedHyperNode="rack-b"
+=== RUN   TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_zone
+--- PASS: TestAllocateSubGroupAllocatedHyperNode (0.00s)
+    --- PASS: TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_rack (0.00s)
+    --- PASS: TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_zone (0.00s)
+=== RUN   TestAllocateSubGroupAllocatedHyperNode
+=== RUN   TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_rack
+E1130 22:43:53.288309  174168 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable rack-a and hyperNodeHighestAllowed rack-b" subJob="ns/job/worker-0" hyperNode="rack-a" highestAllowedTier=1 allocatedHyperNode="rack-b"
+=== RUN   TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_zone
+--- PASS: TestAllocateSubGroupAllocatedHyperNode (0.00s)
+    --- PASS: TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_rack (0.00s)
+    --- PASS: TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_zone (0.00s)
+=== RUN   TestAllocateSubGroupAllocatedHyperNode
+=== RUN   TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_rack
+E1130 22:43:53.292948  174168 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable rack-a and hyperNodeHighestAllowed rack-b" subJob="ns/job/worker-0" hyperNode="rack-a" highestAllowedTier=1 allocatedHyperNode="rack-b"
+=== RUN   TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_zone
+--- PASS: TestAllocateSubGroupAllocatedHyperNode (0.00s)
+    --- PASS: TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_rack (0.00s)
+    --- PASS: TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_zone (0.00s)
+=== RUN   TestAllocateSubGroupAllocatedHyperNode
+=== RUN   TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_rack
+E1130 22:43:53.297491  174168 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable rack-a and hyperNodeHighestAllowed rack-b" subJob="ns/job/worker-0" hyperNode="rack-a" highestAllowedTier=1 allocatedHyperNode="rack-b"
+=== RUN   TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_zone
+--- PASS: TestAllocateSubGroupAllocatedHyperNode (0.00s)
+    --- PASS: TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_rack (0.00s)
+    --- PASS: TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_zone (0.00s)
+=== RUN   TestAllocateSubGroupAllocatedHyperNode
+=== RUN   TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_rack
+E1130 22:43:53.301970  174168 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable rack-a and hyperNodeHighestAllowed rack-b" subJob="ns/job/worker-0" hyperNode="rack-a" highestAllowedTier=1 allocatedHyperNode="rack-b"
+=== RUN   TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_zone
+--- PASS: TestAllocateSubGroupAllocatedHyperNode (0.00s)
+    --- PASS: TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_rack (0.00s)
+    --- PASS: TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_zone (0.00s)
+=== RUN   TestAllocateSubGroupAllocatedHyperNode
+=== RUN   TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_rack
+E1130 22:43:53.306543  174168 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable rack-a and hyperNodeHighestAllowed rack-b" subJob="ns/job/worker-0" hyperNode="rack-a" highestAllowedTier=1 allocatedHyperNode="rack-b"
+=== RUN   TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_zone
+--- PASS: TestAllocateSubGroupAllocatedHyperNode (0.00s)
+    --- PASS: TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_rack (0.00s)
+    --- PASS: TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_zone (0.00s)
+=== RUN   TestAllocateSubGroupAllocatedHyperNode
+=== RUN   TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_rack
+E1130 22:43:53.312576  174168 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable rack-a and hyperNodeHighestAllowed rack-b" subJob="ns/job/worker-0" hyperNode="rack-a" highestAllowedTier=1 allocatedHyperNode="rack-b"
+=== RUN   TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_zone
+--- PASS: TestAllocateSubGroupAllocatedHyperNode (0.01s)
+    --- PASS: TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_rack (0.00s)
+    --- PASS: TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_zone (0.01s)
+=== RUN   TestAllocateSubGroupAllocatedHyperNode
+=== RUN   TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_rack
+E1130 22:43:53.322519  174168 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable rack-a and hyperNodeHighestAllowed rack-b" subJob="ns/job/worker-0" hyperNode="rack-a" highestAllowedTier=1 allocatedHyperNode="rack-b"
+=== RUN   TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_zone
+--- PASS: TestAllocateSubGroupAllocatedHyperNode (0.01s)
+    --- PASS: TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_rack (0.00s)
+    --- PASS: TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_zone (0.00s)
+=== RUN   TestAllocateSubGroupAllocatedHyperNode
+=== RUN   TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_rack
+E1130 22:43:53.327724  174168 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable rack-a and hyperNodeHighestAllowed rack-b" subJob="ns/job/worker-0" hyperNode="rack-a" highestAllowedTier=1 allocatedHyperNode="rack-b"
+=== RUN   TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_zone
+--- PASS: TestAllocateSubGroupAllocatedHyperNode (0.00s)
+    --- PASS: TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_rack (0.00s)
+    --- PASS: TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_zone (0.00s)
+=== RUN   TestAllocateSubGroupAllocatedHyperNode
+=== RUN   TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_rack
+E1130 22:43:53.332579  174168 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable rack-a and hyperNodeHighestAllowed rack-b" subJob="ns/job/worker-0" hyperNode="rack-a" highestAllowedTier=1 allocatedHyperNode="rack-b"
+=== RUN   TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_zone
+--- PASS: TestAllocateSubGroupAllocatedHyperNode (0.00s)
+    --- PASS: TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_rack (0.00s)
+    --- PASS: TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_zone (0.00s)
+=== RUN   TestAllocateSubGroupAllocatedHyperNode
+=== RUN   TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_rack
+E1130 22:43:53.337051  174168 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable rack-a and hyperNodeHighestAllowed rack-b" subJob="ns/job/worker-0" hyperNode="rack-a" highestAllowedTier=1 allocatedHyperNode="rack-b"
+=== RUN   TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_zone
+--- PASS: TestAllocateSubGroupAllocatedHyperNode (0.00s)
+    --- PASS: TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_rack (0.00s)
+    --- PASS: TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_zone (0.00s)
+=== RUN   TestAllocateSubGroupAllocatedHyperNode
+=== RUN   TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_rack
+E1130 22:43:53.341451  174168 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable rack-a and hyperNodeHighestAllowed rack-b" subJob="ns/job/worker-0" hyperNode="rack-a" highestAllowedTier=1 allocatedHyperNode="rack-b"
+=== RUN   TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_zone
+--- PASS: TestAllocateSubGroupAllocatedHyperNode (0.00s)
+    --- PASS: TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_rack (0.00s)
+    --- PASS: TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_zone (0.00s)
+=== RUN   TestAllocateSubGroupAllocatedHyperNode
+=== RUN   TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_rack
+E1130 22:43:53.345624  174168 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable rack-a and hyperNodeHighestAllowed rack-b" subJob="ns/job/worker-0" hyperNode="rack-a" highestAllowedTier=1 allocatedHyperNode="rack-b"
+=== RUN   TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_zone
+--- PASS: TestAllocateSubGroupAllocatedHyperNode (0.00s)
+    --- PASS: TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_rack (0.00s)
+    --- PASS: TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_zone (0.00s)
+=== RUN   TestAllocateSubGroupAllocatedHyperNode
+=== RUN   TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_rack
+E1130 22:43:53.349726  174168 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable rack-a and hyperNodeHighestAllowed rack-b" subJob="ns/job/worker-0" hyperNode="rack-a" highestAllowedTier=1 allocatedHyperNode="rack-b"
+=== RUN   TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_zone
+--- PASS: TestAllocateSubGroupAllocatedHyperNode (0.00s)
+    --- PASS: TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_rack (0.00s)
+    --- PASS: TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_zone (0.00s)
+=== RUN   TestAllocateSubGroupAllocatedHyperNode
+=== RUN   TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_rack
+E1130 22:43:53.353834  174168 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable rack-a and hyperNodeHighestAllowed rack-b" subJob="ns/job/worker-0" hyperNode="rack-a" highestAllowedTier=1 allocatedHyperNode="rack-b"
+=== RUN   TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_zone
+--- PASS: TestAllocateSubGroupAllocatedHyperNode (0.00s)
+    --- PASS: TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_rack (0.00s)
+    --- PASS: TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_zone (0.00s)
+=== RUN   TestAllocateSubGroupAllocatedHyperNode
+=== RUN   TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_rack
+E1130 22:43:53.357950  174168 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable rack-a and hyperNodeHighestAllowed rack-b" subJob="ns/job/worker-0" hyperNode="rack-a" highestAllowedTier=1 allocatedHyperNode="rack-b"
+=== RUN   TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_zone
+--- PASS: TestAllocateSubGroupAllocatedHyperNode (0.00s)
+    --- PASS: TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_rack (0.00s)
+    --- PASS: TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_zone (0.00s)
+PASS
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	0.293s

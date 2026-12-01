@@ -1,0 +1,5 @@
+cleanup at 2026-11-30T09:55:12Z, exit status of the run 0
+kind get clusters: No kind clusters found. 
+docker images | grep dev-015-p9: 
+kubeconfig <workspace>/.015-p9-kind-scratch/kube/vc-015-p9.kubeconfig: removed
+temporary directory <workspace>/.015-p9-kind-scratch/tmp: removed

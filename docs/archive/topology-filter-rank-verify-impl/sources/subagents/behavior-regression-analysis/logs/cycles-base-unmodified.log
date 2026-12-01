@@ -1,0 +1,35 @@
+# label=cycles-base-unmodified worktree=<workspace>/.015-beh-scratch/base commit=2006640ed881e632119eedb9d3fac82819402301 dirty=0
+# env: <none>
+# overlay dirs: <workspace>/issues/features/004-topology-scheduling-refactor-reexamination-IP/probes/common <workspace>/issues/features/015-topology-filter-rank-verify-impl-IP/subagents/behavior-regression-analysis/scripts/../probes <workspace>/issues/features/015-topology-filter-rank-verify-impl-IP/subagents/behavior-regression-analysis/scripts/../probes-base
+# cmd: go test -overlay <json> ./pkg/scheduler/actions/allocate/ -count=1 -run 'TestBeh015MessageAcrossCycles|TestBeh015SwitchKeyRemovedFromConfig' -v 
+# start: 2026-11-28T07:54:16Z
+=== RUN   TestBeh015MessageAcrossCycles
+    zz_beh015_texts_test.go:349: switches: <none>
+=== RUN   TestBeh015MessageAcrossCycles/i-every-rack-fragmented
+    zz_beh015_texts_test.go:369: distinct PodGroup condition messages in 8 cycles: 1
+    zz_beh015_texts_test.go:376:   cycles [0 1 2 3 4 5 6 7]: message="2/2 tasks in gang unschedulable: pod group is not ready, 2 Pending, 2 minAvailable; Pending: 2 Unschedulable. HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: job-p00: In hyperNode z0-r03: 0/4 nodes are unavailable: 4 Insufficient cpu."
+    zz_beh015_texts_test.go:384: distinct PodScheduled messages of job-p00 in 8 cycles: 1
+    zz_beh015_texts_test.go:384: distinct PodScheduled messages of job-p01 in 8 cycles: 1
+=== RUN   TestBeh015MessageAcrossCycles/iii-one-of-two-fits-in-every-rack
+    zz_beh015_texts_test.go:369: distinct PodGroup condition messages in 8 cycles: 1
+    zz_beh015_texts_test.go:376:   cycles [0 1 2 3 4 5 6 7]: message="1/2 tasks in gang unschedulable: pod group is not ready, 2 Pending, 2 minAvailable; Pending: 1 Schedulable, 1 Unschedulable. HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: job-p01: In hyperNode z0-r03: 0/4 nodes are unavailable: 4 Insufficient cpu."
+    zz_beh015_texts_test.go:384: distinct PodScheduled messages of job-p00 in 8 cycles: 1
+    zz_beh015_texts_test.go:384: distinct PodScheduled messages of job-p01 in 8 cycles: 1
+=== RUN   TestBeh015MessageAcrossCycles/ii-b-top-ranked-rack-tainted-others-fragmented
+    zz_beh015_texts_test.go:369: distinct PodGroup condition messages in 8 cycles: 1
+    zz_beh015_texts_test.go:376:   cycles [0 1 2 3 4 5 6 7]: message="1/2 tasks in gang unschedulable: pod group is not ready, 2 Pending, 2 minAvailable; Pending: 1 Schedulable, 1 Unschedulable. HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: job-p00: In hyperNode z0-r03: 0/4 nodes are unavailable: 1 node(s) had untolerated taint(s), 3 Insufficient cpu."
+    zz_beh015_texts_test.go:384: distinct PodScheduled messages of job-p00 in 8 cycles: 1
+    zz_beh015_texts_test.go:384: distinct PodScheduled messages of job-p01 in 8 cycles: 1
+--- PASS: TestBeh015MessageAcrossCycles (0.07s)
+    --- PASS: TestBeh015MessageAcrossCycles/i-every-rack-fragmented (0.03s)
+    --- PASS: TestBeh015MessageAcrossCycles/iii-one-of-two-fits-in-every-rack (0.02s)
+    --- PASS: TestBeh015MessageAcrossCycles/ii-b-top-ranked-rack-tainted-others-fragmented (0.02s)
+=== RUN   TestBeh015SwitchKeyRemovedFromConfig
+    zz_beh015_texts_test.go:397: default: enablePredicateErrorCache=true
+    zz_beh015_texts_test.go:410: cycle 1: key set to false -> enablePredicateErrorCache=false
+    zz_beh015_texts_test.go:410: cycle 2: key deleted from the configuration -> enablePredicateErrorCache=false
+    zz_beh015_texts_test.go:410: cycle 3: allocate has other arguments, key still absent -> enablePredicateErrorCache=false
+--- PASS: TestBeh015SwitchKeyRemovedFromConfig (0.01s)
+PASS
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	0.108s
+# end: 2026-11-28T07:54:20Z exit=0

@@ -1,0 +1,12 @@
+commit 9eeffa322
+== gofmt: gofmt -l pkg/ cmd/
+rc=0
+== build-pkg-cmd: go build ./pkg/... ./cmd/...
+rc=0
+== vet: go vet ./pkg/scheduler/actions/allocate/ ./pkg/scheduler/framework/ ./pkg/scheduler/plugins/group-topology-affinity/ ./pkg/scheduler/plugins/network-topology-aware/
+rc=0
+== race: go test -race -shuffle=on -count=1 ./pkg/scheduler/actions/allocate/ ./pkg/scheduler/framework/ ./pkg/scheduler/plugins/gang/ ./pkg/scheduler/plugins/group-topology-affinity/ ./pkg/scheduler/plugins/network-topology-aware/
+rc=0
+== lint: env GOTOOLCHAIN=go1.26.11 make lint
+rc=0
+done

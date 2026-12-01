@@ -1,0 +1,197 @@
+---
+apiVersion: topology.volcano.sh/v1alpha1
+kind: HyperNode
+metadata:
+  name: rack-a1
+spec:
+  tier: 1
+  tierName: rack
+  members:
+  - type: Node
+    selector:
+      exactMatch:
+        name: vc-015-p7-worker
+---
+apiVersion: topology.volcano.sh/v1alpha1
+kind: HyperNode
+metadata:
+  name: rack-a2
+spec:
+  tier: 1
+  tierName: rack
+  members:
+  - type: Node
+    selector:
+      exactMatch:
+        name: vc-015-p7-worker2
+---
+apiVersion: topology.volcano.sh/v1alpha1
+kind: HyperNode
+metadata:
+  name: rack-b1
+spec:
+  tier: 1
+  tierName: rack
+  members:
+  - type: Node
+    selector:
+      exactMatch:
+        name: vc-015-p7-worker3
+---
+apiVersion: topology.volcano.sh/v1alpha1
+kind: HyperNode
+metadata:
+  name: rack-b2
+spec:
+  tier: 1
+  tierName: rack
+  members:
+  - type: Node
+    selector:
+      exactMatch:
+        name: vc-015-p7-worker4
+---
+apiVersion: topology.volcano.sh/v1alpha1
+kind: HyperNode
+metadata:
+  name: rack-c1
+spec:
+  tier: 1
+  tierName: rack
+  members:
+  - type: Node
+    selector:
+      exactMatch:
+        name: vc-015-p7-worker5
+---
+apiVersion: topology.volcano.sh/v1alpha1
+kind: HyperNode
+metadata:
+  name: rack-c2
+spec:
+  tier: 1
+  tierName: rack
+  members:
+  - type: Node
+    selector:
+      exactMatch:
+        name: vc-015-p7-worker6
+---
+apiVersion: topology.volcano.sh/v1alpha1
+kind: HyperNode
+metadata:
+  name: rack-d1
+spec:
+  tier: 1
+  tierName: rack
+  members:
+  - type: Node
+    selector:
+      exactMatch:
+        name: vc-015-p7-worker7
+---
+apiVersion: topology.volcano.sh/v1alpha1
+kind: HyperNode
+metadata:
+  name: rack-d2
+spec:
+  tier: 1
+  tierName: rack
+  members:
+  - type: Node
+    selector:
+      exactMatch:
+        name: vc-015-p7-worker8
+---
+apiVersion: topology.volcano.sh/v1alpha1
+kind: HyperNode
+metadata:
+  name: zone-a
+spec:
+  tier: 2
+  tierName: zone
+  members:
+  - type: HyperNode
+    selector:
+      exactMatch:
+        name: rack-a1
+  - type: HyperNode
+    selector:
+      exactMatch:
+        name: rack-a2
+---
+apiVersion: topology.volcano.sh/v1alpha1
+kind: HyperNode
+metadata:
+  name: zone-b
+spec:
+  tier: 2
+  tierName: zone
+  members:
+  - type: HyperNode
+    selector:
+      exactMatch:
+        name: rack-b1
+  - type: HyperNode
+    selector:
+      exactMatch:
+        name: rack-b2
+---
+apiVersion: topology.volcano.sh/v1alpha1
+kind: HyperNode
+metadata:
+  name: zone-c
+spec:
+  tier: 2
+  tierName: zone
+  members:
+  - type: HyperNode
+    selector:
+      exactMatch:
+        name: rack-c1
+  - type: HyperNode
+    selector:
+      exactMatch:
+        name: rack-c2
+---
+apiVersion: topology.volcano.sh/v1alpha1
+kind: HyperNode
+metadata:
+  name: zone-d
+spec:
+  tier: 2
+  tierName: zone
+  members:
+  - type: HyperNode
+    selector:
+      exactMatch:
+        name: rack-d1
+  - type: HyperNode
+    selector:
+      exactMatch:
+        name: rack-d2
+---
+apiVersion: topology.volcano.sh/v1alpha1
+kind: HyperNode
+metadata:
+  name: region-1
+spec:
+  tier: 3
+  tierName: region
+  members:
+  - type: HyperNode
+    selector:
+      exactMatch:
+        name: zone-a
+  - type: HyperNode
+    selector:
+      exactMatch:
+        name: zone-b
+  - type: HyperNode
+    selector:
+      exactMatch:
+        name: zone-c
+  - type: HyperNode
+    selector:
+      exactMatch:
+        name: zone-d

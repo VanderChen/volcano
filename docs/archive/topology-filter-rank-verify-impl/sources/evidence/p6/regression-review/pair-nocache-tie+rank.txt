@@ -1,0 +1,66 @@
+traces/p6-nocache.txt: tie+rank against tie+rank+sg
+  SubGroup job: 1375
+  SubGroup job: placed or waiting with off: 1061
+  SubGroup job: searched after a job that is placed differently (side effects): 14
+  SubGroup job: unplaced with both: 300
+  block identical: 486
+  bound with one, only waiting with the other (off bound): 3  e.g. cases [6199, 6247, 6302]
+  cases: 1500
+  count allocates lower with on: 928  e.g. cases [6000, 6003, 6007, 6008, 6011, 6012]
+  count attempts lower with on: 681  e.g. cases [6000, 6003, 6007, 6012, 6014, 6015]
+  count deallocates lower with on: 928  e.g. cases [6000, 6003, 6007, 6008, 6011, 6012]
+  count orders higher with on: 848  e.g. cases [6000, 6003, 6007, 6012, 6014, 6015]
+  count orders lower with on: 7  e.g. cases [6047, 6098, 6437, 6563, 6958, 7013]
+  count predicates lower with on: 681  e.g. cases [6000, 6003, 6007, 6012, 6014, 6015]
+  elastic: more tasks with on: 2  e.g. cases [6230, 7376]
+  job without SubGroups: 573
+  job without SubGroups: identical: 572
+  job without SubGroups: searched after a job that is placed differently (side effects): 1
+  not elastic: number of racks used lower with on: 1  e.g. cases [7360]
+  placed with both: other zone(s): 30  e.g. cases [6063, 6083, 6097, 6133, 6146, 6159]
+  placed with both: placement differs: 46  e.g. cases [6032, 6033, 6063, 6083, 6097, 6133]
+  placed with both: same nodes: 1015
+  placed with both: same zone and HyperNode, other nodes: 4  e.g. cases [6230, 7105, 7204, 7376]
+  placed with both: same zone, other HyperNode recorded: 12  e.g. cases [6032, 6033, 6150, 6195, 6563, 6801]
+  same placement: job summary differs: 245  e.g. cases [6000, 6031, 6041, 6042, 6051, 6058]
+  same placement: task message differs, same reason: 88  e.g. cases [6041, 6079, 6091, 6107, 6125, 6129]
+  side effect: a later job is placed elsewhere: 8  e.g. cases [6332, 6448, 6448, 6461, 6461, 7126]
+  side effect: a later job is placed with on and not with off: 1  e.g. cases [6150]
+  side effect: a later job reports differently: 3  e.g. cases [6302, 6561, 7204]
+  tier of the recorded HyperNode differs (1 -> 0) NOT elastic (a side waits): 3  e.g. cases [6199, 6247, 6302]
+  tier of the recorded HyperNode differs (1 -> 2) NOT elastic: 1  e.g. cases [6801]
+  tier of the recorded HyperNode differs (2 -> 3) elastic: 1  e.g. cases [6097]
+  tier of the recorded HyperNode differs (3 -> 1) elastic: 1  e.g. cases [7479]
+  tier of the recorded HyperNode differs (3 -> 2) NOT elastic: 1  e.g. cases [6867]
+  sum off allocates: 18867
+  sum off attempts: 17302
+  sum off deallocates: 12812
+  sum off orders: 11861
+  sum off predicates: 33364
+  sum on allocates: 9281
+  sum on attempts: 11371
+  sum on deallocates: 3215
+  sum on orders: 18122
+  sum on predicates: 21486
+  sum single SubGroup job, placed with both: cases: 570
+  sum single SubGroup job, placed with both: off allocates: 8813
+  sum single SubGroup job, placed with both: off attempts: 7269
+  sum single SubGroup job, placed with both: off deallocates: 6196
+  sum single SubGroup job, placed with both: off orders: 4729
+  sum single SubGroup job, placed with both: off predicates: 13575
+  sum single SubGroup job, placed with both: on allocates: 3540
+  sum single SubGroup job, placed with both: on attempts: 4121
+  sum single SubGroup job, placed with both: on deallocates: 922
+  sum single SubGroup job, placed with both: on orders: 7467
+  sum single SubGroup job, placed with both: on predicates: 7361
+  sum single SubGroup job, unplaced with both: cases: 167
+  sum single SubGroup job, unplaced with both: off allocates: 1097
+  sum single SubGroup job, unplaced with both: off attempts: 1651
+  sum single SubGroup job, unplaced with both: off deallocates: 1097
+  sum single SubGroup job, unplaced with both: off orders: 952
+  sum single SubGroup job, unplaced with both: off predicates: 2733
+  sum single SubGroup job, unplaced with both: on allocates: 1097
+  sum single SubGroup job, unplaced with both: on attempts: 1651
+  sum single SubGroup job, unplaced with both: on deallocates: 1097
+  sum single SubGroup job, unplaced with both: on orders: 2005
+  sum single SubGroup job, unplaced with both: on predicates: 2733

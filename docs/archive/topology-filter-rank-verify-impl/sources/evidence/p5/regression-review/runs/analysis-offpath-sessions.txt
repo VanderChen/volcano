@@ -1,0 +1,2 @@
+{'sessions with ties at random (not compared)': 10800, 'tie-break sessions compared': 18000, 'file pairs': 30}
+[]

@@ -1,0 +1,263 @@
+# mutation-check.py <worktree> mutations.json '<pattern>' on tip 0edb15aad; mutations.json is next to this file
+unmutated: all tests of ./pkg/scheduler/actions/allocate/ matching 'TestParseArgs|TestRankHyperNodesForSubGroupJob|TestAllocateForJob|TestAllocateRankVerify|TestAllocateFitBound|TestAllocateWithHyperNodeSearch' pass
+
+### rank: a single candidate is scored
+  fails: TestRankHyperNodesForSubGroupJob
+  fails: TestRankHyperNodesForSubGroupJob/a_single_zone_is_not_scored
+  fails: TestAllocateRankVerifySubGroupJobCallbacks
+  fails: TestAllocateRankVerifySubGroupJobCallbacks/ranked_for_the_job:_the_trial_in_the_only_zone_is_kept
+
+### rank: the subJobs are not sorted (last bit of the sum only)
+  no test failed, as expected: the mutation is marked equivalent
+
+### rank: the last score instead of the sum
+  fails: TestRankHyperNodesForSubGroupJob
+  fails: TestRankHyperNodesForSubGroupJob/every_SubGroup_scores_every_zone
+  fails: TestRankHyperNodesForSubGroupJob/the_pods_outside_the_SubGroups_count_together
+
+### rank: unusable scores are used
+  fails: TestRankHyperNodesForSubGroupJob
+  fails: TestRankHyperNodesForSubGroupJob/a_zone_scores_negative_infinity
+
+### rank: a scoring error is ignored
+  fails: TestRankHyperNodesForSubGroupJob
+  fails: TestRankHyperNodesForSubGroupJob/the_plugins_fail_to_score_a_zone
+
+### rank: ties are not ordered by the job
+  fails: TestRankHyperNodesForSubGroupJob
+  fails: TestRankHyperNodesForSubGroupJob/equally_scored_zones_follow_the_tie_order_of_the_job
+
+### rank: a candidate is scored together with another one
+  fails: TestAllocateForJobSubGroupScores
+  fails: TestAllocateForJobSubGroupScores/the_loose_zone_is_listed_last/ranking_for_the_job
+  fails: TestRankHyperNodesForSubGroupJob
+  fails: TestRankHyperNodesForSubGroupJob/every_SubGroup_scores_every_zone
+  fails: TestRankHyperNodesForSubGroupJob/a_SubGroup_without_pods_to_place_does_not_count
+  fails: TestRankHyperNodesForSubGroupJob/the_pods_outside_the_SubGroups_count_together
+  fails: TestRankHyperNodesForSubGroupJob/a_zone_scores_negative_infinity
+  fails: TestAllocateRankVerifyWithResourceClaim
+  fails: TestAllocateRankVerifyWithResourceClaim/a_job_with_a_SubGroup/the_best_rack_is_zone-0-rack-0
+  fails: TestAllocateRankVerifyNomination
+  fails: TestAllocateRankVerifyNomination/nominated_to_the_best-scored_rack,_which_is_the_first_one_by_name/a_job_with_a_SubGroup/subGroupJobRank
+  fails: TestAllocateRankVerifyNomination/nominated_to_the_other_rack/a_job_with_a_SubGroup/subGroupJobRank
+
+### rank: every subJob of the job counts
+  fails: TestRankHyperNodesForSubGroupJob
+  fails: TestRankHyperNodesForSubGroupJob/a_SubGroup_without_pods_to_place_does_not_count
+
+### rank: lowest score first
+  fails: TestAllocateFitBoundPlacedJobCache
+  fails: TestAllocateFitBoundPlacedJobCache/a_SubGroup_remains_that_no_rack_holds/rankVerify=true/fitBound=false/subGroupJobRank
+  fails: TestAllocateForJobSubGroupScores
+  fails: TestAllocateForJobSubGroupScores/the_loose_zone_is_listed_last/ranking_for_the_job
+  fails: TestAllocateForJobSubGroupScores/the_loose_zone_is_listed_first/ranking_for_the_job
+  fails: TestRankHyperNodesForSubGroupJob
+  fails: TestRankHyperNodesForSubGroupJob/every_SubGroup_scores_every_zone
+  fails: TestRankHyperNodesForSubGroupJob/a_SubGroup_without_pods_to_place_does_not_count
+  fails: TestRankHyperNodesForSubGroupJob/the_pods_outside_the_SubGroups_count_together
+  fails: TestAllocateRankVerifyWithResourceClaim
+  fails: TestAllocateRankVerifyWithResourceClaim/a_job_with_a_SubGroup/the_best_rack_is_zone-0-rack-0
+  fails: TestAllocateRankVerifyWithResourceClaim/a_job_with_a_SubGroup/the_best_rack_is_zone-0-rack-1
+  fails: TestAllocateRankVerifyNomination
+  fails: TestAllocateRankVerifyNomination/nominated_to_the_best-scored_rack,_which_is_the_first_one_by_name/a_job_with_a_SubGroup/subGroupJobRank
+  fails: TestAllocateRankVerifyNomination/nominated_to_the_other_rack/a_job_with_a_SubGroup/subGroupJobRank
+  fails: TestAllocateRankVerifyNomination/nominated_to_the_best-scored_rack,_which_is_the_last_one_by_name/a_job_with_a_SubGroup/subGroupJobRank
+  fails: TestAllocateRankVerifyUnschedulableJobCache
+  fails: TestAllocateRankVerifyUnschedulableJobCache/a_job_with_SubGroups_that_may_use_the_racks_of_its_zone/subGroupJobRank
+
+### search: jobs with SubGroups are never ranked
+  fails: TestAllocateForJobSubGroupScores
+  fails: TestAllocateForJobSubGroupScores/the_loose_zone_is_listed_last/ranking_for_the_job
+  fails: TestAllocateForJobSubGroupScores/the_loose_zone_is_listed_first/ranking_for_the_job
+  fails: TestAllocateRankVerifyLeftoverTasks
+  fails: TestAllocateRankVerifyLeftoverTasks/a_job_with_SubGroups_is_placed_without_the_SubGroup_of_the_task
+  fails: TestAllocateRankVerifySubGroupJobCallbacks
+  fails: TestAllocateRankVerifySubGroupJobCallbacks/ranked_for_the_job:_the_trial_in_the_only_zone_is_kept
+  fails: TestAllocateRankVerifySubGroupJobCallbacks/ranked_for_the_job:_the_first_zone_that_fits_is_the_only_one_tried
+  fails: TestAllocateRankVerifySubGroupJobCallbacks/ranked_for_the_job:_the_trials_do_not_grow_with_the_number_of_zones
+  fails: TestAllocateRankVerifySubGroupJobCallbacks/ranked_for_the_job:_zones_that_fit_no_task_are_scored_and_tried
+  fails: TestAllocateRankVerifyPipelinedJob
+  fails: TestAllocateRankVerifyPipelinedJob/a_job_with_a_SubGroup_whose_racks_are_ranked,_after_a_better-scored_rack_failed
+  fails: TestAllocateRankVerifyWithResourceClaim
+  fails: TestAllocateRankVerifyWithResourceClaim/a_job_with_a_SubGroup/the_best_rack_is_zone-0-rack-0
+  fails: TestAllocateRankVerifyNomination
+  fails: TestAllocateRankVerifyNomination/nominated_to_the_best-scored_rack,_which_is_the_first_one_by_name/a_job_with_a_SubGroup/subGroupJobRank
+  fails: TestAllocateRankVerifyNomination/nominated_to_the_best-scored_rack,_which_is_the_last_one_by_name/a_job_with_a_SubGroup/subGroupJobRank
+  fails: TestAllocateRankVerifyUnschedulableJobCache
+  fails: TestAllocateRankVerifyUnschedulableJobCache/a_job_with_SubGroups_that_may_use_the_racks_of_its_zone/subGroupJobRank
+
+### search: jobs with SubGroups are always ranked
+  fails: TestAllocateForJobSubGroupScores
+  fails: TestAllocateForJobSubGroupScores/the_loose_zone_is_listed_last/trying_all
+  fails: TestAllocateForJobSubGroupScores/the_loose_zone_is_listed_last/ranking_for_the_SubGroups
+  fails: TestAllocateForJobSubGroupScores/the_loose_zone_is_listed_first/trying_all
+  fails: TestAllocateForJobSubGroupScores/the_loose_zone_is_listed_first/ranking_for_the_SubGroups
+  fails: TestAllocateRankVerifyLeftoverTasks
+  fails: TestAllocateRankVerifyLeftoverTasks/a_job_with_SubGroups_is_placed_without_the_SubGroup_of_the_task
+  fails: TestAllocateRankVerifyTiedRacks
+  fails: TestAllocateRankVerifyTiedRacks/a_job_with_SubGroups_whose_tasks_are_placed_in_several_searches
+  fails: TestAllocateRankVerifySubGroupJobCallbacks
+  fails: TestAllocateRankVerifySubGroupJobCallbacks/the_only_zone_is_tried_and_replayed
+  fails: TestAllocateRankVerifySubGroupJobCallbacks/the_trials_grow_with_the_number_of_zones
+  fails: TestAllocateRankVerifySubGroupJobCallbacks/zones_that_fit_no_task_are_tried
+  fails: TestAllocateRankVerifyNomination
+  fails: TestAllocateRankVerifyNomination/nominated_to_the_best-scored_rack,_which_is_the_first_one_by_name/a_job_with_a_SubGroup/trying_all
+  fails: TestAllocateRankVerifyNomination/nominated_to_the_best-scored_rack,_which_is_the_first_one_by_name/a_job_with_a_SubGroup/rankVerify
+  fails: TestAllocateRankVerifyUnschedulableJobCache
+  fails: TestAllocateRankVerifyUnschedulableJobCache/a_job_with_SubGroups_that_may_use_the_racks_of_its_zone/trying_all
+  fails: TestAllocateRankVerifyUnschedulableJobCache/a_job_with_SubGroups_that_may_use_the_racks_of_its_zone/rankVerify
+
+### search: the option alone ranks every job (a job without SubGroup policy that reaches the search has its default subJob and is ranked by rankVerify)
+  no test failed, as expected: the mutation is marked equivalent
+
+### arguments: the key is not read
+  fails: TestParseArgs
+  fails: TestParseArgs/every_search_option_is_read
+  fails: TestParseArgs/the_rank_for_jobs_with_SubGroups_is_ignored_without_the_rank_of_HyperNodes
+  fails: TestParseArgs/it_takes_effect_with_the_rank_of_HyperNodes
+  fails: TestParseArgs/and_is_reported_again_when_it_is_ignored_again
+  fails: TestAllocateForJobSubGroupScores
+  fails: TestAllocateForJobSubGroupScores/the_loose_zone_is_listed_last/ranking_for_the_job
+  fails: TestAllocateForJobSubGroupScores/the_loose_zone_is_listed_first/ranking_for_the_job
+  fails: TestAllocateRankVerifyLeftoverTasks
+  fails: TestAllocateRankVerifyLeftoverTasks/a_job_with_SubGroups_is_placed_without_the_SubGroup_of_the_task
+  fails: TestAllocateRankVerifySubGroupJobCallbacks
+  fails: TestAllocateRankVerifySubGroupJobCallbacks/ranked_for_the_job:_the_trial_in_the_only_zone_is_kept
+  fails: TestAllocateRankVerifySubGroupJobCallbacks/ranked_for_the_job:_the_first_zone_that_fits_is_the_only_one_tried
+  fails: TestAllocateRankVerifySubGroupJobCallbacks/ranked_for_the_job:_the_trials_do_not_grow_with_the_number_of_zones
+  fails: TestAllocateRankVerifySubGroupJobCallbacks/ranked_for_the_job:_zones_that_fit_no_task_are_scored_and_tried
+  fails: TestAllocateRankVerifyPipelinedJob
+  fails: TestAllocateRankVerifyPipelinedJob/a_job_with_a_SubGroup_whose_racks_are_ranked,_after_a_better-scored_rack_failed
+  fails: TestAllocateRankVerifyWithResourceClaim
+  fails: TestAllocateRankVerifyWithResourceClaim/a_job_with_a_SubGroup/the_best_rack_is_zone-0-rack-0
+  fails: TestAllocateRankVerifyNomination
+  fails: TestAllocateRankVerifyNomination/nominated_to_the_best-scored_rack,_which_is_the_first_one_by_name/a_job_with_a_SubGroup/subGroupJobRank
+  fails: TestAllocateRankVerifyNomination/nominated_to_the_best-scored_rack,_which_is_the_last_one_by_name/a_job_with_a_SubGroup/subGroupJobRank
+  fails: TestAllocateRankVerifyUnschedulableJobCache
+  fails: TestAllocateRankVerifyUnschedulableJobCache/a_job_with_SubGroups_that_may_use_the_racks_of_its_zone/subGroupJobRank
+
+### arguments: the option does not need rankVerify
+  fails: TestParseArgs
+  fails: TestParseArgs/the_rank_for_jobs_with_SubGroups_is_ignored_without_the_rank_of_HyperNodes
+  fails: TestParseArgs/and_is_reported_once_while_the_arguments_stay
+  fails: TestParseArgs/and_is_reported_again_when_it_is_ignored_again
+
+### arguments: the option is ignored with rankVerify too
+  fails: TestParseArgs
+  fails: TestParseArgs/every_search_option_is_read
+  fails: TestParseArgs/it_takes_effect_with_the_rank_of_HyperNodes
+  fails: TestParseArgs/and_is_reported_again_when_it_is_ignored_again
+  fails: TestAllocateForJobSubGroupScores
+  fails: TestAllocateForJobSubGroupScores/the_loose_zone_is_listed_last/ranking_for_the_job
+  fails: TestAllocateForJobSubGroupScores/the_loose_zone_is_listed_first/ranking_for_the_job
+  fails: TestAllocateRankVerifyLeftoverTasks
+  fails: TestAllocateRankVerifyLeftoverTasks/a_job_with_SubGroups_is_placed_without_the_SubGroup_of_the_task
+  fails: TestAllocateRankVerifySubGroupJobCallbacks
+  fails: TestAllocateRankVerifySubGroupJobCallbacks/ranked_for_the_job:_the_trial_in_the_only_zone_is_kept
+  fails: TestAllocateRankVerifySubGroupJobCallbacks/ranked_for_the_job:_the_first_zone_that_fits_is_the_only_one_tried
+  fails: TestAllocateRankVerifySubGroupJobCallbacks/ranked_for_the_job:_the_trials_do_not_grow_with_the_number_of_zones
+  fails: TestAllocateRankVerifySubGroupJobCallbacks/ranked_for_the_job:_zones_that_fit_no_task_are_scored_and_tried
+  fails: TestAllocateRankVerifyPipelinedJob
+  fails: TestAllocateRankVerifyPipelinedJob/a_job_with_a_SubGroup_whose_racks_are_ranked,_after_a_better-scored_rack_failed
+  fails: TestAllocateRankVerifyWithResourceClaim
+  fails: TestAllocateRankVerifyWithResourceClaim/a_job_with_a_SubGroup/the_best_rack_is_zone-0-rack-0
+  fails: TestAllocateRankVerifyNomination
+  fails: TestAllocateRankVerifyNomination/nominated_to_the_best-scored_rack,_which_is_the_first_one_by_name/a_job_with_a_SubGroup/subGroupJobRank
+  fails: TestAllocateRankVerifyNomination/nominated_to_the_best-scored_rack,_which_is_the_last_one_by_name/a_job_with_a_SubGroup/subGroupJobRank
+  fails: TestAllocateRankVerifyUnschedulableJobCache
+  fails: TestAllocateRankVerifyUnschedulableJobCache/a_job_with_SubGroups_that_may_use_the_racks_of_its_zone/subGroupJobRank
+
+### arguments: an ignored option stays on
+  fails: TestParseArgs
+  fails: TestParseArgs/the_rank_for_jobs_with_SubGroups_is_ignored_without_the_rank_of_HyperNodes
+  fails: TestParseArgs/and_is_reported_once_while_the_arguments_stay
+  fails: TestParseArgs/and_is_reported_again_when_it_is_ignored_again
+
+### arguments: the warning is logged in every session
+  fails: TestParseArgs
+  fails: TestParseArgs/and_is_reported_once_while_the_arguments_stay
+
+### arguments: the warning is never logged
+  fails: TestParseArgs
+  fails: TestParseArgs/the_rank_for_jobs_with_SubGroups_is_ignored_without_the_rank_of_HyperNodes
+  fails: TestParseArgs/and_is_reported_again_when_it_is_ignored_again
+
+### arguments: the warning is logged once for good
+  fails: TestParseArgs
+  fails: TestParseArgs/and_is_reported_again_when_it_is_ignored_again
+
+### verify: the subJobs of a job with SubGroups are not scored where they have one candidate
+  fails: TestAllocateRankVerifySubGroupJobCallbacks
+  fails: TestAllocateRankVerifySubGroupJobCallbacks/ranked_for_the_job:_the_trial_in_the_only_zone_is_kept
+  fails: TestAllocateRankVerifySubGroupJobCallbacks/ranked_for_the_job:_the_first_zone_that_fits_is_the_only_one_tried
+  fails: TestAllocateRankVerifySubGroupJobCallbacks/ranked_for_the_job:_the_trials_do_not_grow_with_the_number_of_zones
+  fails: TestAllocateRankVerifySubGroupJobPlacesTheSameJobs
+  fails: TestAllocateRankVerifySubGroupJobPlacesTheSameJobs/the_only_rack_scores_negative_infinity/fitBound=false
+  fails: TestAllocateRankVerifySubGroupJobPlacesTheSameJobs/the_only_rack_scores_negative_infinity/fitBound=true
+
+### verify: a failed trial of a job with SubGroups is not discarded
+  fails: TestAllocateForJobSubGroupScores
+  fails: TestAllocateForJobSubGroupScores/the_loose_zone_is_listed_last/ranking_for_the_job
+  fails: TestAllocateForJobSubGroupScores/the_loose_zone_is_listed_first/ranking_for_the_job
+  fails: TestAllocateForJobSubGroupScores/the_tight_zone_cannot_be_scored/ranking_for_the_job
+  fails: TestAllocateForJobSubGroupScores/the_tight_zone_scores_negative_infinity/ranking_for_the_job
+  fails: TestAllocateRankVerifySubGroupJobPlacesTheSameJobs
+  fails: TestAllocateRankVerifySubGroupJobPlacesTheSameJobs/the_nodes_of_the_best-ranked_zone_reject_the_pods/fitBound=false
+  fails: TestAllocateRankVerifySubGroupJobPlacesTheSameJobs/the_nodes_of_the_best-ranked_zone_reject_the_pods/fitBound=true
+  fails: TestAllocateRankVerifySubGroupJobPlacesTheSameJobs/the_best-ranked_zone_has_room_in_total_and_in_no_rack/fitBound=false
+  fails: TestAllocateRankVerifySubGroupJobPlacesTheSameJobs/the_best-ranked_zone_has_room_in_total_and_in_no_rack/fitBound=true
+  fails: TestAllocateRankVerifySubGroupJobFitErrors
+  fails: TestAllocateRankVerifySubGroupJobFitErrors/the_first_zone_by_name_is_tried_last,_and_the_zones_fail_for_different_tasks/subGroupJobRank=true/fitBound=false
+  fails: TestAllocateRankVerifySubGroupJobFitErrors/the_first_zone_by_name_is_tried_last,_and_the_zones_fail_for_different_tasks/subGroupJobRank=true/fitBound=true
+
+### verify: a failed layer is left as the last trial left it
+  fails: TestAllocateForJobFitErrors
+  fails: TestAllocateForJobFitErrors/no_node_of_any_rack_has_room_for_a_task/rankVerify=true/fitBound=false
+  fails: TestAllocateForJobFitErrors/no_node_of_any_rack_has_room_for_a_task/rankVerify=true/fitBound=true
+  fails: TestAllocateForJobFitErrors/every_rack_has_room_for_one_of_the_two_tasks/rankVerify=true/fitBound=false
+  fails: TestAllocateForJobFitErrors/every_rack_has_room_for_one_of_the_two_tasks/rankVerify=true/fitBound=true
+  fails: TestAllocateForJobFitErrors/the_racks_score_in_the_reverse_order_of_their_names/rankVerify=true/fitBound=false
+  fails: TestAllocateForJobFitErrors/the_racks_score_in_the_reverse_order_of_their_names/rankVerify=true/fitBound=true
+  fails: TestAllocateForJobFitErrors/racks_that_fail_the_first_task_score_between_racks_that_place_it/rankVerify=true/fitBound=false
+  fails: TestAllocateForJobFitErrors/racks_that_fail_the_first_task_score_between_racks_that_place_it/rankVerify=true/fitBound=true
+  fails: TestAllocateForJobFitErrors/the_first_rack_is_left_out_for_the_SubJob/rankVerify=true/fitBound=false
+  fails: TestAllocateForJobFitErrors/the_first_rack_is_left_out_for_the_SubJob/rankVerify=true/fitBound=true
+  fails: TestAllocateForJobFitErrors/the_last_rack_is_tried_after_racks_whose_resources_are_short/rankVerify=true/fitBound=false
+  fails: TestAllocateForJobFitErrors/a_rack_whose_resources_are_short_comes_after_racks_that_are_tried/rankVerify=true/fitBound=false
+  fails: TestAllocateForJobFitErrors/a_rack_whose_resources_are_short_comes_after_racks_that_are_tried/rankVerify=true/fitBound=true
+  fails: TestAllocateRankVerifySubGroupJobPlacesTheSameJobs
+  fails: TestAllocateRankVerifySubGroupJobPlacesTheSameJobs/fragmented_nodes_fail_every_SubGroup_in_every_rack_of_every_zone/fitBound=false
+  fails: TestAllocateRankVerifySubGroupJobPlacesTheSameJobs/fragmented_nodes_fail_every_SubGroup_in_every_rack_of_every_zone/fitBound=true
+  fails: TestAllocateRankVerifySubGroupJobFitErrors
+  fails: TestAllocateRankVerifySubGroupJobFitErrors/the_first_zone_by_name_is_tried_last,_and_the_zones_fail_for_different_tasks/subGroupJobRank=true/fitBound=false
+  fails: TestAllocateRankVerifySubGroupJobFitErrors/the_first_zone_by_name_is_tried_last,_and_the_zones_fail_for_different_tasks/subGroupJobRank=true/fitBound=true
+  fails: TestAllocateRankVerifySubGroupJobFitErrors/equally_full_zones_fail_for_the_same_task/subGroupJobRank=true/fitBound=false
+  fails: TestAllocateRankVerifySubGroupJobFitErrors/equally_full_zones_fail_for_the_same_task/subGroupJobRank=true/fitBound=true
+
+### verify: the last transactions are kept when the trial of a job is kept
+  fails: TestAllocateRankVerifyLeftoverTasks
+  fails: TestAllocateRankVerifyLeftoverTasks/the_task_was_placed_by_the_trial_of_a_better-scored_rack_that_failed
+  fails: TestAllocateRankVerifyLeftoverTasks/a_job_with_SubGroups_is_placed_without_the_SubGroup_of_the_task
+
+### verify: untried candidates do not keep the job out of the cache
+  fails: TestAllocateRankVerifyUnschedulableJobCache
+  fails: TestAllocateRankVerifyUnschedulableJobCache/a_job_with_SubGroups_that_may_use_the_racks_of_its_zone/subGroupJobRank
+
+### verify: only the statement of the first subJob is kept
+  fails: TestAllocateRankVerifySubGroupJobPlacesTheSameJobs
+  fails: TestAllocateRankVerifySubGroupJobPlacesTheSameJobs/jobs_whose_SubGroups_fit_one_rack_together_stay_in_it/fitBound=false
+  fails: TestAllocateRankVerifySubGroupJobPlacesTheSameJobs/jobs_whose_SubGroups_fit_one_rack_together_stay_in_it/fitBound=true
+  fails: TestAllocateRankVerifySubGroupJobPlacesTheSameJobs/jobs_whose_SubGroups_fill_a_rack_each_use_one_zone/fitBound=false
+  fails: TestAllocateRankVerifySubGroupJobPlacesTheSameJobs/jobs_whose_SubGroups_fill_a_rack_each_use_one_zone/fitBound=true
+  fails: TestAllocateRankVerifySubGroupJobPlacesTheSameJobs/the_nodes_of_the_best-ranked_zone_reject_the_pods/fitBound=false
+  fails: TestAllocateRankVerifySubGroupJobPlacesTheSameJobs/the_nodes_of_the_best-ranked_zone_reject_the_pods/fitBound=true
+  fails: TestAllocateRankVerifySubGroupJobPlacesTheSameJobs/the_best-ranked_zone_has_room_in_total_and_in_no_rack/fitBound=false
+  fails: TestAllocateRankVerifySubGroupJobPlacesTheSameJobs/the_best-ranked_zone_has_room_in_total_and_in_no_rack/fitBound=true
+
+### search: a job that is placed by the ranked search after a HyperNode was left out stays cacheable
+  fails: TestAllocateFitBoundPlacedJobCache
+  fails: TestAllocateFitBoundPlacedJobCache/a_task_remains_that_no_rack_holds/rankVerify=true/fitBound=true
+  fails: TestAllocateFitBoundPlacedJobCache/a_SubGroup_remains_that_no_rack_holds/rankVerify=true/fitBound=true/subGroupJobRank
+
+restored: all tests pass
+(exit 0)

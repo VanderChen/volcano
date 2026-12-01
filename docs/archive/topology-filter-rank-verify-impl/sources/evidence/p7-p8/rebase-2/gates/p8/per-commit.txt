@@ -1,0 +1,7 @@
+== c8aeb789d feat(allocate): add an option to compare HyperNodes by the nodes the queue can use
+build ok
+vet ok
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	40.052s
+== f1fb72001 docs: describe hyperNodeQueueNodeFilterEnable
+build ok
+done

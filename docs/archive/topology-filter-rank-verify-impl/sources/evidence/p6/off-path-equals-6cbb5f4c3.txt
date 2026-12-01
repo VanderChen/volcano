@@ -1,0 +1,9 @@
+# Off path against the starting commit 6cbb5f4c3 (scratch harness): 1500 random scenarios of one job with SubGroup policy,
+# each with 4 sets of arguments that exist at 6cbb5f4c3 (tie-break; +rankVerify; +fitBound; +both). The dump holds, per run,
+# the status and node of every task, the job and task messages (describeSearchResult) and the callback counts.
+# head = tip 0edb15aad; base = the same tests with the files my commits change replaced by those of 6cbb5f4c3 (go test -overlay).
+  107068 .scratch/dump-head4.txt
+  107068 .scratch/dump-base4.txt
+73220e6de791ed1fed1d3222115f45274ae29d7e3754edf63bee5baffb69f698  .scratch/dump-head4.txt
+73220e6de791ed1fed1d3222115f45274ae29d7e3754edf63bee5baffb69f698  .scratch/dump-base4.txt
+cmp: identical

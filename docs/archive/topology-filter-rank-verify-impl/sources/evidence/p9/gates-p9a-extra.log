@@ -1,0 +1,23 @@
+== commit 85d3e7223 feat(metrics): count the candidates and the trials of the retry with other orders of the SubGroups: go test -count=1 ./pkg/scheduler/metrics/ ./pkg/scheduler/conf/
+ok  	volcano.sh/volcano/pkg/scheduler/metrics	0.036s
+?   	volcano.sh/volcano/pkg/scheduler/conf	[no test files]
+== commit d52e23894 feat(allocate): let the Recorder drop and restore the decisions for the subJobs of a job: go test -count=1 ./pkg/scheduler/metrics/ ./pkg/scheduler/conf/
+ok  	volcano.sh/volcano/pkg/scheduler/metrics	0.037s
+?   	volcano.sh/volcano/pkg/scheduler/conf	[no test files]
+== commit e537c05e4 feat(allocate): add an option to try a job again with other orders of its SubGroups: go test -count=1 ./pkg/scheduler/metrics/ ./pkg/scheduler/conf/
+ok  	volcano.sh/volcano/pkg/scheduler/metrics	0.036s
+?   	volcano.sh/volcano/pkg/scheduler/conf	[no test files]
+== commit 8ff897968 test(allocate): benchmark a job that is one rack short in every zone: go test -count=1 ./pkg/scheduler/metrics/ ./pkg/scheduler/conf/
+ok  	volcano.sh/volcano/pkg/scheduler/metrics	0.036s
+?   	volcano.sh/volcano/pkg/scheduler/conf	[no test files]
+== commit 188a426f9 docs: describe subJobOrderRetryEnable: go test -count=1 ./pkg/scheduler/metrics/ ./pkg/scheduler/conf/
+ok  	volcano.sh/volcano/pkg/scheduler/metrics	0.041s
+?   	volcano.sh/volcano/pkg/scheduler/conf	[no test files]
+== tip 188a426f9: gofmt -l pkg/ cmd/
+(end of gofmt output)
+== tip: go build ./pkg/... ./cmd/...
+exit 0
+== tip: go vet allocate framework conf metrics
+exit 0
+== git status
+== done

@@ -1,0 +1,27 @@
+== options: {}
+success/subgroup-jobs/racks=64/nodes=1024/jobs=8/subgroups=4/tasks=4-32         	       3	2515651629 ns/op	     16512 allocate-events/op	     16384 deallocate-events/op	    130952 predicates/op	      8192 task-attempts/op	76214914
+success/subgroup-jobs/racks=64/nodes=64/jobs=8/subgroups=4/tasks=8-32           	       3	 501932852 ns/op	     12800 allocate-events/op	     12544 deallocate-events/op	     12032 predicates/op	     12032 task-attempts/op	32202613
+success/subgroup-jobs/racks=128/nodes=128/jobs=8/subgroups=4/tasks=8-32         	       3	1104064565 ns/op	     27461 allocate-events/op	     27205 deallocate-events/op	     23248 predicates/op	     23248 task-attempts/op	66900409
+failure/fragmented/racks=64/nodes=1024/jobs=20/tasks=8-32                       	       3	  99676534 ns/op	         0 allocate-events/op	         0 deallocate-events/op	         0 predicates/op	      1280 task-attempts/op	49872544
+failure/fragmented/racks=320/nodes=5120/jobs=20/tasks=8-32                      	       3	 533403442 ns/op	         0 allocate-events/op	         0 deallocate-events/op	         0 predicates/op	      6400 task-attempts/op	24841585
+failure/fragmented/racks=64/nodes=1024/jobs=8/subgroups=4/tasks=4-32            	       3	 130932050 ns/op	         0 allocate-events/op	         0 deallocate-events/op	         0 predicates/op	      2048 task-attempts/op	68532136
+failure/fragmented/racks=64/nodes=1024/jobs=20/tasks=8/room=7-32                	       3	 704641600 ns/op	      8960 allocate-events/op	      8960 deallocate-events/op	      8960 predicates/op	     10240 task-attempts/op	30378166
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	24.001s
+== options: {rankVerify: true}
+success/subgroup-jobs/racks=64/nodes=1024/jobs=8/subgroups=4/tasks=4-32         	       3	2133559880 ns/op	      8320 allocate-events/op	      8192 deallocate-events/op	    130952 predicates/op	      8192 task-attempts/op	61579890
+success/subgroup-jobs/racks=64/nodes=64/jobs=8/subgroups=4/tasks=8-32           	       3	  39237427 ns/op	       768.0 allocate-events/op	       512.0 deallocate-events/op	       512.0 predicates/op	       512.0 task-attempts/op	
+success/subgroup-jobs/racks=128/nodes=128/jobs=8/subgroups=4/tasks=8-32         	       3	 204812959 ns/op	      4299 allocate-events/op	      4043 deallocate-events/op	      4043 predicates/op	      4043 task-attempts/op	11959756
+failure/fragmented/racks=64/nodes=1024/jobs=20/tasks=8-32                       	       3	  94599355 ns/op	         0 allocate-events/op	         0 deallocate-events/op	         0 predicates/op	      1280 task-attempts/op	53656069
+failure/fragmented/racks=320/nodes=5120/jobs=20/tasks=8-32                      	       3	 529628556 ns/op	         0 allocate-events/op	         0 deallocate-events/op	         0 predicates/op	      6400 task-attempts/op	26735892
+failure/fragmented/racks=64/nodes=1024/jobs=8/subgroups=4/tasks=4-32            	       3	 149390282 ns/op	         0 allocate-events/op	         0 deallocate-events/op	         0 predicates/op	      2048 task-attempts/op	71281608
+failure/fragmented/racks=64/nodes=1024/jobs=20/tasks=8/room=7-32                	       3	 746458757 ns/op	      8960 allocate-events/op	      8960 deallocate-events/op	      8960 predicates/op	     10240 task-attempts/op	30757267
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	17.225s
+== options: {rankVerify: true, subGroupJobRank: true}
+success/subgroup-jobs/racks=64/nodes=1024/jobs=8/subgroups=4/tasks=4-32         	       3	  58654988 ns/op	       128.0 allocate-events/op	         0 deallocate-events/op	      1928 predicates/op	       128.0 task-attempts/op	2047
+success/subgroup-jobs/racks=64/nodes=64/jobs=8/subgroups=4/tasks=8-32           	       3	  20252430 ns/op	       256.0 allocate-events/op	         0 deallocate-events/op	       256.0 predicates/op	       256.0 task-attempts/op	11
+success/subgroup-jobs/racks=128/nodes=128/jobs=8/subgroups=4/tasks=8-32         	       3	  20763736 ns/op	       256.0 allocate-events/op	         0 deallocate-events/op	       256.0 predicates/op	       256.0 task-attempts/op	11
+failure/fragmented/racks=64/nodes=1024/jobs=20/tasks=8-32                       	       3	  99522692 ns/op	         0 allocate-events/op	         0 deallocate-events/op	         0 predicates/op	      1280 task-attempts/op	53699858
+failure/fragmented/racks=320/nodes=5120/jobs=20/tasks=8-32                      	       3	 569167735 ns/op	         0 allocate-events/op	         0 deallocate-events/op	         0 predicates/op	      6400 task-attempts/op	26734854
+failure/fragmented/racks=64/nodes=1024/jobs=8/subgroups=4/tasks=4-32            	       3	 142156345 ns/op	         0 allocate-events/op	         0 deallocate-events/op	         0 predicates/op	      2048 task-attempts/op	71601709
+failure/fragmented/racks=64/nodes=1024/jobs=20/tasks=8/room=7-32                	       3	 723219782 ns/op	      8960 allocate-events/op	      8960 deallocate-events/op	      8960 predicates/op	     10240 task-attempts/op	30757848
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	8.208s

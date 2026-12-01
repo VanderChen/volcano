@@ -1,0 +1,419 @@
+[
+ {
+  "name": "A1 the argument of the retry is not read",
+  "file": "pkg/scheduler/actions/allocate/allocate.go",
+  "old": "\targuments.GetBool(&options.orderRetry, conf.EnableSubJobOrderRetryKey)\n",
+  "new": ""
+ },
+ {
+  "name": "A2 the blocked subJobs of a trial are noted without the option (equivalent: without the option the search keeps no notes, so what a trial notes is read by nobody, and a trial without an order does not end at its first subJob)",
+  "file": "pkg/scheduler/actions/allocate/allocate.go",
+  "old": "\t\t\tif !alloc.options.orderRetry {\n\t\t\t\tcontinue\n\t\t\t}\n",
+  "new": "",
+  "equivalent": true
+ },
+ {
+  "name": "A3 a subJob that is not placed before any other counts as blocked",
+  "file": "pkg/scheduler/actions/allocate/allocate.go",
+  "old": "\t\t\tif len(trial.statements) > 0 {\n\t\t\t\ttrial.blocked = append(trial.blocked, subJob.UID)",
+  "new": "\t\t\tif true {\n\t\t\t\ttrial.blocked = append(trial.blocked, subJob.UID)"
+ },
+ {
+  "name": "A4 a trial in an order does not end at a first subJob that cannot be placed",
+  "file": "pkg/scheduler/actions/allocate/allocate.go",
+  "old": "\t\t\t} else if order.endsAtUnplacedFront() {",
+  "new": "\t\t\t} else if false {"
+ },
+ {
+  "name": "A5 the subJobs that a trial in an order did not handle are not left in its worksheet",
+  "file": "pkg/scheduler/actions/allocate/allocate.go",
+  "old": "\t\tsubJobs.leaveIn(trial.worksheet)\n",
+  "new": ""
+ },
+ {
+  "name": "A6 a job that the retry places is cached although a HyperNode was left out for it",
+  "file": "pkg/scheduler/actions/allocate/allocate.go",
+  "old": "&failedCandidateRejections); stmt != nil {\n\t\talloc.placedWithLeftOut(job)\n\t\treturn stmt",
+  "new": "&failedCandidateRejections); stmt != nil {\n\t\treturn stmt"
+ },
+ {
+  "name": "A7 the search that tries all does not note a trial that placed nothing",
+  "file": "pkg/scheduler/actions/allocate/allocate.go",
+  "old": "\t\t\t\tfailedCandidateRejections = append(failedCandidateRejections, trial.rejections...)\n\t\t\t\tretryNotes.failedTrial(hyperNode, trial)\n\t\t\t\tcontinue // skip recording this empty solution",
+  "new": "\t\t\t\tfailedCandidateRejections = append(failedCandidateRejections, trial.rejections...)\n\t\t\t\tcontinue // skip recording this empty solution"
+ },
+ {
+  "name": "A8 the search that tries all does not note a trial that placed subJobs and failed",
+  "file": "pkg/scheduler/actions/allocate/allocate.go",
+  "old": "\t\t\t} else {\n\t\t\t\tfailedCandidateRejections = append(failedCandidateRejections, trial.rejections...)\n\t\t\t\tretryNotes.failedTrial(hyperNode, trial)\n\t\t\t}",
+  "new": "\t\t\t} else {\n\t\t\t\tfailedCandidateRejections = append(failedCandidateRejections, trial.rejections...)\n\t\t\t}"
+ },
+ {
+  "name": "A9 the layer of the candidates is not noted",
+  "file": "pkg/scheduler/actions/allocate/allocate.go",
+  "old": "\t\tretryNotes.beginLayer(gradient)\n",
+  "new": ""
+ },
+ {
+  "name": "A10 the retry is not entered",
+  "file": "pkg/scheduler/actions/allocate/allocate.go",
+  "old": "\tif stmt := alloc.retryWithOtherOrders(job, jobWorksheet, retryNotes, jobHyperNodeFitErrorBaseline, &failedCandidateRejections); stmt != nil {",
+  "new": "\tif stmt := alloc.retryWithOtherOrders(job, jobWorksheet, nil, jobHyperNodeFitErrorBaseline, &failedCandidateRejections); stmt != nil {"
+ },
+ {
+  "name": "R1 the search that ranks does not note a trial that failed",
+  "file": "pkg/scheduler/actions/allocate/rank_verify.go",
+  "old": "\t\t\t*failed = append(*failed, trial.rejections...)\n\t\t\tretryNotes.failedTrial(candidate.hyperNode, trial)\n\t\t\tdiscard(candidate, trial)\n\t\t\tcontinue",
+  "new": "\t\t\t*failed = append(*failed, trial.rejections...)\n\t\t\tdiscard(candidate, trial)\n\t\t\tcontinue"
+ },
+ {
+  "name": "R2 the search that ranks does not note a candidate in which the job could wait and that fails when it is tried again (shows only when the second trial in a candidate fails where the first worked, which needs a trial that is not repeatable)",
+  "file": "pkg/scheduler/actions/allocate/rank_verify.go",
+  "old": "\t\t*failed = append(*failed, trial.rejections...)\n\t\tretryNotes.failedTrial(candidate.hyperNode, trial)\n\t\tdiscard(candidate.rankedHyperNode, trial)",
+  "new": "\t\t*failed = append(*failed, trial.rejections...)\n\t\tdiscard(candidate.rankedHyperNode, trial)",
+  "uncovered": true
+ },
+ {
+  "name": "O1 the subJobs that go first go in the opposite order",
+  "file": "pkg/scheduler/actions/allocate/order_retry.go",
+  "old": "\t\treturn lFirst && l < r\n",
+  "new": "\t\treturn lFirst && l > r\n"
+ },
+ {
+  "name": "O2 the subJobs that go first go last",
+  "file": "pkg/scheduler/actions/allocate/order_retry.go",
+  "old": "\t\tif lFirst != rFirst {\n\t\t\treturn lFirst\n\t\t}",
+  "new": "\t\tif lFirst != rFirst {\n\t\t\treturn rFirst\n\t\t}"
+ },
+ {
+  "name": "O3 a subJob with tasks left is handled again before the subJobs that were not handled",
+  "file": "pkg/scheduler/actions/allocate/order_retry.go",
+  "old": "\tif s.ordered {\n\t\ts.sequence = append(s.sequence, subJob)\n\t\treturn\n\t}",
+  "new": "\tif s.ordered {\n\t\ts.sequence = append([]*api.SubJobInfo{subJob}, s.sequence...)\n\t\treturn\n\t}"
+ },
+ {
+  "name": "O4 the rejections of the trials that failed are not kept for the retry",
+  "file": "pkg/scheduler/actions/allocate/order_retry.go",
+  "old": "\t\tn.rejections[n.layer][hyperNode.Name] = trial.rejections\n",
+  "new": ""
+ },
+ {
+  "name": "O5 a candidate without a blocked subJob is tried again",
+  "file": "pkg/scheduler/actions/allocate/order_retry.go",
+  "old": "\tif len(trial.blocked) > 0 {\n\t\tn.candidates = append(",
+  "new": "\tif true {\n\t\tn.candidates = append("
+ },
+ {
+  "name": "O6 a subJob has its own tier limit in a narrower candidate",
+  "file": "pkg/scheduler/actions/allocate/order_retry.go",
+  "old": "\t\tif hard, tier := subJob.IsHardTopologyMode(); hard && tier < limit {",
+  "new": "\t\tif hard, tier := subJob.IsHardTopologyMode(); hard {"
+ },
+ {
+  "name": "O7 every subJob has the tier of the candidate as its limit",
+  "file": "pkg/scheduler/actions/allocate/order_retry.go",
+  "old": "\t\tif hard, tier := subJob.IsHardTopologyMode(); hard && tier < limit {",
+  "new": "\t\tif hard, tier := subJob.IsHardTopologyMode(); hard && tier < limit && false {"
+ },
+ {
+  "name": "O8 the retry makes one step more than the job has subJobs",
+  "file": "pkg/scheduler/actions/allocate/order_retry.go",
+  "old": "\t\tif p.steps >= p.maxSteps {",
+  "new": "\t\tif p.steps >= p.maxSteps+1 {"
+ },
+ {
+  "name": "O9 the summary reports one step more",
+  "file": "pkg/scheduler/actions/allocate/order_retry.go",
+  "old": "\t\tmaxSteps:  len(queue),",
+  "new": "\t\tmaxSteps:  len(queue) + 1,"
+ },
+ {
+  "name": "O10 a trial without a blocked subJob does not end the retry",
+  "file": "pkg/scheduler/actions/allocate/order_retry.go",
+  "old": "\t\tif len(blocked) == 0 {\n\t\t\treturn nil, orderRetryNothingBlocked\n\t\t}\n",
+  "new": ""
+ },
+ {
+  "name": "O11 a promoted subJob that is blocked again ends the retry although it can move",
+  "file": "pkg/scheduler/actions/allocate/order_retry.go",
+  "old": "\t\tmove := again && p.canMoveForward(blocked)",
+  "new": "\t\tmove := false"
+ },
+ {
+  "name": "O12 a promoted subJob that is blocked again does not end the retry when it is first already",
+  "file": "pkg/scheduler/actions/allocate/order_retry.go",
+  "old": "\t\tif p.promoted.Has(id) && len(p.order) > 0 && p.order[0] != id {",
+  "new": "\t\tif p.promoted.Has(id) && len(p.order) > 0 {"
+ },
+ {
+  "name": "O13 an order that was tried before is tried again",
+  "file": "pkg/scheduler/actions/allocate/order_retry.go",
+  "old": "\t\tif !tried {\n\t\t\treturn p.order, \"\"\n\t\t}",
+  "new": "\t\tif !tried || true {\n\t\t\treturn p.order, \"\"\n\t\t}"
+ },
+ {
+  "name": "O14 what the search found in the order of the worksheet is not remembered",
+  "file": "pkg/scheduler/actions/allocate/order_retry.go",
+  "old": "\t\tpromoted.remember(nil, candidate.blocked)\n",
+  "new": ""
+ },
+ {
+  "name": "O15 what a retry found is not remembered",
+  "file": "pkg/scheduler/actions/allocate/order_retry.go",
+  "old": "\t\t\tpromoted.remember(first, blocked)\n",
+  "new": ""
+ },
+ {
+  "name": "O16 a promoted subJob that is blocked again keeps its tier limit",
+  "file": "pkg/scheduler/actions/allocate/order_retry.go",
+  "old": "\t\tif move && p.promoted.Has(id) {\n\t\t\tp.moved.Insert(id)\n\t\t}\n",
+  "new": ""
+ },
+ {
+  "name": "O17 a subJob that is blocked for the first time beside one that moves, moves as well",
+  "file": "pkg/scheduler/actions/allocate/order_retry.go",
+  "old": "\t\tif move && p.promoted.Has(id) {",
+  "new": "\t\tif move {"
+ },
+ {
+  "name": "O18 of the promoted subJobs the one with the wider tier limit goes first",
+  "file": "pkg/scheduler/actions/allocate/order_retry.go",
+  "old": "\t\t\treturn limit(l) < limit(r)",
+  "new": "\t\t\treturn limit(l) > limit(r)"
+ },
+ {
+  "name": "O19 the tier limit does not order the promoted subJobs",
+  "file": "pkg/scheduler/actions/allocate/order_retry.go",
+  "old": "\t\tif limit(l) != limit(r) {\n\t\t\treturn limit(l) < limit(r)\n\t\t}\n",
+  "new": "\t\tif limit(l) != limit(r) && false {\n\t\t\treturn limit(l) < limit(r)\n\t\t}\n"
+ },
+ {
+  "name": "O20 of the promoted subJobs the one that was blocked earlier goes first",
+  "file": "pkg/scheduler/actions/allocate/order_retry.go",
+  "old": "\t\t\treturn p.blockedAt[l][0] > p.blockedAt[r][0]",
+  "new": "\t\t\treturn p.blockedAt[l][0] < p.blockedAt[r][0]"
+ },
+ {
+  "name": "O21 of the subJobs blocked in one trial the one that was blocked later goes first",
+  "file": "pkg/scheduler/actions/allocate/order_retry.go",
+  "old": "\t\treturn p.blockedAt[l][1] < p.blockedAt[r][1]",
+  "new": "\t\treturn p.blockedAt[l][1] > p.blockedAt[r][1]"
+ },
+ {
+  "name": "O22 a job that needs every task is not taken to need every subJob",
+  "file": "pkg/scheduler/actions/allocate/order_retry.go",
+  "old": "\tif int(job.MinAvailable) >= len(job.Tasks) {\n\t\treturn true\n\t}\n",
+  "new": ""
+ },
+ {
+  "name": "O23 a job whose policies need every SubGroup is not taken to need every subJob",
+  "file": "pkg/scheduler/actions/allocate/order_retry.go",
+  "old": "\t\t\treturn false\n\t\t}\n\t}\n\treturn true\n}",
+  "new": "\t\t\treturn false\n\t\t}\n\t}\n\treturn false\n}"
+ },
+ {
+  "name": "O24 a job that needs fewer SubGroups than a policy has is taken to need every subJob",
+  "file": "pkg/scheduler/actions/allocate/order_retry.go",
+  "old": "\t\tif job.MinSubJobs[subJob.GID] < subJobsOfPolicy[subJob.GID] || ssn.SubJobReady(job, subJob) {",
+  "new": "\t\tif ssn.SubJobReady(job, subJob) {"
+ },
+ {
+  "name": "O24b a SubGroup that is ready already is taken for one the job still needs",
+  "file": "pkg/scheduler/actions/allocate/order_retry.go",
+  "old": "\t\tif job.MinSubJobs[subJob.GID] < subJobsOfPolicy[subJob.GID] || ssn.SubJobReady(job, subJob) {",
+  "new": "\t\tif job.MinSubJobs[subJob.GID] < subJobsOfPolicy[subJob.GID] {"
+ },
+ {
+  "name": "O25 the fit errors of the search are not put back",
+  "file": "pkg/scheduler/actions/allocate/order_retry.go",
+  "old": "\tjob.JobFitErrors = left.jobFitErrors\n\tjob.NodesFitErrors = left.nodesFitErrors\n",
+  "new": ""
+ },
+ {
+  "name": "O26 the last transactions of the search are not put back",
+  "file": "pkg/scheduler/actions/allocate/order_retry.go",
+  "old": "\t\ttask.LastTransaction = left.lastTransactions[id]\n",
+  "new": ""
+ },
+ {
+  "name": "O27 the nodes in the pods are not put back",
+  "file": "pkg/scheduler/actions/allocate/order_retry.go",
+  "old": "\t\tif node, found := left.podNodes[id]; found && task.Pod != nil {",
+  "new": "\t\tif node, found := left.podNodes[id]; found && task.Pod != nil && false {"
+ },
+ {
+  "name": "O28 the nominations are not put back",
+  "file": "pkg/scheduler/actions/allocate/order_retry.go",
+  "old": "\tleft.nominations.restore()\n",
+  "new": ""
+ },
+ {
+  "name": "O29 the decisions of the Recorder are not put back (equivalent: a job that is not placed is not searched again in the session, and the decisions are read only when a job is committed)",
+  "file": "pkg/scheduler/actions/allocate/order_retry.go",
+  "old": "\talloc.recorder.RestoreSubJobDecisions(job.UID, left.decisions)\n",
+  "new": "",
+  "equivalent": true
+ },
+ {
+  "name": "O30 the decisions of an earlier trial in the candidate are kept",
+  "file": "pkg/scheduler/actions/allocate/order_retry.go",
+  "old": "\t\t\talloc.recorder.ClearSubJobDecisions(job.UID, hyperNode.Name)\n",
+  "new": ""
+ },
+ {
+  "name": "O31 the subJobs of a trial of the retry are not scored where they have one candidate",
+  "file": "pkg/scheduler/actions/allocate/order_retry.go",
+  "old": "jobHyperNodeFitErrorBaseline, true,\n\t\t\t\t&subJobOrder{",
+  "new": "jobHyperNodeFitErrorBaseline, false,\n\t\t\t\t&subJobOrder{"
+ },
+ {
+  "name": "O32 the last transactions of the trials that were given up are kept by a job the retry places",
+  "file": "pkg/scheduler/actions/allocate/order_retry.go",
+  "old": "\t\t\t\tkeepJobWinner(job)\n\t\t\t\tfinalStmt := framework.NewStatement(ssn)",
+  "new": "\t\t\t\tfinalStmt := framework.NewStatement(ssn)"
+ },
+ {
+  "name": "O33 the statements of the trial that is kept are not returned",
+  "file": "pkg/scheduler/actions/allocate/order_retry.go",
+  "old": "\t\t\t\tfinalStmt.Merge(trial.statements...)\n\t\t\t\tjobWorksheet.ShallowCopyFrom(trial.worksheet)",
+  "new": "\t\t\t\tjobWorksheet.ShallowCopyFrom(trial.worksheet)"
+ },
+ {
+  "name": "O34 the worksheet of the trial that is kept is not taken over",
+  "file": "pkg/scheduler/actions/allocate/order_retry.go",
+  "old": "\t\t\t\tfinalStmt.Merge(trial.statements...)\n\t\t\t\tjobWorksheet.ShallowCopyFrom(trial.worksheet)",
+  "new": "\t\t\t\tfinalStmt.Merge(trial.statements...)"
+ },
+ {
+  "name": "O35 the rejections of the trials of the retry that failed are not added to those of the job (equivalent: a job with such a trial is either placed, and the rejections of failed trials are dropped, or kept out of the cache)",
+  "file": "pkg/scheduler/actions/allocate/order_retry.go",
+  "old": "\t\t\t*failed = append(*failed, trial.rejections...)\n\t\t\tklog.V(4).InfoS(\"Job does not fit hyperNode with another order",
+  "new": "\t\t\tklog.V(4).InfoS(\"Job does not fit hyperNode with another order",
+  "equivalent": true
+ },
+ {
+  "name": "O36 a trial that ended at its first subJob does not end the retry",
+  "file": "pkg/scheduler/actions/allocate/order_retry.go",
+  "old": "\t\t\tif trial.frontUnplaced {\n",
+  "new": "\t\t\tif false {\n"
+ },
+ {
+  "name": "O37 a job that was tried again and is not placed is cached",
+  "file": "pkg/scheduler/actions/allocate/order_retry.go",
+  "old": "\t\tleft.restore(alloc)\n\t\tssn.MarkJobUncacheable(job.UID)\n",
+  "new": "\t\tleft.restore(alloc)\n"
+ },
+ {
+  "name": "O38 a job that was not tried again is kept out of the cache",
+  "file": "pkg/scheduler/actions/allocate/order_retry.go",
+  "old": "\tif left != nil {\n\t\tleft.restore(alloc)\n\t\tssn.MarkJobUncacheable(job.UID)\n\t}\n",
+  "new": "\tif left != nil {\n\t\tleft.restore(alloc)\n\t}\n\tssn.MarkJobUncacheable(job.UID)\n"
+ },
+ {
+  "name": "O39 the rejections of the trial of the search in the candidate are recorded with the trial that is kept",
+  "file": "pkg/scheduler/actions/allocate/order_retry.go",
+  "old": "\tdelete(rejections, candidate.hyperNode.Name)\n",
+  "new": ""
+ },
+ {
+  "name": "O40 the rejections of the trial that is kept are not recorded",
+  "file": "pkg/scheduler/actions/allocate/order_retry.go",
+  "old": "\tif len(trial.rejections) > 0 {\n\t\tif rejections == nil {\n\t\t\trejections = make(map[string][]unschedulable.Rejection)\n\t\t}\n\t\trejections[candidate.hyperNode.Name] = trial.rejections\n\t}\n",
+  "new": ""
+ },
+ {
+  "name": "O41 the rejections of the other candidates of the layer are not recorded",
+  "file": "pkg/scheduler/actions/allocate/order_retry.go",
+  "old": "\trejections := maps.Clone(n.rejections[candidate.layer])\n",
+  "new": "\tvar rejections map[string][]unschedulable.Rejection\n"
+ },
+ {
+  "name": "O42 the end of a retry is not counted",
+  "file": "pkg/scheduler/actions/allocate/order_retry.go",
+  "old": "\tmetrics.RegisterSubJobOrderRetry(end)\n",
+  "new": ""
+ },
+ {
+  "name": "O43 the retries of a candidate are counted from one",
+  "file": "pkg/scheduler/actions/allocate/order_retry.go",
+  "old": "\t\tretries := 0\n\t\tfor {\n\t\t\tfirst, end := promoted.next(blocked)",
+  "new": "\t\tretries := 1\n\t\tfor {\n\t\t\tfirst, end := promoted.next(blocked)"
+ },
+ {
+  "name": "O44 what the retry left in an earlier candidate is kept as what the search left",
+  "file": "pkg/scheduler/actions/allocate/order_retry.go",
+  "old": "\t\t\tif left == nil {\n\t\t\t\tleft = alloc.captureSearchLeft(job, jobWorksheet)\n\t\t\t}",
+  "new": "\t\t\tif left == nil || retries == 1 {\n\t\t\t\tleft = alloc.captureSearchLeft(job, jobWorksheet)\n\t\t\t}"
+ },
+ {
+  "name": "O45 the fit errors of the tasks that the search left are not copied (equivalent: every trial begins with a map of its own, JobInfo.ResetFitErr, so the map the search left is not written to)",
+  "file": "pkg/scheduler/actions/allocate/order_retry.go",
+  "old": "\t\tnodesFitErrors:   maps.Clone(job.NodesFitErrors),",
+  "new": "\t\tnodesFitErrors:   job.NodesFitErrors,",
+  "equivalent": true
+ },
+ {
+  "name": "O46 the candidates are tried again from the last one that was noted",
+  "file": "pkg/scheduler/actions/allocate/order_retry.go",
+  "old": "\tfor _, candidate := range notes.candidates {\n\t\thyperNode := candidate.hyperNode",
+  "new": "\tfor i := len(notes.candidates) - 1; i >= 0; i-- {\n\t\tcandidate := notes.candidates[i]\n\t\thyperNode := candidate.hyperNode"
+ },
+ {
+  "name": "O47 the summary reports one kind more",
+  "file": "pkg/scheduler/actions/allocate/order_retry.go",
+  "old": "\treturn len(p.queue)\n}",
+  "new": "\treturn len(p.queue) + 1\n}"
+ },
+ {
+  "name": "O48 the retry goes on in the next candidate after a trial that works",
+  "file": "pkg/scheduler/actions/allocate/order_retry.go",
+  "old": "\t\t\t\talloc.adoptJobWinner(job, hyperNode.Name, notes.rejectionsWithWinner(candidate, trial))\n\t\t\t\treturn finalStmt",
+  "new": "\t\t\t\talloc.adoptJobWinner(job, hyperNode.Name, notes.rejectionsWithWinner(candidate, trial))\n\t\t\t\t_ = finalStmt\n\t\t\t\tbreak"
+ },
+ {
+  "name": "O49 a trial that leaves the job waiting does not count as one that works",
+  "file": "pkg/scheduler/actions/allocate/order_retry.go",
+  "old": "\t\t\tif alloc.jobTrialSucceeded(job, trial) {\n\t\t\t\talloc.endOrderRetry(",
+  "new": "\t\t\tif alloc.jobTrialSucceeded(job, trial) && ssn.JobReady(job) {\n\t\t\t\talloc.endOrderRetry("
+ },
+ {
+  "name": "O50 the trials that were given up are not discarded",
+  "file": "pkg/scheduler/actions/allocate/order_retry.go",
+  "old": "\t\t\tfor _, stmt := range trial.statements {\n\t\t\t\tstmt.Discard()\n\t\t\t}\n\t\t\t*failed",
+  "new": "\t\t\t*failed"
+ },
+ {
+  "name": "C1 the decisions of a HyperNode are not cleared",
+  "file": "pkg/scheduler/actions/allocate/recorder.go",
+  "old": "\tdelete(d.subJobDecisions[job], hyperNodeForJob)\n",
+  "new": ""
+ },
+ {
+  "name": "C2 the snapshot shares the decisions of a HyperNode with the Recorder",
+  "file": "pkg/scheduler/actions/allocate/recorder.go",
+  "old": "\t\tsnapshot[hyperNodeForJob] = maps.Clone(subJobs)",
+  "new": "\t\tsnapshot[hyperNodeForJob] = subJobs\n\t\t_ = maps.Clone(subJobs)"
+ },
+ {
+  "name": "C3 restoring a job that had no decisions keeps those of the trials",
+  "file": "pkg/scheduler/actions/allocate/recorder.go",
+  "old": "\tif snapshot == nil {\n\t\tdelete(d.subJobDecisions, job)\n\t\treturn\n\t}",
+  "new": "\tif snapshot == nil {\n\t\treturn\n\t}"
+ },
+ {
+  "name": "M1 an unknown end reason is counted",
+  "file": "pkg/scheduler/metrics/metrics.go",
+  "old": "\t\tSubJobOrderRetryStepBound:\n\tdefault:\n\t\treturn\n\t}\n\tsubJobOrderRetries",
+  "new": "\t\tSubJobOrderRetryStepBound:\n\tdefault:\n\t}\n\tsubJobOrderRetries",
+  "package": "./pkg/scheduler/metrics/",
+  "pattern": "TestRegisterSubJobOrderRetry"
+ },
+ {
+  "name": "M2 an end reason is not counted",
+  "file": "pkg/scheduler/metrics/metrics.go",
+  "old": "\tcase SubJobOrderRetrySucceeded,\n\t\tSubJobOrderRetryFrontUnplaced,",
+  "new": "\tcase SubJobOrderRetrySucceeded:\n\t\treturn\n\tcase SubJobOrderRetryFrontUnplaced,",
+  "package": "./pkg/scheduler/metrics/",
+  "pattern": "TestRegisterSubJobOrderRetry"
+ }
+]

@@ -1,0 +1,37 @@
+feat(api): let a job report a summary of its search for a HyperNode
+
+A job that is placed by HyperNode and stays pending reports two things:
+what is left of the HyperNodes of every tier (the part "HyperNode:") and
+the reason of one of its tasks (the part "Node:"). Nothing tells how many
+candidates were looked at and how each of them was left.
+
+JobInfo gets the field SearchSummary for that. JobInfo.FitError, which
+makes the message of the Unschedulable condition and of the Unschedulable
+event of a PodGroup, reports it as a third part, "Search:", between the
+two:
+
+  ... HyperNode: 4/6 hyperNodes available: ...; tier-1 4/4; Search: no
+  placement found, tier-1: 1 failed verification, 3 skipped by resources;
+  Node: job-task-0: In hyperNode zone-0-rack-3: ...
+
+The tasks do not report it. TaskSchedulingReason is unchanged, and a task
+without a message of its own, which reports what its job reports, gets
+that text without the summary (JobInfo.FitErrorForTasks, built when the
+first such task needs it): a count that changes then updates the status of
+one PodGroup and of none of its pods.
+
+A job of which a task that requests resources is allocated or waits on a
+node does not report the summary. The search that leaves a summary places
+nothing, but an action that runs after it in the session, such as preempt,
+can still place the job by evicting pods: its PodGroup must not say that
+no placement exists while it says that pods are Pipelined. A task without
+resource requests does not count: the search leaves it to backfill, which
+gives it a node in every session while the job waits for the others, and a
+job with such a task, a launcher for example, would never report a summary.
+
+FitError is exported. A plugin outside this repository that calls it gets
+the summary as well once an action sets the field. No action sets it yet,
+so nothing changes for a user.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+

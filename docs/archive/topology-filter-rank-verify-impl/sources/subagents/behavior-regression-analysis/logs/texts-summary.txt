@@ -1,0 +1,459 @@
+################ texts-base-unmodified
+switches: <none>
+=== RUN   TestBeh015UserVisibleTexts/i-every-rack-fragmented
+after allocate: task job-p00 status=Pending node=""
+after allocate: task job-p01 status=Pending node=""
+nodes that preempt/reclaim would still consider for job-p00 (FilterOutUnschedulableAndUnresolvableNodesForTask): 16 of 16
+nodes that preempt/reclaim would still consider for job-p01 (FilterOutUnschedulableAndUnresolvableNodesForTask): 16 of 16
+plugin callbacks: taskAttempts=4 predicate=0 nodeOrder=0 allocate=0 deallocate=0 hyperNodeOrderCalls=0
+metric changed during allocate: volcano_scheduling_stage_duration_milliseconds{stage=Predicate} observations +4
+POD job-p00 PodScheduled: status=False reason=Unschedulable message="<HN>; Node: In hyperNode z0-r03: 0/4 nodes are unavailable: 4 Insufficient cpu."
+POD job-p01 PodScheduled: status=False reason=Unschedulable message="<HN>"
+PODGROUP job condition: type=Unschedulable status=True reason=NotEnoughResources message="2/2 tasks in gang unschedulable: pod group is not ready, 2 Pending, 2 minAvailable; Pending: 2 Unschedulable. <HN>; Node: job-p00: In hyperNode z0-r03: 0/4 nodes are unavailable: 4 Insufficient cpu."
+EVENT: Warning Unschedulable 2/2 tasks in gang unschedulable: pod group is not ready, 2 Pending, 2 minAvailable; Pending: 2 Unschedulable. <HN>; Node: job-p00: In hyperNode z0-r03: 0/4 nodes are unavailable: 4 Insufficient cpu.
+binds: map[]
+=== RUN   TestBeh015UserVisibleTexts/iii-one-of-two-fits-in-every-rack
+after allocate: task job-p00 status=Pending node=""
+after allocate: task job-p01 status=Pending node=""
+nodes that preempt/reclaim would still consider for job-p00 (FilterOutUnschedulableAndUnresolvableNodesForTask): 16 of 16
+nodes that preempt/reclaim would still consider for job-p01 (FilterOutUnschedulableAndUnresolvableNodesForTask): 16 of 16
+plugin callbacks: taskAttempts=8 predicate=4 nodeOrder=0 allocate=4 deallocate=4 hyperNodeOrderCalls=0
+metric changed during allocate: volcano_e2e_job_scheduling_duration{job_name=job,job_namespace=c1,queue=q1} gauge written
+metric changed during allocate: volcano_e2e_job_scheduling_last_time{job_name=job,job_namespace=c1,queue=q1} gauge written
+metric changed during allocate: volcano_e2e_job_scheduling_latency_milliseconds{} observations +4
+metric changed during allocate: volcano_scheduling_stage_duration_milliseconds{stage=Predicate} observations +8
+POD job-p00 PodScheduled: status=False reason=Schedulable message="Pod c1/job-p00 can possibly be assigned to z0-r03-n0, once minAvailable is satisfied; <HN>"
+POD job-p01 PodScheduled: status=False reason=Unschedulable message="<HN>; Node: In hyperNode z0-r03: 0/4 nodes are unavailable: 4 Insufficient cpu."
+PODGROUP job condition: type=Unschedulable status=True reason=NotEnoughResources message="1/2 tasks in gang unschedulable: pod group is not ready, 2 Pending, 2 minAvailable; Pending: 1 Schedulable, 1 Unschedulable. <HN>; Node: job-p01: In hyperNode z0-r03: 0/4 nodes are unavailable: 4 Insufficient cpu."
+EVENT: Warning Unschedulable 2/2 tasks in gang unschedulable: pod group is not ready, 2 Pending, 2 minAvailable; Pending: 1 Schedulable, 1 Unschedulable. <HN>; Node: job-p01: In hyperNode z0-r03: 0/4 nodes are unavailable: 4 Insufficient cpu.
+binds: map[]
+=== RUN   TestBeh015UserVisibleTexts/ii-a-top-ranked-rack-tainted-job-fits-elsewhere
+after allocate: task job-p00 status=Binding node="z0-r02-n2"
+after allocate: task job-p01 status=Binding node="z0-r02-n3"
+nodes that preempt/reclaim would still consider for job-p00 (FilterOutUnschedulableAndUnresolvableNodesForTask): 15 of 16
+nodes that preempt/reclaim would still consider for job-p01 (FilterOutUnschedulableAndUnresolvableNodesForTask): 16 of 16
+plugin callbacks: taskAttempts=7 predicate=18 nodeOrder=18 allocate=14 deallocate=12 hyperNodeOrderCalls=3
+metric changed during allocate: volcano_e2e_job_scheduling_latency_milliseconds{} observations +6
+metric changed during allocate: volcano_scheduling_stage_duration_milliseconds{stage=Predicate} observations +7
+metric changed during allocate: volcano_scheduling_stage_duration_milliseconds{stage=Scoring} observations +6
+metric changed during allocate: volcano_task_scheduling_latency_milliseconds{stage=Assumed} observations +2
+POD job-p00: no PodScheduled condition written (status updates: 0)
+POD job-p01: no PodScheduled condition written (status updates: 0)
+PODGROUP job condition: type=Scheduled status=True reason=tasks in gang are ready to be scheduled message=""
+EVENT: Warning Unschedulable 0/2 tasks in gang unschedulable: pod group is ready, 2 Binding, 2 minAvailable. <HN>; Node: job-p00: In hyperNode z0-r03: 0/4 nodes are unavailable: 1 node(s) had untolerated taint(s), 3 Insufficient cpu.
+binds: map[]
+=== RUN   TestBeh015UserVisibleTexts/ii-b-top-ranked-rack-tainted-others-fragmented
+after allocate: task job-p00 status=Pending node=""
+after allocate: task job-p01 status=Pending node=""
+nodes that preempt/reclaim would still consider for job-p00 (FilterOutUnschedulableAndUnresolvableNodesForTask): 15 of 16
+nodes that preempt/reclaim would still consider for job-p01 (FilterOutUnschedulableAndUnresolvableNodesForTask): 16 of 16
+plugin callbacks: taskAttempts=7 predicate=3 nodeOrder=0 allocate=3 deallocate=3 hyperNodeOrderCalls=0
+metric changed during allocate: volcano_e2e_job_scheduling_latency_milliseconds{} observations +3
+metric changed during allocate: volcano_scheduling_stage_duration_milliseconds{stage=Predicate} observations +7
+POD job-p00 PodScheduled: status=False reason=Schedulable message="Pod c1/job-p00 can possibly be assigned to z0-r02-n0, once minAvailable is satisfied; <HN>"
+POD job-p01 PodScheduled: status=False reason=Unschedulable message="<HN>"
+PODGROUP job condition: type=Unschedulable status=True reason=NotEnoughResources message="1/2 tasks in gang unschedulable: pod group is not ready, 2 Pending, 2 minAvailable; Pending: 1 Schedulable, 1 Unschedulable. <HN>; Node: job-p00: In hyperNode z0-r03: 0/4 nodes are unavailable: 1 node(s) had untolerated taint(s), 3 Insufficient cpu."
+EVENT: Warning Unschedulable 2/2 tasks in gang unschedulable: pod group is not ready, 2 Pending, 2 minAvailable; Pending: 1 Schedulable, 1 Unschedulable. <HN>; Node: job-p00: In hyperNode z0-r03: 0/4 nodes are unavailable: 1 node(s) had untolerated taint(s), 3 Insufficient cpu.
+binds: map[]
+################ texts-proto-off
+switches: <none>
+=== RUN   TestBeh015UserVisibleTexts/i-every-rack-fragmented
+after allocate: task job-p00 status=Pending node=""
+after allocate: task job-p01 status=Pending node=""
+nodes that preempt/reclaim would still consider for job-p00 (FilterOutUnschedulableAndUnresolvableNodesForTask): 16 of 16
+nodes that preempt/reclaim would still consider for job-p01 (FilterOutUnschedulableAndUnresolvableNodesForTask): 16 of 16
+plugin callbacks: taskAttempts=4 predicate=0 nodeOrder=0 allocate=0 deallocate=0 hyperNodeOrderCalls=0
+metric changed during allocate: volcano_scheduling_stage_duration_milliseconds{stage=Predicate} observations +4
+POD job-p00 PodScheduled: status=False reason=Unschedulable message="<HN>; Node: In hyperNode z0-r03: 0/4 nodes are unavailable: 4 Insufficient cpu."
+POD job-p01 PodScheduled: status=False reason=Unschedulable message="<HN>"
+PODGROUP job condition: type=Unschedulable status=True reason=NotEnoughResources message="2/2 tasks in gang unschedulable: pod group is not ready, 2 Pending, 2 minAvailable; Pending: 2 Unschedulable. <HN>; Node: job-p00: In hyperNode z0-r03: 0/4 nodes are unavailable: 4 Insufficient cpu."
+EVENT: Warning Unschedulable 2/2 tasks in gang unschedulable: pod group is not ready, 2 Pending, 2 minAvailable; Pending: 2 Unschedulable. <HN>; Node: job-p00: In hyperNode z0-r03: 0/4 nodes are unavailable: 4 Insufficient cpu.
+binds: map[]
+=== RUN   TestBeh015UserVisibleTexts/iii-one-of-two-fits-in-every-rack
+after allocate: task job-p00 status=Pending node=""
+after allocate: task job-p01 status=Pending node=""
+nodes that preempt/reclaim would still consider for job-p00 (FilterOutUnschedulableAndUnresolvableNodesForTask): 16 of 16
+nodes that preempt/reclaim would still consider for job-p01 (FilterOutUnschedulableAndUnresolvableNodesForTask): 16 of 16
+plugin callbacks: taskAttempts=8 predicate=4 nodeOrder=0 allocate=4 deallocate=4 hyperNodeOrderCalls=0
+metric changed during allocate: volcano_e2e_job_scheduling_duration{job_name=job,job_namespace=c1,queue=q1} gauge written
+metric changed during allocate: volcano_e2e_job_scheduling_last_time{job_name=job,job_namespace=c1,queue=q1} gauge written
+metric changed during allocate: volcano_e2e_job_scheduling_latency_milliseconds{} observations +4
+metric changed during allocate: volcano_scheduling_stage_duration_milliseconds{stage=Predicate} observations +8
+POD job-p00 PodScheduled: status=False reason=Schedulable message="Pod c1/job-p00 can possibly be assigned to z0-r03-n0, once minAvailable is satisfied; <HN>"
+POD job-p01 PodScheduled: status=False reason=Unschedulable message="<HN>; Node: In hyperNode z0-r03: 0/4 nodes are unavailable: 4 Insufficient cpu."
+PODGROUP job condition: type=Unschedulable status=True reason=NotEnoughResources message="1/2 tasks in gang unschedulable: pod group is not ready, 2 Pending, 2 minAvailable; Pending: 1 Schedulable, 1 Unschedulable. <HN>; Node: job-p01: In hyperNode z0-r03: 0/4 nodes are unavailable: 4 Insufficient cpu."
+EVENT: Warning Unschedulable 2/2 tasks in gang unschedulable: pod group is not ready, 2 Pending, 2 minAvailable; Pending: 1 Schedulable, 1 Unschedulable. <HN>; Node: job-p01: In hyperNode z0-r03: 0/4 nodes are unavailable: 4 Insufficient cpu.
+binds: map[]
+=== RUN   TestBeh015UserVisibleTexts/ii-a-top-ranked-rack-tainted-job-fits-elsewhere
+after allocate: task job-p00 status=Binding node="z0-r02-n3"
+after allocate: task job-p01 status=Binding node="z0-r02-n2"
+nodes that preempt/reclaim would still consider for job-p00 (FilterOutUnschedulableAndUnresolvableNodesForTask): 15 of 16
+nodes that preempt/reclaim would still consider for job-p01 (FilterOutUnschedulableAndUnresolvableNodesForTask): 16 of 16
+plugin callbacks: taskAttempts=7 predicate=18 nodeOrder=18 allocate=14 deallocate=12 hyperNodeOrderCalls=3
+metric changed during allocate: volcano_e2e_job_scheduling_latency_milliseconds{} observations +6
+metric changed during allocate: volcano_scheduling_stage_duration_milliseconds{stage=Predicate} observations +7
+metric changed during allocate: volcano_scheduling_stage_duration_milliseconds{stage=Scoring} observations +6
+metric changed during allocate: volcano_task_scheduling_latency_milliseconds{stage=Assumed} observations +2
+POD job-p00: no PodScheduled condition written (status updates: 0)
+POD job-p01: no PodScheduled condition written (status updates: 0)
+PODGROUP job condition: type=Scheduled status=True reason=tasks in gang are ready to be scheduled message=""
+EVENT: Warning Unschedulable 0/2 tasks in gang unschedulable: pod group is ready, 2 Binding, 2 minAvailable. <HN>; Node: job-p00: In hyperNode z0-r03: 0/4 nodes are unavailable: 1 node(s) had untolerated taint(s), 3 Insufficient cpu.
+binds: map[]
+=== RUN   TestBeh015UserVisibleTexts/ii-b-top-ranked-rack-tainted-others-fragmented
+after allocate: task job-p00 status=Pending node=""
+after allocate: task job-p01 status=Pending node=""
+nodes that preempt/reclaim would still consider for job-p00 (FilterOutUnschedulableAndUnresolvableNodesForTask): 15 of 16
+nodes that preempt/reclaim would still consider for job-p01 (FilterOutUnschedulableAndUnresolvableNodesForTask): 16 of 16
+plugin callbacks: taskAttempts=7 predicate=3 nodeOrder=0 allocate=3 deallocate=3 hyperNodeOrderCalls=0
+metric changed during allocate: volcano_e2e_job_scheduling_latency_milliseconds{} observations +3
+metric changed during allocate: volcano_scheduling_stage_duration_milliseconds{stage=Predicate} observations +7
+POD job-p00 PodScheduled: status=False reason=Schedulable message="Pod c1/job-p00 can possibly be assigned to z0-r02-n0, once minAvailable is satisfied; <HN>"
+POD job-p01 PodScheduled: status=False reason=Unschedulable message="<HN>"
+PODGROUP job condition: type=Unschedulable status=True reason=NotEnoughResources message="1/2 tasks in gang unschedulable: pod group is not ready, 2 Pending, 2 minAvailable; Pending: 1 Schedulable, 1 Unschedulable. <HN>; Node: job-p00: In hyperNode z0-r03: 0/4 nodes are unavailable: 1 node(s) had untolerated taint(s), 3 Insufficient cpu."
+EVENT: Warning Unschedulable 2/2 tasks in gang unschedulable: pod group is not ready, 2 Pending, 2 minAvailable; Pending: 1 Schedulable, 1 Unschedulable. <HN>; Node: job-p00: In hyperNode z0-r03: 0/4 nodes are unavailable: 1 node(s) had untolerated taint(s), 3 Insufficient cpu.
+binds: map[]
+################ texts-proto-p2-ties
+switches: VC_PROBE_DETERMINISTIC=1
+=== RUN   TestBeh015UserVisibleTexts/i-every-rack-fragmented
+after allocate: task job-p00 status=Pending node=""
+after allocate: task job-p01 status=Pending node=""
+nodes that preempt/reclaim would still consider for job-p00 (FilterOutUnschedulableAndUnresolvableNodesForTask): 16 of 16
+nodes that preempt/reclaim would still consider for job-p01 (FilterOutUnschedulableAndUnresolvableNodesForTask): 16 of 16
+plugin callbacks: taskAttempts=4 predicate=0 nodeOrder=0 allocate=0 deallocate=0 hyperNodeOrderCalls=0
+metric changed during allocate: volcano_scheduling_stage_duration_milliseconds{stage=Predicate} observations +4
+POD job-p00 PodScheduled: status=False reason=Unschedulable message="<HN>; Node: In hyperNode z0-r03: 0/4 nodes are unavailable: 4 Insufficient cpu."
+POD job-p01 PodScheduled: status=False reason=Unschedulable message="<HN>"
+PODGROUP job condition: type=Unschedulable status=True reason=NotEnoughResources message="2/2 tasks in gang unschedulable: pod group is not ready, 2 Pending, 2 minAvailable; Pending: 2 Unschedulable. <HN>; Node: job-p00: In hyperNode z0-r03: 0/4 nodes are unavailable: 4 Insufficient cpu."
+EVENT: Warning Unschedulable 2/2 tasks in gang unschedulable: pod group is not ready, 2 Pending, 2 minAvailable; Pending: 2 Unschedulable. <HN>; Node: job-p00: In hyperNode z0-r03: 0/4 nodes are unavailable: 4 Insufficient cpu.
+binds: map[]
+=== RUN   TestBeh015UserVisibleTexts/iii-one-of-two-fits-in-every-rack
+after allocate: task job-p00 status=Pending node=""
+after allocate: task job-p01 status=Pending node=""
+nodes that preempt/reclaim would still consider for job-p00 (FilterOutUnschedulableAndUnresolvableNodesForTask): 16 of 16
+nodes that preempt/reclaim would still consider for job-p01 (FilterOutUnschedulableAndUnresolvableNodesForTask): 16 of 16
+plugin callbacks: taskAttempts=8 predicate=4 nodeOrder=0 allocate=4 deallocate=4 hyperNodeOrderCalls=0
+metric changed during allocate: volcano_e2e_job_scheduling_duration{job_name=job,job_namespace=c1,queue=q1} gauge written
+metric changed during allocate: volcano_e2e_job_scheduling_last_time{job_name=job,job_namespace=c1,queue=q1} gauge written
+metric changed during allocate: volcano_e2e_job_scheduling_latency_milliseconds{} observations +4
+metric changed during allocate: volcano_scheduling_stage_duration_milliseconds{stage=Predicate} observations +8
+POD job-p00 PodScheduled: status=False reason=Schedulable message="Pod c1/job-p00 can possibly be assigned to z0-r03-n0, once minAvailable is satisfied; <HN>"
+POD job-p01 PodScheduled: status=False reason=Unschedulable message="<HN>; Node: In hyperNode z0-r03: 0/4 nodes are unavailable: 4 Insufficient cpu."
+PODGROUP job condition: type=Unschedulable status=True reason=NotEnoughResources message="1/2 tasks in gang unschedulable: pod group is not ready, 2 Pending, 2 minAvailable; Pending: 1 Schedulable, 1 Unschedulable. <HN>; Node: job-p01: In hyperNode z0-r03: 0/4 nodes are unavailable: 4 Insufficient cpu."
+EVENT: Warning Unschedulable 2/2 tasks in gang unschedulable: pod group is not ready, 2 Pending, 2 minAvailable; Pending: 1 Schedulable, 1 Unschedulable. <HN>; Node: job-p01: In hyperNode z0-r03: 0/4 nodes are unavailable: 4 Insufficient cpu.
+binds: map[]
+=== RUN   TestBeh015UserVisibleTexts/ii-a-top-ranked-rack-tainted-job-fits-elsewhere
+after allocate: task job-p00 status=Binding node="z0-r02-n2"
+after allocate: task job-p01 status=Binding node="z0-r02-n3"
+nodes that preempt/reclaim would still consider for job-p00 (FilterOutUnschedulableAndUnresolvableNodesForTask): 15 of 16
+nodes that preempt/reclaim would still consider for job-p01 (FilterOutUnschedulableAndUnresolvableNodesForTask): 16 of 16
+plugin callbacks: taskAttempts=7 predicate=18 nodeOrder=18 allocate=14 deallocate=12 hyperNodeOrderCalls=3
+metric changed during allocate: volcano_e2e_job_scheduling_latency_milliseconds{} observations +6
+metric changed during allocate: volcano_scheduling_stage_duration_milliseconds{stage=Predicate} observations +7
+metric changed during allocate: volcano_scheduling_stage_duration_milliseconds{stage=Scoring} observations +6
+metric changed during allocate: volcano_task_scheduling_latency_milliseconds{stage=Assumed} observations +2
+POD job-p00: no PodScheduled condition written (status updates: 0)
+POD job-p01: no PodScheduled condition written (status updates: 0)
+PODGROUP job condition: type=Scheduled status=True reason=tasks in gang are ready to be scheduled message=""
+EVENT: Warning Unschedulable 0/2 tasks in gang unschedulable: pod group is ready, 2 Binding, 2 minAvailable. <HN>; Node: job-p00: In hyperNode z0-r03: 0/4 nodes are unavailable: 1 node(s) had untolerated taint(s), 3 Insufficient cpu.
+binds: map[]
+=== RUN   TestBeh015UserVisibleTexts/ii-b-top-ranked-rack-tainted-others-fragmented
+after allocate: task job-p00 status=Pending node=""
+after allocate: task job-p01 status=Pending node=""
+nodes that preempt/reclaim would still consider for job-p00 (FilterOutUnschedulableAndUnresolvableNodesForTask): 15 of 16
+nodes that preempt/reclaim would still consider for job-p01 (FilterOutUnschedulableAndUnresolvableNodesForTask): 16 of 16
+plugin callbacks: taskAttempts=7 predicate=3 nodeOrder=0 allocate=3 deallocate=3 hyperNodeOrderCalls=0
+metric changed during allocate: volcano_e2e_job_scheduling_latency_milliseconds{} observations +3
+metric changed during allocate: volcano_scheduling_stage_duration_milliseconds{stage=Predicate} observations +7
+POD job-p00 PodScheduled: status=False reason=Schedulable message="Pod c1/job-p00 can possibly be assigned to z0-r02-n0, once minAvailable is satisfied; <HN>"
+POD job-p01 PodScheduled: status=False reason=Unschedulable message="<HN>"
+PODGROUP job condition: type=Unschedulable status=True reason=NotEnoughResources message="1/2 tasks in gang unschedulable: pod group is not ready, 2 Pending, 2 minAvailable; Pending: 1 Schedulable, 1 Unschedulable. <HN>; Node: job-p00: In hyperNode z0-r03: 0/4 nodes are unavailable: 1 node(s) had untolerated taint(s), 3 Insufficient cpu."
+EVENT: Warning Unschedulable 2/2 tasks in gang unschedulable: pod group is not ready, 2 Pending, 2 minAvailable; Pending: 1 Schedulable, 1 Unschedulable. <HN>; Node: job-p00: In hyperNode z0-r03: 0/4 nodes are unavailable: 1 node(s) had untolerated taint(s), 3 Insufficient cpu.
+binds: map[]
+################ texts-proto-p3-rank
+switches: VC_PROBE_RANK_THEN_VERIFY=1
+=== RUN   TestBeh015UserVisibleTexts/i-every-rack-fragmented
+after allocate: task job-p00 status=Pending node=""
+after allocate: task job-p01 status=Pending node=""
+decision record (in memory only): subJob c1/job within z0-r02 layer 0: #1 z0-r02(tier 1) score=54.69 failedVerify[job-p00: In hyperNode z0-r02: 0/4 nodes are unavailable: 4 Insufficient cpu.];
+decision record (in memory only): subJob c1/job within z0-r03 layer 0: #1 z0-r03(tier 1) score=54.69 failedVerify[job-p00: In hyperNode z0-r03: 0/4 nodes are unavailable: 4 Insufficient cpu.];
+decision record (in memory only): subJob c1/job within z0-r00 layer 0: #1 z0-r00(tier 1) score=54.69 failedVerify[job-p00: In hyperNode z0-r00: 0/4 nodes are unavailable: 4 Insufficient cpu.];
+decision record (in memory only): subJob c1/job within z0-r01 layer 0: #1 z0-r01(tier 1) score=54.69 failedVerify[job-p00: In hyperNode z0-r01: 0/4 nodes are unavailable: 4 Insufficient cpu.];
+decision record (in memory only): job c1/job within  layer 0: #1 z0-r02(tier 1) score=54.69 failedVerify[job-p00: In hyperNode z0-r02: 0/4 nodes are unavailable: 4 Insufficient cpu.]; #2 z0-r03(tier 1) score=54.69 failedVerify[job-p00: In hyperNode z0-r03: 0/4 nodes are unavailable: 4 Insufficient cpu.]; #3 z0-r00(tier 1) score=54.69 failedVerify[job-p00: In hyperNode z0-r00: 0/4 nodes are unavailable: 4 Insufficient cpu.]; #4 z0-r01(tier 1) score=54.69 failedVerify[job-p00: In hyperNode z0-r01: 0/4 nodes are unavailable: 4 Insufficient cpu.];
+nodes that preempt/reclaim would still consider for job-p00 (FilterOutUnschedulableAndUnresolvableNodesForTask): 16 of 16
+nodes that preempt/reclaim would still consider for job-p01 (FilterOutUnschedulableAndUnresolvableNodesForTask): 16 of 16
+plugin callbacks: taskAttempts=4 predicate=0 nodeOrder=0 allocate=0 deallocate=0 hyperNodeOrderCalls=8
+metric changed during allocate: volcano_scheduling_stage_duration_milliseconds{stage=Predicate} observations +4
+POD job-p00 PodScheduled: status=False reason=Unschedulable message="<HN>; Node: In hyperNode z0-r01: 0/4 nodes are unavailable: 4 Insufficient cpu."
+POD job-p01 PodScheduled: status=False reason=Unschedulable message="<HN>"
+PODGROUP job condition: type=Unschedulable status=True reason=NotEnoughResources message="2/2 tasks in gang unschedulable: pod group is not ready, 2 Pending, 2 minAvailable; Pending: 2 Unschedulable. <HN>; Node: job-p00: In hyperNode z0-r01: 0/4 nodes are unavailable: 4 Insufficient cpu."
+EVENT: Warning Unschedulable 2/2 tasks in gang unschedulable: pod group is not ready, 2 Pending, 2 minAvailable; Pending: 2 Unschedulable. <HN>; Node: job-p00: In hyperNode z0-r01: 0/4 nodes are unavailable: 4 Insufficient cpu.
+binds: map[]
+=== RUN   TestBeh015UserVisibleTexts/iii-one-of-two-fits-in-every-rack
+after allocate: task job-p00 status=Pending node=""
+after allocate: task job-p01 status=Pending node=""
+decision record (in memory only): subJob c1/job within z0-r02 layer 0: #1 z0-r02(tier 1) score=54.69 failedVerify[job-p01: In hyperNode z0-r02: 0/4 nodes are unavailable: 4 Insufficient cpu.];
+decision record (in memory only): subJob c1/job within z0-r03 layer 0: #1 z0-r03(tier 1) score=54.69 failedVerify[job-p01: In hyperNode z0-r03: 0/4 nodes are unavailable: 4 Insufficient cpu.];
+decision record (in memory only): subJob c1/job within z0-r00 layer 0: #1 z0-r00(tier 1) score=54.69 failedVerify[job-p01: In hyperNode z0-r00: 0/4 nodes are unavailable: 4 Insufficient cpu.];
+decision record (in memory only): subJob c1/job within z0-r01 layer 0: #1 z0-r01(tier 1) score=54.69 failedVerify[job-p01: In hyperNode z0-r01: 0/4 nodes are unavailable: 4 Insufficient cpu.];
+decision record (in memory only): job c1/job within  layer 0: #1 z0-r02(tier 1) score=54.69 failedVerify[job-p01: In hyperNode z0-r02: 0/4 nodes are unavailable: 4 Insufficient cpu.]; #2 z0-r03(tier 1) score=54.69 failedVerify[job-p01: In hyperNode z0-r03: 0/4 nodes are unavailable: 4 Insufficient cpu.]; #3 z0-r00(tier 1) score=54.69 failedVerify[job-p01: In hyperNode z0-r00: 0/4 nodes are unavailable: 4 Insufficient cpu.]; #4 z0-r01(tier 1) score=54.69 failedVerify[job-p01: In hyperNode z0-r01: 0/4 nodes are unavailable: 4 Insufficient cpu.];
+nodes that preempt/reclaim would still consider for job-p00 (FilterOutUnschedulableAndUnresolvableNodesForTask): 16 of 16
+nodes that preempt/reclaim would still consider for job-p01 (FilterOutUnschedulableAndUnresolvableNodesForTask): 16 of 16
+plugin callbacks: taskAttempts=8 predicate=4 nodeOrder=0 allocate=4 deallocate=4 hyperNodeOrderCalls=8
+metric changed during allocate: volcano_e2e_job_scheduling_duration{job_name=job,job_namespace=c1,queue=q1} gauge written
+metric changed during allocate: volcano_e2e_job_scheduling_last_time{job_name=job,job_namespace=c1,queue=q1} gauge written
+metric changed during allocate: volcano_e2e_job_scheduling_latency_milliseconds{} observations +4
+metric changed during allocate: volcano_scheduling_stage_duration_milliseconds{stage=Predicate} observations +8
+POD job-p00 PodScheduled: status=False reason=Schedulable message="Pod c1/job-p00 can possibly be assigned to z0-r01-n0, once minAvailable is satisfied; <HN>"
+POD job-p01 PodScheduled: status=False reason=Unschedulable message="<HN>; Node: In hyperNode z0-r01: 0/4 nodes are unavailable: 4 Insufficient cpu."
+PODGROUP job condition: type=Unschedulable status=True reason=NotEnoughResources message="1/2 tasks in gang unschedulable: pod group is not ready, 2 Pending, 2 minAvailable; Pending: 1 Schedulable, 1 Unschedulable. <HN>; Node: job-p01: In hyperNode z0-r01: 0/4 nodes are unavailable: 4 Insufficient cpu."
+EVENT: Warning Unschedulable 2/2 tasks in gang unschedulable: pod group is not ready, 2 Pending, 2 minAvailable; Pending: 1 Schedulable, 1 Unschedulable. <HN>; Node: job-p01: In hyperNode z0-r01: 0/4 nodes are unavailable: 4 Insufficient cpu.
+binds: map[]
+=== RUN   TestBeh015UserVisibleTexts/ii-a-top-ranked-rack-tainted-job-fits-elsewhere
+after allocate: task job-p00 status=Binding node="z0-r02-n2"
+after allocate: task job-p01 status=Binding node="z0-r02-n3"
+decision record (in memory only): subJob c1/job within z0-r03 layer 0: #1 z0-r03(tier 1) score=53.91 failedVerify[job-p00: In hyperNode z0-r03: 0/4 nodes are unavailable: 1 node(s) had untolerated taint(s), 3 Insufficient cpu.];
+decision record (in memory only): subJob c1/job within z0-r02 layer 0: #1 z0-r02(tier 1) score=40.62 selected;
+decision record (in memory only): job c1/job within  layer 0: #1 z0-r03(tier 1) score=53.91 failedVerify[job-p00: In hyperNode z0-r03: 0/4 nodes are unavailable: 1 node(s) had untolerated taint(s), 3 Insufficient cpu.]; #2 z0-r02(tier 1) score=40.62 selected; #3 z0-r01(tier 1) score=27.34 notEvaluated; #4 z0-r00(tier 1) score=14.06 notEvaluated;
+nodes that preempt/reclaim would still consider for job-p00 (FilterOutUnschedulableAndUnresolvableNodesForTask): 16 of 16
+nodes that preempt/reclaim would still consider for job-p01 (FilterOutUnschedulableAndUnresolvableNodesForTask): 16 of 16
+plugin callbacks: taskAttempts=3 predicate=4 nodeOrder=4 allocate=2 deallocate=0 hyperNodeOrderCalls=6
+metric changed during allocate: volcano_e2e_job_scheduling_latency_milliseconds{} observations +2
+metric changed during allocate: volcano_scheduling_stage_duration_milliseconds{stage=Predicate} observations +3
+metric changed during allocate: volcano_scheduling_stage_duration_milliseconds{stage=Scoring} observations +2
+metric changed during allocate: volcano_task_scheduling_latency_milliseconds{stage=Assumed} observations +2
+POD job-p00: no PodScheduled condition written (status updates: 0)
+POD job-p01: no PodScheduled condition written (status updates: 0)
+PODGROUP job condition: type=Scheduled status=True reason=tasks in gang are ready to be scheduled message=""
+EVENT: Warning Unschedulable 0/2 tasks in gang unschedulable: pod group is ready, 2 Binding, 2 minAvailable. <HN>
+binds: map[]
+=== RUN   TestBeh015UserVisibleTexts/ii-b-top-ranked-rack-tainted-others-fragmented
+after allocate: task job-p00 status=Pending node=""
+after allocate: task job-p01 status=Pending node=""
+decision record (in memory only): subJob c1/job within z0-r03 layer 0: #1 z0-r03(tier 1) score=53.91 failedVerify[job-p00: In hyperNode z0-r03: 0/4 nodes are unavailable: 1 node(s) had untolerated taint(s), 3 Insufficient cpu.];
+decision record (in memory only): subJob c1/job within z0-r02 layer 0: #1 z0-r02(tier 1) score=50.00 failedVerify[job-p01: In hyperNode z0-r02: 0/4 nodes are unavailable: 4 Insufficient cpu.];
+decision record (in memory only): subJob c1/job within z0-r01 layer 0: #1 z0-r01(tier 1) score=48.44 failedVerify[job-p01: In hyperNode z0-r01: 0/4 nodes are unavailable: 4 Insufficient cpu.];
+decision record (in memory only): subJob c1/job within z0-r00 layer 0: #1 z0-r00(tier 1) score=46.88 failedVerify[job-p01: In hyperNode z0-r00: 0/4 nodes are unavailable: 4 Insufficient cpu.];
+decision record (in memory only): job c1/job within  layer 0: #1 z0-r03(tier 1) score=53.91 failedVerify[job-p00: In hyperNode z0-r03: 0/4 nodes are unavailable: 1 node(s) had untolerated taint(s), 3 Insufficient cpu.]; #2 z0-r02(tier 1) score=50.00 failedVerify[job-p01: In hyperNode z0-r02: 0/4 nodes are unavailable: 4 Insufficient cpu.]; #3 z0-r01(tier 1) score=48.44 failedVerify[job-p01: In hyperNode z0-r01: 0/4 nodes are unavailable: 4 Insufficient cpu.]; #4 z0-r00(tier 1) score=46.88 failedVerify[job-p01: In hyperNode z0-r00: 0/4 nodes are unavailable: 4 Insufficient cpu.];
+nodes that preempt/reclaim would still consider for job-p00 (FilterOutUnschedulableAndUnresolvableNodesForTask): 16 of 16
+nodes that preempt/reclaim would still consider for job-p01 (FilterOutUnschedulableAndUnresolvableNodesForTask): 16 of 16
+plugin callbacks: taskAttempts=7 predicate=3 nodeOrder=0 allocate=3 deallocate=3 hyperNodeOrderCalls=8
+metric changed during allocate: volcano_e2e_job_scheduling_latency_milliseconds{} observations +3
+metric changed during allocate: volcano_scheduling_stage_duration_milliseconds{stage=Predicate} observations +7
+POD job-p00 PodScheduled: status=False reason=Schedulable message="Pod c1/job-p00 can possibly be assigned to z0-r00-n0, once minAvailable is satisfied; <HN>"
+POD job-p01 PodScheduled: status=False reason=Unschedulable message="<HN>; Node: In hyperNode z0-r00: 0/4 nodes are unavailable: 4 Insufficient cpu."
+PODGROUP job condition: type=Unschedulable status=True reason=NotEnoughResources message="1/2 tasks in gang unschedulable: pod group is not ready, 2 Pending, 2 minAvailable; Pending: 1 Schedulable, 1 Unschedulable. <HN>; Node: job-p01: In hyperNode z0-r00: 0/4 nodes are unavailable: 4 Insufficient cpu."
+EVENT: Warning Unschedulable 2/2 tasks in gang unschedulable: pod group is not ready, 2 Pending, 2 minAvailable; Pending: 1 Schedulable, 1 Unschedulable. <HN>; Node: job-p01: In hyperNode z0-r00: 0/4 nodes are unavailable: 4 Insufficient cpu.
+binds: map[]
+################ texts-proto-p3p4-rank-fit
+switches: VC_PROBE_FIT_BOUND=1 VC_PROBE_RANK_THEN_VERIFY=1
+=== RUN   TestBeh015UserVisibleTexts/i-every-rack-fragmented
+after allocate: task job-p00 status=Pending node=""
+after allocate: task job-p01 status=Pending node=""
+decision record (in memory only): subJob c1/job within z0-r02 layer 0: #1 z0-r02(tier 1) score=54.69 prunedByFitBound[resources fit at most 0 of 2 required pods];
+decision record (in memory only): subJob c1/job within z0-r03 layer 0: #1 z0-r03(tier 1) score=54.69 prunedByFitBound[resources fit at most 0 of 2 required pods];
+decision record (in memory only): subJob c1/job within z0-r00 layer 0: #1 z0-r00(tier 1) score=54.69 prunedByFitBound[resources fit at most 0 of 2 required pods];
+decision record (in memory only): subJob c1/job within z0-r01 layer 0: #1 z0-r01(tier 1) score=54.69 prunedByFitBound[resources fit at most 0 of 2 required pods];
+decision record (in memory only): job c1/job within  layer 0: #1 z0-r02(tier 1) score=54.69 failedVerify[job-p00: resources fit at most 0 of 2 required pods]; #2 z0-r03(tier 1) score=54.69 failedVerify[job-p00: resources fit at most 0 of 2 required pods]; #3 z0-r00(tier 1) score=54.69 failedVerify[job-p00: resources fit at most 0 of 2 required pods]; #4 z0-r01(tier 1) score=54.69 failedVerify[job-p00: resources fit at most 0 of 2 required pods];
+nodes that preempt/reclaim would still consider for job-p00 (FilterOutUnschedulableAndUnresolvableNodesForTask): 16 of 16
+nodes that preempt/reclaim would still consider for job-p01 (FilterOutUnschedulableAndUnresolvableNodesForTask): 16 of 16
+plugin callbacks: taskAttempts=0 predicate=0 nodeOrder=0 allocate=0 deallocate=0 hyperNodeOrderCalls=8
+POD job-p00 PodScheduled: status=False reason=Unschedulable message="<HN>; Node: resources fit at most 0 of 2 required pods"
+POD job-p01 PodScheduled: status=False reason=Unschedulable message="<HN>"
+PODGROUP job condition: type=Unschedulable status=True reason=NotEnoughResources message="2/2 tasks in gang unschedulable: pod group is not ready, 2 Pending, 2 minAvailable; Pending: 2 Unschedulable. <HN>; Node: job-p00: resources fit at most 0 of 2 required pods"
+EVENT: Warning Unschedulable 2/2 tasks in gang unschedulable: pod group is not ready, 2 Pending, 2 minAvailable; Pending: 2 Unschedulable. <HN>; Node: job-p00: resources fit at most 0 of 2 required pods
+binds: map[]
+=== RUN   TestBeh015UserVisibleTexts/iii-one-of-two-fits-in-every-rack
+after allocate: task job-p00 status=Pending node=""
+after allocate: task job-p01 status=Pending node=""
+decision record (in memory only): subJob c1/job within z0-r02 layer 0: #1 z0-r02(tier 1) score=54.69 prunedByFitBound[resources fit at most 1 of 2 required pods];
+decision record (in memory only): subJob c1/job within z0-r03 layer 0: #1 z0-r03(tier 1) score=54.69 prunedByFitBound[resources fit at most 1 of 2 required pods];
+decision record (in memory only): subJob c1/job within z0-r00 layer 0: #1 z0-r00(tier 1) score=54.69 prunedByFitBound[resources fit at most 1 of 2 required pods];
+decision record (in memory only): subJob c1/job within z0-r01 layer 0: #1 z0-r01(tier 1) score=54.69 prunedByFitBound[resources fit at most 1 of 2 required pods];
+decision record (in memory only): job c1/job within  layer 0: #1 z0-r02(tier 1) score=54.69 failedVerify[job-p00: resources fit at most 1 of 2 required pods]; #2 z0-r03(tier 1) score=54.69 failedVerify[job-p00: resources fit at most 1 of 2 required pods]; #3 z0-r00(tier 1) score=54.69 failedVerify[job-p00: resources fit at most 1 of 2 required pods]; #4 z0-r01(tier 1) score=54.69 failedVerify[job-p00: resources fit at most 1 of 2 required pods];
+nodes that preempt/reclaim would still consider for job-p00 (FilterOutUnschedulableAndUnresolvableNodesForTask): 16 of 16
+nodes that preempt/reclaim would still consider for job-p01 (FilterOutUnschedulableAndUnresolvableNodesForTask): 16 of 16
+plugin callbacks: taskAttempts=0 predicate=0 nodeOrder=0 allocate=0 deallocate=0 hyperNodeOrderCalls=8
+POD job-p00 PodScheduled: status=False reason=Unschedulable message="<HN>; Node: resources fit at most 1 of 2 required pods"
+POD job-p01 PodScheduled: status=False reason=Unschedulable message="<HN>"
+PODGROUP job condition: type=Unschedulable status=True reason=NotEnoughResources message="2/2 tasks in gang unschedulable: pod group is not ready, 2 Pending, 2 minAvailable; Pending: 2 Unschedulable. <HN>; Node: job-p00: resources fit at most 1 of 2 required pods"
+EVENT: Warning Unschedulable 2/2 tasks in gang unschedulable: pod group is not ready, 2 Pending, 2 minAvailable; Pending: 2 Unschedulable. <HN>; Node: job-p00: resources fit at most 1 of 2 required pods
+binds: map[]
+=== RUN   TestBeh015UserVisibleTexts/ii-a-top-ranked-rack-tainted-job-fits-elsewhere
+after allocate: task job-p00 status=Binding node="z0-r02-n2"
+after allocate: task job-p01 status=Binding node="z0-r02-n3"
+decision record (in memory only): subJob c1/job within z0-r03 layer 0: #1 z0-r03(tier 1) score=53.91 failedVerify[job-p00: In hyperNode z0-r03: 0/4 nodes are unavailable: 1 node(s) had untolerated taint(s), 3 Insufficient cpu.];
+decision record (in memory only): subJob c1/job within z0-r02 layer 0: #1 z0-r02(tier 1) score=40.62 selected;
+decision record (in memory only): job c1/job within  layer 0: #1 z0-r03(tier 1) score=53.91 failedVerify[job-p00: In hyperNode z0-r03: 0/4 nodes are unavailable: 1 node(s) had untolerated taint(s), 3 Insufficient cpu.]; #2 z0-r02(tier 1) score=40.62 selected; #3 z0-r01(tier 1) score=27.34 notEvaluated; #4 z0-r00(tier 1) score=14.06 notEvaluated;
+nodes that preempt/reclaim would still consider for job-p00 (FilterOutUnschedulableAndUnresolvableNodesForTask): 16 of 16
+nodes that preempt/reclaim would still consider for job-p01 (FilterOutUnschedulableAndUnresolvableNodesForTask): 16 of 16
+plugin callbacks: taskAttempts=3 predicate=4 nodeOrder=4 allocate=2 deallocate=0 hyperNodeOrderCalls=6
+metric changed during allocate: volcano_e2e_job_scheduling_duration{job_name=job,job_namespace=c1,queue=q1} gauge written
+metric changed during allocate: volcano_e2e_job_scheduling_last_time{job_name=job,job_namespace=c1,queue=q1} gauge written
+metric changed during allocate: volcano_e2e_job_scheduling_latency_milliseconds{} observations +2
+metric changed during allocate: volcano_scheduling_stage_duration_milliseconds{stage=Predicate} observations +3
+metric changed during allocate: volcano_scheduling_stage_duration_milliseconds{stage=Scoring} observations +2
+metric changed during allocate: volcano_task_scheduling_latency_milliseconds{stage=Assumed} observations +2
+POD job-p00: no PodScheduled condition written (status updates: 0)
+POD job-p01: no PodScheduled condition written (status updates: 0)
+PODGROUP job condition: type=Scheduled status=True reason=tasks in gang are ready to be scheduled message=""
+EVENT: Warning Unschedulable 0/2 tasks in gang unschedulable: pod group is ready, 2 Binding, 2 minAvailable. <HN>
+binds: map[]
+=== RUN   TestBeh015UserVisibleTexts/ii-b-top-ranked-rack-tainted-others-fragmented
+after allocate: task job-p00 status=Pending node=""
+after allocate: task job-p01 status=Pending node=""
+decision record (in memory only): subJob c1/job within z0-r03 layer 0: #1 z0-r03(tier 1) score=53.91 failedVerify[job-p00: In hyperNode z0-r03: 0/4 nodes are unavailable: 1 node(s) had untolerated taint(s), 3 Insufficient cpu.];
+decision record (in memory only): subJob c1/job within z0-r02 layer 0: #1 z0-r02(tier 1) score=50.00 prunedByFitBound[resources fit at most 1 of 2 required pods];
+decision record (in memory only): subJob c1/job within z0-r01 layer 0: #1 z0-r01(tier 1) score=48.44 prunedByFitBound[resources fit at most 1 of 2 required pods];
+decision record (in memory only): subJob c1/job within z0-r00 layer 0: #1 z0-r00(tier 1) score=46.88 prunedByFitBound[resources fit at most 1 of 2 required pods];
+decision record (in memory only): job c1/job within  layer 0: #1 z0-r03(tier 1) score=53.91 failedVerify[job-p00: In hyperNode z0-r03: 0/4 nodes are unavailable: 1 node(s) had untolerated taint(s), 3 Insufficient cpu.]; #2 z0-r02(tier 1) score=50.00 failedVerify[job-p00: resources fit at most 1 of 2 required pods]; #3 z0-r01(tier 1) score=48.44 failedVerify[job-p00: resources fit at most 1 of 2 required pods]; #4 z0-r00(tier 1) score=46.88 failedVerify[job-p00: resources fit at most 1 of 2 required pods];
+nodes that preempt/reclaim would still consider for job-p00 (FilterOutUnschedulableAndUnresolvableNodesForTask): 16 of 16
+nodes that preempt/reclaim would still consider for job-p01 (FilterOutUnschedulableAndUnresolvableNodesForTask): 16 of 16
+plugin callbacks: taskAttempts=1 predicate=0 nodeOrder=0 allocate=0 deallocate=0 hyperNodeOrderCalls=8
+metric changed during allocate: volcano_scheduling_stage_duration_milliseconds{stage=Predicate} observations +1
+POD job-p00 PodScheduled: status=False reason=Unschedulable message="<HN>; Node: resources fit at most 1 of 2 required pods"
+POD job-p01 PodScheduled: status=False reason=Unschedulable message="<HN>"
+PODGROUP job condition: type=Unschedulable status=True reason=NotEnoughResources message="2/2 tasks in gang unschedulable: pod group is not ready, 2 Pending, 2 minAvailable; Pending: 2 Unschedulable. <HN>; Node: job-p00: resources fit at most 1 of 2 required pods"
+EVENT: Warning Unschedulable 2/2 tasks in gang unschedulable: pod group is not ready, 2 Pending, 2 minAvailable; Pending: 2 Unschedulable. <HN>; Node: job-p00: resources fit at most 1 of 2 required pods
+binds: map[]
+################ texts-proto-c-rank-fit-retry
+switches: VC_PROBE_FIT_BOUND=1 VC_PROBE_RANK_THEN_VERIFY=1 VC_PROBE_REPAIR_DEDUP=1 VC_PROBE_REPAIR_KEY=limit-recent VC_PROBE_REPAIR_PRECHECK=nodes VC_PROBE_REPAIR_RULE=double VC_PROBE_REPAIR_STOP=1
+=== RUN   TestBeh015UserVisibleTexts/i-every-rack-fragmented
+after allocate: task job-p00 status=Pending node=""
+after allocate: task job-p01 status=Pending node=""
+decision record (in memory only): subJob c1/job within z0-r02 layer 0: #1 z0-r02(tier 1) score=54.69 prunedByFitBound[resources fit at most 0 of 2 required pods];
+decision record (in memory only): subJob c1/job within z0-r03 layer 0: #1 z0-r03(tier 1) score=54.69 prunedByFitBound[resources fit at most 0 of 2 required pods];
+decision record (in memory only): subJob c1/job within z0-r00 layer 0: #1 z0-r00(tier 1) score=54.69 prunedByFitBound[resources fit at most 0 of 2 required pods];
+decision record (in memory only): subJob c1/job within z0-r01 layer 0: #1 z0-r01(tier 1) score=54.69 prunedByFitBound[resources fit at most 0 of 2 required pods];
+decision record (in memory only): job c1/job within  layer 0: #1 z0-r02(tier 1) score=54.69 failedVerify[job-p00: resources fit at most 0 of 2 required pods]; #2 z0-r03(tier 1) score=54.69 failedVerify[job-p00: resources fit at most 0 of 2 required pods]; #3 z0-r00(tier 1) score=54.69 failedVerify[job-p00: resources fit at most 0 of 2 required pods]; #4 z0-r01(tier 1) score=54.69 failedVerify[job-p00: resources fit at most 0 of 2 required pods];
+nodes that preempt/reclaim would still consider for job-p00 (FilterOutUnschedulableAndUnresolvableNodesForTask): 16 of 16
+nodes that preempt/reclaim would still consider for job-p01 (FilterOutUnschedulableAndUnresolvableNodesForTask): 16 of 16
+plugin callbacks: taskAttempts=0 predicate=0 nodeOrder=0 allocate=0 deallocate=0 hyperNodeOrderCalls=8
+POD job-p00 PodScheduled: status=False reason=Unschedulable message="<HN>; Node: resources fit at most 0 of 2 required pods"
+POD job-p01 PodScheduled: status=False reason=Unschedulable message="<HN>"
+PODGROUP job condition: type=Unschedulable status=True reason=NotEnoughResources message="2/2 tasks in gang unschedulable: pod group is not ready, 2 Pending, 2 minAvailable; Pending: 2 Unschedulable. <HN>; Node: job-p00: resources fit at most 0 of 2 required pods"
+EVENT: Warning Unschedulable 2/2 tasks in gang unschedulable: pod group is not ready, 2 Pending, 2 minAvailable; Pending: 2 Unschedulable. <HN>; Node: job-p00: resources fit at most 0 of 2 required pods
+binds: map[]
+=== RUN   TestBeh015UserVisibleTexts/iii-one-of-two-fits-in-every-rack
+after allocate: task job-p00 status=Pending node=""
+after allocate: task job-p01 status=Pending node=""
+decision record (in memory only): subJob c1/job within z0-r02 layer 0: #1 z0-r02(tier 1) score=54.69 prunedByFitBound[resources fit at most 1 of 2 required pods];
+decision record (in memory only): subJob c1/job within z0-r03 layer 0: #1 z0-r03(tier 1) score=54.69 prunedByFitBound[resources fit at most 1 of 2 required pods];
+decision record (in memory only): subJob c1/job within z0-r00 layer 0: #1 z0-r00(tier 1) score=54.69 prunedByFitBound[resources fit at most 1 of 2 required pods];
+decision record (in memory only): subJob c1/job within z0-r01 layer 0: #1 z0-r01(tier 1) score=54.69 prunedByFitBound[resources fit at most 1 of 2 required pods];
+decision record (in memory only): job c1/job within  layer 0: #1 z0-r02(tier 1) score=54.69 failedVerify[job-p00: resources fit at most 1 of 2 required pods]; #2 z0-r03(tier 1) score=54.69 failedVerify[job-p00: resources fit at most 1 of 2 required pods]; #3 z0-r00(tier 1) score=54.69 failedVerify[job-p00: resources fit at most 1 of 2 required pods]; #4 z0-r01(tier 1) score=54.69 failedVerify[job-p00: resources fit at most 1 of 2 required pods];
+nodes that preempt/reclaim would still consider for job-p00 (FilterOutUnschedulableAndUnresolvableNodesForTask): 16 of 16
+nodes that preempt/reclaim would still consider for job-p01 (FilterOutUnschedulableAndUnresolvableNodesForTask): 16 of 16
+plugin callbacks: taskAttempts=0 predicate=0 nodeOrder=0 allocate=0 deallocate=0 hyperNodeOrderCalls=8
+POD job-p00 PodScheduled: status=False reason=Unschedulable message="<HN>; Node: resources fit at most 1 of 2 required pods"
+POD job-p01 PodScheduled: status=False reason=Unschedulable message="<HN>"
+PODGROUP job condition: type=Unschedulable status=True reason=NotEnoughResources message="2/2 tasks in gang unschedulable: pod group is not ready, 2 Pending, 2 minAvailable; Pending: 2 Unschedulable. <HN>; Node: job-p00: resources fit at most 1 of 2 required pods"
+EVENT: Warning Unschedulable 2/2 tasks in gang unschedulable: pod group is not ready, 2 Pending, 2 minAvailable; Pending: 2 Unschedulable. <HN>; Node: job-p00: resources fit at most 1 of 2 required pods
+binds: map[]
+=== RUN   TestBeh015UserVisibleTexts/ii-a-top-ranked-rack-tainted-job-fits-elsewhere
+after allocate: task job-p00 status=Binding node="z0-r02-n2"
+after allocate: task job-p01 status=Binding node="z0-r02-n3"
+decision record (in memory only): subJob c1/job within z0-r03 layer 0: #1 z0-r03(tier 1) score=53.91 failedVerify[job-p00: In hyperNode z0-r03: 0/4 nodes are unavailable: 1 node(s) had untolerated taint(s), 3 Insufficient cpu.];
+decision record (in memory only): subJob c1/job within z0-r02 layer 0: #1 z0-r02(tier 1) score=40.62 selected;
+decision record (in memory only): job c1/job within  layer 0: #1 z0-r03(tier 1) score=53.91 failedVerify[job-p00: In hyperNode z0-r03: 0/4 nodes are unavailable: 1 node(s) had untolerated taint(s), 3 Insufficient cpu.]; #2 z0-r02(tier 1) score=40.62 selected; #3 z0-r01(tier 1) score=27.34 notEvaluated; #4 z0-r00(tier 1) score=14.06 notEvaluated;
+nodes that preempt/reclaim would still consider for job-p00 (FilterOutUnschedulableAndUnresolvableNodesForTask): 16 of 16
+nodes that preempt/reclaim would still consider for job-p01 (FilterOutUnschedulableAndUnresolvableNodesForTask): 16 of 16
+plugin callbacks: taskAttempts=3 predicate=4 nodeOrder=4 allocate=2 deallocate=0 hyperNodeOrderCalls=6
+metric changed during allocate: volcano_e2e_job_scheduling_duration{job_name=job,job_namespace=c1,queue=q1} gauge written
+metric changed during allocate: volcano_e2e_job_scheduling_last_time{job_name=job,job_namespace=c1,queue=q1} gauge written
+metric changed during allocate: volcano_e2e_job_scheduling_latency_milliseconds{} observations +2
+metric changed during allocate: volcano_scheduling_stage_duration_milliseconds{stage=Predicate} observations +3
+metric changed during allocate: volcano_scheduling_stage_duration_milliseconds{stage=Scoring} observations +2
+metric changed during allocate: volcano_task_scheduling_latency_milliseconds{stage=Assumed} observations +2
+POD job-p00: no PodScheduled condition written (status updates: 0)
+POD job-p01: no PodScheduled condition written (status updates: 0)
+PODGROUP job condition: type=Scheduled status=True reason=tasks in gang are ready to be scheduled message=""
+EVENT: Warning Unschedulable 0/2 tasks in gang unschedulable: pod group is ready, 2 Binding, 2 minAvailable. <HN>
+binds: map[]
+=== RUN   TestBeh015UserVisibleTexts/ii-b-top-ranked-rack-tainted-others-fragmented
+after allocate: task job-p00 status=Pending node=""
+after allocate: task job-p01 status=Pending node=""
+decision record (in memory only): subJob c1/job within z0-r03 layer 0: #1 z0-r03(tier 1) score=53.91 failedVerify[job-p00: In hyperNode z0-r03: 0/4 nodes are unavailable: 1 node(s) had untolerated taint(s), 3 Insufficient cpu.];
+decision record (in memory only): subJob c1/job within z0-r02 layer 0: #1 z0-r02(tier 1) score=50.00 prunedByFitBound[resources fit at most 1 of 2 required pods];
+decision record (in memory only): subJob c1/job within z0-r01 layer 0: #1 z0-r01(tier 1) score=48.44 prunedByFitBound[resources fit at most 1 of 2 required pods];
+decision record (in memory only): subJob c1/job within z0-r00 layer 0: #1 z0-r00(tier 1) score=46.88 prunedByFitBound[resources fit at most 1 of 2 required pods];
+decision record (in memory only): job c1/job within  layer 0: #1 z0-r03(tier 1) score=53.91 failedVerify[job-p00: In hyperNode z0-r03: 0/4 nodes are unavailable: 1 node(s) had untolerated taint(s), 3 Insufficient cpu.]; #2 z0-r02(tier 1) score=50.00 failedVerify[job-p00: resources fit at most 1 of 2 required pods]; #3 z0-r01(tier 1) score=48.44 failedVerify[job-p00: resources fit at most 1 of 2 required pods]; #4 z0-r00(tier 1) score=46.88 failedVerify[job-p00: resources fit at most 1 of 2 required pods];
+nodes that preempt/reclaim would still consider for job-p00 (FilterOutUnschedulableAndUnresolvableNodesForTask): 16 of 16
+nodes that preempt/reclaim would still consider for job-p01 (FilterOutUnschedulableAndUnresolvableNodesForTask): 16 of 16
+plugin callbacks: taskAttempts=1 predicate=0 nodeOrder=0 allocate=0 deallocate=0 hyperNodeOrderCalls=8
+metric changed during allocate: volcano_scheduling_stage_duration_milliseconds{stage=Predicate} observations +1
+POD job-p00 PodScheduled: status=False reason=Unschedulable message="<HN>; Node: resources fit at most 1 of 2 required pods"
+POD job-p01 PodScheduled: status=False reason=Unschedulable message="<HN>"
+PODGROUP job condition: type=Unschedulable status=True reason=NotEnoughResources message="2/2 tasks in gang unschedulable: pod group is not ready, 2 Pending, 2 minAvailable; Pending: 2 Unschedulable. <HN>; Node: job-p00: resources fit at most 1 of 2 required pods"
+EVENT: Warning Unschedulable 2/2 tasks in gang unschedulable: pod group is not ready, 2 Pending, 2 minAvailable; Pending: 2 Unschedulable. <HN>; Node: job-p00: resources fit at most 1 of 2 required pods
+binds: map[]
+################ texts-proto-d-rank-fit-retry-scope
+switches: VC_PROBE_FIT_BOUND=1 VC_PROBE_RANK_THEN_VERIFY=1 VC_PROBE_REPAIR_DEDUP=1 VC_PROBE_REPAIR_KEY=limit-recent VC_PROBE_REPAIR_PRECHECK=nodes VC_PROBE_REPAIR_RULE=double VC_PROBE_REPAIR_STOP=1 VC_PROBE_SCOPE_UNION=1
+=== RUN   TestBeh015UserVisibleTexts/i-every-rack-fragmented
+after allocate: task job-p00 status=Pending node=""
+after allocate: task job-p01 status=Pending node=""
+decision record (in memory only): subJob c1/job within z0-r02 layer 0: #1 z0-r02(tier 1) score=54.69 prunedByFitBound[resources fit at most 0 of 2 required pods];
+decision record (in memory only): subJob c1/job within z0-r03 layer 0: #1 z0-r03(tier 1) score=54.69 prunedByFitBound[resources fit at most 0 of 2 required pods];
+decision record (in memory only): subJob c1/job within z0-r00 layer 0: #1 z0-r00(tier 1) score=54.69 prunedByFitBound[resources fit at most 0 of 2 required pods];
+decision record (in memory only): subJob c1/job within z0-r01 layer 0: #1 z0-r01(tier 1) score=54.69 prunedByFitBound[resources fit at most 0 of 2 required pods];
+decision record (in memory only): job c1/job within  layer 0: #1 z0-r02(tier 1) score=54.69 failedVerify[job-p00: resources fit at most 0 of 2 required pods]; #2 z0-r03(tier 1) score=54.69 failedVerify[job-p00: resources fit at most 0 of 2 required pods]; #3 z0-r00(tier 1) score=54.69 failedVerify[job-p00: resources fit at most 0 of 2 required pods]; #4 z0-r01(tier 1) score=54.69 failedVerify[job-p00: resources fit at most 0 of 2 required pods];
+nodes that preempt/reclaim would still consider for job-p00 (FilterOutUnschedulableAndUnresolvableNodesForTask): 16 of 16
+nodes that preempt/reclaim would still consider for job-p01 (FilterOutUnschedulableAndUnresolvableNodesForTask): 16 of 16
+plugin callbacks: taskAttempts=0 predicate=0 nodeOrder=0 allocate=0 deallocate=0 hyperNodeOrderCalls=8
+POD job-p00 PodScheduled: status=False reason=Unschedulable message="<HN>; Node: resources fit at most 0 of 2 required pods"
+POD job-p01 PodScheduled: status=False reason=Unschedulable message="<HN>"
+PODGROUP job condition: type=Unschedulable status=True reason=NotEnoughResources message="2/2 tasks in gang unschedulable: pod group is not ready, 2 Pending, 2 minAvailable; Pending: 2 Unschedulable. <HN>; Node: job-p00: resources fit at most 0 of 2 required pods"
+EVENT: Warning Unschedulable 2/2 tasks in gang unschedulable: pod group is not ready, 2 Pending, 2 minAvailable; Pending: 2 Unschedulable. <HN>; Node: job-p00: resources fit at most 0 of 2 required pods
+binds: map[]
+=== RUN   TestBeh015UserVisibleTexts/iii-one-of-two-fits-in-every-rack
+after allocate: task job-p00 status=Pending node=""
+after allocate: task job-p01 status=Pending node=""
+decision record (in memory only): subJob c1/job within z0-r02 layer 0: #1 z0-r02(tier 1) score=54.69 prunedByFitBound[resources fit at most 1 of 2 required pods];
+decision record (in memory only): subJob c1/job within z0-r03 layer 0: #1 z0-r03(tier 1) score=54.69 prunedByFitBound[resources fit at most 1 of 2 required pods];
+decision record (in memory only): subJob c1/job within z0-r00 layer 0: #1 z0-r00(tier 1) score=54.69 prunedByFitBound[resources fit at most 1 of 2 required pods];
+decision record (in memory only): subJob c1/job within z0-r01 layer 0: #1 z0-r01(tier 1) score=54.69 prunedByFitBound[resources fit at most 1 of 2 required pods];
+decision record (in memory only): job c1/job within  layer 0: #1 z0-r02(tier 1) score=54.69 failedVerify[job-p00: resources fit at most 1 of 2 required pods]; #2 z0-r03(tier 1) score=54.69 failedVerify[job-p00: resources fit at most 1 of 2 required pods]; #3 z0-r00(tier 1) score=54.69 failedVerify[job-p00: resources fit at most 1 of 2 required pods]; #4 z0-r01(tier 1) score=54.69 failedVerify[job-p00: resources fit at most 1 of 2 required pods];
+nodes that preempt/reclaim would still consider for job-p00 (FilterOutUnschedulableAndUnresolvableNodesForTask): 16 of 16
+nodes that preempt/reclaim would still consider for job-p01 (FilterOutUnschedulableAndUnresolvableNodesForTask): 16 of 16
+plugin callbacks: taskAttempts=0 predicate=0 nodeOrder=0 allocate=0 deallocate=0 hyperNodeOrderCalls=8
+POD job-p00 PodScheduled: status=False reason=Unschedulable message="<HN>; Node: resources fit at most 1 of 2 required pods"
+POD job-p01 PodScheduled: status=False reason=Unschedulable message="<HN>"
+PODGROUP job condition: type=Unschedulable status=True reason=NotEnoughResources message="2/2 tasks in gang unschedulable: pod group is not ready, 2 Pending, 2 minAvailable; Pending: 2 Unschedulable. <HN>; Node: job-p00: resources fit at most 1 of 2 required pods"
+EVENT: Warning Unschedulable 2/2 tasks in gang unschedulable: pod group is not ready, 2 Pending, 2 minAvailable; Pending: 2 Unschedulable. <HN>; Node: job-p00: resources fit at most 1 of 2 required pods
+binds: map[]
+=== RUN   TestBeh015UserVisibleTexts/ii-a-top-ranked-rack-tainted-job-fits-elsewhere
+after allocate: task job-p00 status=Binding node="z0-r02-n2"
+after allocate: task job-p01 status=Binding node="z0-r02-n3"
+decision record (in memory only): subJob c1/job within z0-r03 layer 0: #1 z0-r03(tier 1) score=53.91 failedVerify[job-p00: In hyperNode z0-r03: 0/4 nodes are unavailable: 1 node(s) had untolerated taint(s), 3 Insufficient cpu.];
+decision record (in memory only): subJob c1/job within z0-r02 layer 0: #1 z0-r02(tier 1) score=40.62 selected;
+decision record (in memory only): job c1/job within  layer 0: #1 z0-r03(tier 1) score=53.91 failedVerify[job-p00: In hyperNode z0-r03: 0/4 nodes are unavailable: 1 node(s) had untolerated taint(s), 3 Insufficient cpu.]; #2 z0-r02(tier 1) score=40.62 selected; #3 z0-r01(tier 1) score=27.34 notEvaluated; #4 z0-r00(tier 1) score=14.06 notEvaluated;
+nodes that preempt/reclaim would still consider for job-p00 (FilterOutUnschedulableAndUnresolvableNodesForTask): 16 of 16
+nodes that preempt/reclaim would still consider for job-p01 (FilterOutUnschedulableAndUnresolvableNodesForTask): 16 of 16
+plugin callbacks: taskAttempts=3 predicate=4 nodeOrder=4 allocate=2 deallocate=0 hyperNodeOrderCalls=6
+metric changed during allocate: volcano_e2e_job_scheduling_duration{job_name=job,job_namespace=c1,queue=q1} gauge written
+metric changed during allocate: volcano_e2e_job_scheduling_last_time{job_name=job,job_namespace=c1,queue=q1} gauge written
+metric changed during allocate: volcano_e2e_job_scheduling_latency_milliseconds{} observations +2
+metric changed during allocate: volcano_scheduling_stage_duration_milliseconds{stage=Predicate} observations +3
+metric changed during allocate: volcano_scheduling_stage_duration_milliseconds{stage=Scoring} observations +2
+metric changed during allocate: volcano_task_scheduling_latency_milliseconds{stage=Assumed} observations +2
+POD job-p00: no PodScheduled condition written (status updates: 0)
+POD job-p01: no PodScheduled condition written (status updates: 0)
+PODGROUP job condition: type=Scheduled status=True reason=tasks in gang are ready to be scheduled message=""
+EVENT: Warning Unschedulable 0/2 tasks in gang unschedulable: pod group is ready, 2 Binding, 2 minAvailable. <HN>
+binds: map[]
+=== RUN   TestBeh015UserVisibleTexts/ii-b-top-ranked-rack-tainted-others-fragmented
+after allocate: task job-p00 status=Pending node=""
+after allocate: task job-p01 status=Pending node=""
+decision record (in memory only): subJob c1/job within z0-r03 layer 0: #1 z0-r03(tier 1) score=53.91 failedVerify[job-p00: In hyperNode z0-r03: 0/4 nodes are unavailable: 1 node(s) had untolerated taint(s), 3 Insufficient cpu.];
+decision record (in memory only): subJob c1/job within z0-r02 layer 0: #1 z0-r02(tier 1) score=50.00 prunedByFitBound[resources fit at most 1 of 2 required pods];
+decision record (in memory only): subJob c1/job within z0-r01 layer 0: #1 z0-r01(tier 1) score=48.44 prunedByFitBound[resources fit at most 1 of 2 required pods];
+decision record (in memory only): subJob c1/job within z0-r00 layer 0: #1 z0-r00(tier 1) score=46.88 prunedByFitBound[resources fit at most 1 of 2 required pods];
+decision record (in memory only): job c1/job within  layer 0: #1 z0-r03(tier 1) score=53.91 failedVerify[job-p00: In hyperNode z0-r03: 0/4 nodes are unavailable: 1 node(s) had untolerated taint(s), 3 Insufficient cpu.]; #2 z0-r02(tier 1) score=50.00 failedVerify[job-p00: resources fit at most 1 of 2 required pods]; #3 z0-r01(tier 1) score=48.44 failedVerify[job-p00: resources fit at most 1 of 2 required pods]; #4 z0-r00(tier 1) score=46.88 failedVerify[job-p00: resources fit at most 1 of 2 required pods];
+nodes that preempt/reclaim would still consider for job-p00 (FilterOutUnschedulableAndUnresolvableNodesForTask): 16 of 16
+nodes that preempt/reclaim would still consider for job-p01 (FilterOutUnschedulableAndUnresolvableNodesForTask): 16 of 16
+plugin callbacks: taskAttempts=1 predicate=0 nodeOrder=0 allocate=0 deallocate=0 hyperNodeOrderCalls=8
+metric changed during allocate: volcano_scheduling_stage_duration_milliseconds{stage=Predicate} observations +1
+POD job-p00 PodScheduled: status=False reason=Unschedulable message="<HN>; Node: resources fit at most 1 of 2 required pods"
+POD job-p01 PodScheduled: status=False reason=Unschedulable message="<HN>"
+PODGROUP job condition: type=Unschedulable status=True reason=NotEnoughResources message="2/2 tasks in gang unschedulable: pod group is not ready, 2 Pending, 2 minAvailable; Pending: 2 Unschedulable. <HN>; Node: job-p00: resources fit at most 1 of 2 required pods"
+EVENT: Warning Unschedulable 2/2 tasks in gang unschedulable: pod group is not ready, 2 Pending, 2 minAvailable; Pending: 2 Unschedulable. <HN>; Node: job-p00: resources fit at most 1 of 2 required pods
+binds: map[]

@@ -1,0 +1,85 @@
+# P9c against P9a after the second pass of the code review, the retry on in both (6 sets of the other arguments).
+# trees: P9a dbaa872e8 (tree of the final P9a tip), P9c 4dd951947 (tree of the final P9c tip); harness: evidence/p9b/harness/
+# command: P9_WITH_NOMINATED=1 scripts/retry-dump.sh s2-p9c-vs-p9a p9a prechecks   (chunks of 160 scenarios = 960 sessions per process, cap 16G)
+# families nominated*: P9_NOMINATED=1 - the first SubGroup of about half of the jobs with SubGroups is nominated to a node (its rack is the
+# nominated HyperNode), when it has two pods or more (finding S2-2). The other families are those of the earlier runs.
+
+retry-p9a-single-seed201: exit 0 3 chunks passed
+retry-prechecks-single-seed201: exit 0 3 chunks passed
+single seed 201 scenarios 0..159: placements, states, messages, nodes identical (960 sessions); tasks that wait with another stale node in their pod object 0; sessions with another cache record 60, with other callback counts 168; task attempts 23546 -> 17075
+single seed 201 scenarios 160..319: placements, states, messages, nodes identical (960 sessions); tasks that wait with another stale node in their pod object 0; sessions with another cache record 98, with other callback counts 192; task attempts 27882 -> 18883
+single seed 201 scenarios 320..479: placements, states, messages, nodes identical (960 sessions); tasks that wait with another stale node in their pod object 0; sessions with another cache record 92, with other callback counts 168; task attempts 25789 -> 16333
+retry-p9a-multi-seed202: exit 0 3 chunks passed
+retry-prechecks-multi-seed202: exit 0 3 chunks passed
+multi seed 202 scenarios 0..159: placements, states, messages, nodes identical (960 sessions); tasks that wait with another stale node in their pod object 0; sessions with another cache record 164, with other callback counts 282; task attempts 51137 -> 37404
+multi seed 202 scenarios 160..319: placements, states, messages, nodes identical (960 sessions); tasks that wait with another stale node in their pod object 0; sessions with another cache record 130, with other callback counts 288; task attempts 51044 -> 37356
+multi seed 202 scenarios 320..479: placements, states, messages, nodes identical (960 sessions); tasks that wait with another stale node in their pod object 0; sessions with another cache record 136, with other callback counts 342; task attempts 50027 -> 33443
+retry-p9a-strict-seed203: exit 0 3 chunks passed
+retry-prechecks-strict-seed203: exit 0 3 chunks passed
+strict seed 203 scenarios 0..159: placements, states, messages, nodes identical (960 sessions); tasks that wait with another stale node in their pod object 0; sessions with another cache record 66, with other callback counts 208; task attempts 23748 -> 16848
+strict seed 203 scenarios 160..319: placements, states, messages, nodes identical (960 sessions); tasks that wait with another stale node in their pod object 12; sessions with another cache record 64, with other callback counts 174; task attempts 21316 -> 15486
+strict seed 203 scenarios 320..479: placements, states, messages, nodes identical (960 sessions); tasks that wait with another stale node in their pod object 0; sessions with another cache record 58, with other callback counts 222; task attempts 26946 -> 17911
+retry-p9a-priority-seed204: exit 0 2 chunks passed
+retry-prechecks-priority-seed204: exit 0 2 chunks passed
+priority seed 204 scenarios 0..159: placements, states, messages, nodes DIFFERENT (960 sessions); tasks that wait with another stale node in their pod object 2; sessions with another cache record 198, with other callback counts 336; task attempts 50851 -> 29331
+priority seed 204 scenarios 160..319: placements, states, messages, nodes DIFFERENT (960 sessions); tasks that wait with another stale node in their pod object 96; sessions with another cache record 154, with other callback counts 318; task attempts 37039 -> 27304
+retry-p9a-nominated-seed211: exit 0 3 chunks passed
+retry-prechecks-nominated-seed211: exit 0 3 chunks passed
+nominated seed 211 scenarios 0..159: placements, states, messages, nodes identical (960 sessions); tasks that wait with another stale node in their pod object 0; sessions with another cache record 46, with other callback counts 138; task attempts 23140 -> 19352
+nominated seed 211 scenarios 160..319: placements, states, messages, nodes identical (960 sessions); tasks that wait with another stale node in their pod object 0; sessions with another cache record 84, with other callback counts 186; task attempts 31664 -> 23027
+nominated seed 211 scenarios 320..479: placements, states, messages, nodes identical (960 sessions); tasks that wait with another stale node in their pod object 0; sessions with another cache record 62, with other callback counts 174; task attempts 27506 -> 20540
+retry-p9a-nominatedstrict-seed212: exit 0 3 chunks passed
+retry-prechecks-nominatedstrict-seed212: exit 0 3 chunks passed
+nominatedstrict seed 212 scenarios 0..159: placements, states, messages, nodes identical (960 sessions); tasks that wait with another stale node in their pod object 0; sessions with another cache record 56, with other callback counts 228; task attempts 25543 -> 17247
+nominatedstrict seed 212 scenarios 160..319: placements, states, messages, nodes identical (960 sessions); tasks that wait with another stale node in their pod object 6; sessions with another cache record 48, with other callback counts 149; task attempts 21760 -> 16139
+nominatedstrict seed 212 scenarios 320..479: placements, states, messages, nodes identical (960 sessions); tasks that wait with another stale node in their pod object 0; sessions with another cache record 36, with other callback counts 198; task attempts 22547 -> 16203
+retry-p9a-nominatedmulti-seed213: exit 0 3 chunks passed
+retry-prechecks-nominatedmulti-seed213: exit 0 3 chunks passed
+nominatedmulti seed 213 scenarios 0..159: placements, states, messages, nodes identical (960 sessions); tasks that wait with another stale node in their pod object 0; sessions with another cache record 136, with other callback counts 286; task attempts 50868 -> 40393
+nominatedmulti seed 213 scenarios 160..319: placements, states, messages, nodes identical (960 sessions); tasks that wait with another stale node in their pod object 6; sessions with another cache record 178, with other callback counts 378; task attempts 55754 -> 41086
+nominatedmulti seed 213 scenarios 320..479: placements, states, messages, nodes identical (960 sessions); tasks that wait with another stale node in their pod object 0; sessions with another cache record 168, with other callback counts 348; task attempts 40742 -> 28052
+
+# totals by family group:
+  earlier families: 11 chunks, 9 identical, 10560 sessions; another cache record 1220; other callback counts 2698; task attempts 389325 -> 267374 (31.3% fewer)
+  nominated: 9 chunks, 9 identical, 8640 sessions; another cache record 814; other callback counts 2085; task attempts 299524 -> 222039 (25.9% fewer)
+
+# The two chunks marked DIFFERENT (priority plugin), compared again without the lines of the recorded HyperNode of the subJobs
+# and without the message texts (classes of the jobs, placements, task states and nodes, node resources are kept):
+priority seed 204 scenarios 0..159: classes, placements, task states and nodes, node resources identical
+priority seed 204 scenarios 160..319: classes, placements, task states and nodes, node resources identical
+# As before the second pass: the recorded HyperNode of a subJob after a second commit of a job in the session
+# (evidence/p9/recorder-stale-decision/README.md, in 1a520955f). No job is placed by one tree only.
+
+# Before the fix of S2-2 (P9a d942869d7 against P9c 079edaa8e), the nominated families alone:
+# P9_ONLY=nominated P9_WITH_NOMINATED=1 scripts/retry-dump.sh s2-p9c-vs-p9a-before p9aold p9cold
+nominated seed 211 scenarios 0..159: placements, states, messages, nodes identical (960 sessions); tasks that wait with another stale node in their pod object 0; sessions with another cache record 46, with other callback counts 138; task attempts 23140 -> 19352
+nominated seed 211 scenarios 160..319: placements, states, messages, nodes identical (960 sessions); tasks that wait with another stale node in their pod object 0; sessions with another cache record 84, with other callback counts 186; task attempts 31664 -> 23027
+nominated seed 211 scenarios 320..479: placements, states, messages, nodes identical (960 sessions); tasks that wait with another stale node in their pod object 0; sessions with another cache record 62, with other callback counts 174; task attempts 27506 -> 20540
+nominatedstrict seed 212 scenarios 0..159: placements, states, messages, nodes identical (960 sessions); tasks that wait with another stale node in their pod object 0; sessions with another cache record 68, with other callback counts 234; task attempts 25543 -> 17235
+nominatedstrict seed 212 scenarios 160..319: placements, states, messages, nodes identical (960 sessions); tasks that wait with another stale node in their pod object 6; sessions with another cache record 48, with other callback counts 149; task attempts 21760 -> 16139
+nominatedstrict seed 212 scenarios 320..479: placements, states, messages, nodes identical (960 sessions); tasks that wait with another stale node in their pod object 0; sessions with another cache record 36, with other callback counts 198; task attempts 22547 -> 16203
+nominatedmulti seed 213 scenarios 0..159: placements, states, messages, nodes identical (960 sessions); tasks that wait with another stale node in their pod object 0; sessions with another cache record 136, with other callback counts 286; task attempts 50868 -> 40393
+nominatedmulti seed 213 scenarios 160..319: placements, states, messages, nodes identical (960 sessions); tasks that wait with another stale node in their pod object 6; sessions with another cache record 178, with other callback counts 378; task attempts 55754 -> 40946
+nominatedmulti seed 213 scenarios 320..479: placements, states, messages, nodes identical (960 sessions); tasks that wait with another stale node in their pod object 0; sessions with another cache record 174, with other callback counts 348; task attempts 40742 -> 28014
+# The outcomes are the same before the fix as well: where P9c left a candidate out in which P9a's retry places the job, a wider
+# candidate placed it on the same nodes in these scenarios. The finding shows in the ends of the candidates (evidence/p9/review/e6-before-fix.txt).
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Rerun of the families 'nominated' on the final trees (P9a 5ec9d5bbf, P9c db6dba248: the production code of the final
+# tips 188a426f9 and c3bef561a), after the HyperNodes written into the tasks are put back by searchLeft:
+# command: P9_ONLY=nominated P9_WITH_NOMINATED=1 scripts/retry-dump.sh s3-p9c-vs-p9a p9a prechecks
+retry-p9a-nominated-seed211: exit 0 3 chunks passed
+retry-prechecks-nominated-seed211: exit 0 3 chunks passed
+nominated seed 211 scenarios 0..159: placements, states, messages, nodes identical (960 sessions); tasks that wait with another stale node in their pod object 0; sessions with another cache record 46, with other callback counts 138; task attempts 23140 -> 19352
+nominated seed 211 scenarios 160..319: placements, states, messages, nodes identical (960 sessions); tasks that wait with another stale node in their pod object 0; sessions with another cache record 84, with other callback counts 186; task attempts 31664 -> 23027
+nominated seed 211 scenarios 320..479: placements, states, messages, nodes identical (960 sessions); tasks that wait with another stale node in their pod object 0; sessions with another cache record 62, with other callback counts 174; task attempts 27506 -> 20540
+retry-p9a-nominatedstrict-seed212: exit 0 3 chunks passed
+retry-prechecks-nominatedstrict-seed212: exit 0 3 chunks passed
+nominatedstrict seed 212 scenarios 0..159: placements, states, messages, nodes identical (960 sessions); tasks that wait with another stale node in their pod object 0; sessions with another cache record 56, with other callback counts 228; task attempts 25543 -> 17247
+nominatedstrict seed 212 scenarios 160..319: placements, states, messages, nodes identical (960 sessions); tasks that wait with another stale node in their pod object 6; sessions with another cache record 48, with other callback counts 149; task attempts 21760 -> 16139
+nominatedstrict seed 212 scenarios 320..479: placements, states, messages, nodes identical (960 sessions); tasks that wait with another stale node in their pod object 0; sessions with another cache record 36, with other callback counts 198; task attempts 22547 -> 16203
+retry-p9a-nominatedmulti-seed213: exit 0 3 chunks passed
+retry-prechecks-nominatedmulti-seed213: exit 0 3 chunks passed
+nominatedmulti seed 213 scenarios 0..159: placements, states, messages, nodes identical (960 sessions); tasks that wait with another stale node in their pod object 0; sessions with another cache record 136, with other callback counts 286; task attempts 50868 -> 40393
+nominatedmulti seed 213 scenarios 160..319: placements, states, messages, nodes identical (960 sessions); tasks that wait with another stale node in their pod object 6; sessions with another cache record 178, with other callback counts 378; task attempts 55754 -> 41086
+nominatedmulti seed 213 scenarios 320..479: placements, states, messages, nodes identical (960 sessions); tasks that wait with another stale node in their pod object 0; sessions with another cache record 168, with other callback counts 348; task attempts 40742 -> 28052

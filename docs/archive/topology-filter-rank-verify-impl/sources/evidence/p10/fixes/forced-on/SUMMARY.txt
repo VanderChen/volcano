@@ -1,0 +1,32 @@
+# Forced-on suites of the P10 fix round (tools/go-test-with-options.sh <worktree> '<fields>' -count=1 ./pkg/scheduler/...)
+# label | packages ok | packages FAIL | failing top-level tests | failing tests and subtests
+rank+sg base a3f12ac8e | 57 | volcano.sh/volcano/pkg/scheduler/actions/allocate  | 21 | 99
+rank+sg tip aeb09db84 | 57 | volcano.sh/volcano/pkg/scheduler/actions/allocate  | 21 | 103
+all base a3f12ac8e (switch-combinations/all.log) | 57 | volcano.sh/volcano/pkg/scheduler/actions/allocate  | 54 | 452
+all tip aeb09db84 | 57 | volcano.sh/volcano/pkg/scheduler/actions/allocate  | 55 | 458
+
+## rank+sg ('rankVerify: true, subGroupJobRank: true'): failing tests and subtests, base against tip (diff)
+44,45d43
+< TestAllocateQueueNodeFilterNomination
+< TestAllocateQueueNodeFilterNomination/a_nomination_that_places_one_of_the_tasks_is_given_up,_and_the_rack_is_searched/queueNodeFilter=false
+74a73,74
+> TestAllocateRankVerifyUnschedulableJobCache/a_job_with_SubGroups_that_waits_where_a_second_trial_places_no_task/rankVerify
+> TestAllocateRankVerifyUnschedulableJobCache/a_job_with_SubGroups_that_waits_where_a_second_trial_places_no_task/trying_all
+76a77,80
+> TestAllocateSwitchesToggledOnOneAction
+> TestAllocateSwitchesToggledOnOneAction/a_job_that_fits_nowhere
+> TestAllocateSwitchesToggledOnOneAction/a_job_that_fits_the_emptier_of_two_racks
+> TestAllocateSwitchesToggledOnOneAction/a_job_whose_SubGroups_stand_in_each_other's_way
+
+## all seven options: failing tests and subtests, switch-combinations/all.log (a3f12ac8e) against tip (diff)
+413a414,415
+> TestAllocateRankVerifyUnschedulableJobCache/a_job_with_SubGroups_that_waits_where_a_second_trial_places_no_task/rankVerify
+> TestAllocateRankVerifyUnschedulableJobCache/a_job_with_SubGroups_that_waits_where_a_second_trial_places_no_task/trying_all
+415a418,421
+> TestAllocateSwitchesToggledOnOneAction
+> TestAllocateSwitchesToggledOnOneAction/a_job_that_fits_nowhere
+> TestAllocateSwitchesToggledOnOneAction/a_job_that_fits_the_emptier_of_two_racks
+> TestAllocateSwitchesToggledOnOneAction/a_job_whose_SubGroups_stand_in_each_other's_way
+
+## TestAllocateQueueNodeFilterNomination/..._is_given_up,_and_the_rack_is_searched/queueNodeFilter=false fails in the base run and not in the tip run of rank+sg.
+## It is random with rankVerify forced and no tie key (two tied racks): see queue-node-filter-nomination-is-random.txt (21 of 40 fail on the base, 19 of 40 on the tip).

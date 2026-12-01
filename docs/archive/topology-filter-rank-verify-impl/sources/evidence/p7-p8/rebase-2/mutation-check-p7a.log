@@ -1,0 +1,110 @@
+# tip a1b7a5ac8; mutation-check.py <worktree> mutations-p7a.json 'TestNodeView|TestFilterGradientsByMinResourceTierStats'
+unmutated: all tests of ./pkg/scheduler/actions/allocate/ matching '.' pass
+unmutated: all tests of ./pkg/scheduler/actions/allocate/ matching 'TestAllocateResourcesForTasksQueueCandidateCache' pass
+unmutated: all tests of ./pkg/scheduler/actions/allocate/ matching 'TestFilterGradientsByMinResourceTierStats' pass
+unmutated: all tests of ./pkg/scheduler/actions/allocate/ matching 'TestNodeView|TestAllocateForJobCallbacks' pass
+unmutated: all tests of ./pkg/scheduler/actions/allocate/ matching 'TestNodeView|TestAllocateNodeGroupCandidates' pass
+unmutated: all tests of ./pkg/scheduler/actions/allocate/ matching 'TestNodeView|TestFilterGradientsByMinResourceTierStats' pass
+unmutated: all tests of ./pkg/scheduler/plugins/network-topology-aware/ matching '.' pass
+unmutated: all tests of ./pkg/scheduler/plugins/network-topology-aware/ matching 'TestHyperNodeOrderFn' pass
+
+### a1 no node ranks a HyperNode
+  fails: TestAllocateForJobCallbacks
+  fails: TestAllocateForJobCallbacks/fit_bound:_racks_with_room_for_two_of_the_four_tasks_are_not_tried
+  fails: TestAllocateForJobCallbacks/fit_bound,_rank_and_verify:_such_racks_are_scored_and_not_tried
+  fails: TestNodeView
+  fails: TestNodeView/a_queue_without_node_filter_uses_the_nodes_of_a_rack_as_they_are
+  fails: TestNodeView/the_node_filter_of_the_queue_narrows_the_nodes_of_a_trial_only
+  fails: TestNodeView/a_zone_is_narrowed_to_the_nodes_the_queue_can_use_in_its_racks
+  fails: TestNodeView/a_node_filter_that_keeps_every_node_returns_the_nodes_as_they_are
+  fails: TestNodeView/a_rack_the_queue_cannot_use_has_no_nodes_for_a_trial
+
+### a2 a trial ignores the node filter of the queue
+  fails: TestAllocateNodeGroupCandidates
+  fails: TestAllocateNodeGroupCandidates/group_members_only
+  fails: TestAllocateNodeGroupCandidates/small_tasks_still_use_group_filter
+  fails: TestAllocateNodeGroupCandidates/quota_checked_after_each_allocation
+  fails: TestAllocateNodeGroupCandidates/nominated_node_still_checked
+  fails: TestAllocateNodeGroupCandidates/matching_nominated_node
+  fails: TestAllocateNodeGroupCandidates/disabled_filter_still_checks_predicate
+  fails: TestAllocateNodeGroupCandidates/explicit_filter_with_disabled_predicate
+  fails: TestAllocateNodeGroupCandidates/disabled_predicate_uses_all_nodes
+  fails: TestAllocateNodeGroupCandidates/absent_plugin_uses_all_nodes
+  fails: TestAllocateNodeGroupCandidates/no_matching_group
+  fails: TestNodeView
+  fails: TestNodeView/the_node_filter_of_the_queue_narrows_the_nodes_of_a_trial_only
+  fails: TestNodeView/a_zone_is_narrowed_to_the_nodes_the_queue_can_use_in_its_racks
+  fails: TestNodeView/a_node_filter_that_keeps_every_node_returns_the_nodes_as_they_are
+  fails: TestNodeView/a_rack_the_queue_cannot_use_has_no_nodes_for_a_trial
+
+### a3 what the node filter of the queue leaves is not kept
+  fails: TestAllocateNodeGroupCandidates
+  fails: TestAllocateNodeGroupCandidates/group_members_only
+  fails: TestAllocateNodeGroupCandidates/small_tasks_still_use_group_filter
+  fails: TestAllocateNodeGroupCandidates/quota_checked_after_each_allocation
+  fails: TestAllocateNodeGroupCandidates/nominated_node_still_checked
+  fails: TestAllocateNodeGroupCandidates/matching_nominated_node
+  fails: TestAllocateNodeGroupCandidates/disabled_filter_still_checks_predicate
+  fails: TestAllocateNodeGroupCandidates/explicit_filter_with_disabled_predicate
+  fails: TestAllocateNodeGroupCandidates/disabled_predicate_uses_all_nodes
+  fails: TestAllocateNodeGroupCandidates/absent_plugin_uses_all_nodes
+  fails: TestAllocateNodeGroupCandidates/no_matching_group
+  fails: TestNodeView
+  fails: TestNodeView/the_node_filter_of_the_queue_narrows_the_nodes_of_a_trial_only
+  fails: TestNodeView/a_zone_is_narrowed_to_the_nodes_the_queue_can_use_in_its_racks
+  fails: TestNodeView/a_node_filter_that_keeps_every_node_returns_the_nodes_as_they_are
+  fails: TestNodeView/a_rack_the_queue_cannot_use_has_no_nodes_for_a_trial
+
+### a4 no view is created when a job is popped (equivalent: nodeViewFor replaces the view of another job)
+  no test failed, as expected: the mutation is marked equivalent
+
+### a5 nodeViewFor keeps the view of another job
+  fails: TestAllocateResourcesForTasksQueueCandidateCache
+  fails: TestAllocateResourcesForTasksQueueCandidateCache/second_queue_empty_scope
+
+### a6 a HyperNode without nodes fails the check of the total resources
+  fails: TestFilterGradientsByMinResourceTierStats
+  fails: TestFilterGradientsByMinResourceTierStats/a_HyperNode_without_nodes_is_left_to_the_trial
+
+### a7 a unit that is placed already is checked for the total resources
+  fails: TestFilterGradientsByMinResourceTierStats
+  fails: TestFilterGradientsByMinResourceTierStats/a_unit_that_is_placed_already_is_not_checked
+
+### a8 what the nodes have idle does not count for the total resources
+  fails: TestFilterGradientsByMinResourceTierStats
+  fails: TestFilterGradientsByMinResourceTierStats/idle_resources_count_although_they_are_promised_to_waiting_tasks
+
+### a9 what the nodes will have idle does not count for the total resources
+  fails: TestFilterGradientsByMinResourceTierStats
+  fails: TestFilterGradientsByMinResourceTierStats/resources_that_are_being_released_count
+
+### a10 the check of the total resources removes nothing
+  fails: TestFilterGradientsByMinResourceTierStats
+  fails: TestFilterGradientsByMinResourceTierStats/HyperNodes_whose_nodes_cannot_hold_the_minimum_are_removed
+  fails: TestFilterGradientsByMinResourceTierStats/the_idle_resources_of_the_nodes_are_added_up
+  fails: TestFilterGradientsByMinResourceTierStats/idle_resources_count_although_they_are_promised_to_waiting_tasks
+  fails: TestFilterGradientsByMinResourceTierStats/resources_that_are_being_released_count
+  fails: TestFilterGradientsByMinResourceTierStats/a_HyperNode_without_nodes_is_left_to_the_trial
+
+### a12 a HyperNode that is given with all its nodes is scored by the sum over the nodes, not by the kept status (shows only when the session evicted a task of the HyperNode: the kept status gives its resources up at once, the nodes when they are released)
+  NOT COVERED: no test failed, as recorded: the mutation is marked uncovered
+
+### a13 a HyperNode that is given with fewer nodes is scored by the kept status
+  fails: TestHyperNodeOrderFn
+  fails: TestHyperNodeOrderFn/score_hypernodes_by_the_nodes_that_are_given
+  fails: TestHyperNodeOrderFn/score_hypernodes_by_what_is_in_use_and_promised_on_the_nodes_that_are_given
+
+### a14 what waiting tasks were promised on the nodes given does not count as in use
+  fails: TestHyperNodeOrderFn
+  fails: TestHyperNodeOrderFn/score_hypernodes_by_what_is_in_use_and_promised_on_the_nodes_that_are_given
+
+### a15 what is in use on the nodes given does not count
+  fails: TestHyperNodeOrderFn
+  fails: TestHyperNodeOrderFn/score_hypernodes_by_what_is_in_use_and_promised_on_the_nodes_that_are_given
+
+### a16 the nodes given count with what they have idle instead of what they have allocatable
+  fails: TestHyperNodeOrderFn
+  fails: TestHyperNodeOrderFn/score_hypernodes_by_what_is_in_use_and_promised_on_the_nodes_that_are_given
+
+restored: all tests pass
+exit status 0

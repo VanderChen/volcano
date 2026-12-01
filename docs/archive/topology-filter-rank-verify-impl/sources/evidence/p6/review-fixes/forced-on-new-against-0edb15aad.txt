@@ -1,0 +1,20 @@
+=== forced-on-1.log against the log of 0edb15aad ('>' fails now and did not then, '<' the reverse)
+>     --- FAIL: TestParseArgs/nor_is_it_reported_again_when_another_argument_changes
+=== forced-on-2.log against the log of 0edb15aad ('>' fails now and did not then, '<' the reverse)
+> --- FAIL: TestAllocateRankVerifyPipelinedJob
+>     --- FAIL: TestAllocateRankVerifyPipelinedJob/a_job_with_a_SubGroup,_after_trials_in_the_racks_before_it_by_name
+>     --- FAIL: TestParseArgs/nor_is_it_reported_again_when_another_argument_changes
+=== forced-on-3.log against the log of 0edb15aad ('>' fails now and did not then, '<' the reverse)
+>     --- FAIL: TestAllocateFitBoundUnschedulableJobCache/a_zone_that_the_total_resources_remove_for_the_job_and_a_rack_that_is_left_out_for_a_SubGroup/rankVerify=true/fitBound=false/subGroupJobRank
+>     --- FAIL: TestAllocateRankVerifyUnschedulableJobCache/a_job_with_SubGroups_that_is_placed_without_one_of_them/rankVerify
+>     --- FAIL: TestAllocateRankVerifyUnschedulableJobCache/a_job_with_SubGroups_that_is_placed_without_one_of_them/subGroupJobRank
+>     --- FAIL: TestAllocateRankVerifyUnschedulableJobCache/a_job_with_SubGroups_that_is_placed_without_one_of_them/trying_all
+>     --- FAIL: TestParseArgs/nor_is_it_reported_again_when_another_argument_changes
+=== forced-on-4.log against the log of 0edb15aad ('>' fails now and did not then, '<' the reverse)
+>     --- FAIL: TestAllocateFitBoundUnschedulableJobCache/a_zone_that_the_total_resources_remove_for_the_job_and_a_rack_that_is_left_out_for_a_SubGroup/rankVerify=true/fitBound=false/subGroupJobRank
+> --- FAIL: TestAllocateRankVerifyPipelinedJob
+>     --- FAIL: TestAllocateRankVerifyPipelinedJob/a_job_with_a_SubGroup,_after_trials_in_the_racks_before_it_by_name
+>     --- FAIL: TestAllocateRankVerifyUnschedulableJobCache/a_job_with_SubGroups_that_is_placed_without_one_of_them/rankVerify
+>     --- FAIL: TestAllocateRankVerifyUnschedulableJobCache/a_job_with_SubGroups_that_is_placed_without_one_of_them/subGroupJobRank
+>     --- FAIL: TestAllocateRankVerifyUnschedulableJobCache/a_job_with_SubGroups_that_is_placed_without_one_of_them/trying_all
+>     --- FAIL: TestParseArgs/nor_is_it_reported_again_when_another_argument_changes

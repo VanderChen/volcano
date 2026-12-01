@@ -1,0 +1,248 @@
+# forced: searchOptions{orderRetry: true} on 188a426f9; go test -count=1 ./pkg/scheduler/...
+ok  	volcano.sh/volcano/pkg/scheduler	0.026s
+--- FAIL: TestParseArgs (0.02s)
+    --- FAIL: TestParseArgs/set_cache_false (0.00s)
+    --- FAIL: TestParseArgs/search_options_are_off_unless_they_are_set (0.00s)
+    --- FAIL: TestParseArgs/a_search_option_whose_key_is_removed_returns_to_its_default (0.00s)
+    --- FAIL: TestParseArgs/set_a_search_option_again (0.00s)
+    --- FAIL: TestParseArgs/one_search_option_does_not_turn_on_another (0.00s)
+    --- FAIL: TestParseArgs/nor_does_another_one (0.00s)
+    --- FAIL: TestParseArgs/nor_does_a_third_one (0.00s)
+    --- FAIL: TestParseArgs/the_rank_for_jobs_with_SubGroups_is_ignored_without_the_rank_of_HyperNodes (0.00s)
+    --- FAIL: TestParseArgs/and_is_reported_once_while_the_arguments_stay (0.00s)
+    --- FAIL: TestParseArgs/nor_is_it_reported_again_when_another_argument_changes (0.00s)
+    --- FAIL: TestParseArgs/it_takes_effect_with_the_rank_of_HyperNodes (0.00s)
+    --- FAIL: TestParseArgs/and_is_reported_again_when_it_is_ignored_again (0.00s)
+    --- FAIL: TestParseArgs/set_a_search_option_once_more (0.00s)
+    --- FAIL: TestParseArgs/a_search_option_whose_value_is_not_a_boolean_returns_to_its_default (0.00s)
+--- FAIL: TestAllocateFitBoundUnschedulableJobCache (0.08s)
+    --- FAIL: TestAllocateFitBoundUnschedulableJobCache/a_rack_that_is_left_out_for_a_SubGroup_after_a_trial_of_another_SubGroup_failed_and_was_dropped/rankVerify=false/fitBound=false (0.00s)
+    --- FAIL: TestAllocateFitBoundUnschedulableJobCache/a_rack_that_is_left_out_for_a_SubGroup_after_a_trial_of_another_SubGroup_failed_and_was_dropped/rankVerify=false/fitBound=true (0.00s)
+--- FAIL: TestAllocateOrderRetry (1.83s)
+    --- FAIL: TestAllocateOrderRetry/a_SubGroup_that_is_handled_first_takes_the_only_rack_of_the_other/trying_all (0.00s)
+    --- FAIL: TestAllocateOrderRetry/a_SubGroup_that_is_handled_first_takes_the_only_rack_of_the_other/rankVerify (0.00s)
+    --- FAIL: TestAllocateOrderRetry/a_SubGroup_that_is_handled_first_takes_the_only_rack_of_the_other/every_other_argument (0.00s)
+    --- FAIL: TestAllocateOrderRetry/the_same_job_when_only_its_minMember_tells_that_it_needs_every_pod/trying_all (0.00s)
+    --- FAIL: TestAllocateOrderRetry/the_same_job_when_only_its_minMember_tells_that_it_needs_every_pod/rankVerify (0.00s)
+    --- FAIL: TestAllocateOrderRetry/the_same_job_when_only_its_minMember_tells_that_it_needs_every_pod/every_other_argument (0.00s)
+    --- FAIL: TestAllocateOrderRetry/a_SubGroup_that_a_running_pod_keeps_out_of_the_other_rack/trying_all (0.00s)
+    --- FAIL: TestAllocateOrderRetry/a_SubGroup_that_a_running_pod_keeps_out_of_the_other_rack/rankVerify (0.00s)
+    --- FAIL: TestAllocateOrderRetry/a_SubGroup_that_a_running_pod_keeps_out_of_the_other_rack/every_other_argument (0.00s)
+    --- FAIL: TestAllocateOrderRetry/two_SubGroups_that_are_blocked_in_one_trial/trying_all (0.00s)
+    --- FAIL: TestAllocateOrderRetry/two_SubGroups_that_are_blocked_in_one_trial/rankVerify (0.00s)
+    --- FAIL: TestAllocateOrderRetry/two_SubGroups_that_are_blocked_in_one_trial/every_other_argument (0.00s)
+    --- FAIL: TestAllocateOrderRetry/the_same_job_when_it_needs_two_of_its_three_pods/trying_all (0.01s)
+    --- FAIL: TestAllocateOrderRetry/the_same_job_when_it_needs_two_of_its_three_pods/rankVerify (0.00s)
+    --- FAIL: TestAllocateOrderRetry/the_same_job_when_it_needs_two_of_its_three_pods/every_other_argument (0.00s)
+    --- FAIL: TestAllocateOrderRetry/a_SubGroup_that_is_blocked_again_moves_before_the_others/trying_all (0.01s)
+    --- FAIL: TestAllocateOrderRetry/a_SubGroup_that_is_blocked_again_moves_before_the_others/rankVerify (0.00s)
+    --- FAIL: TestAllocateOrderRetry/a_SubGroup_that_is_blocked_again_moves_before_the_others/every_other_argument (0.00s)
+    --- FAIL: TestAllocateOrderRetry/also_before_one_with_a_narrower_tier_limit/trying_all (0.01s)
+    --- FAIL: TestAllocateOrderRetry/also_before_one_with_a_narrower_tier_limit/rankVerify (0.01s)
+    --- FAIL: TestAllocateOrderRetry/also_before_one_with_a_narrower_tier_limit/every_other_argument (0.01s)
+    --- FAIL: TestAllocateOrderRetry/a_SubGroup_that_needs_a_rack_goes_before_one_that_needs_a_zone_and_was_blocked_after_it/trying_all (0.01s)
+    --- FAIL: TestAllocateOrderRetry/a_SubGroup_that_needs_a_rack_goes_before_one_that_needs_a_zone_and_was_blocked_after_it/rankVerify (0.01s)
+    --- FAIL: TestAllocateOrderRetry/a_SubGroup_that_needs_a_rack_goes_before_one_that_needs_a_zone_and_was_blocked_after_it/every_other_argument (0.01s)
+    --- FAIL: TestAllocateOrderRetry/four_SubGroups_are_promoted_one_after_the_other/trying_all (0.03s)
+    --- FAIL: TestAllocateOrderRetry/four_SubGroups_are_promoted_one_after_the_other/rankVerify (0.02s)
+    --- FAIL: TestAllocateOrderRetry/four_SubGroups_are_promoted_one_after_the_other/every_other_argument (0.02s)
+    --- FAIL: TestAllocateOrderRetry/eight_SubGroups_are_promoted_one_after_the_other/trying_all (0.14s)
+    --- FAIL: TestAllocateOrderRetry/eight_SubGroups_are_promoted_one_after_the_other/rankVerify (0.06s)
+    --- FAIL: TestAllocateOrderRetry/eight_SubGroups_are_promoted_one_after_the_other/every_other_argument (0.06s)
+    --- FAIL: TestAllocateOrderRetry/a_SubGroup_with_a_pod_more_than_it_is_placed_with/trying_all (0.01s)
+    --- FAIL: TestAllocateOrderRetry/a_SubGroup_with_a_pod_more_than_it_is_placed_with/rankVerify (0.00s)
+    --- FAIL: TestAllocateOrderRetry/a_SubGroup_with_a_pod_more_than_it_is_placed_with/every_other_argument (0.01s)
+    --- FAIL: TestAllocateOrderRetry/a_job_that_needs_two_of_its_three_SubGroups/trying_all (0.00s)
+    --- FAIL: TestAllocateOrderRetry/a_job_that_needs_two_of_its_three_SubGroups/rankVerify (0.00s)
+    --- FAIL: TestAllocateOrderRetry/a_job_that_needs_two_of_its_three_SubGroups/every_other_argument (0.00s)
+    --- FAIL: TestAllocateOrderRetry/a_job_that_fits_nowhere/trying_all (0.01s)
+    --- FAIL: TestAllocateOrderRetry/a_job_that_fits_nowhere/rankVerify (0.01s)
+    --- FAIL: TestAllocateOrderRetry/a_job_that_fits_nowhere/every_other_argument (0.01s)
+    --- FAIL: TestAllocateOrderRetry/a_job_that_fits_nowhere_and_runs_in_part/trying_all (0.01s)
+    --- FAIL: TestAllocateOrderRetry/a_job_that_fits_nowhere_and_runs_in_part/rankVerify (0.01s)
+    --- FAIL: TestAllocateOrderRetry/a_job_that_fits_nowhere_and_runs_in_part/every_other_argument (0.01s)
+    --- FAIL: TestAllocateOrderRetry/a_SubGroup_that_runs_has_a_pod_left_without_room,_in_a_job_that_needs_every_SubGroup/trying_all (0.01s)
+    --- FAIL: TestAllocateOrderRetry/a_SubGroup_that_runs_has_a_pod_left_without_room,_in_a_job_that_needs_every_SubGroup/rankVerify (0.01s)
+    --- FAIL: TestAllocateOrderRetry/a_SubGroup_that_runs_has_a_pod_left_without_room,_in_a_job_that_needs_every_SubGroup/every_other_argument (0.01s)
+    --- FAIL: TestAllocateOrderRetry/a_SubGroup_that_fits_nowhere,_in_a_job_that_needs_every_SubGroup/trying_all (0.01s)
+    --- FAIL: TestAllocateOrderRetry/a_SubGroup_that_fits_nowhere,_in_a_job_that_needs_every_SubGroup/rankVerify (0.01s)
+    --- FAIL: TestAllocateOrderRetry/a_SubGroup_that_fits_nowhere,_in_a_job_that_needs_every_SubGroup/every_other_argument (0.01s)
+    --- FAIL: TestAllocateOrderRetry/a_SubGroup_that_fits_nowhere,_in_a_job_that_does_not_need_every_SubGroup/trying_all (0.04s)
+    --- FAIL: TestAllocateOrderRetry/a_SubGroup_that_fits_nowhere,_in_a_job_that_does_not_need_every_SubGroup/rankVerify (0.02s)
+    --- FAIL: TestAllocateOrderRetry/a_SubGroup_that_fits_nowhere,_in_a_job_that_does_not_need_every_SubGroup/every_other_argument (0.02s)
+    --- FAIL: TestAllocateOrderRetry/a_SubGroup_that_is_blocked_for_its_second_pod,_and_again_when_it_is_handled_first/trying_all (0.01s)
+    --- FAIL: TestAllocateOrderRetry/a_SubGroup_that_is_blocked_for_its_second_pod,_and_again_when_it_is_handled_first/rankVerify (0.01s)
+    --- FAIL: TestAllocateOrderRetry/a_SubGroup_that_is_blocked_for_its_second_pod,_and_again_when_it_is_handled_first/every_other_argument (0.01s)
+    --- FAIL: TestAllocateOrderRetry/three_SubGroups_in_a_zone_with_room_for_two/trying_all (0.01s)
+    --- FAIL: TestAllocateOrderRetry/three_SubGroups_in_a_zone_with_room_for_two/rankVerify (0.01s)
+    --- FAIL: TestAllocateOrderRetry/three_SubGroups_in_a_zone_with_room_for_two/every_other_argument (0.01s)
+    --- FAIL: TestAllocateOrderRetry/twelve_SubGroups_in_a_zone_with_room_for_eleven/trying_all (0.48s)
+    --- FAIL: TestAllocateOrderRetry/twelve_SubGroups_in_a_zone_with_room_for_eleven/rankVerify (0.24s)
+    --- FAIL: TestAllocateOrderRetry/twelve_SubGroups_in_a_zone_with_room_for_eleven/every_other_argument (0.23s)
+    --- FAIL: TestAllocateOrderRetry/a_SubGroup_whose_other_pods_the_search_places_before_the_next_SubGroup/trying_all (0.00s)
+    --- FAIL: TestAllocateOrderRetry/a_SubGroup_whose_other_pods_the_search_places_before_the_next_SubGroup/rankVerify (0.00s)
+    --- FAIL: TestAllocateOrderRetry/a_SubGroup_whose_other_pods_the_search_places_before_the_next_SubGroup/every_other_argument (0.00s)
+    --- FAIL: TestAllocateOrderRetry/a_job_that_must_fit_a_zone_and_fits_only_across_two/trying_all (0.01s)
+    --- FAIL: TestAllocateOrderRetry/a_job_that_must_fit_a_zone_and_fits_only_across_two/rankVerify (0.01s)
+    --- FAIL: TestAllocateOrderRetry/a_job_that_must_fit_a_zone_and_fits_only_across_two/every_other_argument (0.01s)
+    --- FAIL: TestAllocateOrderRetry/SubGroups_that_are_placed_with_fewer_pods_than_they_have,_in_racks_that_hold_them/trying_all (0.01s)
+    --- FAIL: TestAllocateOrderRetry/SubGroups_that_are_placed_with_fewer_pods_than_they_have,_in_racks_that_hold_them/rankVerify (0.01s)
+    --- FAIL: TestAllocateOrderRetry/SubGroups_that_are_placed_with_fewer_pods_than_they_have,_in_racks_that_hold_them/every_other_argument (0.01s)
+    --- FAIL: TestAllocateOrderRetry/a_SubGroup_whose_nominated_node_another_SubGroup_takes_in_an_order_that_is_given_up/trying_all (0.00s)
+    --- FAIL: TestAllocateOrderRetry/a_SubGroup_whose_nominated_node_another_SubGroup_takes_in_an_order_that_is_given_up/rankVerify (0.00s)
+    --- FAIL: TestAllocateOrderRetry/a_SubGroup_whose_nominated_node_another_SubGroup_takes_in_an_order_that_is_given_up/every_other_argument (0.00s)
+    --- FAIL: TestAllocateOrderRetry/a_SubGroup_the_job_does_not_need_goes_first_with_one_it_needs/trying_all (0.00s)
+    --- FAIL: TestAllocateOrderRetry/a_SubGroup_the_job_does_not_need_goes_first_with_one_it_needs/rankVerify (0.00s)
+    --- FAIL: TestAllocateOrderRetry/a_SubGroup_the_job_does_not_need_goes_first_with_one_it_needs/every_other_argument (0.00s)
+    --- FAIL: TestAllocateOrderRetry/a_pod_outside_the_SubGroup_policy,_in_a_job_that_needs_every_pod/trying_all (0.00s)
+    --- FAIL: TestAllocateOrderRetry/a_pod_outside_the_SubGroup_policy,_in_a_job_that_needs_every_pod/rankVerify (0.00s)
+    --- FAIL: TestAllocateOrderRetry/a_pod_outside_the_SubGroup_policy,_in_a_job_that_needs_every_pod/every_other_argument (0.00s)
+    --- FAIL: TestAllocateOrderRetry/a_pod_outside_the_SubGroup_policy,_in_a_job_that_needs_its_SubGroups_only/trying_all (0.00s)
+    --- FAIL: TestAllocateOrderRetry/a_pod_outside_the_SubGroup_policy,_in_a_job_that_needs_its_SubGroups_only/rankVerify (0.00s)
+    --- FAIL: TestAllocateOrderRetry/a_pod_outside_the_SubGroup_policy,_in_a_job_that_needs_its_SubGroups_only/every_other_argument (0.00s)
+    --- FAIL: TestAllocateOrderRetry/a_job_that_is_kept_off_the_node_it_would_need/trying_all (0.01s)
+    --- FAIL: TestAllocateOrderRetry/a_job_that_is_kept_off_the_node_it_would_need/rankVerify (0.01s)
+    --- FAIL: TestAllocateOrderRetry/a_job_that_is_kept_off_the_node_it_would_need/every_other_argument (0.01s)
+    --- FAIL: TestAllocateOrderRetry/a_job_whose_queue_cannot_use_the_node_it_would_need/trying_all (0.01s)
+    --- FAIL: TestAllocateOrderRetry/a_job_whose_queue_cannot_use_the_node_it_would_need/rankVerify (0.01s)
+    --- FAIL: TestAllocateOrderRetry/a_job_whose_queue_cannot_use_the_node_it_would_need/every_other_argument (0.01s)
+    --- FAIL: TestAllocateOrderRetry/a_SubGroup_whose_other_pods_the_search_places_before_the_other_pods_of_the_next_SubGroup/trying_all (0.00s)
+    --- FAIL: TestAllocateOrderRetry/a_SubGroup_whose_other_pods_the_search_places_before_the_other_pods_of_the_next_SubGroup/rankVerify (0.00s)
+    --- FAIL: TestAllocateOrderRetry/a_SubGroup_whose_other_pods_the_search_places_before_the_other_pods_of_the_next_SubGroup/every_other_argument (0.00s)
+--- FAIL: TestAllocateOrderRetryUnschedulableJobCache (0.06s)
+    --- FAIL: TestAllocateOrderRetryUnschedulableJobCache/a_job_that_was_tried_again_and_fits_nowhere/trying_all (0.00s)
+    --- FAIL: TestAllocateOrderRetryUnschedulableJobCache/a_job_that_was_tried_again_and_fits_nowhere/rankVerify (0.00s)
+    --- FAIL: TestAllocateOrderRetryUnschedulableJobCache/a_job_that_was_tried_again_and_fits_nowhere/every_other_argument (0.00s)
+    --- FAIL: TestAllocateOrderRetryUnschedulableJobCache/a_job_that_is_placed_in_full/trying_all (0.00s)
+    --- FAIL: TestAllocateOrderRetryUnschedulableJobCache/a_job_that_is_placed_in_full/rankVerify (0.00s)
+    --- FAIL: TestAllocateOrderRetryUnschedulableJobCache/a_job_that_is_placed_in_full/every_other_argument (0.00s)
+    --- FAIL: TestAllocateOrderRetryUnschedulableJobCache/a_job_that_is_placed_without_the_SubGroups_it_does_not_need/trying_all (0.00s)
+    --- FAIL: TestAllocateOrderRetryUnschedulableJobCache/a_job_that_is_placed_without_the_SubGroups_it_does_not_need/rankVerify (0.00s)
+    --- FAIL: TestAllocateOrderRetryUnschedulableJobCache/a_job_that_is_placed_without_the_SubGroups_it_does_not_need/every_other_argument (0.00s)
+    --- FAIL: TestAllocateOrderRetryUnschedulableJobCache/a_job_that_is_placed_in_one_of_the_zones_it_may_use/trying_all (0.00s)
+    --- FAIL: TestAllocateOrderRetryUnschedulableJobCache/a_job_that_is_placed_in_one_of_the_zones_it_may_use/rankVerify (0.00s)
+    --- FAIL: TestAllocateOrderRetryUnschedulableJobCache/a_job_that_is_placed_in_one_of_the_zones_it_may_use/every_other_argument (0.00s)
+    --- FAIL: TestAllocateOrderRetryUnschedulableJobCache/a_job_that_is_placed_in_one_of_the_zones_it_may_use,_and_rejected_as_a_whole_in_the_other/trying_all (0.00s)
+    --- FAIL: TestAllocateOrderRetryUnschedulableJobCache/a_job_that_is_placed_in_one_of_the_zones_it_may_use,_and_rejected_as_a_whole_in_the_other/rankVerify (0.00s)
+    --- FAIL: TestAllocateOrderRetryUnschedulableJobCache/a_job_that_is_placed_in_one_of_the_zones_it_may_use,_and_rejected_as_a_whole_in_the_other/every_other_argument (0.00s)
+--- FAIL: TestAllocateOrderRetryInUsableRegion (0.06s)
+    --- FAIL: TestAllocateOrderRetryInUsableRegion/the_usable_region/trying_all (0.01s)
+    --- FAIL: TestAllocateOrderRetryInUsableRegion/the_usable_region/rankVerify (0.01s)
+    --- FAIL: TestAllocateOrderRetryInUsableRegion/the_usable_region/every_other_argument (0.01s)
+--- FAIL: TestAllocateOrderRetryKeepsWaitingTrial (0.04s)
+    --- FAIL: TestAllocateOrderRetryKeepsWaitingTrial/the_second_rack_is_being_released/trying_all (0.00s)
+    --- FAIL: TestAllocateOrderRetryKeepsWaitingTrial/the_second_rack_is_being_released/rankVerify (0.00s)
+    --- FAIL: TestAllocateOrderRetryKeepsWaitingTrial/the_second_rack_is_being_released/every_other_argument (0.00s)
+    --- FAIL: TestAllocateOrderRetryKeepsWaitingTrial/the_second_rack_is_being_released,_and_a_second_zone_has_a_free_rack/trying_all (0.00s)
+    --- FAIL: TestAllocateOrderRetryKeepsWaitingTrial/the_second_rack_is_being_released,_and_a_second_zone_has_a_free_rack/rankVerify (0.00s)
+    --- FAIL: TestAllocateOrderRetryKeepsWaitingTrial/the_second_rack_is_being_released,_and_a_second_zone_has_a_free_rack/every_other_argument (0.00s)
+    --- FAIL: TestAllocateOrderRetryKeepsWaitingTrial/the_second_rack_is_in_use,_and_a_second_zone_has_a_free_rack/trying_all (0.00s)
+    --- FAIL: TestAllocateOrderRetryKeepsWaitingTrial/the_second_rack_is_in_use,_and_a_second_zone_has_a_free_rack/rankVerify (0.00s)
+    --- FAIL: TestAllocateOrderRetryKeepsWaitingTrial/the_second_rack_is_in_use,_and_a_second_zone_has_a_free_rack/every_other_argument (0.00s)
+    --- FAIL: TestAllocateOrderRetryKeepsWaitingTrial/a_job_that_must_fit_a_rack:_the_first_rack_is_being_released,_and_the_second_rack_is_free/trying_all (0.00s)
+    --- FAIL: TestAllocateOrderRetryKeepsWaitingTrial/a_job_that_must_fit_a_rack:_the_first_rack_is_being_released,_and_the_second_rack_is_free/rankVerify (0.00s)
+    --- FAIL: TestAllocateOrderRetryKeepsWaitingTrial/a_job_that_must_fit_a_rack:_the_first_rack_is_being_released,_and_the_second_rack_is_free/every_other_argument (0.00s)
+    --- FAIL: TestAllocateOrderRetryKeepsWaitingTrial/a_job_that_must_fit_a_rack:_the_first_rack_is_being_released,_and_the_second_rack_is_free_and_scored_higher/trying_all (0.00s)
+    --- FAIL: TestAllocateOrderRetryKeepsWaitingTrial/a_job_that_must_fit_a_rack:_the_first_rack_is_being_released,_and_the_second_rack_is_free_and_scored_higher/rankVerify (0.00s)
+    --- FAIL: TestAllocateOrderRetryKeepsWaitingTrial/a_job_that_must_fit_a_rack:_the_first_rack_is_being_released,_and_the_second_rack_is_free_and_scored_higher/every_other_argument (0.00s)
+    --- FAIL: TestAllocateOrderRetryKeepsWaitingTrial/a_job_that_must_fit_a_rack:_the_first_rack_is_in_use,_and_the_second_rack_is_free/trying_all (0.00s)
+    --- FAIL: TestAllocateOrderRetryKeepsWaitingTrial/a_job_that_must_fit_a_rack:_the_first_rack_is_in_use,_and_the_second_rack_is_free/rankVerify (0.00s)
+    --- FAIL: TestAllocateOrderRetryKeepsWaitingTrial/a_job_that_must_fit_a_rack:_the_first_rack_is_in_use,_and_the_second_rack_is_free/every_other_argument (0.00s)
+--- FAIL: TestAllocateOrderRetryAlone (0.00s)
+--- FAIL: TestAllocateOrderRetryBeforeNextSession (0.03s)
+    --- FAIL: TestAllocateOrderRetryBeforeNextSession/a_job_that_fits_nowhere/trying_all (0.00s)
+    --- FAIL: TestAllocateOrderRetryBeforeNextSession/a_job_that_fits_nowhere/rankVerify (0.00s)
+    --- FAIL: TestAllocateOrderRetryBeforeNextSession/a_job_that_fits_nowhere/every_other_argument (0.00s)
+    --- FAIL: TestAllocateOrderRetryBeforeNextSession/a_job_that_fits_nowhere,_with_a_SubGroup_that_was_nominated/trying_all (0.00s)
+    --- FAIL: TestAllocateOrderRetryBeforeNextSession/a_job_that_fits_nowhere,_with_a_SubGroup_that_was_nominated/rankVerify (0.00s)
+    --- FAIL: TestAllocateOrderRetryBeforeNextSession/a_job_that_fits_nowhere,_with_a_SubGroup_that_was_nominated/every_other_argument (0.00s)
+--- FAIL: TestAllocateOrderRetryWritesTheSame (0.31s)
+    --- FAIL: TestAllocateOrderRetryWritesTheSame/a_job_that_fits_nowhere/trying_all (0.06s)
+        --- FAIL: TestAllocateOrderRetryWritesTheSame/a_job_that_fits_nowhere/trying_all/unschedulable_job_cache=false (0.03s)
+        --- FAIL: TestAllocateOrderRetryWritesTheSame/a_job_that_fits_nowhere/trying_all/unschedulable_job_cache=true (0.03s)
+    --- FAIL: TestAllocateOrderRetryWritesTheSame/a_job_that_fits_nowhere/rankVerify (0.04s)
+        --- FAIL: TestAllocateOrderRetryWritesTheSame/a_job_that_fits_nowhere/rankVerify/unschedulable_job_cache=false (0.02s)
+        --- FAIL: TestAllocateOrderRetryWritesTheSame/a_job_that_fits_nowhere/rankVerify/unschedulable_job_cache=true (0.02s)
+    --- FAIL: TestAllocateOrderRetryWritesTheSame/a_job_that_fits_nowhere/every_other_argument (0.05s)
+        --- FAIL: TestAllocateOrderRetryWritesTheSame/a_job_that_fits_nowhere/every_other_argument/unschedulable_job_cache=false (0.02s)
+        --- FAIL: TestAllocateOrderRetryWritesTheSame/a_job_that_fits_nowhere/every_other_argument/unschedulable_job_cache=true (0.03s)
+    --- FAIL: TestAllocateOrderRetryWritesTheSame/a_job_that_fits_nowhere,_with_a_SubGroup_that_was_nominated/trying_all (0.06s)
+        --- FAIL: TestAllocateOrderRetryWritesTheSame/a_job_that_fits_nowhere,_with_a_SubGroup_that_was_nominated/trying_all/unschedulable_job_cache=false (0.03s)
+        --- FAIL: TestAllocateOrderRetryWritesTheSame/a_job_that_fits_nowhere,_with_a_SubGroup_that_was_nominated/trying_all/unschedulable_job_cache=true (0.03s)
+    --- FAIL: TestAllocateOrderRetryWritesTheSame/a_job_that_fits_nowhere,_with_a_SubGroup_that_was_nominated/rankVerify (0.05s)
+        --- FAIL: TestAllocateOrderRetryWritesTheSame/a_job_that_fits_nowhere,_with_a_SubGroup_that_was_nominated/rankVerify/unschedulable_job_cache=false (0.02s)
+        --- FAIL: TestAllocateOrderRetryWritesTheSame/a_job_that_fits_nowhere,_with_a_SubGroup_that_was_nominated/rankVerify/unschedulable_job_cache=true (0.02s)
+    --- FAIL: TestAllocateOrderRetryWritesTheSame/a_job_that_fits_nowhere,_with_a_SubGroup_that_was_nominated/every_other_argument (0.05s)
+        --- FAIL: TestAllocateOrderRetryWritesTheSame/a_job_that_fits_nowhere,_with_a_SubGroup_that_was_nominated/every_other_argument/unschedulable_job_cache=false (0.02s)
+        --- FAIL: TestAllocateOrderRetryWritesTheSame/a_job_that_fits_nowhere,_with_a_SubGroup_that_was_nominated/every_other_argument/unschedulable_job_cache=true (0.02s)
+--- FAIL: TestAllocateOrderRetryBeforeLaterJob (0.09s)
+    --- FAIL: TestAllocateOrderRetryBeforeLaterJob/a_job_that_the_retry_places/trying_all (0.01s)
+    --- FAIL: TestAllocateOrderRetryBeforeLaterJob/a_job_that_the_retry_places/rankVerify (0.01s)
+    --- FAIL: TestAllocateOrderRetryBeforeLaterJob/a_job_that_the_retry_places/every_other_argument (0.01s)
+    --- FAIL: TestAllocateOrderRetryBeforeLaterJob/a_job_that_the_retry_leaves_waiting/trying_all (0.01s)
+    --- FAIL: TestAllocateOrderRetryBeforeLaterJob/a_job_that_the_retry_leaves_waiting/rankVerify (0.01s)
+    --- FAIL: TestAllocateOrderRetryBeforeLaterJob/a_job_that_the_retry_leaves_waiting/every_other_argument (0.01s)
+    --- FAIL: TestAllocateOrderRetryBeforeLaterJob/a_job_that_the_retry_does_not_place/trying_all (0.01s)
+    --- FAIL: TestAllocateOrderRetryBeforeLaterJob/a_job_that_the_retry_does_not_place/rankVerify (0.01s)
+    --- FAIL: TestAllocateOrderRetryBeforeLaterJob/a_job_that_the_retry_does_not_place/every_other_argument (0.01s)
+--- FAIL: TestAllocateTieBreakAdvancesRounds (0.03s)
+    --- FAIL: TestAllocateTieBreakAdvancesRounds/the_first_SubGroup_chooses_between_two_racks (0.02s)
+FAIL
+FAIL	volcano.sh/volcano/pkg/scheduler/actions/allocate	47.626s
+ok  	volcano.sh/volcano/pkg/scheduler/actions/backfill	1.455s
+ok  	volcano.sh/volcano/pkg/scheduler/actions/enqueue	1.795s
+ok  	volcano.sh/volcano/pkg/scheduler/actions/gangpreempt	0.028s
+ok  	volcano.sh/volcano/pkg/scheduler/actions/gangreclaim	0.026s
+ok  	volcano.sh/volcano/pkg/scheduler/actions/preempt	12.090s
+ok  	volcano.sh/volcano/pkg/scheduler/actions/reclaim	4.276s
+ok  	volcano.sh/volcano/pkg/scheduler/actions/shuffle	0.381s
+ok  	volcano.sh/volcano/pkg/scheduler/actions/utils	1.444s
+ok  	volcano.sh/volcano/pkg/scheduler/api	0.087s
+ok  	volcano.sh/volcano/pkg/scheduler/api/devices/ascend/hami	0.013s
+ok  	volcano.sh/volcano/pkg/scheduler/api/devices/config	0.009s
+ok  	volcano.sh/volcano/pkg/scheduler/api/devices/nvidia/gpushare	0.010s
+ok  	volcano.sh/volcano/pkg/scheduler/api/devices/nvidia/vgpu	0.016s
+ok  	volcano.sh/volcano/pkg/scheduler/api/helpers	0.016s
+ok  	volcano.sh/volcano/pkg/scheduler/cache	2.458s
+ok  	volcano.sh/volcano/pkg/scheduler/framework	0.056s
+ok  	volcano.sh/volcano/pkg/scheduler/metrics	0.034s
+ok  	volcano.sh/volcano/pkg/scheduler/metrics/source	0.024s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins	0.026s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/binpack	0.032s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/capacity	17.695s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/capacity/hintprovider	0.019s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/cdp	0.026s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/conformance	0.026s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/deviceshare	0.026s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/drf	0.047s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/extender	0.090s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/fairshare	0.748s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/gang	0.036s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/group-topology-affinity	0.084s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/network-topology-aware	0.120s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/nodegroup	0.062s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/nodeorder	3.015s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/numaaware	0.026s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/numaaware/policy	0.021s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/numaaware/provider/cpumanager	0.018s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/overcommit	0.034s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/pdb	0.025s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/predicates	2.249s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/predicates/hintprovider	0.019s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/priority	0.742s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/proportion	11.616s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/proportion/hintprovider	0.019s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/resource-strategy-fit	0.794s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/resourcequota	0.386s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/sla	0.027s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/task-topology	0.025s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/tdm	7.254s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/usage	0.041s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/util	0.018s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/util/hintutil	0.018s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/util/k8s	0.024s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/util/nodelock	0.011s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/util/nodescore	0.018s
+ok  	volcano.sh/volcano/pkg/scheduler/unschedulable	0.020s
+ok  	volcano.sh/volcano/pkg/scheduler/util	0.029s
+FAIL

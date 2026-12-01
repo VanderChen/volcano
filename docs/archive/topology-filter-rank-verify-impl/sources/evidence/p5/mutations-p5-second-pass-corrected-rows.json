@@ -1,0 +1,28 @@
+[
+ {
+  "name": "W1 a tier without candidates counts among the tiers the summary names",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\t\tcase tier.candidates == 0:\n",
+  "new": "\t\tcase tier.candidates < 0:\n"
+ },
+ {
+  "name": "W2 the widest tier that the summary names is the narrowest one",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\t\t\tnamed++\n\t\t\twidest = i\n",
+  "new": "\t\t\tnamed++\n\t\t\twidest = min(i, 0)\n"
+ },
+ {
+  "name": "W11 a task without resource requests keeps the summary back",
+  "file": "pkg/scheduler/api/job_info.go",
+  "old": "\t\t\tif task.HasSchedulingResourceRequests() {\n\t\t\t\treturn \"\"\n",
+  "new": "\t\t\tif task != nil {\n\t\t\t\treturn \"\"\n",
+  "package": "./pkg/scheduler/api/",
+  "pattern": "TestJobInfoFitError|TestTaskSchedulingReason"
+ },
+ {
+  "name": "W12 a pod without resource requests that backfill places keeps the summary back",
+  "file": "pkg/scheduler/api/job_info.go",
+  "old": "\t\t\tif task.HasSchedulingResourceRequests() {\n\t\t\t\treturn \"\"\n",
+  "new": "\t\t\tif task != nil {\n\t\t\t\treturn \"\"\n"
+ }
+]

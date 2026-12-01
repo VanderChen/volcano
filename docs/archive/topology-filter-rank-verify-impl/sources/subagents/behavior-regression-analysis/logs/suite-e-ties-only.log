@@ -1,0 +1,74 @@
+# label=e-ties-only worktree=<workspace>/.015-beh-scratch/proto commit=2006640ed881e632119eedb9d3fac82819402301 dirty=9
+# env: VC_PROBE_DETERMINISTIC=1
+# cmd: go test ./pkg/scheduler/... -count=1 
+# start: 2026-11-28T08:01:58Z go=go version go1.27.3 linux/amd64
+ok  	volcano.sh/volcano/pkg/scheduler	0.026s
+?   	volcano.sh/volcano/pkg/scheduler/actions	[no test files]
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	33.357s
+ok  	volcano.sh/volcano/pkg/scheduler/actions/backfill	1.489s
+ok  	volcano.sh/volcano/pkg/scheduler/actions/enqueue	1.829s
+ok  	volcano.sh/volcano/pkg/scheduler/actions/gangpreempt	0.062s
+ok  	volcano.sh/volcano/pkg/scheduler/actions/gangreclaim	0.036s
+ok  	volcano.sh/volcano/pkg/scheduler/actions/preempt	12.107s
+ok  	volcano.sh/volcano/pkg/scheduler/actions/reclaim	4.314s
+ok  	volcano.sh/volcano/pkg/scheduler/actions/shuffle	0.418s
+ok  	volcano.sh/volcano/pkg/scheduler/actions/utils	1.492s
+ok  	volcano.sh/volcano/pkg/scheduler/api	0.186s
+?   	volcano.sh/volcano/pkg/scheduler/api/devices	[no test files]
+ok  	volcano.sh/volcano/pkg/scheduler/api/devices/ascend/hami	0.021s
+?   	volcano.sh/volcano/pkg/scheduler/api/devices/ascend/mindcluster/ascend310p/vnpu	[no test files]
+ok  	volcano.sh/volcano/pkg/scheduler/api/devices/config	0.012s
+ok  	volcano.sh/volcano/pkg/scheduler/api/devices/nvidia/gpushare	0.014s
+ok  	volcano.sh/volcano/pkg/scheduler/api/devices/nvidia/vgpu	0.033s
+ok  	volcano.sh/volcano/pkg/scheduler/api/helpers	0.026s
+ok  	volcano.sh/volcano/pkg/scheduler/cache	2.471s
+?   	volcano.sh/volcano/pkg/scheduler/conf	[no test files]
+ok  	volcano.sh/volcano/pkg/scheduler/framework	0.144s
+?   	volcano.sh/volcano/pkg/scheduler/framework/mock_gen	[no test files]
+?   	volcano.sh/volcano/pkg/scheduler/gate	[no test files]
+ok  	volcano.sh/volcano/pkg/scheduler/metrics	0.067s
+ok  	volcano.sh/volcano/pkg/scheduler/metrics/source	0.058s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins	0.057s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/binpack	0.071s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/capacity	17.727s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/capacity/hintprovider	0.046s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/cdp	0.056s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/conformance	0.060s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/deviceshare	0.047s
+?   	volcano.sh/volcano/pkg/scheduler/plugins/deviceshare/devices/ascend/310p/vnpu	[no test files]
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/drf	0.082s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/extender	0.111s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/fairshare	0.777s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/gang	0.043s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/group-topology-affinity	0.091s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/network-topology-aware	0.180s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/nodegroup	0.114s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/nodeorder	3.033s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/numaaware	0.041s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/numaaware/policy	0.030s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/numaaware/provider/cpumanager	0.030s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/overcommit	0.057s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/pdb	0.045s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/predicates	2.263s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/predicates/hintprovider	0.026s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/priority	0.750s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/proportion	11.629s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/proportion/hintprovider	0.030s
+?   	volcano.sh/volcano/pkg/scheduler/plugins/rescheduling	[no test files]
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/resource-strategy-fit	0.796s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/resourcequota	0.395s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/sla	0.041s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/task-topology	0.027s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/tdm	7.259s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/usage	0.051s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/util	0.025s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/util/hintutil	0.027s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/util/k8s	0.031s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/util/nodelock	0.014s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/util/nodescore	0.030s
+?   	volcano.sh/volcano/pkg/scheduler/plugins/util/resourcefit	[no test files]
+ok  	volcano.sh/volcano/pkg/scheduler/unschedulable	0.025s
+?   	volcano.sh/volcano/pkg/scheduler/uthelper	[no test files]
+ok  	volcano.sh/volcano/pkg/scheduler/util	0.028s
+?   	volcano.sh/volcano/pkg/scheduler/util/assert	[no test files]
+# end: 2026-11-28T08:02:44Z exit=0

@@ -1,0 +1,57 @@
+# Off path against the starting commit 6cbb5f4c3 (scratch harness zz_scratch3_test.go): random scenarios of one job,
+# each with the 4 sets of arguments that exist at 6cbb5f4c3 (tie-break; +rankVerify; +fitBound; +both). The dump holds, per run,
+# the status and node of every task, the job and task messages (describeSearchResult) and the callback counts.
+# head = tip d8a41c4db; base = the same harness with the files of pkg/scheduler/actions/allocate that the commits change replaced by those of 6cbb5f4c3 (go test -overlay).
+  head: ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	14.702s
+  base: ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	13.326s
+## jobs subgroups (plain = without SubGroup policy), terminating pods: sixth, seed 401, 1000 scenarios x 4 sets of arguments
+  lines: 75772
+  12217a09da7393b7a3731b72460cce3f13da34ee72fc618dd4e5e8158841e9db  dump-head-subgroups-401.txt
+  12217a09da7393b7a3731b72460cce3f13da34ee72fc618dd4e5e8158841e9db  dump-base-subgroups-401.txt
+  cmp: identical
+  head: ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	12.143s
+  base: ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	12.147s
+## jobs subgroups (plain = without SubGroup policy), terminating pods: default, seed 402, 1000 scenarios x 4 sets of arguments
+  lines: 69548
+  42bf7ac50ede20a99ddffe86b48841a6f6c27b960d4bc7b1f1a28c19d63f3a09  dump-head-subgroups-402.txt
+  42bf7ac50ede20a99ddffe86b48841a6f6c27b960d4bc7b1f1a28c19d63f3a09  dump-base-subgroups-402.txt
+  cmp: identical
+  head: ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	13.009s
+  base: ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	16.822s
+## jobs plain (plain = without SubGroup policy), terminating pods: sixth, seed 403, 1000 scenarios x 4 sets of arguments
+  lines: 74720
+  1f3ba7ffb6b71c945bd5e201d90370f061512a37ff8f95ea793ba29dd23697f8  dump-head-plain-403.txt
+  1f3ba7ffb6b71c945bd5e201d90370f061512a37ff8f95ea793ba29dd23697f8  dump-base-plain-403.txt
+  cmp: identical
+  head: ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	9.801s
+  base: ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	9.519s
+## jobs plain (plain = without SubGroup policy), terminating pods: default, seed 404, 1000 scenarios x 4 sets of arguments
+  lines: 69696
+  4cc063f4a383e03a1795fed99ecd53795831277c6b70b5c3d4fba7bf0f9bb939  dump-head-plain-404.txt
+  4cc063f4a383e03a1795fed99ecd53795831277c6b70b5c3d4fba7bf0f9bb939  dump-base-plain-404.txt
+  cmp: identical
+
+# Jobs without SubGroup policy with the argument (zz_scratch10_test.go): hyperNodeRankVerify (+ hyperNodeFitBound) against the same with subGroupJobRankVerify,
+# statuses, nodes, messages and callback counts compared; a difference fails the test.
+## terminating pods: sixth, seed 501, 1000 scenarios
+  fitBound=false class bound               654
+  fitBound=false class unplaced            290
+  fitBound=false class waiting             56
+  fitBound=false total                     1000
+  fitBound=true class bound                654
+  fitBound=true class unplaced             290
+  fitBound=true class waiting              56
+  fitBound=true total                      1000
+--- PASS: TestScratchPlainJobs (8.65s)
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	9.207s
+## terminating pods: default, seed 502, 1000 scenarios
+  fitBound=false class bound               699
+  fitBound=false class unplaced            294
+  fitBound=false class waiting             7
+  fitBound=false total                     1000
+  fitBound=true class bound                699
+  fitBound=true class unplaced             294
+  fitBound=true class waiting              7
+  fitBound=true total                      1000
+--- PASS: TestScratchPlainJobs (8.36s)
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	8.730s

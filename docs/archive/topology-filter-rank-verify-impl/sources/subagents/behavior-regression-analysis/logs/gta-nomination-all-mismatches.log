@@ -1,0 +1,120 @@
+# worktree=<workspace>/.015-beh-scratch/proto commit=2006640ed881e632119eedb9d3fac82819402301; the test file is overlaid with a copy in which t.Fatalf at constraints_test.go:357 is t.Errorf, so that every mismatch is listed
+# env: VC_PROBE_SCOPE_UNION=1
+# cmd: go test -overlay <json> ./pkg/scheduler/plugins/group-topology-affinity/ -count=1 -run TestNominationFastPathMatchesPluginGradients -v
+=== RUN   TestNominationFastPathMatchesPluginGradients
+=== RUN   TestNominationFastPathMatchesPluginGradients/network=false/job=false/subJob=false/placed=false
+    constraints_test.go:357: root root pinned cab-a sub=false: fast=false full=true
+    constraints_test.go:357: root root pinned root sub=false: fast=false full=true
+    constraints_test.go:357: root root pinned sn-a sub=false: fast=false full=true
+    constraints_test.go:357: root root pinned root sub=true: fast=false full=true
+    constraints_test.go:357: root root pinned sn-a sub=true: fast=false full=true
+    constraints_test.go:357: root root pinned cab-a sub=true: fast=false full=true
+=== RUN   TestNominationFastPathMatchesPluginGradients/network=false/job=false/subJob=false/placed=true
+    constraints_test.go:357: root root pinned sn-a sub=false: fast=false full=true
+    constraints_test.go:357: root root pinned cab-a sub=false: fast=false full=true
+    constraints_test.go:357: root root pinned root sub=false: fast=false full=true
+    constraints_test.go:357: root root pinned root sub=true: fast=false full=true
+    constraints_test.go:357: root root pinned sn-a sub=true: fast=false full=true
+    constraints_test.go:357: root root pinned cab-a sub=true: fast=false full=true
+=== RUN   TestNominationFastPathMatchesPluginGradients/network=false/job=false/subJob=true/placed=false
+    constraints_test.go:357: root root pinned root sub=false: fast=false full=true
+    constraints_test.go:357: root root pinned sn-a sub=false: fast=false full=true
+    constraints_test.go:357: root root pinned cab-a sub=false: fast=false full=true
+    constraints_test.go:357: root root pinned root sub=true: fast=false full=true
+    constraints_test.go:357: root root pinned sn-a sub=true: fast=false full=true
+    constraints_test.go:357: root root pinned cab-a sub=true: fast=false full=true
+=== RUN   TestNominationFastPathMatchesPluginGradients/network=false/job=false/subJob=true/placed=true
+    constraints_test.go:357: root root pinned root sub=false: fast=false full=true
+    constraints_test.go:357: root root pinned sn-a sub=false: fast=false full=true
+    constraints_test.go:357: root root pinned cab-a sub=false: fast=false full=true
+    constraints_test.go:357: root root pinned sn-a sub=true: fast=false full=true
+    constraints_test.go:357: root root pinned cab-a sub=true: fast=false full=true
+    constraints_test.go:357: root root pinned root sub=true: fast=false full=true
+=== RUN   TestNominationFastPathMatchesPluginGradients/network=false/job=true/subJob=false/placed=false
+    constraints_test.go:357: root root pinned cab-a sub=false: fast=false full=true
+    constraints_test.go:357: root root pinned root sub=false: fast=false full=true
+    constraints_test.go:357: root root pinned sn-a sub=false: fast=false full=true
+    constraints_test.go:357: root root pinned cab-a sub=true: fast=false full=true
+    constraints_test.go:357: root root pinned root sub=true: fast=false full=true
+    constraints_test.go:357: root root pinned sn-a sub=true: fast=false full=true
+=== RUN   TestNominationFastPathMatchesPluginGradients/network=false/job=true/subJob=false/placed=true
+    constraints_test.go:357: root root pinned cab-a sub=false: fast=false full=true
+    constraints_test.go:357: root root pinned root sub=false: fast=false full=true
+    constraints_test.go:357: root root pinned sn-a sub=false: fast=false full=true
+    constraints_test.go:357: root root pinned root sub=true: fast=false full=true
+    constraints_test.go:357: root root pinned sn-a sub=true: fast=false full=true
+    constraints_test.go:357: root root pinned cab-a sub=true: fast=false full=true
+=== RUN   TestNominationFastPathMatchesPluginGradients/network=false/job=true/subJob=true/placed=false
+    constraints_test.go:357: root root pinned cab-a sub=false: fast=false full=true
+    constraints_test.go:357: root root pinned root sub=false: fast=false full=true
+    constraints_test.go:357: root root pinned sn-a sub=false: fast=false full=true
+    constraints_test.go:357: root root pinned root sub=true: fast=false full=true
+    constraints_test.go:357: root root pinned sn-a sub=true: fast=false full=true
+    constraints_test.go:357: root root pinned cab-a sub=true: fast=false full=true
+=== RUN   TestNominationFastPathMatchesPluginGradients/network=false/job=true/subJob=true/placed=true
+    constraints_test.go:357: root root pinned cab-a sub=false: fast=false full=true
+    constraints_test.go:357: root root pinned root sub=false: fast=false full=true
+    constraints_test.go:357: root root pinned sn-a sub=false: fast=false full=true
+    constraints_test.go:357: root root pinned cab-a sub=true: fast=false full=true
+    constraints_test.go:357: root root pinned root sub=true: fast=false full=true
+    constraints_test.go:357: root root pinned sn-a sub=true: fast=false full=true
+=== RUN   TestNominationFastPathMatchesPluginGradients/network=true/job=false/subJob=false/placed=false
+    constraints_test.go:357: root root pinned root sub=false: fast=false full=true
+    constraints_test.go:357: root root pinned sn-a sub=false: fast=false full=true
+    constraints_test.go:357: root root pinned cab-a sub=false: fast=false full=true
+    constraints_test.go:357: root root pinned sn-b sub=true: fast=false full=true
+    constraints_test.go:357: root root pinned cab-a sub=true: fast=false full=true
+    constraints_test.go:357: root root pinned cab-b sub=true: fast=false full=true
+    constraints_test.go:357: root root pinned root sub=true: fast=false full=true
+    constraints_test.go:357: root root pinned sn-a sub=true: fast=false full=true
+=== RUN   TestNominationFastPathMatchesPluginGradients/network=true/job=false/subJob=false/placed=true
+    constraints_test.go:357: root root pinned root sub=false: fast=false full=true
+    constraints_test.go:357: root root pinned sn-a sub=false: fast=false full=true
+    constraints_test.go:357: root root pinned cab-a sub=false: fast=false full=true
+    constraints_test.go:357: root root pinned sn-a sub=true: fast=false full=true
+    constraints_test.go:357: root root pinned sn-b sub=true: fast=false full=true
+    constraints_test.go:357: root root pinned cab-a sub=true: fast=false full=true
+    constraints_test.go:357: root root pinned cab-b sub=true: fast=false full=true
+    constraints_test.go:357: root root pinned root sub=true: fast=false full=true
+=== RUN   TestNominationFastPathMatchesPluginGradients/network=true/job=false/subJob=true/placed=false
+    constraints_test.go:357: root root pinned root sub=false: fast=false full=true
+    constraints_test.go:357: root root pinned sn-a sub=false: fast=false full=true
+    constraints_test.go:357: root root pinned cab-a sub=false: fast=false full=true
+=== RUN   TestNominationFastPathMatchesPluginGradients/network=true/job=false/subJob=true/placed=true
+    constraints_test.go:357: root root pinned cab-a sub=false: fast=false full=true
+    constraints_test.go:357: root root pinned root sub=false: fast=false full=true
+    constraints_test.go:357: root root pinned sn-a sub=false: fast=false full=true
+=== RUN   TestNominationFastPathMatchesPluginGradients/network=true/job=true/subJob=false/placed=false
+    constraints_test.go:357: root root pinned cab-b sub=true: fast=false full=true
+    constraints_test.go:357: root root pinned root sub=true: fast=false full=true
+    constraints_test.go:357: root root pinned sn-a sub=true: fast=false full=true
+    constraints_test.go:357: root root pinned sn-b sub=true: fast=false full=true
+    constraints_test.go:357: root root pinned cab-a sub=true: fast=false full=true
+=== RUN   TestNominationFastPathMatchesPluginGradients/network=true/job=true/subJob=false/placed=true
+    constraints_test.go:357: root root pinned sn-a sub=true: fast=false full=true
+    constraints_test.go:357: root root pinned sn-b sub=true: fast=false full=true
+    constraints_test.go:357: root root pinned cab-a sub=true: fast=false full=true
+    constraints_test.go:357: root root pinned cab-b sub=true: fast=false full=true
+    constraints_test.go:357: root root pinned root sub=true: fast=false full=true
+=== RUN   TestNominationFastPathMatchesPluginGradients/network=true/job=true/subJob=true/placed=false
+=== RUN   TestNominationFastPathMatchesPluginGradients/network=true/job=true/subJob=true/placed=true
+--- FAIL: TestNominationFastPathMatchesPluginGradients (0.02s)
+    --- FAIL: TestNominationFastPathMatchesPluginGradients/network=false/job=false/subJob=false/placed=false (0.00s)
+    --- FAIL: TestNominationFastPathMatchesPluginGradients/network=false/job=false/subJob=false/placed=true (0.00s)
+    --- FAIL: TestNominationFastPathMatchesPluginGradients/network=false/job=false/subJob=true/placed=false (0.00s)
+    --- FAIL: TestNominationFastPathMatchesPluginGradients/network=false/job=false/subJob=true/placed=true (0.00s)
+    --- FAIL: TestNominationFastPathMatchesPluginGradients/network=false/job=true/subJob=false/placed=false (0.00s)
+    --- FAIL: TestNominationFastPathMatchesPluginGradients/network=false/job=true/subJob=false/placed=true (0.00s)
+    --- FAIL: TestNominationFastPathMatchesPluginGradients/network=false/job=true/subJob=true/placed=false (0.00s)
+    --- FAIL: TestNominationFastPathMatchesPluginGradients/network=false/job=true/subJob=true/placed=true (0.00s)
+    --- FAIL: TestNominationFastPathMatchesPluginGradients/network=true/job=false/subJob=false/placed=false (0.00s)
+    --- FAIL: TestNominationFastPathMatchesPluginGradients/network=true/job=false/subJob=false/placed=true (0.00s)
+    --- FAIL: TestNominationFastPathMatchesPluginGradients/network=true/job=false/subJob=true/placed=false (0.00s)
+    --- FAIL: TestNominationFastPathMatchesPluginGradients/network=true/job=false/subJob=true/placed=true (0.00s)
+    --- FAIL: TestNominationFastPathMatchesPluginGradients/network=true/job=true/subJob=false/placed=false (0.00s)
+    --- FAIL: TestNominationFastPathMatchesPluginGradients/network=true/job=true/subJob=false/placed=true (0.00s)
+    --- PASS: TestNominationFastPathMatchesPluginGradients/network=true/job=true/subJob=true/placed=false (0.00s)
+    --- PASS: TestNominationFastPathMatchesPluginGradients/network=true/job=true/subJob=true/placed=true (0.00s)
+FAIL
+FAIL	volcano.sh/volcano/pkg/scheduler/plugins/group-topology-affinity	0.056s
+FAIL

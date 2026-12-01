@@ -1,0 +1,30 @@
+apiVersion: scheduling.volcano.sh/v1beta1
+kind: PodGroup
+metadata:
+  name: anchor-c
+  namespace: default
+  labels: {vc015/group: "true", app: inference}
+spec:
+  minMember: 1
+  queue: default
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: anchor-c-0
+  namespace: default
+  labels: {vc015/job: anchor-c, role: worker, index: "0"}
+  annotations: {scheduling.k8s.io/group-name: anchor-c}
+spec:
+  schedulerName: volcano
+  restartPolicy: Never
+  terminationGracePeriodSeconds: 0
+  nodeSelector: {kubernetes.io/hostname: vc-015-p7-worker5}
+  containers:
+  - name: main
+    image: busybox:1.36
+    imagePullPolicy: IfNotPresent
+    command: ["sleep", "36000"]
+    resources:
+      requests: {vc015.volcano.sh/slot: "1"}
+      limits: {vc015.volcano.sh/slot: "1"}

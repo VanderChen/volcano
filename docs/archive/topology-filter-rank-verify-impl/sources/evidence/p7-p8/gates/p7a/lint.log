@@ -1,0 +1,33 @@
+hack/verify-golangci-lint.sh
+Checking golangci-lint installation ...
+golangci-lint not found.
+Installing golangci-lint v2.12.2 ...
+golangci-lint v2.12.2 installed successfully.
+Running golangci-lint ...
+level=info msg="golangci-lint has version 2.12.2 built with go1.26.11 from (unknown, modified: ?, mod sum: \"h1:7+d1uY0bq1MU2UV3R5pW5Q7QWdcoq4naMRXM+gsJKrs=\") on (unknown)"
+level=info msg="[config_reader] Config search paths: [./ <workspace>/.015-p7-scratch/gates-wt <workspace>/.015-p7-scratch <workspace> <workspace-parent> ~ /]"
+level=info msg="[config_reader] Used config file .golangci.yml"
+level=info msg="[config_reader] Module name \"volcano.sh/volcano\""
+level=info msg="[goenv] Read go env for 9.30344ms: map[string]string{\"GOCACHE\":\"~/.cache/go-build\", \"GOROOT\":\"~/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.11.linux-amd64\"}"
+level=info msg="[lintersdb] Active 8 linters: [depguard gofmt goimports govet ineffassign staticcheck unused whitespace]"
+level=info msg="[loader] Go packages loading at mode 8767 (types_sizes|exports_file|imports|compiled_files|deps|files|name) took 23.364350527s"
+level=info msg="[runner/filename_unadjuster] Pre-built 0 adjustments in 83.789535ms"
+level=info msg="[linters_context/goanalysis] analyzers took 1m55.757101907s with top 10 stages: buildir: 1m10.761320498s, goimports: 32.698859869s, gofmt: 1.179372535s, S1038: 947.62654ms, unused: 850.311719ms, printf: 563.476756ms, nilness: 534.494806ms, ctrlflow: 386.929085ms, inline: 377.334672ms, fact_purity: 339.030106ms"
+level=info msg="[runner/exclusion_paths] Skipped 0 issues by pattern \"vendor\""
+level=info msg="[runner/exclusion_paths] Skipped 366 issues by pattern \"test\""
+level=info msg="[runner/exclusion_paths] Skipped 1 issues by pattern \"example\""
+level=info msg="[runner/exclusion_paths] Skipped 36 issues by pattern \"third_party\""
+level=info msg="[runner/exclusion_rules] Skipped 0 issues by rules: [Path: \".*_test.go\", Linters: \"all\"]"
+level=info msg="[runner/exclusion_rules] Skipped 0 issues by rules: [Path: \"vendor\", Linters: \"gofmt, goimports\"]"
+level=info msg="[runner/exclusion_rules] Skipped 0 issues by rules: [Path: \"test\", Linters: \"gofmt, goimports\"]"
+level=info msg="[runner/exclusion_rules] Skipped 0 issues by rules: [Path: \"example\", Linters: \"gofmt, goimports\"]"
+level=info msg="[runner/exclusion_rules] Skipped 0 issues by rules: [Path: \"third_party\", Linters: \"gofmt, goimports\"]"
+level=info msg="[runner] Issues before processing: 404, after processing: 0"
+level=info msg="[runner] Processors filtering stat (in/out): path_relativity: 404/404, cgo: 404/404, path_absoluter: 404/404, invalid_issue: 404/404, exclusion_paths: 404/1, generated_file_filter: 1/0, filename_unadjuster: 404/404"
+level=info msg="[runner] processing took 410.735µs with stages: path_relativity: 247.843µs, exclusion_paths: 73.02µs, generated_file_filter: 34.621µs, exclusion_rules: 22.65µs, invalid_issue: 11.47µs, cgo: 10.48µs, path_absoluter: 4.051µs, filename_unadjuster: 1.75µs, sort_results: 1.25µs, fixer: 760ns, nolint_filter: 660ns, max_same_issues: 500ns, path_prettifier: 370ns, diff: 300ns, uniq_by_line: 280ns, max_from_linter: 210ns, path_shortener: 150ns, source_code: 150ns, max_per_file_from_linter: 140ns, severity-rules: 80ns"
+level=info msg="[runner] linters took 27.287588464s with stages: goanalysis_metalinter: 27.287127547s"
+0 issues.
+level=info msg="File cache stats: 0 entries of total size 0B"
+level=info msg="Memory: 504 samples, avg is 1570.9MB, max is 4126.4MB"
+level=info msg="Execution took 50.747165994s"
+SUCCESS: golangci-lint verified.

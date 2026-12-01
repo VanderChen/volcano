@@ -1,0 +1,96 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: k13-a-job-with-subgroups-and-with-a-name-that-is-as-long-as-the-name-of-a-pod-group-can-be-so-that-the-message-of-its-pod-group-is-about-one-kilobyte-long-and-the-event-of-the-pod-group-has-to-hold-all-of-it-0123456789-0123456789-0123456789-01234567-a-0
+  namespace: default
+  labels: {vc015/job: k13, role: "k13w", index: "0"}
+  annotations: {scheduling.k8s.io/group-name: k13-a-job-with-subgroups-and-with-a-name-that-is-as-long-as-the-name-of-a-pod-group-can-be-so-that-the-message-of-its-pod-group-is-about-one-kilobyte-long-and-the-event-of-the-pod-group-has-to-hold-all-of-it-0123456789-0123456789-0123456789-01234567}
+spec:
+  schedulerName: volcano
+  restartPolicy: Never
+  terminationGracePeriodSeconds: 0
+  containers:
+  - name: main
+    image: busybox:1.36
+    imagePullPolicy: IfNotPresent
+    command: ["sleep", "36000"]
+    resources:
+      requests: {vc015.volcano.sh/slot: "9"}
+      limits: {vc015.volcano.sh/slot: "9"}
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: k13-a-job-with-subgroups-and-with-a-name-that-is-as-long-as-the-name-of-a-pod-group-can-be-so-that-the-message-of-its-pod-group-is-about-one-kilobyte-long-and-the-event-of-the-pod-group-has-to-hold-all-of-it-0123456789-0123456789-0123456789-01234567-a-1
+  namespace: default
+  labels: {vc015/job: k13, role: "k13w", index: "0"}
+  annotations: {scheduling.k8s.io/group-name: k13-a-job-with-subgroups-and-with-a-name-that-is-as-long-as-the-name-of-a-pod-group-can-be-so-that-the-message-of-its-pod-group-is-about-one-kilobyte-long-and-the-event-of-the-pod-group-has-to-hold-all-of-it-0123456789-0123456789-0123456789-01234567}
+spec:
+  schedulerName: volcano
+  restartPolicy: Never
+  terminationGracePeriodSeconds: 0
+  containers:
+  - name: main
+    image: busybox:1.36
+    imagePullPolicy: IfNotPresent
+    command: ["sleep", "36000"]
+    resources:
+      requests: {vc015.volcano.sh/slot: "9"}
+      limits: {vc015.volcano.sh/slot: "9"}
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: k13-a-job-with-subgroups-and-with-a-name-that-is-as-long-as-the-name-of-a-pod-group-can-be-so-that-the-message-of-its-pod-group-is-about-one-kilobyte-long-and-the-event-of-the-pod-group-has-to-hold-all-of-it-0123456789-0123456789-0123456789-01234567-b-0
+  namespace: default
+  labels: {vc015/job: k13, role: "k13w", index: "1"}
+  annotations: {scheduling.k8s.io/group-name: k13-a-job-with-subgroups-and-with-a-name-that-is-as-long-as-the-name-of-a-pod-group-can-be-so-that-the-message-of-its-pod-group-is-about-one-kilobyte-long-and-the-event-of-the-pod-group-has-to-hold-all-of-it-0123456789-0123456789-0123456789-01234567}
+spec:
+  schedulerName: volcano
+  restartPolicy: Never
+  terminationGracePeriodSeconds: 0
+  containers:
+  - name: main
+    image: busybox:1.36
+    imagePullPolicy: IfNotPresent
+    command: ["sleep", "36000"]
+    resources:
+      requests: {vc015.volcano.sh/slot: "9"}
+      limits: {vc015.volcano.sh/slot: "9"}
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: k13-a-job-with-subgroups-and-with-a-name-that-is-as-long-as-the-name-of-a-pod-group-can-be-so-that-the-message-of-its-pod-group-is-about-one-kilobyte-long-and-the-event-of-the-pod-group-has-to-hold-all-of-it-0123456789-0123456789-0123456789-01234567-b-1
+  namespace: default
+  labels: {vc015/job: k13, role: "k13w", index: "1"}
+  annotations: {scheduling.k8s.io/group-name: k13-a-job-with-subgroups-and-with-a-name-that-is-as-long-as-the-name-of-a-pod-group-can-be-so-that-the-message-of-its-pod-group-is-about-one-kilobyte-long-and-the-event-of-the-pod-group-has-to-hold-all-of-it-0123456789-0123456789-0123456789-01234567}
+spec:
+  schedulerName: volcano
+  restartPolicy: Never
+  terminationGracePeriodSeconds: 0
+  containers:
+  - name: main
+    image: busybox:1.36
+    imagePullPolicy: IfNotPresent
+    command: ["sleep", "36000"]
+    resources:
+      requests: {vc015.volcano.sh/slot: "9"}
+      limits: {vc015.volcano.sh/slot: "9"}
+---
+apiVersion: scheduling.volcano.sh/v1beta1
+kind: PodGroup
+metadata:
+  name: k13-a-job-with-subgroups-and-with-a-name-that-is-as-long-as-the-name-of-a-pod-group-can-be-so-that-the-message-of-its-pod-group-is-about-one-kilobyte-long-and-the-event-of-the-pod-group-has-to-hold-all-of-it-0123456789-0123456789-0123456789-01234567
+  namespace: default
+  labels: {vc015/group: "true"}
+spec:
+  minMember: 4
+  queue: default
+  subGroupPolicy:
+  - name: "the-policy-of-the-workers-of-the-job-with-the-long-name-which-has-a-long-name-as-well-so-that-the-name-of-a-subgroup-of-the-job-adds-what-the-message-lacks-to-be-longer-than-one-kilobyte-0123456789-0123456789"
+    labelSelector: {matchLabels: {role: "k13w"}}
+    matchLabelKeys: ["index"]
+    subGroupSize: 2
+    minSubGroups: 2
+    networkTopology: {mode: hard, highestTierAllowed: 1}

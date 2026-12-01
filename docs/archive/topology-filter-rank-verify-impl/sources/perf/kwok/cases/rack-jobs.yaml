@@ -1,0 +1,17 @@
+# Success path: jobs whose pods must share one rack (hard, highestTierAllowed 1).
+# 100 jobs x 8 pods x 4 CPU on 1024 nodes of 32 CPU in 64 racks: every rack has
+# room for every job, so today each job is dry-run in all 64 racks.
+jobs: 100
+
+jobTemplate:
+  name: rack-job
+  minAvailable: 8
+  queue: default
+  enableNetworkTopology: true
+  networkTopologyMode: hard
+  networkTopologyHighestTier: 1
+  tasks:
+    - name: worker
+      replicas: 8
+      cpu: "4"
+      memory: "8Gi"

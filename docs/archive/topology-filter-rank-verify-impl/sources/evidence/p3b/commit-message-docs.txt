@@ -1,0 +1,10 @@
+docs: describe hyperNodeRankVerifyEnable
+
+Document the new argument of the allocate action: what stays the same,
+when the candidates of a tier are still all tried, the cases in which
+another HyperNode can be chosen, what changes in the work done and in
+what is reported for jobs and pods, and how it interacts with the
+deterministic tie-break, nominations and the unschedulable job cache.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+Signed-off-by: Min Chen <<author email>>

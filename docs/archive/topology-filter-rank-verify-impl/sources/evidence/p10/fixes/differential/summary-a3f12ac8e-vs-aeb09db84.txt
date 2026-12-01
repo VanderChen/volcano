@@ -1,0 +1,49 @@
+built base at a3f12ac8e
+built tip at aeb09db84
+# benchmark workloads, six argument sets
+bench base: sessions 108
+bench base: PASS
+bench base-again: sessions 108
+bench base-again: PASS
+bench tip: sessions 108
+bench tip: PASS
+benchmark workloads, the base twice: identical, 7144516 bytes, sha256 f8278ef37650e82d / f8278ef37650e82d, 102 sessions
+benchmark workloads, the base against the tip: identical, 7144516 bytes, sha256 f8278ef37650e82d / f8278ef37650e82d, 102 sessions
+# the workload whose racks have 128 nodes, of which a pod evaluates a sample: two runs of one binary differ
+sampled workload, the base twice: DIFFERENT, 1154240 bytes, sha256 fe40a42109415ad9 / 49a7c4b2f8343d11, 6 sessions
+sampled workload, the base against the tip: DIFFERENT, 1154240 bytes, sha256 fe40a42109415ad9 / 5ee7f9d0f294555c, 6 sessions
+# single: seed 201, 480 scenarios, P5_JOBS=1 P5_TERMINATING=1
+single off seed 201 scenarios 0..159: identical, 3754901 bytes, sha256 19cf18e05f2c493a / 19cf18e05f2c493a, 640 sessions
+single off seed 201 scenarios 160..319: identical, 4160939 bytes, sha256 bbfc557cfb464bfa / bbfc557cfb464bfa, 640 sessions
+single off seed 201 scenarios 320..479: identical, 4043947 bytes, sha256 e0885ab2e5620d74 / e0885ab2e5620d74, 640 sessions
+single on seed 201 scenarios 0..159: identical, 1886557 bytes, sha256 a5ce8595b461c406 / a5ce8595b461c406, 320 sessions
+single on seed 201 scenarios 160..319: identical, 2048680 bytes, sha256 84c0a34758411b81 / 84c0a34758411b81, 320 sessions
+single on seed 201 scenarios 320..479: identical, 2007489 bytes, sha256 bd932054c2e7cc9a / bd932054c2e7cc9a, 320 sessions
+# multi: seed 202, 320 scenarios, P5_JOBS=3 P5_TERMINATING=1
+multi off seed 202 scenarios 0..159: identical, 7104010 bytes, sha256 f8cd5c5f76df6732 / f8cd5c5f76df6732, 640 sessions
+multi off seed 202 scenarios 160..319: identical, 6566480 bytes, sha256 da930e1ed8bb3847 / da930e1ed8bb3847, 640 sessions
+multi on seed 202 scenarios 0..159: identical, 3510479 bytes, sha256 f7e952174aaf0cdd / f7e952174aaf0cdd, 320 sessions
+multi on seed 202 scenarios 160..319: identical, 3231184 bytes, sha256 50911436e848309a / 50911436e848309a, 320 sessions
+# noterminating: seed 203, 160 scenarios, P5_JOBS=2 P5_TERMINATING=0
+noterminating off seed 203 scenarios 0..159: identical, 5621905 bytes, sha256 b91fc0707c45535f / b91fc0707c45535f, 640 sessions
+noterminating on seed 203 scenarios 0..159: identical, 2793393 bytes, sha256 dcb89d4021acdb9f / dcb89d4021acdb9f, 320 sessions
+# priority: seed 204, 160 scenarios, P5_JOBS=2 P5_TERMINATING=1 P5_PRIORITY=1
+priority off seed 204 scenarios 0..159: identical, 6314540 bytes, sha256 277efd31dc8e6cdb / 277efd31dc8e6cdb, 640 sessions
+priority on seed 204 scenarios 0..159: identical, 3149213 bytes, sha256 cd917781597eb9a4 / cd917781597eb9a4, 320 sessions
+# retry: seed 205, 320 scenarios, P5_JOBS=1 P5_TERMINATING=1 P5_EXTRA_KEYS=subJobOrderRetryEnable
+retry off seed 205 scenarios 0..159: identical, 4055965 bytes, sha256 2344606e12100e92 / 2344606e12100e92, 640 sessions
+retry off seed 205 scenarios 160..319: identical, 4214131 bytes, sha256 65f1a1218e8449b8 / 65f1a1218e8449b8, 640 sessions
+retry on seed 205 scenarios 0..159: identical, 2018739 bytes, sha256 cbf95bee474fbb2b / cbf95bee474fbb2b, 320 sessions
+retry on seed 205 scenarios 160..319: identical, 2085931 bytes, sha256 bf5ead8c33ca54e2 / bf5ead8c33ca54e2, 320 sessions
+# retry-multi: seed 206, 160 scenarios, P5_JOBS=3 P5_TERMINATING=1 P5_EXTRA_KEYS=subJobOrderRetryEnable
+retry-multi off seed 206 scenarios 0..159: identical, 6498434 bytes, sha256 a68b9ede81765ff1 / a68b9ede81765ff1, 640 sessions
+retry-multi on seed 206 scenarios 0..159: identical, 3211959 bytes, sha256 74f034fa57ae8aed / 74f034fa57ae8aed, 320 sessions
+# record: seed 207, 320 scenarios, P5_JOBS=1 P5_TERMINATING=1 P5_EXTRA_KEYS=hyperNodeDecisionRecordEnable
+record off seed 207 scenarios 0..159: identical, 3864349 bytes, sha256 0077e54e86c9f3a7 / 0077e54e86c9f3a7, 640 sessions
+record off seed 207 scenarios 160..319: identical, 3781654 bytes, sha256 4b76e0bc2378c410 / 4b76e0bc2378c410, 640 sessions
+record on seed 207 scenarios 0..159: identical, 1939495 bytes, sha256 98cf0b72d91594e6 / 98cf0b72d91594e6, 320 sessions
+record on seed 207 scenarios 160..319: identical, 1916198 bytes, sha256 4b6108c94795358d / 4b6108c94795358d, 320 sessions
+# record-retry-multi: seed 208, 160 scenarios, P5_JOBS=3 P5_TERMINATING=1 P5_EXTRA_KEYS=subJobOrderRetryEnable,hyperNodeDecisionRecordEnable
+record-retry-multi off seed 208 scenarios 0..159: identical, 6710566 bytes, sha256 4ad2562843d191db / 4ad2562843d191db, 640 sessions
+record-retry-multi on seed 208 scenarios 0..159: identical, 3315042 bytes, sha256 4cac6b043401b5ae / 4cac6b043401b5ae, 320 sessions
+# done: 28 identical, 2 different

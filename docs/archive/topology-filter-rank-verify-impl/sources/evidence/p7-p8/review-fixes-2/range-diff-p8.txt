@@ -1,0 +1,131 @@
+1:  c8aeb789d ! 1:  cf34ecbff feat(allocate): add an option to compare HyperNodes by the nodes the queue can use
+    @@ Commit message
+           tried before the nominated one, where it gave the nomination up.
+         - A job placed in a HyperNode of which the queue can use some nodes is
+           recorded where its tasks are.
+    -    - With the unschedulable job cache, the tasks of a unit are noted when
+    -      the check of the total resources removes a HyperNode, as they are with
+    -      the fit bound, so that the record of a job that is not placed is
+    -      completed with a rejection by the resources that names no node. The
+    +    - With the unschedulable job cache, the tasks of a unit of a job for
+    +      which a HyperNode was narrowed are noted when the check of the total
+    +      resources removes a HyperNode, as they are with the fit bound, so that
+    +      the record of a job that is not placed is completed with a rejection
+    +      by the resources that names no node. A job whose queue can use every
+    +      node is recorded as without the option. The
+           check now removes a HyperNode whose free resources are on nodes the
+           queue cannot use. Without the option that HyperNode is tried and the
+           nodes the queue can use are recorded, so a release on them wakes the
+    @@ pkg/scheduler/actions/allocate/fit_bound.go: type leftOutTasks struct {
+      	// byMinResource are the tasks of the units for which the check of the
+      	// total resources removed a HyperNode from the search. They are noted only
+     -	// with the fit bound.
+    -+	// with the fit bound or the queueNodeFilter option.
+    ++	// with the fit bound, or with the queueNodeFilter option for a job whose
+    ++	// HyperNodes it narrowed.
+      	byMinResource sets.Set[api.TaskID]
+      	// unexplained tells that a trial placed no task and left no rejection:
+      	// something the unschedulable job cache is not told keeps the job from
+    @@ pkg/scheduler/actions/allocate/fit_bound.go: func noteTasks(noted sets.Set[api.T
+     -// no trace in the cache, as before.
+     +// from its search.
+     +//
+    -+// It notes them with the fit bound, and with the queueNodeFilter option. With
+    ++// It notes them with the fit bound, and with the queueNodeFilter option for a
+    ++// job of which fewer nodes of a HyperNode count than the HyperNode has. With
+     +// that option the check counts the nodes the queue can use, so it removes a
+     +// HyperNode whose free resources are on other nodes. Without the option such
+     +// a HyperNode is tried, and the trial records the nodes of it that the queue
+     +// can use; the job would no longer be looked at again when resources are
+     +// released on them.
+     +//
+    -+// Without either it notes nothing, and the check leaves no trace in the cache,
+    -+// as before.
+    ++// Otherwise it notes nothing, and the check leaves no trace in the cache, as
+    ++// before: the option changes nothing for a job whose queue can use every node.
+      func (alloc *Action) noteLeftOutByMinResource(stats *api.HyperNodeMinResourceFilterStats, tasks func() []api.TaskID) {
+     -	if !alloc.options.fitBound || !alloc.session.RejectionTrackingEnabled() || stats == nil || len(stats.ExcludedByReason) == 0 {
+    -+	if !alloc.options.fitBound && !alloc.options.queueNodeFilter {
+    ++	narrowed := alloc.options.queueNodeFilter && alloc.view != nil && alloc.view.narrowed
+    ++	if !alloc.options.fitBound && !narrowed {
+     +		return
+     +	}
+     +	if !alloc.session.RejectionTrackingEnabled() || stats == nil || len(stats.ExcludedByReason) == 0 {
+    @@ pkg/scheduler/actions/allocate/queue_node_filter_test.go (new)
+     +	}
+     +}
+     +
+    ++// The queueNodeFilter option changes nothing for a job whose queue can use
+    ++// every node, also in what the unschedulable job cache is told about it.
+    ++//
+    ++// The job has two tasks of 6 CPUs that must share one of two racks of four
+    ++// 8-CPU nodes. The first rack has 6 CPUs free, so the check of the total
+    ++// resources removes it. Every node of the second rack has 3 CPUs free, so the
+    ++// trial in it fails and is recorded.
+    ++func TestAllocateQueueNodeFilterRecordOfQueueWithoutNodeFilter(t *testing.T) {
+    ++	featuregatetesting.SetFeatureGateDuringTest(t, utilfeature.DefaultFeatureGate, volcanofeatures.UnschedulableJobCache, true)
+    ++	recorded := map[bool][]unschedulable.Rejection{}
+    ++	for _, queueNodeFilter := range []bool{false, true} {
+    ++		tree := newRackTree([]int{2}, 4, api.BuildResourceList("8", "16Gi", api.ScalarResource{Name: "pods", Value: "10"}))
+    ++		podGroup, pods := searchTestRackJob(2, api.BuildResourceList("6", "1Gi"))
+    ++		pods = append(pods, searchTestOccupants(0, 0, []int{8, 8, 5, 5})...)
+    ++		pods = append(pods, searchTestOccupants(0, 1, []int{5, 5, 5, 5})...)
+    ++		unschedulableJobs := &fakeUnschedulableCacheForAllocate{}
+    ++		fixture := searchFixture{
+    ++			tree: tree, podGroups: []*schedulingv1beta1.PodGroup{podGroup}, pods: pods,
+    ++			sessionOptions: []framework.SessionOption{framework.WithUnschedulableJobCache(unschedulableJobs)},
+    ++		}
+    ++		var keys []string
+    ++		if queueNodeFilter {
+    ++			keys = append(keys, conf.EnableHyperNodeQueueNodeFilterKey)
+    ++		}
+    ++		callbacks := &searchCallbacks{}
+    ++
+    ++		ssn, closeSession := fixture.run(callbacks, keys...)
+    ++		placed := placedNodes(ssn.Jobs[searchTestJobID()])
+    ++		closeSession()
+    ++
+    ++		require.Empty(t, placed, "queueNodeFilter=%t", queueNodeFilter)
+    ++		require.Equal(t, int64(1), callbacks.counts().taskAttempts, "only the second rack is tried, queueNodeFilter=%t", queueNodeFilter)
+    ++		recorded[queueNodeFilter] = unschedulableJobs.recorded[searchTestJobID()]
+    ++	}
+    ++	require.NotEmpty(t, recorded[false], "the job is recorded for the rack that was tried")
+    ++	assert.Equal(t, recorded[false], recorded[true])
+    ++}
+    ++
+     +// With the queueNodeFilter option the nodes nominated with a HyperNode place
+     +// the tasks only when the queue of the job can use them, and a nomination that
+     +// places some of the tasks only is given up when the queue cannot use every
+    @@ pkg/scheduler/actions/allocate/queue_node_filter_test.go (new)
+     +					keys = append(keys, conf.EnableHyperNodeQueueNodeFilterKey)
+     +				}
+     +				logs := collectLogs(t, "3")
+    ++				callbacks := &searchCallbacks{}
+     +
+    -+				ssn := fixture.execute(t, &searchCallbacks{}, keys...)
+    ++				ssn := fixture.execute(t, callbacks, keys...)
+     +
+     +				job := ssn.Jobs[searchTestJobID()]
+     +				placed := placedNodes(job)
+     +				require.Len(t, placed, 2, job.FitError())
+    ++				assertOnlyPlacedTasksAllocated(t, ssn, job, callbacks.counts())
+     +				if queueNodeFilter {
+     +					for task, node := range placed {
+     +						assert.NotEqual(t, tt.unusable, node, "%s is on a node the queue cannot use", task)
+2:  f1fb72001 ! 2:  1a520955f docs: describe hyperNodeQueueNodeFilterEnable
+    @@ docs/user-guide/how_to_configure_scheduler.md: Notes on `subGroupJobRankVerifyEn
+     +  holds its pods, which can be a HyperNode inside the chosen one: a job that is placed in a zone and whose pods share
+     +  one rack is recorded in that rack, where it is recorded in the zone without the argument.
+     +* With the `UnschedulableJobCache` feature gate, a job that is not placed is recorded with the nodes that were tried.
+    -+  A HyperNode that the check of the free resources removes is not tried. When the job is recorded for other HyperNodes,
+    -+  the record is completed for such a HyperNode with a rejection by the resources that names the pods and no node, as
+    -+  with `hyperNodeFitBoundEnable`, so that the job is looked at again when resources are released on any node; without
+    -+  it a release on the nodes of that HyperNode that the queue can use would not wake the job. A job whose candidates are
+    ++  A HyperNode that the check of the free resources removes is not tried. When a job of a queue that is limited to nodes
+    ++  is recorded for other HyperNodes, the record is completed for such a HyperNode with a rejection by the resources that
+    ++  names the pods and no node, as with `hyperNodeFitBoundEnable`, so that the job is looked at again when resources are
+    ++  released on any node; without it a release on the nodes of that HyperNode that the queue can use would not wake the
+    ++  job. A job of a queue that can use every node is recorded as without the argument. A job whose candidates are
+     +  all removed by that check leaves no record and is looked at again in every session, where without the argument the
+     +  trials in those HyperNodes record the nodes of them that the queue can use. A HyperNode of which the queue can use no
+     +  node leaves no record with or without the argument.

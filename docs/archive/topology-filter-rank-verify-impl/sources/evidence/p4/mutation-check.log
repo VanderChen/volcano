@@ -1,0 +1,1234 @@
+unmutated: all tests of ./pkg/scheduler/actions/allocate/ matching 'TestFitDemand|TestFitBound|TestAllocateFitBound|TestAllocateForJob|TestAllocateWithHyperNodeSearch|TestParseArgs' pass
+unmutated: all tests of ./pkg/scheduler/framework/ matching 'TestSubJobPlacementLowerBound' pass
+unmutated: all tests of ./pkg/scheduler/plugins/gang/ matching 'TestSubJobMinTasks' pass
+
+### M1 a request must be below what is free, not equal to it
+  fails: TestFitDemand
+  fails: TestFitDemand/what_is_free_on_different_nodes_does_not_add_up
+  fails: TestFitDemand/a_task_fits_what_is_free_exactly
+  fails: TestFitDemand/resources_that_tasks_wait_for_do_not_count
+  fails: TestFitDemand/every_size_is_counted_as_if_it_had_the_nodes_to_itself
+  fails: TestFitDemand/a_resource_only_some_of_the_tasks_request
+  fails: TestFitDemand/a_resource_that_is_short_on_its_own_is_named_without_the_others
+  fails: TestFitDemand/the_resources_of_a_size_that_the_nodes_hold_are_not_named
+  fails: TestFitDemand/a_resource_that_is_short_for_two_sizes_is_named_once
+  fails: TestFitDemand/more_tasks_are_needed_than_there_are,_and_they_do_not_fit
+  fails: TestFitDemandMatchesResourceCheck
+  fails: TestFitDemandMatchesResourceCheck/cpu/free=1/needs=1/keeps=1
+  fails: TestFitDemandMatchesResourceCheck/cpu/free=4/needs=4/keeps=4
+  fails: TestFitDemandMatchesResourceCheck/cpu/free=4/needs=4/keeps=1
+  fails: TestFitDemandMatchesResourceCheck/cpu/free=4/needs=4/keeps=0
+  fails: TestFitDemandMatchesResourceCheck/cpu/free=8/needs=8/keeps=4
+  fails: TestFitDemandMatchesResourceCheck/memory/free=1Gi/needs=1Gi/keeps=1Gi
+  fails: TestFitDemandMatchesResourceCheck/memory/free=4Gi/needs=4Gi/keeps=4Gi
+  fails: TestFitDemandMatchesResourceCheck/memory/free=4Gi/needs=4Gi/keeps=1Gi
+  fails: TestFitDemandMatchesResourceCheck/memory/free=4Gi/needs=4Gi/keeps=0
+  fails: TestFitDemandMatchesResourceCheck/memory/free=8Gi/needs=8Gi/keeps=4Gi
+  fails: TestFitDemandMatchesResourceCheck/example.com/device/free=1/needs=1/keeps=1
+  fails: TestFitDemandMatchesResourceCheck/example.com/device/free=4/needs=4/keeps=4
+  fails: TestFitDemandMatchesResourceCheck/example.com/device/free=4/needs=4/keeps=1
+  fails: TestFitDemandMatchesResourceCheck/example.com/device/free=4/needs=4/keeps=0
+  fails: TestFitDemandMatchesResourceCheck/example.com/device/free=8/needs=8/keeps=4
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=4Ti/needs=4Ti/keeps=4Ti
+  fails: TestAllocateFitBoundLeavesToTrial
+  fails: TestAllocateFitBoundLeavesToTrial/a_plugin_that_lets_the_job_wait_with_fewer_tasks_than_gang
+  fails: TestAllocateFitBoundNeededTasks
+  fails: TestAllocateFitBoundNeededTasks/a_job_that_needs_both_tasks_in_a_rack_with_room_for_one
+  fails: TestAllocateFitBoundNeededTasks/a_job_that_needs_two_of_its_four_tasks_in_a_rack_with_room_for_two
+  fails: TestAllocateFitBoundNeededTasks/a_job_that_needs_two_of_its_four_tasks_in_a_rack_with_room_for_one
+  fails: TestAllocateFitBoundNeededTasks/a_job_that_runs_and_gets_more_tasks_in_a_rack_with_room_for_one
+  fails: TestAllocateFitBoundNeededTasks/SubGroups_of_two_tasks_in_racks_with_room_for_one
+  fails: TestAllocateFitBoundNeededTasks/a_SubGroup_whose_first_rack_is_tried_and_whose_second_rack_is_left_out
+  fails: TestAllocateFitBoundNeededTasks/a_job_that_needs_more_tasks_than_it_has_to_place,_in_a_rack_with_room_for_one
+  fails: TestAllocateFitBoundUnschedulableJobCache
+  fails: TestAllocateFitBoundUnschedulableJobCache/the_total_resources_remove_both_racks_for_another_job/rankVerify=false/fitBound=true
+  fails: TestAllocateFitBoundUnschedulableJobCache/the_total_resources_remove_both_racks_for_another_job/rankVerify=true/fitBound=true
+  fails: TestAllocateFitBoundUnschedulableJobCache/a_rack_that_is_tried,_a_rack_that_is_left_out_and_a_rack_without_nodes/rankVerify=false/fitBound=true
+  fails: TestAllocateFitBoundUnschedulableJobCache/a_rack_that_is_tried,_a_rack_that_is_left_out_and_a_rack_without_nodes/rankVerify=true/fitBound=true
+  fails: TestAllocateForJobCallbacks
+  fails: TestAllocateForJobCallbacks/fit_bound:_racks_that_fit_are_tried_as_without_it
+  fails: TestAllocateForJobCallbacks/fit_bound:_racks_whose_nodes_reject_the_tasks_are_tried
+  fails: TestAllocateForJobFitErrors
+  fails: TestAllocateForJobFitErrors/every_rack_has_room_for_one_of_the_two_tasks/rankVerify=false/fitBound=true
+  fails: TestAllocateForJobFitErrors/every_rack_has_room_for_one_of_the_two_tasks/rankVerify=true/fitBound=true
+  fails: TestAllocateForJobFitErrors/the_racks_score_in_the_reverse_order_of_their_names/rankVerify=false/fitBound=true
+  fails: TestAllocateForJobFitErrors/the_racks_score_in_the_reverse_order_of_their_names/rankVerify=true/fitBound=true
+  fails: TestAllocateForJobFitErrors/a_rack_whose_resources_are_short_comes_after_racks_that_are_tried/rankVerify=false/fitBound=true
+  fails: TestAllocateForJobFitErrors/a_rack_whose_resources_are_short_comes_after_racks_that_are_tried/rankVerify=true/fitBound=true
+  fails: TestAllocateForJobWithoutJobReadyPlugin
+  fails: TestAllocateForJobWithoutJobReadyPlugin/the_tasks_that_fit_are_committed/fitBound=true
+
+### M2 the margin is the tolerance of the predicate (equivalent: requests and free resources are whole numbers, for which every margin below one decides the same)
+  no test failed, as expected: the mutation is marked equivalent
+
+### M3 the task that fits first is not counted
+  fails: TestFitDemand
+  fails: TestFitDemand/every_node_holds_as_many_tasks_as_fit_it
+  fails: TestFitDemand/the_nodes_hold_all_tasks
+  fails: TestFitDemand/what_is_free_on_different_nodes_does_not_add_up
+  fails: TestFitDemand/a_task_fits_what_is_free_exactly
+  fails: TestFitDemand/resources_that_are_being_released_count
+  fails: TestFitDemand/resources_that_tasks_wait_for_do_not_count
+  fails: TestFitDemand/a_task_keeps_less_than_it_needs_to_start
+  fails: TestFitDemand/memory_is_short
+  fails: TestFitDemand/the_node_takes_no_more_pods
+  fails: TestFitDemand/a_node_without_the_device_the_tasks_request
+  fails: TestFitDemand/no_resource_is_short_on_its_own
+  fails: TestFitDemand/every_size_is_counted_as_if_it_had_the_nodes_to_itself
+  fails: TestFitDemand/a_resource_only_some_of_the_tasks_request
+  fails: TestFitDemand/a_resource_that_is_short_on_its_own_is_named_without_the_others
+  fails: TestFitDemand/the_resources_of_a_size_that_the_nodes_hold_are_not_named
+  fails: TestFitDemand/a_resource_that_is_short_for_two_sizes_is_named_once
+  fails: TestFitDemand/the_resources_that_limit_a_node_for_two_sizes_are_named_once
+  fails: TestFitDemand/counting_stops_when_enough_tasks_fit
+  fails: TestFitDemand/more_tasks_are_needed_than_there_are
+  fails: TestFitDemand/more_tasks_are_needed_than_there_are,_and_they_do_not_fit
+  fails: TestFitDemandMatchesResourceCheck
+  fails: TestFitDemandMatchesResourceCheck/cpu/free=1/needs=1/keeps=1
+  fails: TestFitDemandMatchesResourceCheck/cpu/free=3999m/needs=1/keeps=1
+  fails: TestFitDemandMatchesResourceCheck/cpu/free=4/needs=1/keeps=1
+  fails: TestFitDemandMatchesResourceCheck/cpu/free=4/needs=4/keeps=4
+  fails: TestFitDemandMatchesResourceCheck/cpu/free=4/needs=4/keeps=1
+  fails: TestFitDemandMatchesResourceCheck/cpu/free=4001m/needs=1/keeps=1
+  fails: TestFitDemandMatchesResourceCheck/cpu/free=4001m/needs=4/keeps=4
+  fails: TestFitDemandMatchesResourceCheck/cpu/free=4001m/needs=4/keeps=1
+  fails: TestFitDemandMatchesResourceCheck/cpu/free=7999m/needs=1/keeps=1
+  fails: TestFitDemandMatchesResourceCheck/cpu/free=7999m/needs=4/keeps=4
+  fails: TestFitDemandMatchesResourceCheck/cpu/free=7999m/needs=4/keeps=1
+  fails: TestFitDemandMatchesResourceCheck/cpu/free=8/needs=1/keeps=1
+  fails: TestFitDemandMatchesResourceCheck/cpu/free=8/needs=4/keeps=4
+  fails: TestFitDemandMatchesResourceCheck/cpu/free=8/needs=4/keeps=1
+  fails: TestFitDemandMatchesResourceCheck/cpu/free=8/needs=8/keeps=4
+  fails: TestFitDemandMatchesResourceCheck/cpu/free=16/needs=1/keeps=1
+  fails: TestFitDemandMatchesResourceCheck/cpu/free=16/needs=4/keeps=4
+  fails: TestFitDemandMatchesResourceCheck/cpu/free=16/needs=4/keeps=1
+  fails: TestFitDemandMatchesResourceCheck/cpu/free=16/needs=8/keeps=4
+  fails: TestFitDemandMatchesResourceCheck/memory/free=1Gi/needs=1Gi/keeps=1Gi
+  fails: TestFitDemandMatchesResourceCheck/memory/free=4095Mi/needs=1Gi/keeps=1Gi
+  fails: TestFitDemandMatchesResourceCheck/memory/free=4Gi/needs=1Gi/keeps=1Gi
+  fails: TestFitDemandMatchesResourceCheck/memory/free=4Gi/needs=4Gi/keeps=4Gi
+  fails: TestFitDemandMatchesResourceCheck/memory/free=4Gi/needs=4Gi/keeps=1Gi
+  fails: TestFitDemandMatchesResourceCheck/memory/free=4097Mi/needs=1Gi/keeps=1Gi
+  fails: TestFitDemandMatchesResourceCheck/memory/free=4097Mi/needs=4Gi/keeps=4Gi
+  fails: TestFitDemandMatchesResourceCheck/memory/free=4097Mi/needs=4Gi/keeps=1Gi
+  fails: TestFitDemandMatchesResourceCheck/memory/free=8Gi/needs=1Gi/keeps=1Gi
+  fails: TestFitDemandMatchesResourceCheck/memory/free=8Gi/needs=4Gi/keeps=4Gi
+  fails: TestFitDemandMatchesResourceCheck/memory/free=8Gi/needs=4Gi/keeps=1Gi
+  fails: TestFitDemandMatchesResourceCheck/memory/free=8Gi/needs=8Gi/keeps=4Gi
+  fails: TestFitDemandMatchesResourceCheck/memory/free=16Gi/needs=1Gi/keeps=1Gi
+  fails: TestFitDemandMatchesResourceCheck/memory/free=16Gi/needs=4Gi/keeps=4Gi
+  fails: TestFitDemandMatchesResourceCheck/memory/free=16Gi/needs=4Gi/keeps=1Gi
+  fails: TestFitDemandMatchesResourceCheck/memory/free=16Gi/needs=8Gi/keeps=4Gi
+  fails: TestFitDemandMatchesResourceCheck/example.com/device/free=1/needs=1/keeps=1
+  fails: TestFitDemandMatchesResourceCheck/example.com/device/free=3/needs=1/keeps=1
+  fails: TestFitDemandMatchesResourceCheck/example.com/device/free=4/needs=1/keeps=1
+  fails: TestFitDemandMatchesResourceCheck/example.com/device/free=4/needs=4/keeps=4
+  fails: TestFitDemandMatchesResourceCheck/example.com/device/free=4/needs=4/keeps=1
+  fails: TestFitDemandMatchesResourceCheck/example.com/device/free=5/needs=1/keeps=1
+  fails: TestFitDemandMatchesResourceCheck/example.com/device/free=5/needs=4/keeps=4
+  fails: TestFitDemandMatchesResourceCheck/example.com/device/free=5/needs=4/keeps=1
+  fails: TestFitDemandMatchesResourceCheck/example.com/device/free=8/needs=1/keeps=1
+  fails: TestFitDemandMatchesResourceCheck/example.com/device/free=8/needs=4/keeps=4
+  fails: TestFitDemandMatchesResourceCheck/example.com/device/free=8/needs=4/keeps=1
+  fails: TestFitDemandMatchesResourceCheck/example.com/device/free=8/needs=8/keeps=4
+  fails: TestFitDemandMatchesResourceCheck/example.com/device/free=16/needs=1/keeps=1
+  fails: TestFitDemandMatchesResourceCheck/example.com/device/free=16/needs=4/keeps=4
+  fails: TestFitDemandMatchesResourceCheck/example.com/device/free=16/needs=4/keeps=1
+  fails: TestFitDemandMatchesResourceCheck/example.com/device/free=16/needs=8/keeps=4
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=4Ti/needs=1Ti/keeps=1Ti
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=4Ti/needs=2Ti/keeps=2Ti
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=4Ti/needs=4Ti/keeps=4Ti
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=4Ti/needs=500G/keeps=500G
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=4Ti/needs=2Ti/keeps=1Ti
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=5Ti/needs=1Ti/keeps=1Ti
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=5Ti/needs=2Ti/keeps=2Ti
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=5Ti/needs=4Ti/keeps=4Ti
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=5Ti/needs=500G/keeps=500G
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=5Ti/needs=2Ti/keeps=1Ti
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=6Ti/needs=1Ti/keeps=1Ti
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=6Ti/needs=2Ti/keeps=2Ti
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=6Ti/needs=4Ti/keeps=4Ti
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=6Ti/needs=500G/keeps=500G
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=6Ti/needs=2Ti/keeps=1Ti
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=8Ti/needs=1Ti/keeps=1Ti
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=8Ti/needs=2Ti/keeps=2Ti
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=8Ti/needs=4Ti/keeps=4Ti
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=8Ti/needs=500G/keeps=500G
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=8Ti/needs=2Ti/keeps=1Ti
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=9007199254740/needs=1Ti/keeps=1Ti
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=9007199254740/needs=2Ti/keeps=2Ti
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=9007199254740/needs=4Ti/keeps=4Ti
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=9007199254740/needs=500G/keeps=500G
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=9007199254740/needs=2Ti/keeps=1Ti
+  fails: TestFitDemandMatchesResourceCheck/hugepages-1Gi/free=6144Gi/needs=512Gi/keeps=512Gi
+  fails: TestAllocateFitBoundLeavesToTrial
+  fails: TestAllocateFitBoundLeavesToTrial/a_plugin_that_lets_the_job_wait_with_fewer_tasks_than_gang
+  fails: TestAllocateFitBoundNeededTasks
+  fails: TestAllocateFitBoundNeededTasks/a_job_that_needs_both_tasks_in_a_rack_with_room_for_one
+  fails: TestAllocateFitBoundNeededTasks/a_job_that_needs_two_of_its_four_tasks_in_a_rack_with_room_for_two
+  fails: TestAllocateFitBoundNeededTasks/a_job_that_needs_two_of_its_four_tasks_in_a_rack_with_room_for_one
+  fails: TestAllocateFitBoundNeededTasks/a_job_that_runs_and_gets_more_tasks_in_a_rack_with_room_for_one
+  fails: TestAllocateFitBoundNeededTasks/SubGroups_of_two_tasks_in_racks_with_room_for_one
+  fails: TestAllocateFitBoundNeededTasks/a_SubGroup_whose_first_rack_is_tried_and_whose_second_rack_is_left_out
+  fails: TestAllocateFitBoundNeededTasks/a_job_that_needs_more_tasks_than_it_has_to_place,_in_a_rack_with_room_for_one
+  fails: TestAllocateFitBoundPlacesTheSame
+  fails: TestAllocateFitBoundPlacesTheSame/jobs_limited_to_one_rack_are_placed/rankVerify=false
+  fails: TestAllocateFitBoundPlacesTheSame/jobs_limited_to_one_rack_are_placed/rankVerify=true
+  fails: TestAllocateFitBoundPlacesTheSame/jobs_whose_SubGroups_fit_one_rack_together_stay_in_it/rankVerify=false
+  fails: TestAllocateFitBoundPlacesTheSame/jobs_whose_SubGroups_fit_one_rack_together_stay_in_it/rankVerify=true
+  fails: TestAllocateFitBoundPlacesTheSame/jobs_whose_SubGroups_fill_a_rack_each_use_one_zone/rankVerify=false
+  fails: TestAllocateFitBoundPlacesTheSame/jobs_whose_SubGroups_fill_a_rack_each_use_one_zone/rankVerify=true
+  fails: TestAllocateFitBoundUnschedulableJobCache
+  fails: TestAllocateFitBoundUnschedulableJobCache/the_total_resources_remove_both_racks_for_another_job/rankVerify=false/fitBound=true
+  fails: TestAllocateFitBoundUnschedulableJobCache/the_total_resources_remove_both_racks_for_another_job/rankVerify=true/fitBound=true
+  fails: TestAllocateFitBoundUnschedulableJobCache/a_rack_that_is_tried,_a_rack_that_is_left_out_and_a_rack_without_nodes/rankVerify=false/fitBound=true
+  fails: TestAllocateFitBoundUnschedulableJobCache/a_rack_that_is_tried,_a_rack_that_is_left_out_and_a_rack_without_nodes/rankVerify=true/fitBound=true
+  fails: TestAllocateFitBoundPlacedJobCache
+  fails: TestAllocateFitBoundPlacedJobCache/tasks_remain_that_the_rack_that_was_left_out_holds_one_by_one/rankVerify=false/fitBound=true
+  fails: TestAllocateFitBoundPlacedJobCache/tasks_remain_that_the_rack_that_was_left_out_holds_one_by_one/rankVerify=true/fitBound=true
+  fails: TestAllocateFitBoundPlacedJobCache/a_task_remains_that_no_rack_holds/rankVerify=false/fitBound=true
+  fails: TestAllocateFitBoundPlacedJobCache/a_task_remains_that_no_rack_holds/rankVerify=true/fitBound=true
+  fails: TestAllocateForJobCallbacks
+  fails: TestAllocateForJobCallbacks/fit_bound:_racks_that_fit_are_tried_as_without_it
+  fails: TestAllocateForJobCallbacks/fit_bound:_racks_whose_nodes_reject_the_tasks_are_tried
+  fails: TestAllocateForJobFitErrors
+  fails: TestAllocateForJobFitErrors/every_rack_has_room_for_one_of_the_two_tasks/rankVerify=false/fitBound=true
+  fails: TestAllocateForJobFitErrors/every_rack_has_room_for_one_of_the_two_tasks/rankVerify=true/fitBound=true
+  fails: TestAllocateForJobFitErrors/the_racks_score_in_the_reverse_order_of_their_names/rankVerify=false/fitBound=true
+  fails: TestAllocateForJobFitErrors/the_racks_score_in_the_reverse_order_of_their_names/rankVerify=true/fitBound=true
+  fails: TestAllocateForJobFitErrors/a_rack_whose_resources_are_short_comes_after_racks_that_are_tried/rankVerify=false/fitBound=true
+  fails: TestAllocateForJobFitErrors/a_rack_whose_resources_are_short_comes_after_racks_that_are_tried/rankVerify=true/fitBound=true
+  fails: TestAllocateForJobWithoutJobReadyPlugin
+  fails: TestAllocateForJobWithoutJobReadyPlugin/the_tasks_that_fit_are_committed/fitBound=true
+
+### M4 one copy too many on a node
+  fails: TestFitDemand
+  fails: TestFitDemand/every_node_holds_as_many_tasks_as_fit_it
+  fails: TestFitDemand/what_is_free_on_different_nodes_does_not_add_up
+  fails: TestFitDemand/a_task_fits_what_is_free_exactly
+  fails: TestFitDemand/resources_that_are_being_released_count
+  fails: TestFitDemand/resources_that_tasks_wait_for_do_not_count
+  fails: TestFitDemand/a_task_keeps_less_than_it_needs_to_start
+  fails: TestFitDemand/memory_is_short
+  fails: TestFitDemand/the_node_takes_no_more_pods
+  fails: TestFitDemand/a_node_without_the_device_the_tasks_request
+  fails: TestFitDemand/a_resource_only_some_of_the_tasks_request
+  fails: TestFitDemand/a_resource_that_is_short_on_its_own_is_named_without_the_others
+  fails: TestFitDemand/a_resource_that_is_short_for_two_sizes_is_named_once
+  fails: TestFitDemand/a_size_counts_for_no_more_tasks_than_it_has
+  fails: TestFitDemand/counting_stops_when_enough_tasks_fit
+  fails: TestFitDemand/more_tasks_are_needed_than_there_are,_and_they_do_not_fit
+  fails: TestFitDemandMatchesResourceCheck
+  fails: TestFitDemandMatchesResourceCheck/cpu/free=1/needs=1/keeps=1
+  fails: TestFitDemandMatchesResourceCheck/cpu/free=3999m/needs=1/keeps=1
+  fails: TestFitDemandMatchesResourceCheck/cpu/free=4/needs=1/keeps=1
+  fails: TestFitDemandMatchesResourceCheck/cpu/free=4/needs=4/keeps=4
+  fails: TestFitDemandMatchesResourceCheck/cpu/free=4/needs=4/keeps=1
+  fails: TestFitDemandMatchesResourceCheck/cpu/free=4001m/needs=1/keeps=1
+  fails: TestFitDemandMatchesResourceCheck/cpu/free=4001m/needs=4/keeps=4
+  fails: TestFitDemandMatchesResourceCheck/cpu/free=4001m/needs=4/keeps=1
+  fails: TestFitDemandMatchesResourceCheck/cpu/free=7999m/needs=1/keeps=1
+  fails: TestFitDemandMatchesResourceCheck/cpu/free=7999m/needs=4/keeps=4
+  fails: TestFitDemandMatchesResourceCheck/cpu/free=7999m/needs=4/keeps=1
+  fails: TestFitDemandMatchesResourceCheck/cpu/free=8/needs=1/keeps=1
+  fails: TestFitDemandMatchesResourceCheck/cpu/free=8/needs=4/keeps=4
+  fails: TestFitDemandMatchesResourceCheck/cpu/free=8/needs=4/keeps=1
+  fails: TestFitDemandMatchesResourceCheck/cpu/free=8/needs=8/keeps=4
+  fails: TestFitDemandMatchesResourceCheck/cpu/free=16/needs=1/keeps=1
+  fails: TestFitDemandMatchesResourceCheck/cpu/free=16/needs=4/keeps=4
+  fails: TestFitDemandMatchesResourceCheck/cpu/free=16/needs=4/keeps=1
+  fails: TestFitDemandMatchesResourceCheck/cpu/free=16/needs=8/keeps=4
+  fails: TestFitDemandMatchesResourceCheck/memory/free=1Gi/needs=1Gi/keeps=1Gi
+  fails: TestFitDemandMatchesResourceCheck/memory/free=4095Mi/needs=1Gi/keeps=1Gi
+  fails: TestFitDemandMatchesResourceCheck/memory/free=4Gi/needs=1Gi/keeps=1Gi
+  fails: TestFitDemandMatchesResourceCheck/memory/free=4Gi/needs=4Gi/keeps=4Gi
+  fails: TestFitDemandMatchesResourceCheck/memory/free=4Gi/needs=4Gi/keeps=1Gi
+  fails: TestFitDemandMatchesResourceCheck/memory/free=4097Mi/needs=1Gi/keeps=1Gi
+  fails: TestFitDemandMatchesResourceCheck/memory/free=4097Mi/needs=4Gi/keeps=4Gi
+  fails: TestFitDemandMatchesResourceCheck/memory/free=4097Mi/needs=4Gi/keeps=1Gi
+  fails: TestFitDemandMatchesResourceCheck/memory/free=8Gi/needs=1Gi/keeps=1Gi
+  fails: TestFitDemandMatchesResourceCheck/memory/free=8Gi/needs=4Gi/keeps=4Gi
+  fails: TestFitDemandMatchesResourceCheck/memory/free=8Gi/needs=4Gi/keeps=1Gi
+  fails: TestFitDemandMatchesResourceCheck/memory/free=8Gi/needs=8Gi/keeps=4Gi
+  fails: TestFitDemandMatchesResourceCheck/memory/free=16Gi/needs=1Gi/keeps=1Gi
+  fails: TestFitDemandMatchesResourceCheck/memory/free=16Gi/needs=4Gi/keeps=4Gi
+  fails: TestFitDemandMatchesResourceCheck/memory/free=16Gi/needs=4Gi/keeps=1Gi
+  fails: TestFitDemandMatchesResourceCheck/memory/free=16Gi/needs=8Gi/keeps=4Gi
+  fails: TestFitDemandMatchesResourceCheck/example.com/device/free=1/needs=1/keeps=1
+  fails: TestFitDemandMatchesResourceCheck/example.com/device/free=3/needs=1/keeps=1
+  fails: TestFitDemandMatchesResourceCheck/example.com/device/free=4/needs=1/keeps=1
+  fails: TestFitDemandMatchesResourceCheck/example.com/device/free=4/needs=4/keeps=4
+  fails: TestFitDemandMatchesResourceCheck/example.com/device/free=4/needs=4/keeps=1
+  fails: TestFitDemandMatchesResourceCheck/example.com/device/free=5/needs=1/keeps=1
+  fails: TestFitDemandMatchesResourceCheck/example.com/device/free=5/needs=4/keeps=4
+  fails: TestFitDemandMatchesResourceCheck/example.com/device/free=5/needs=4/keeps=1
+  fails: TestFitDemandMatchesResourceCheck/example.com/device/free=8/needs=1/keeps=1
+  fails: TestFitDemandMatchesResourceCheck/example.com/device/free=8/needs=4/keeps=4
+  fails: TestFitDemandMatchesResourceCheck/example.com/device/free=8/needs=4/keeps=1
+  fails: TestFitDemandMatchesResourceCheck/example.com/device/free=8/needs=8/keeps=4
+  fails: TestFitDemandMatchesResourceCheck/example.com/device/free=16/needs=1/keeps=1
+  fails: TestFitDemandMatchesResourceCheck/example.com/device/free=16/needs=4/keeps=4
+  fails: TestFitDemandMatchesResourceCheck/example.com/device/free=16/needs=4/keeps=1
+  fails: TestFitDemandMatchesResourceCheck/example.com/device/free=16/needs=8/keeps=4
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=4Ti/needs=1Ti/keeps=1Ti
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=4Ti/needs=2Ti/keeps=2Ti
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=4Ti/needs=4Ti/keeps=4Ti
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=4Ti/needs=500G/keeps=500G
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=4Ti/needs=2Ti/keeps=1Ti
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=5Ti/needs=1Ti/keeps=1Ti
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=5Ti/needs=2Ti/keeps=2Ti
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=5Ti/needs=4Ti/keeps=4Ti
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=5Ti/needs=500G/keeps=500G
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=5Ti/needs=2Ti/keeps=1Ti
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=6Ti/needs=1Ti/keeps=1Ti
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=6Ti/needs=2Ti/keeps=2Ti
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=6Ti/needs=4Ti/keeps=4Ti
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=6Ti/needs=500G/keeps=500G
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=6Ti/needs=2Ti/keeps=1Ti
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=8Ti/needs=1Ti/keeps=1Ti
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=8Ti/needs=2Ti/keeps=2Ti
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=8Ti/needs=4Ti/keeps=4Ti
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=8Ti/needs=500G/keeps=500G
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=8Ti/needs=2Ti/keeps=1Ti
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=9007199254740/needs=1Ti/keeps=1Ti
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=9007199254740/needs=2Ti/keeps=2Ti
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=9007199254740/needs=4Ti/keeps=4Ti
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=9007199254740/needs=500G/keeps=500G
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=9007199254740/needs=2Ti/keeps=1Ti
+  fails: TestFitDemandMatchesResourceCheck/hugepages-1Gi/free=6144Gi/needs=512Gi/keeps=512Gi
+  fails: TestAllocateFitBoundLeavesToTrial
+  fails: TestAllocateFitBoundLeavesToTrial/a_job_with_SubGroup_policy_and_without_network_topology
+  fails: TestAllocateFitBoundNeededTasks
+  fails: TestAllocateFitBoundNeededTasks/a_job_that_needs_both_tasks_in_a_rack_with_room_for_one
+  fails: TestAllocateFitBoundNeededTasks/a_job_that_needs_two_of_its_four_tasks_in_a_rack_with_room_for_one
+  fails: TestAllocateFitBoundNeededTasks/SubGroups_of_two_tasks_in_racks_with_room_for_one
+  fails: TestAllocateFitBoundNeededTasks/a_job_that_needs_more_tasks_than_it_has_to_place,_in_a_rack_with_room_for_one
+  fails: TestAllocateFitBoundPlacesTheSame
+  fails: TestAllocateFitBoundPlacesTheSame/racks_with_room_for_all_tasks_but_one_fail/rankVerify=false
+  fails: TestAllocateFitBoundPlacesTheSame/racks_with_room_for_all_tasks_but_one_fail/rankVerify=true
+  fails: TestAllocateFitBoundUnschedulableJobCache
+  fails: TestAllocateFitBoundUnschedulableJobCache/both_racks_have_room_for_one_of_the_two_tasks/rankVerify=false/fitBound=true
+  fails: TestAllocateFitBoundUnschedulableJobCache/both_racks_have_room_for_one_of_the_two_tasks/rankVerify=true/fitBound=true
+  fails: TestAllocateFitBoundPlacedJobCache
+  fails: TestAllocateFitBoundPlacedJobCache/tasks_remain_that_the_rack_that_was_left_out_holds_one_by_one/rankVerify=false/fitBound=true
+  fails: TestAllocateFitBoundPlacedJobCache/tasks_remain_that_the_rack_that_was_left_out_holds_one_by_one/rankVerify=true/fitBound=true
+  fails: TestAllocateFitBoundPlacedJobCache/a_task_remains_that_no_rack_holds/rankVerify=false/fitBound=true
+  fails: TestAllocateFitBoundPlacedJobCache/a_task_remains_that_no_rack_holds/rankVerify=true/fitBound=true
+  fails: TestAllocateForJobCallbacks
+  fails: TestAllocateForJobCallbacks/fit_bound:_racks_with_room_for_two_of_the_four_tasks_are_not_tried
+  fails: TestAllocateForJobCallbacks/fit_bound,_rank_and_verify:_such_racks_are_scored_and_not_tried
+  fails: TestAllocateForJobFitErrors
+  fails: TestAllocateForJobFitErrors/every_rack_has_room_for_one_of_the_two_tasks/rankVerify=false/fitBound=true
+  fails: TestAllocateForJobFitErrors/every_rack_has_room_for_one_of_the_two_tasks/rankVerify=true/fitBound=true
+  fails: TestAllocateForJobFitErrors/the_last_rack_fails_for_another_reason_than_the_racks_before_it/rankVerify=false/fitBound=true
+  fails: TestAllocateForJobFitErrors/the_last_rack_fails_for_another_reason_than_the_racks_before_it/rankVerify=true/fitBound=true
+  fails: TestAllocateForJobFitErrors/the_racks_score_in_the_reverse_order_of_their_names/rankVerify=false/fitBound=true
+  fails: TestAllocateForJobFitErrors/the_racks_score_in_the_reverse_order_of_their_names/rankVerify=true/fitBound=true
+  fails: TestAllocateForJobFitErrors/racks_that_fail_the_first_task_score_between_racks_that_place_it/rankVerify=false/fitBound=true
+  fails: TestAllocateForJobFitErrors/racks_that_fail_the_first_task_score_between_racks_that_place_it/rankVerify=true/fitBound=true
+  fails: TestAllocateForJobFitErrors/the_last_rack_is_tried_after_racks_whose_resources_are_short/rankVerify=false/fitBound=true
+  fails: TestAllocateForJobFitErrors/the_last_rack_is_tried_after_racks_whose_resources_are_short/rankVerify=true/fitBound=true
+  fails: TestAllocateForJobFitErrors/a_rack_whose_resources_are_short_comes_after_racks_that_are_tried/rankVerify=false/fitBound=true
+  fails: TestAllocateForJobFitErrors/a_rack_whose_resources_are_short_comes_after_racks_that_are_tried/rankVerify=true/fitBound=true
+
+### M5 a task that takes nothing of a resource is limited by it
+  fails: TestFitDemandMatchesResourceCheck
+  fails: TestFitDemandMatchesResourceCheck/cpu/free=4/needs=4/keeps=0
+  fails: TestFitDemandMatchesResourceCheck/memory/free=4Gi/needs=4Gi/keeps=0
+  fails: TestFitDemandMatchesResourceCheck/example.com/device/free=4/needs=4/keeps=0
+
+### M6 the first copy is admitted by what the task takes, not by what it needs to start
+  fails: TestFitDemand
+  fails: TestFitDemand/a_task_keeps_less_than_it_needs_to_start
+  fails: TestFitDemandMatchesResourceCheck
+  fails: TestFitDemandMatchesResourceCheck/cpu/free=0/needs=4/keeps=0
+  fails: TestFitDemandMatchesResourceCheck/cpu/free=999m/needs=4/keeps=0
+  fails: TestFitDemandMatchesResourceCheck/cpu/free=1/needs=4/keeps=1
+  fails: TestFitDemandMatchesResourceCheck/cpu/free=1/needs=4/keeps=0
+  fails: TestFitDemandMatchesResourceCheck/cpu/free=3999m/needs=4/keeps=1
+  fails: TestFitDemandMatchesResourceCheck/cpu/free=3999m/needs=4/keeps=0
+  fails: TestFitDemandMatchesResourceCheck/cpu/free=4/needs=4/keeps=1
+  fails: TestFitDemandMatchesResourceCheck/cpu/free=4/needs=8/keeps=4
+  fails: TestFitDemandMatchesResourceCheck/cpu/free=4001m/needs=4/keeps=1
+  fails: TestFitDemandMatchesResourceCheck/cpu/free=4001m/needs=8/keeps=4
+  fails: TestFitDemandMatchesResourceCheck/cpu/free=7999m/needs=4/keeps=1
+  fails: TestFitDemandMatchesResourceCheck/cpu/free=7999m/needs=8/keeps=4
+  fails: TestFitDemandMatchesResourceCheck/cpu/free=8/needs=4/keeps=1
+  fails: TestFitDemandMatchesResourceCheck/cpu/free=8/needs=8/keeps=4
+  fails: TestFitDemandMatchesResourceCheck/cpu/free=16/needs=4/keeps=1
+  fails: TestFitDemandMatchesResourceCheck/cpu/free=16/needs=8/keeps=4
+
+### M7 further copies take what a task needs to start
+  fails: TestFitDemand
+  fails: TestFitDemand/a_task_keeps_less_than_it_needs_to_start
+  fails: TestFitDemandMatchesResourceCheck
+  fails: TestFitDemandMatchesResourceCheck/cpu/free=4/needs=4/keeps=0
+  fails: TestFitDemandMatchesResourceCheck/cpu/free=4001m/needs=4/keeps=0
+  fails: TestFitDemandMatchesResourceCheck/cpu/free=7999m/needs=4/keeps=1
+  fails: TestFitDemandMatchesResourceCheck/cpu/free=7999m/needs=4/keeps=0
+  fails: TestFitDemandMatchesResourceCheck/cpu/free=8/needs=4/keeps=1
+  fails: TestFitDemandMatchesResourceCheck/cpu/free=8/needs=4/keeps=0
+  fails: TestFitDemandMatchesResourceCheck/cpu/free=16/needs=4/keeps=1
+  fails: TestFitDemandMatchesResourceCheck/cpu/free=16/needs=8/keeps=4
+  fails: TestFitDemandMatchesResourceCheck/cpu/free=16/needs=4/keeps=0
+
+### M8 memory is not counted
+  fails: TestFitDemand
+  fails: TestFitDemand/a_task_fits_what_is_free_exactly
+  fails: TestFitDemand/memory_is_short
+  fails: TestFitDemand/no_resource_is_short_on_its_own
+  fails: TestFitDemand/the_resources_of_a_size_that_the_nodes_hold_are_not_named
+  fails: TestFitDemand/the_resources_that_limit_a_node_for_two_sizes_are_named_once
+  fails: TestFitDemand/a_size_counts_for_no_more_tasks_than_it_has
+  fails: TestFitDemandMatchesResourceCheck
+  fails: TestFitDemandMatchesResourceCheck/memory/free=0/needs=1Gi/keeps=1Gi
+  fails: TestFitDemandMatchesResourceCheck/memory/free=0/needs=4Gi/keeps=4Gi
+  fails: TestFitDemandMatchesResourceCheck/memory/free=0/needs=4Gi/keeps=1Gi
+  fails: TestFitDemandMatchesResourceCheck/memory/free=0/needs=8Gi/keeps=4Gi
+  fails: TestFitDemandMatchesResourceCheck/memory/free=0/needs=4Gi/keeps=0
+  fails: TestFitDemandMatchesResourceCheck/memory/free=1023Mi/needs=1Gi/keeps=1Gi
+  fails: TestFitDemandMatchesResourceCheck/memory/free=1023Mi/needs=4Gi/keeps=4Gi
+  fails: TestFitDemandMatchesResourceCheck/memory/free=1023Mi/needs=4Gi/keeps=1Gi
+  fails: TestFitDemandMatchesResourceCheck/memory/free=1023Mi/needs=8Gi/keeps=4Gi
+  fails: TestFitDemandMatchesResourceCheck/memory/free=1023Mi/needs=4Gi/keeps=0
+  fails: TestFitDemandMatchesResourceCheck/memory/free=1Gi/needs=1Gi/keeps=1Gi
+  fails: TestFitDemandMatchesResourceCheck/memory/free=1Gi/needs=4Gi/keeps=4Gi
+  fails: TestFitDemandMatchesResourceCheck/memory/free=1Gi/needs=4Gi/keeps=1Gi
+  fails: TestFitDemandMatchesResourceCheck/memory/free=1Gi/needs=8Gi/keeps=4Gi
+  fails: TestFitDemandMatchesResourceCheck/memory/free=1Gi/needs=4Gi/keeps=0
+  fails: TestFitDemandMatchesResourceCheck/memory/free=4095Mi/needs=1Gi/keeps=1Gi
+  fails: TestFitDemandMatchesResourceCheck/memory/free=4095Mi/needs=4Gi/keeps=4Gi
+  fails: TestFitDemandMatchesResourceCheck/memory/free=4095Mi/needs=4Gi/keeps=1Gi
+  fails: TestFitDemandMatchesResourceCheck/memory/free=4095Mi/needs=8Gi/keeps=4Gi
+  fails: TestFitDemandMatchesResourceCheck/memory/free=4095Mi/needs=4Gi/keeps=0
+  fails: TestFitDemandMatchesResourceCheck/memory/free=4Gi/needs=1Gi/keeps=1Gi
+  fails: TestFitDemandMatchesResourceCheck/memory/free=4Gi/needs=4Gi/keeps=4Gi
+  fails: TestFitDemandMatchesResourceCheck/memory/free=4Gi/needs=4Gi/keeps=1Gi
+  fails: TestFitDemandMatchesResourceCheck/memory/free=4Gi/needs=8Gi/keeps=4Gi
+  fails: TestFitDemandMatchesResourceCheck/memory/free=4097Mi/needs=1Gi/keeps=1Gi
+  fails: TestFitDemandMatchesResourceCheck/memory/free=4097Mi/needs=4Gi/keeps=4Gi
+  fails: TestFitDemandMatchesResourceCheck/memory/free=4097Mi/needs=4Gi/keeps=1Gi
+  fails: TestFitDemandMatchesResourceCheck/memory/free=4097Mi/needs=8Gi/keeps=4Gi
+  fails: TestFitDemandMatchesResourceCheck/memory/free=8Gi/needs=1Gi/keeps=1Gi
+  fails: TestFitDemandMatchesResourceCheck/memory/free=8Gi/needs=4Gi/keeps=4Gi
+  fails: TestFitDemandMatchesResourceCheck/memory/free=8Gi/needs=4Gi/keeps=1Gi
+  fails: TestFitDemandMatchesResourceCheck/memory/free=8Gi/needs=8Gi/keeps=4Gi
+  fails: TestFitDemandMatchesResourceCheck/memory/free=16Gi/needs=1Gi/keeps=1Gi
+  fails: TestFitDemandMatchesResourceCheck/memory/free=16Gi/needs=4Gi/keeps=4Gi
+  fails: TestFitDemandMatchesResourceCheck/memory/free=16Gi/needs=4Gi/keeps=1Gi
+  fails: TestFitDemandMatchesResourceCheck/memory/free=16Gi/needs=8Gi/keeps=4Gi
+  fails: TestAllocateForJobFitErrors
+  fails: TestAllocateForJobFitErrors/the_last_rack_fails_for_another_reason_than_the_racks_before_it/rankVerify=false/fitBound=true
+  fails: TestAllocateForJobFitErrors/the_last_rack_fails_for_another_reason_than_the_racks_before_it/rankVerify=true/fitBound=true
+  fails: TestAllocateForJobFitErrors/the_racks_score_in_the_reverse_order_of_their_names/rankVerify=false/fitBound=true
+  fails: TestAllocateForJobFitErrors/the_racks_score_in_the_reverse_order_of_their_names/rankVerify=true/fitBound=true
+  fails: TestAllocateForJobFitErrors/racks_that_fail_the_first_task_score_between_racks_that_place_it/rankVerify=false/fitBound=true
+  fails: TestAllocateForJobFitErrors/racks_that_fail_the_first_task_score_between_racks_that_place_it/rankVerify=true/fitBound=true
+
+### M9 scalar resources are not counted
+  fails: TestFitDemand
+  fails: TestFitDemand/the_node_takes_no_more_pods
+  fails: TestFitDemand/a_node_without_the_device_the_tasks_request
+  fails: TestFitDemand/a_resource_only_some_of_the_tasks_request
+  fails: TestFitDemand/the_resources_of_different_sizes_are_named_in_one_order
+  fails: TestFitDemandMatchesResourceCheck
+  fails: TestFitDemandMatchesResourceCheck/example.com/device/free=0/needs=1/keeps=1
+  fails: TestFitDemandMatchesResourceCheck/example.com/device/free=0/needs=4/keeps=4
+  fails: TestFitDemandMatchesResourceCheck/example.com/device/free=0/needs=4/keeps=1
+  fails: TestFitDemandMatchesResourceCheck/example.com/device/free=0/needs=8/keeps=4
+  fails: TestFitDemandMatchesResourceCheck/example.com/device/free=0/needs=4/keeps=0
+  fails: TestFitDemandMatchesResourceCheck/example.com/device/free=1/needs=1/keeps=1
+  fails: TestFitDemandMatchesResourceCheck/example.com/device/free=1/needs=4/keeps=4
+  fails: TestFitDemandMatchesResourceCheck/example.com/device/free=1/needs=4/keeps=1
+  fails: TestFitDemandMatchesResourceCheck/example.com/device/free=1/needs=8/keeps=4
+  fails: TestFitDemandMatchesResourceCheck/example.com/device/free=1/needs=4/keeps=0
+  fails: TestFitDemandMatchesResourceCheck/example.com/device/free=3/needs=1/keeps=1
+  fails: TestFitDemandMatchesResourceCheck/example.com/device/free=3/needs=4/keeps=4
+  fails: TestFitDemandMatchesResourceCheck/example.com/device/free=3/needs=4/keeps=1
+  fails: TestFitDemandMatchesResourceCheck/example.com/device/free=3/needs=8/keeps=4
+  fails: TestFitDemandMatchesResourceCheck/example.com/device/free=3/needs=4/keeps=0
+  fails: TestFitDemandMatchesResourceCheck/example.com/device/free=4/needs=1/keeps=1
+  fails: TestFitDemandMatchesResourceCheck/example.com/device/free=4/needs=4/keeps=4
+  fails: TestFitDemandMatchesResourceCheck/example.com/device/free=4/needs=4/keeps=1
+  fails: TestFitDemandMatchesResourceCheck/example.com/device/free=4/needs=8/keeps=4
+  fails: TestFitDemandMatchesResourceCheck/example.com/device/free=5/needs=1/keeps=1
+  fails: TestFitDemandMatchesResourceCheck/example.com/device/free=5/needs=4/keeps=4
+  fails: TestFitDemandMatchesResourceCheck/example.com/device/free=5/needs=4/keeps=1
+  fails: TestFitDemandMatchesResourceCheck/example.com/device/free=5/needs=8/keeps=4
+  fails: TestFitDemandMatchesResourceCheck/example.com/device/free=8/needs=1/keeps=1
+  fails: TestFitDemandMatchesResourceCheck/example.com/device/free=8/needs=4/keeps=4
+  fails: TestFitDemandMatchesResourceCheck/example.com/device/free=8/needs=4/keeps=1
+  fails: TestFitDemandMatchesResourceCheck/example.com/device/free=8/needs=8/keeps=4
+  fails: TestFitDemandMatchesResourceCheck/example.com/device/free=16/needs=1/keeps=1
+  fails: TestFitDemandMatchesResourceCheck/example.com/device/free=16/needs=4/keeps=4
+  fails: TestFitDemandMatchesResourceCheck/example.com/device/free=16/needs=4/keeps=1
+  fails: TestFitDemandMatchesResourceCheck/example.com/device/free=16/needs=8/keeps=4
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=4Ti/needs=1Ti/keeps=1Ti
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=4Ti/needs=2Ti/keeps=2Ti
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=4Ti/needs=4Ti/keeps=4Ti
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=4Ti/needs=500G/keeps=500G
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=4Ti/needs=2Ti/keeps=1Ti
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=5Ti/needs=1Ti/keeps=1Ti
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=5Ti/needs=2Ti/keeps=2Ti
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=5Ti/needs=4Ti/keeps=4Ti
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=5Ti/needs=500G/keeps=500G
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=5Ti/needs=2Ti/keeps=1Ti
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=6Ti/needs=1Ti/keeps=1Ti
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=6Ti/needs=2Ti/keeps=2Ti
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=6Ti/needs=4Ti/keeps=4Ti
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=6Ti/needs=500G/keeps=500G
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=6Ti/needs=2Ti/keeps=1Ti
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=8Ti/needs=1Ti/keeps=1Ti
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=8Ti/needs=2Ti/keeps=2Ti
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=8Ti/needs=4Ti/keeps=4Ti
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=8Ti/needs=500G/keeps=500G
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=8Ti/needs=2Ti/keeps=1Ti
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=9007199254740/needs=1Ti/keeps=1Ti
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=9007199254740/needs=2Ti/keeps=2Ti
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=9007199254740/needs=4Ti/keeps=4Ti
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=9007199254740/needs=500G/keeps=500G
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=9007199254740/needs=2Ti/keeps=1Ti
+  fails: TestFitDemandMatchesResourceCheck/hugepages-1Gi/free=6144Gi/needs=512Gi/keeps=512Gi
+
+### M10 only idle resources count, not those being released
+  fails: TestFitDemand
+  fails: TestFitDemand/resources_that_are_being_released_count
+  fails: TestFitDemand/resources_that_tasks_wait_for_do_not_count
+
+### M11 the tasks of a size are counted on every node without limit
+  fails: TestFitDemand
+  fails: TestFitDemand/the_nodes_hold_all_tasks
+  fails: TestFitDemand/a_size_counts_for_no_more_tasks_than_it_has
+
+### M12 counting does not stop when the needed number is reached
+  fails: TestFitDemand
+  fails: TestFitDemand/counting_stops_when_enough_tasks_fit
+
+### M13 more tasks than the demand has are asked of the resources
+  fails: TestFitDemand
+  fails: TestFitDemand/more_tasks_are_needed_than_there_are
+  fails: TestFitDemand/more_tasks_are_needed_than_there_are,_and_they_do_not_fit
+  fails: TestAllocateFitBoundLeavesToTrial
+  fails: TestAllocateFitBoundLeavesToTrial/fewer_tasks_to_place_than_the_job_needs
+  fails: TestAllocateFitBoundNeededTasks
+  fails: TestAllocateFitBoundNeededTasks/a_job_that_needs_more_tasks_than_it_has_to_place,_in_a_rack_with_room_for_one
+
+### M14 a resource is short on its own when it holds exactly the needed tasks
+  fails: TestFitDemand
+  fails: TestFitDemand/every_node_holds_as_many_tasks_as_fit_it
+  fails: TestFitDemand/what_is_free_on_different_nodes_does_not_add_up
+  fails: TestFitDemand/a_task_fits_what_is_free_exactly
+  fails: TestFitDemand/resources_that_are_being_released_count
+  fails: TestFitDemand/resources_that_tasks_wait_for_do_not_count
+  fails: TestFitDemand/a_task_keeps_less_than_it_needs_to_start
+  fails: TestFitDemand/memory_is_short
+  fails: TestFitDemand/the_node_takes_no_more_pods
+  fails: TestFitDemand/a_node_without_the_device_the_tasks_request
+  fails: TestFitDemand/no_resource_is_short_on_its_own
+  fails: TestFitDemand/a_resource_only_some_of_the_tasks_request
+  fails: TestFitDemand/a_resource_that_is_short_on_its_own_is_named_without_the_others
+  fails: TestFitDemand/the_resources_of_a_size_that_the_nodes_hold_are_not_named
+  fails: TestFitDemand/a_resource_that_is_short_for_two_sizes_is_named_once
+  fails: TestFitDemand/the_resources_that_limit_a_node_for_two_sizes_are_named_once
+  fails: TestFitDemand/a_size_counts_for_no_more_tasks_than_it_has
+  fails: TestFitDemand/the_resources_of_different_sizes_are_named_in_one_order
+  fails: TestFitDemand/more_tasks_are_needed_than_there_are,_and_they_do_not_fit
+  fails: TestAllocateFitBoundNeededTasks
+  fails: TestAllocateFitBoundNeededTasks/a_job_that_needs_both_tasks_in_a_rack_with_room_for_one
+  fails: TestAllocateFitBoundNeededTasks/a_job_that_runs_and_gets_more_tasks_in_a_rack_with_room_for_one
+  fails: TestAllocateFitBoundNeededTasks/SubGroups_of_two_tasks_in_racks_with_room_for_one
+  fails: TestAllocateFitBoundNeededTasks/a_SubGroup_whose_first_rack_is_tried_and_whose_second_rack_is_left_out
+  fails: TestAllocateFitBoundNeededTasks/a_job_that_needs_more_tasks_than_it_has_to_place,_in_a_rack_with_room_for_one
+  fails: TestAllocateForJobFitErrors
+  fails: TestAllocateForJobFitErrors/no_node_of_any_rack_has_room_for_a_task/rankVerify=false/fitBound=true
+  fails: TestAllocateForJobFitErrors/no_node_of_any_rack_has_room_for_a_task/rankVerify=true/fitBound=true
+  fails: TestAllocateForJobFitErrors/every_rack_has_room_for_one_of_the_two_tasks/rankVerify=false/fitBound=true
+  fails: TestAllocateForJobFitErrors/every_rack_has_room_for_one_of_the_two_tasks/rankVerify=true/fitBound=true
+  fails: TestAllocateForJobFitErrors/the_last_rack_fails_for_another_reason_than_the_racks_before_it/rankVerify=false/fitBound=true
+  fails: TestAllocateForJobFitErrors/the_last_rack_fails_for_another_reason_than_the_racks_before_it/rankVerify=true/fitBound=true
+  fails: TestAllocateForJobFitErrors/the_racks_score_in_the_reverse_order_of_their_names/rankVerify=false/fitBound=true
+  fails: TestAllocateForJobFitErrors/the_racks_score_in_the_reverse_order_of_their_names/rankVerify=true/fitBound=true
+  fails: TestAllocateForJobFitErrors/racks_that_fail_the_first_task_score_between_racks_that_place_it/rankVerify=false/fitBound=true
+  fails: TestAllocateForJobFitErrors/racks_that_fail_the_first_task_score_between_racks_that_place_it/rankVerify=true/fitBound=true
+  fails: TestAllocateForJobFitErrors/the_first_rack_is_left_out_for_the_SubJob/rankVerify=false/fitBound=true
+  fails: TestAllocateForJobFitErrors/the_first_rack_is_left_out_for_the_SubJob/rankVerify=true/fitBound=true
+  fails: TestAllocateForJobFitErrors/a_rack_whose_resources_are_short_comes_after_racks_that_are_tried/rankVerify=false/fitBound=true
+  fails: TestAllocateForJobFitErrors/a_rack_whose_resources_are_short_comes_after_racks_that_are_tried/rankVerify=true/fitBound=true
+
+### M15 the resources that limit a node are always named
+  fails: TestFitDemand
+  fails: TestFitDemand/a_resource_that_is_short_on_its_own_is_named_without_the_others
+  fails: TestFitDemand/a_size_counts_for_no_more_tasks_than_it_has
+
+### M16 the resources of a size the nodes hold are named
+  fails: TestFitDemand
+  fails: TestFitDemand/the_resources_of_a_size_that_the_nodes_hold_are_not_named
+
+### M17 a size that does not request a resource counts as holding none by it
+  fails: TestFitDemand
+  fails: TestFitDemand/the_resources_of_a_size_that_the_nodes_hold_are_not_named
+
+### M18 the resources are named in the order they were found
+  fails: TestFitDemand
+  fails: TestFitDemand/the_resources_of_different_sizes_are_named_in_one_order
+
+### M19 memory is named before CPU
+  fails: TestFitDemand
+  fails: TestFitDemand/a_task_fits_what_is_free_exactly
+  fails: TestFitDemand/no_resource_is_short_on_its_own
+  fails: TestFitDemand/the_resources_of_a_size_that_the_nodes_hold_are_not_named
+  fails: TestFitDemand/the_resources_that_limit_a_node_for_two_sizes_are_named_once
+
+### M20 a task behind a scheduling gate is counted like any other
+  fails: TestFitDemandWithoutBound
+  fails: TestFitDemandWithoutBound/a_task_behind_a_scheduling_gate
+  fails: TestAllocateFitBoundLeavesToTrial
+  fails: TestAllocateFitBoundLeavesToTrial/a_task_behind_the_scheduling_gate_of_the_queue
+
+### M21 there is no limit to the sizes
+  fails: TestFitDemandWithoutBound
+  fails: TestFitDemandWithoutBound/one_size_more
+  fails: TestAllocateFitBoundLeavesToTrial
+  fails: TestAllocateFitBoundLeavesToTrial/tasks_of_more_sizes_than_the_fit_bound_tells_apart
+
+### M22 tasks of different sizes are counted as one size
+  fails: TestFitDemand
+  fails: TestFitDemand/every_size_is_counted_as_if_it_had_the_nodes_to_itself
+  fails: TestFitDemand/a_resource_only_some_of_the_tasks_request
+  fails: TestFitDemand/the_resources_of_a_size_that_the_nodes_hold_are_not_named
+  fails: TestFitDemand/a_resource_that_is_short_for_two_sizes_is_named_once
+  fails: TestFitDemand/the_resources_that_limit_a_node_for_two_sizes_are_named_once
+  fails: TestFitDemand/a_size_counts_for_no_more_tasks_than_it_has
+  fails: TestFitDemand/the_resources_of_different_sizes_are_named_in_one_order
+  fails: TestFitDemandWithoutBound
+  fails: TestFitDemandWithoutBound/as_many_sizes_as_a_demand_tells_apart
+  fails: TestFitDemandWithoutBound/more_tasks_of_a_size_that_is_known
+  fails: TestFitDemandWithoutBound/one_size_more
+  fails: TestAllocateFitBoundNeededTasks
+  fails: TestAllocateFitBoundNeededTasks/a_SubGroup_whose_first_rack_is_tried_and_whose_second_rack_is_left_out
+  fails: TestAllocateFitBoundUnschedulableJobCache
+  fails: TestAllocateFitBoundUnschedulableJobCache/the_total_resources_remove_both_racks_for_another_job/rankVerify=false/fitBound=true
+  fails: TestAllocateFitBoundUnschedulableJobCache/the_total_resources_remove_both_racks_for_another_job/rankVerify=true/fitBound=true
+  fails: TestAllocateFitBoundUnschedulableJobCache/a_rack_that_is_tried,_a_rack_that_is_left_out_and_a_rack_without_nodes/rankVerify=false/fitBound=true
+  fails: TestAllocateFitBoundUnschedulableJobCache/a_rack_that_is_tried,_a_rack_that_is_left_out_and_a_rack_without_nodes/rankVerify=true/fitBound=true
+
+### M23 the fit bound ignores the option
+  fails: TestAllocateFitBoundLeavesToTrial
+  fails: TestAllocateFitBoundLeavesToTrial/a_job_with_SubGroup_policy_and_without_network_topology
+  fails: TestAllocateFitBoundNeededTasks
+  fails: TestAllocateFitBoundNeededTasks/a_job_that_needs_both_tasks_in_a_rack_with_room_for_one
+  fails: TestAllocateFitBoundNeededTasks/a_job_that_needs_two_of_its_four_tasks_in_a_rack_with_room_for_two
+  fails: TestAllocateFitBoundNeededTasks/a_job_that_needs_two_of_its_four_tasks_in_a_rack_with_room_for_one
+  fails: TestAllocateFitBoundNeededTasks/a_job_that_runs_and_gets_more_tasks_in_a_rack_with_room_for_one
+  fails: TestAllocateFitBoundNeededTasks/a_job_that_runs_and_gets_more_tasks_in_a_rack_without_room
+  fails: TestAllocateFitBoundNeededTasks/a_job_whose_first_task_is_placed_and_whose_other_tasks_are_larger
+  fails: TestAllocateFitBoundNeededTasks/SubGroups_of_two_tasks_in_racks_with_room_for_one
+  fails: TestAllocateFitBoundNeededTasks/a_SubGroup_whose_first_rack_is_tried_and_whose_second_rack_is_left_out
+  fails: TestAllocateFitBoundNeededTasks/a_job_that_needs_more_tasks_than_it_has_to_place,_in_a_rack_with_room_for_one
+  fails: TestAllocateFitBoundPlacesTheSame
+  fails: TestAllocateFitBoundPlacesTheSame/fragmented_nodes_fail_every_rack/rankVerify=false
+  fails: TestAllocateFitBoundPlacesTheSame/fragmented_nodes_fail_every_rack/rankVerify=true
+  fails: TestAllocateFitBoundPlacesTheSame/racks_with_room_for_all_tasks_but_one_fail/rankVerify=false
+  fails: TestAllocateFitBoundPlacesTheSame/racks_with_room_for_all_tasks_but_one_fail/rankVerify=true
+  fails: TestAllocateFitBoundPlacesTheSame/fragmented_nodes_fail_every_SubGroup_in_every_rack_of_every_zone/rankVerify=false
+  fails: TestAllocateFitBoundPlacesTheSame/fragmented_nodes_fail_every_SubGroup_in_every_rack_of_every_zone/rankVerify=true
+  fails: TestAllocateFitBoundUnschedulableJobCache
+  fails: TestAllocateFitBoundUnschedulableJobCache/both_racks_have_room_for_one_of_the_two_tasks/rankVerify=false/fitBound=false
+  fails: TestAllocateFitBoundUnschedulableJobCache/both_racks_have_room_for_one_of_the_two_tasks/rankVerify=true/fitBound=false
+  fails: TestAllocateFitBoundUnschedulableJobCache/a_rack_that_is_tried_and_a_rack_that_is_left_out/rankVerify=false/fitBound=false
+  fails: TestAllocateFitBoundUnschedulableJobCache/a_rack_that_is_tried_and_a_rack_that_is_left_out/rankVerify=true/fitBound=false
+  fails: TestAllocateFitBoundUnschedulableJobCache/a_zone_that_the_total_resources_remove_for_the_job_and_a_rack_that_is_left_out_for_a_SubGroup/rankVerify=false/fitBound=false
+  fails: TestAllocateFitBoundUnschedulableJobCache/a_zone_that_the_total_resources_remove_for_the_job_and_a_rack_that_is_left_out_for_a_SubGroup/rankVerify=true/fitBound=false
+  fails: TestAllocateFitBoundUnschedulableJobCache/a_rack_that_is_tried,_a_rack_that_is_left_out_and_a_rack_without_nodes/rankVerify=false/fitBound=false
+  fails: TestAllocateFitBoundUnschedulableJobCache/a_rack_that_is_tried,_a_rack_that_is_left_out_and_a_rack_without_nodes/rankVerify=true/fitBound=false
+  fails: TestAllocateFitBoundUnschedulableJobCache/a_rack_that_is_left_out_for_a_SubGroup_after_a_trial_of_another_SubGroup_failed_and_was_dropped/rankVerify=false/fitBound=false
+  fails: TestAllocateFitBoundPlacedJobCache
+  fails: TestAllocateFitBoundPlacedJobCache/tasks_remain_that_the_rack_that_was_left_out_holds_one_by_one/rankVerify=false/fitBound=false
+  fails: TestAllocateFitBoundPlacedJobCache/tasks_remain_that_the_rack_that_was_left_out_holds_one_by_one/rankVerify=true/fitBound=false
+  fails: TestAllocateFitBoundPlacedJobCache/a_task_remains_that_no_rack_holds/rankVerify=false/fitBound=false
+  fails: TestAllocateFitBoundPlacedJobCache/a_task_remains_that_no_rack_holds/rankVerify=true/fitBound=false
+  fails: TestAllocateWithHyperNodeSearch
+  fails: TestAllocateWithHyperNodeSearch/fragmented_nodes_fail_every_rack
+  fails: TestAllocateWithHyperNodeSearch/racks_with_room_for_all_tasks_but_one_fail
+  fails: TestAllocateWithHyperNodeSearch/fragmented_nodes_fail_every_SubGroup_in_every_rack_of_every_zone
+  fails: TestAllocateForJobCallbacks
+  fails: TestAllocateForJobCallbacks/racks_with_room_for_two_of_the_four_tasks_are_tried_in_vain
+  fails: TestAllocateForJobFitErrors
+  fails: TestAllocateForJobFitErrors/no_node_of_any_rack_has_room_for_a_task/rankVerify=false/fitBound=false
+  fails: TestAllocateForJobFitErrors/no_node_of_any_rack_has_room_for_a_task/rankVerify=true/fitBound=false
+  fails: TestAllocateForJobFitErrors/every_rack_has_room_for_one_of_the_two_tasks/rankVerify=false/fitBound=false
+  fails: TestAllocateForJobFitErrors/every_rack_has_room_for_one_of_the_two_tasks/rankVerify=true/fitBound=false
+  fails: TestAllocateForJobFitErrors/the_last_rack_fails_for_another_reason_than_the_racks_before_it/rankVerify=false/fitBound=false
+  fails: TestAllocateForJobFitErrors/the_last_rack_fails_for_another_reason_than_the_racks_before_it/rankVerify=true/fitBound=false
+  fails: TestAllocateForJobFitErrors/the_racks_score_in_the_reverse_order_of_their_names/rankVerify=false/fitBound=false
+  fails: TestAllocateForJobFitErrors/the_racks_score_in_the_reverse_order_of_their_names/rankVerify=true/fitBound=false
+  fails: TestAllocateForJobFitErrors/racks_that_fail_the_first_task_score_between_racks_that_place_it/rankVerify=false/fitBound=false
+  fails: TestAllocateForJobFitErrors/racks_that_fail_the_first_task_score_between_racks_that_place_it/rankVerify=true/fitBound=false
+  fails: TestAllocateForJobFitErrors/the_first_rack_is_left_out_for_the_SubJob/rankVerify=false/fitBound=false
+  fails: TestAllocateForJobFitErrors/the_first_rack_is_left_out_for_the_SubJob/rankVerify=true/fitBound=false
+  fails: TestAllocateForJobFitErrors/the_last_rack_is_tried_after_racks_whose_resources_are_short/rankVerify=false/fitBound=false
+  fails: TestAllocateForJobFitErrors/the_last_rack_is_tried_after_racks_whose_resources_are_short/rankVerify=true/fitBound=false
+  fails: TestAllocateForJobFitErrors/a_rack_whose_resources_are_short_comes_after_racks_that_are_tried/rankVerify=false/fitBound=false
+  fails: TestAllocateForJobFitErrors/a_rack_whose_resources_are_short_comes_after_racks_that_are_tried/rankVerify=true/fitBound=false
+
+### M24 the fit bound is never used
+  fails: TestAllocateFitBoundLeavesToTrial
+  fails: TestAllocateFitBoundLeavesToTrial/a_job_with_SubGroup_policy_and_without_network_topology
+  fails: TestAllocateFitBoundNeededTasks
+  fails: TestAllocateFitBoundNeededTasks/a_job_that_needs_both_tasks_in_a_rack_with_room_for_one
+  fails: TestAllocateFitBoundNeededTasks/a_job_that_needs_two_of_its_four_tasks_in_a_rack_with_room_for_two
+  fails: TestAllocateFitBoundNeededTasks/a_job_that_needs_two_of_its_four_tasks_in_a_rack_with_room_for_one
+  fails: TestAllocateFitBoundNeededTasks/a_job_that_runs_and_gets_more_tasks_in_a_rack_with_room_for_one
+  fails: TestAllocateFitBoundNeededTasks/a_job_that_runs_and_gets_more_tasks_in_a_rack_without_room
+  fails: TestAllocateFitBoundNeededTasks/a_job_whose_first_task_is_placed_and_whose_other_tasks_are_larger
+  fails: TestAllocateFitBoundNeededTasks/SubGroups_of_two_tasks_in_racks_with_room_for_one
+  fails: TestAllocateFitBoundNeededTasks/a_SubGroup_whose_first_rack_is_tried_and_whose_second_rack_is_left_out
+  fails: TestAllocateFitBoundNeededTasks/a_job_that_needs_more_tasks_than_it_has_to_place,_in_a_rack_with_room_for_one
+  fails: TestAllocateFitBoundPlacesTheSame
+  fails: TestAllocateFitBoundPlacesTheSame/fragmented_nodes_fail_every_rack/rankVerify=false
+  fails: TestAllocateFitBoundPlacesTheSame/fragmented_nodes_fail_every_rack/rankVerify=true
+  fails: TestAllocateFitBoundPlacesTheSame/racks_with_room_for_all_tasks_but_one_fail/rankVerify=false
+  fails: TestAllocateFitBoundPlacesTheSame/racks_with_room_for_all_tasks_but_one_fail/rankVerify=true
+  fails: TestAllocateFitBoundPlacesTheSame/fragmented_nodes_fail_every_SubGroup_in_every_rack_of_every_zone/rankVerify=false
+  fails: TestAllocateFitBoundPlacesTheSame/fragmented_nodes_fail_every_SubGroup_in_every_rack_of_every_zone/rankVerify=true
+  fails: TestAllocateFitBoundUnschedulableJobCache
+  fails: TestAllocateFitBoundUnschedulableJobCache/both_racks_have_room_for_one_of_the_two_tasks/rankVerify=false/fitBound=true
+  fails: TestAllocateFitBoundUnschedulableJobCache/both_racks_have_room_for_one_of_the_two_tasks/rankVerify=true/fitBound=true
+  fails: TestAllocateFitBoundUnschedulableJobCache/a_rack_that_is_tried_and_a_rack_that_is_left_out/rankVerify=false/fitBound=true
+  fails: TestAllocateFitBoundUnschedulableJobCache/a_rack_that_is_tried_and_a_rack_that_is_left_out/rankVerify=true/fitBound=true
+  fails: TestAllocateFitBoundUnschedulableJobCache/a_rack_that_is_tried,_a_rack_that_is_left_out_and_a_rack_without_nodes/rankVerify=false/fitBound=true
+  fails: TestAllocateFitBoundUnschedulableJobCache/a_rack_that_is_tried,_a_rack_that_is_left_out_and_a_rack_without_nodes/rankVerify=true/fitBound=true
+  fails: TestAllocateFitBoundPlacedJobCache
+  fails: TestAllocateFitBoundPlacedJobCache/tasks_remain_that_the_rack_that_was_left_out_holds_one_by_one/rankVerify=false/fitBound=true
+  fails: TestAllocateFitBoundPlacedJobCache/tasks_remain_that_the_rack_that_was_left_out_holds_one_by_one/rankVerify=true/fitBound=true
+  fails: TestAllocateFitBoundPlacedJobCache/a_task_remains_that_no_rack_holds/rankVerify=false/fitBound=true
+  fails: TestAllocateFitBoundPlacedJobCache/a_task_remains_that_no_rack_holds/rankVerify=true/fitBound=true
+  fails: TestAllocateForJobCallbacks
+  fails: TestAllocateForJobCallbacks/fit_bound:_racks_with_room_for_two_of_the_four_tasks_are_not_tried
+  fails: TestAllocateForJobCallbacks/fit_bound,_rank_and_verify:_such_racks_are_scored_and_not_tried
+  fails: TestAllocateForJobFitErrors
+  fails: TestAllocateForJobFitErrors/no_node_of_any_rack_has_room_for_a_task/rankVerify=false/fitBound=true
+  fails: TestAllocateForJobFitErrors/no_node_of_any_rack_has_room_for_a_task/rankVerify=true/fitBound=true
+  fails: TestAllocateForJobFitErrors/every_rack_has_room_for_one_of_the_two_tasks/rankVerify=false/fitBound=true
+  fails: TestAllocateForJobFitErrors/every_rack_has_room_for_one_of_the_two_tasks/rankVerify=true/fitBound=true
+  fails: TestAllocateForJobFitErrors/the_last_rack_fails_for_another_reason_than_the_racks_before_it/rankVerify=false/fitBound=true
+  fails: TestAllocateForJobFitErrors/the_last_rack_fails_for_another_reason_than_the_racks_before_it/rankVerify=true/fitBound=true
+  fails: TestAllocateForJobFitErrors/the_racks_score_in_the_reverse_order_of_their_names/rankVerify=false/fitBound=true
+  fails: TestAllocateForJobFitErrors/the_racks_score_in_the_reverse_order_of_their_names/rankVerify=true/fitBound=true
+  fails: TestAllocateForJobFitErrors/racks_that_fail_the_first_task_score_between_racks_that_place_it/rankVerify=false/fitBound=true
+  fails: TestAllocateForJobFitErrors/racks_that_fail_the_first_task_score_between_racks_that_place_it/rankVerify=true/fitBound=true
+  fails: TestAllocateForJobFitErrors/the_first_rack_is_left_out_for_the_SubJob/rankVerify=false/fitBound=true
+  fails: TestAllocateForJobFitErrors/the_first_rack_is_left_out_for_the_SubJob/rankVerify=true/fitBound=true
+  fails: TestAllocateForJobFitErrors/the_last_rack_is_tried_after_racks_whose_resources_are_short/rankVerify=false/fitBound=true
+  fails: TestAllocateForJobFitErrors/the_last_rack_is_tried_after_racks_whose_resources_are_short/rankVerify=true/fitBound=true
+  fails: TestAllocateForJobFitErrors/a_rack_whose_resources_are_short_comes_after_racks_that_are_tried/rankVerify=false/fitBound=true
+  fails: TestAllocateForJobFitErrors/a_rack_whose_resources_are_short_comes_after_racks_that_are_tried/rankVerify=true/fitBound=true
+
+### M25 the cluster as a whole is left out like a HyperNode
+  fails: TestAllocateFitBoundLeavesToTrial
+  fails: TestAllocateFitBoundLeavesToTrial/a_job_with_SubGroup_policy_and_without_network_topology
+
+### M26 a HyperNode without nodes is left out
+  fails: TestAllocateFitBoundLeavesToTrial
+  fails: TestAllocateFitBoundLeavesToTrial/a_rack_without_nodes
+
+### M27 tasks without fit bound are counted
+  fails: TestAllocateFitBoundLeavesToTrial
+  fails: TestAllocateFitBoundLeavesToTrial/a_task_behind_the_scheduling_gate_of_the_queue
+  fails: TestAllocateFitBoundLeavesToTrial/tasks_of_more_sizes_than_the_fit_bound_tells_apart
+
+### M28 the needed number is minAvailable of the job
+  fails: TestAllocateFitBoundLeavesToTrial
+  fails: TestAllocateFitBoundLeavesToTrial/a_plugin_that_lets_the_job_wait_with_fewer_tasks_than_gang
+  fails: TestAllocateFitBoundNeededTasks
+  fails: TestAllocateFitBoundNeededTasks/a_job_that_needs_two_of_its_four_tasks_in_a_rack_with_room_for_two
+  fails: TestAllocateFitBoundNeededTasks/a_job_that_runs_and_gets_more_tasks_in_a_rack_with_room_for_one
+  fails: TestAllocateFitBoundNeededTasks/a_job_that_runs_and_gets_more_tasks_in_a_rack_without_room
+  fails: TestAllocateFitBoundNeededTasks/SubGroups_of_two_tasks_in_racks_with_room_for_one
+  fails: TestAllocateForJobWithoutJobReadyPlugin
+  fails: TestAllocateForJobWithoutJobReadyPlugin/the_tasks_that_fit_are_committed/fitBound=true
+
+### M29 the needed number is one
+  fails: TestAllocateFitBoundLeavesToTrial
+  fails: TestAllocateFitBoundLeavesToTrial/a_job_with_SubGroup_policy_and_without_network_topology
+  fails: TestAllocateFitBoundNeededTasks
+  fails: TestAllocateFitBoundNeededTasks/a_job_that_needs_both_tasks_in_a_rack_with_room_for_one
+  fails: TestAllocateFitBoundNeededTasks/a_job_that_needs_two_of_its_four_tasks_in_a_rack_with_room_for_one
+  fails: TestAllocateFitBoundNeededTasks/SubGroups_of_two_tasks_in_racks_with_room_for_one
+  fails: TestAllocateFitBoundNeededTasks/a_SubGroup_whose_first_rack_is_tried_and_whose_second_rack_is_left_out
+  fails: TestAllocateFitBoundNeededTasks/a_job_that_needs_more_tasks_than_it_has_to_place,_in_a_rack_with_room_for_one
+  fails: TestAllocateFitBoundPlacesTheSame
+  fails: TestAllocateFitBoundPlacesTheSame/racks_with_room_for_all_tasks_but_one_fail/rankVerify=false
+  fails: TestAllocateFitBoundPlacesTheSame/racks_with_room_for_all_tasks_but_one_fail/rankVerify=true
+  fails: TestAllocateFitBoundUnschedulableJobCache
+  fails: TestAllocateFitBoundUnschedulableJobCache/both_racks_have_room_for_one_of_the_two_tasks/rankVerify=false/fitBound=true
+  fails: TestAllocateFitBoundUnschedulableJobCache/both_racks_have_room_for_one_of_the_two_tasks/rankVerify=true/fitBound=true
+  fails: TestAllocateFitBoundUnschedulableJobCache/a_rack_that_is_tried_and_a_rack_that_is_left_out/rankVerify=false/fitBound=true
+  fails: TestAllocateFitBoundUnschedulableJobCache/a_rack_that_is_tried_and_a_rack_that_is_left_out/rankVerify=true/fitBound=true
+  fails: TestAllocateFitBoundUnschedulableJobCache/a_rack_that_is_tried,_a_rack_that_is_left_out_and_a_rack_without_nodes/rankVerify=false/fitBound=true
+  fails: TestAllocateFitBoundUnschedulableJobCache/a_rack_that_is_tried,_a_rack_that_is_left_out_and_a_rack_without_nodes/rankVerify=true/fitBound=true
+  fails: TestAllocateFitBoundPlacedJobCache
+  fails: TestAllocateFitBoundPlacedJobCache/tasks_remain_that_the_rack_that_was_left_out_holds_one_by_one/rankVerify=false/fitBound=true
+  fails: TestAllocateFitBoundPlacedJobCache/tasks_remain_that_the_rack_that_was_left_out_holds_one_by_one/rankVerify=true/fitBound=true
+  fails: TestAllocateFitBoundPlacedJobCache/a_task_remains_that_no_rack_holds/rankVerify=false/fitBound=true
+  fails: TestAllocateFitBoundPlacedJobCache/a_task_remains_that_no_rack_holds/rankVerify=true/fitBound=true
+  fails: TestAllocateForJobCallbacks
+  fails: TestAllocateForJobCallbacks/fit_bound:_racks_with_room_for_two_of_the_four_tasks_are_not_tried
+  fails: TestAllocateForJobCallbacks/fit_bound,_rank_and_verify:_such_racks_are_scored_and_not_tried
+  fails: TestAllocateForJobFitErrors
+  fails: TestAllocateForJobFitErrors/no_node_of_any_rack_has_room_for_a_task/rankVerify=false/fitBound=true
+  fails: TestAllocateForJobFitErrors/no_node_of_any_rack_has_room_for_a_task/rankVerify=true/fitBound=true
+  fails: TestAllocateForJobFitErrors/every_rack_has_room_for_one_of_the_two_tasks/rankVerify=false/fitBound=true
+  fails: TestAllocateForJobFitErrors/every_rack_has_room_for_one_of_the_two_tasks/rankVerify=true/fitBound=true
+  fails: TestAllocateForJobFitErrors/the_last_rack_fails_for_another_reason_than_the_racks_before_it/rankVerify=false/fitBound=true
+  fails: TestAllocateForJobFitErrors/the_last_rack_fails_for_another_reason_than_the_racks_before_it/rankVerify=true/fitBound=true
+  fails: TestAllocateForJobFitErrors/the_racks_score_in_the_reverse_order_of_their_names/rankVerify=false/fitBound=true
+  fails: TestAllocateForJobFitErrors/the_racks_score_in_the_reverse_order_of_their_names/rankVerify=true/fitBound=true
+  fails: TestAllocateForJobFitErrors/racks_that_fail_the_first_task_score_between_racks_that_place_it/rankVerify=false/fitBound=true
+  fails: TestAllocateForJobFitErrors/racks_that_fail_the_first_task_score_between_racks_that_place_it/rankVerify=true/fitBound=true
+  fails: TestAllocateForJobFitErrors/the_first_rack_is_left_out_for_the_SubJob/rankVerify=false/fitBound=true
+  fails: TestAllocateForJobFitErrors/the_first_rack_is_left_out_for_the_SubJob/rankVerify=true/fitBound=true
+  fails: TestAllocateForJobFitErrors/the_last_rack_is_tried_after_racks_whose_resources_are_short/rankVerify=false/fitBound=true
+  fails: TestAllocateForJobFitErrors/the_last_rack_is_tried_after_racks_whose_resources_are_short/rankVerify=true/fitBound=true
+  fails: TestAllocateForJobFitErrors/a_rack_whose_resources_are_short_comes_after_racks_that_are_tried/rankVerify=false/fitBound=true
+  fails: TestAllocateForJobFitErrors/a_rack_whose_resources_are_short_comes_after_racks_that_are_tried/rankVerify=true/fitBound=true
+
+### M30 the reason is left with another task than the first
+  fails: TestAllocateFitBoundNeededTasks
+  fails: TestAllocateFitBoundNeededTasks/a_job_that_runs_and_gets_more_tasks_in_a_rack_with_room_for_one
+
+### M31 a HyperNode that is left out is not noted for the cache
+  fails: TestAllocateFitBoundUnschedulableJobCache
+  fails: TestAllocateFitBoundUnschedulableJobCache/both_racks_have_room_for_one_of_the_two_tasks/rankVerify=false/fitBound=true
+  fails: TestAllocateFitBoundUnschedulableJobCache/both_racks_have_room_for_one_of_the_two_tasks/rankVerify=true/fitBound=true
+  fails: TestAllocateFitBoundUnschedulableJobCache/a_rack_that_is_tried_and_a_rack_that_is_left_out/rankVerify=false/fitBound=true
+  fails: TestAllocateFitBoundUnschedulableJobCache/a_rack_that_is_tried_and_a_rack_that_is_left_out/rankVerify=true/fitBound=true
+  fails: TestAllocateFitBoundUnschedulableJobCache/a_zone_that_the_total_resources_remove_for_the_job_and_a_rack_that_is_left_out_for_a_SubGroup/rankVerify=false/fitBound=true
+  fails: TestAllocateFitBoundUnschedulableJobCache/a_zone_that_the_total_resources_remove_for_the_job_and_a_rack_that_is_left_out_for_a_SubGroup/rankVerify=true/fitBound=true
+  fails: TestAllocateFitBoundUnschedulableJobCache/a_rack_that_is_tried,_a_rack_that_is_left_out_and_a_rack_without_nodes/rankVerify=false/fitBound=true
+  fails: TestAllocateFitBoundUnschedulableJobCache/a_rack_that_is_tried,_a_rack_that_is_left_out_and_a_rack_without_nodes/rankVerify=true/fitBound=true
+  fails: TestAllocateFitBoundUnschedulableJobCache/a_rack_that_is_left_out_for_a_SubGroup_after_a_trial_of_another_SubGroup_failed_and_was_dropped/rankVerify=false/fitBound=true
+  fails: TestAllocateFitBoundPlacedJobCache
+  fails: TestAllocateFitBoundPlacedJobCache/a_task_remains_that_no_rack_holds/rankVerify=false/fitBound=true
+  fails: TestAllocateFitBoundPlacedJobCache/a_task_remains_that_no_rack_holds/rankVerify=true/fitBound=true
+
+### M32 the note of a HyperNode that is left out names the first task only
+  fails: TestAllocateFitBoundUnschedulableJobCache
+  fails: TestAllocateFitBoundUnschedulableJobCache/both_racks_have_room_for_one_of_the_two_tasks/rankVerify=false/fitBound=true
+  fails: TestAllocateFitBoundUnschedulableJobCache/both_racks_have_room_for_one_of_the_two_tasks/rankVerify=true/fitBound=true
+
+### M33 the message does not name the HyperNode
+  fails: TestFitBoundMessage
+  fails: TestFitBoundMessage/one_resource_is_short
+  fails: TestFitBoundMessage/several_resources_are_short
+  fails: TestAllocateFitBoundNeededTasks
+  fails: TestAllocateFitBoundNeededTasks/a_job_that_needs_both_tasks_in_a_rack_with_room_for_one
+  fails: TestAllocateFitBoundNeededTasks/a_job_that_needs_two_of_its_four_tasks_in_a_rack_with_room_for_two
+  fails: TestAllocateFitBoundNeededTasks/a_job_that_needs_two_of_its_four_tasks_in_a_rack_with_room_for_one
+  fails: TestAllocateFitBoundNeededTasks/a_job_that_runs_and_gets_more_tasks_in_a_rack_with_room_for_one
+  fails: TestAllocateFitBoundNeededTasks/a_job_that_runs_and_gets_more_tasks_in_a_rack_without_room
+  fails: TestAllocateFitBoundNeededTasks/a_job_whose_first_task_is_placed_and_whose_other_tasks_are_larger
+  fails: TestAllocateFitBoundNeededTasks/SubGroups_of_two_tasks_in_racks_with_room_for_one
+  fails: TestAllocateFitBoundNeededTasks/a_SubGroup_whose_first_rack_is_tried_and_whose_second_rack_is_left_out
+  fails: TestAllocateFitBoundNeededTasks/a_job_that_needs_more_tasks_than_it_has_to_place,_in_a_rack_with_room_for_one
+  fails: TestAllocateForJobFitErrors
+  fails: TestAllocateForJobFitErrors/no_node_of_any_rack_has_room_for_a_task/rankVerify=false/fitBound=true
+  fails: TestAllocateForJobFitErrors/no_node_of_any_rack_has_room_for_a_task/rankVerify=true/fitBound=true
+  fails: TestAllocateForJobFitErrors/every_rack_has_room_for_one_of_the_two_tasks/rankVerify=false/fitBound=true
+  fails: TestAllocateForJobFitErrors/every_rack_has_room_for_one_of_the_two_tasks/rankVerify=true/fitBound=true
+  fails: TestAllocateForJobFitErrors/the_last_rack_fails_for_another_reason_than_the_racks_before_it/rankVerify=false/fitBound=true
+  fails: TestAllocateForJobFitErrors/the_last_rack_fails_for_another_reason_than_the_racks_before_it/rankVerify=true/fitBound=true
+  fails: TestAllocateForJobFitErrors/the_racks_score_in_the_reverse_order_of_their_names/rankVerify=false/fitBound=true
+  fails: TestAllocateForJobFitErrors/the_racks_score_in_the_reverse_order_of_their_names/rankVerify=true/fitBound=true
+  fails: TestAllocateForJobFitErrors/racks_that_fail_the_first_task_score_between_racks_that_place_it/rankVerify=false/fitBound=true
+  fails: TestAllocateForJobFitErrors/racks_that_fail_the_first_task_score_between_racks_that_place_it/rankVerify=true/fitBound=true
+  fails: TestAllocateForJobFitErrors/the_first_rack_is_left_out_for_the_SubJob/rankVerify=false/fitBound=true
+  fails: TestAllocateForJobFitErrors/the_first_rack_is_left_out_for_the_SubJob/rankVerify=true/fitBound=true
+  fails: TestAllocateForJobFitErrors/a_rack_whose_resources_are_short_comes_after_racks_that_are_tried/rankVerify=false/fitBound=true
+  fails: TestAllocateForJobFitErrors/a_rack_whose_resources_are_short_comes_after_racks_that_are_tried/rankVerify=true/fitBound=true
+
+### M34 the demand is not counted again when tasks have left the worksheet
+  fails: TestAllocateFitBoundNeededTasks
+  fails: TestAllocateFitBoundNeededTasks/a_job_whose_first_task_is_placed_and_whose_other_tasks_are_larger
+
+### M35 the demand is counted for every HyperNode (equivalent: the result is the same, only the work differs)
+  no test failed, as expected: the mutation is marked equivalent
+
+### M36 the demand is not counted before the trials (equivalent: the clones count it themselves)
+  no test failed, as expected: the mutation is marked equivalent
+
+### M37 a clone of a worksheet does not keep the demand (equivalent: it counts it itself)
+  no test failed, as expected: the mutation is marked equivalent
+
+### M38 removed HyperNodes are remembered without the fit bound
+  fails: TestAllocateFitBoundUnschedulableJobCache
+  fails: TestAllocateFitBoundUnschedulableJobCache/a_rack_that_is_tried_and_a_rack_that_the_total_resources_remove/rankVerify=false/fitBound=false
+  fails: TestAllocateFitBoundUnschedulableJobCache/a_rack_that_is_tried_and_a_rack_that_the_total_resources_remove/rankVerify=true/fitBound=false
+  fails: TestAllocateFitBoundUnschedulableJobCache/a_rack_that_is_tried_and_a_rack_that_the_total_resources_remove_for_the_job/rankVerify=false/fitBound=false
+  fails: TestAllocateFitBoundUnschedulableJobCache/a_rack_that_is_tried_and_a_rack_that_the_total_resources_remove_for_the_job/rankVerify=true/fitBound=false
+  fails: TestAllocateFitBoundUnschedulableJobCache/a_zone_that_the_total_resources_remove_for_the_job_and_a_rack_that_is_left_out_for_a_SubGroup/rankVerify=false/fitBound=false
+  fails: TestAllocateFitBoundUnschedulableJobCache/a_zone_that_the_total_resources_remove_for_the_job_and_a_rack_that_is_left_out_for_a_SubGroup/rankVerify=true/fitBound=false
+  fails: TestAllocateFitBoundUnschedulableJobCache/a_rack_that_is_left_out_for_a_SubGroup_after_a_trial_of_another_SubGroup_failed_and_was_dropped/rankVerify=false/fitBound=false
+
+### M39 a job without any rejection is recorded for the removed HyperNodes
+  fails: TestAllocateFitBoundUnschedulableJobCache
+  fails: TestAllocateFitBoundUnschedulableJobCache/the_total_resources_remove_both_racks/rankVerify=false/fitBound=true
+  fails: TestAllocateFitBoundUnschedulableJobCache/the_total_resources_remove_both_racks/rankVerify=true/fitBound=true
+  fails: TestAllocateFitBoundUnschedulableJobCache/a_rack_that_is_left_out_and_a_rack_whose_trial_leaves_no_rejection/rankVerify=false/fitBound=true
+  fails: TestAllocateFitBoundUnschedulableJobCache/a_rack_that_is_left_out_and_a_rack_whose_trial_leaves_no_rejection/rankVerify=true/fitBound=true
+
+### M40 the HyperNodes removed for a SubJob are not remembered
+  fails: TestAllocateFitBoundUnschedulableJobCache
+  fails: TestAllocateFitBoundUnschedulableJobCache/a_rack_that_is_tried_and_a_rack_that_the_total_resources_remove/rankVerify=false/fitBound=true
+  fails: TestAllocateFitBoundUnschedulableJobCache/a_rack_that_is_tried_and_a_rack_that_the_total_resources_remove/rankVerify=true/fitBound=true
+
+### M41 the HyperNodes removed for a job are not remembered
+  fails: TestAllocateFitBoundUnschedulableJobCache
+  fails: TestAllocateFitBoundUnschedulableJobCache/a_rack_that_is_tried_and_a_rack_that_the_total_resources_remove_for_the_job/rankVerify=false/fitBound=true
+  fails: TestAllocateFitBoundUnschedulableJobCache/a_rack_that_is_tried_and_a_rack_that_the_total_resources_remove_for_the_job/rankVerify=true/fitBound=true
+  fails: TestAllocateFitBoundUnschedulableJobCache/a_zone_that_the_total_resources_remove_for_the_job_and_a_rack_that_is_left_out_for_a_SubGroup/rankVerify=false/fitBound=true
+  fails: TestAllocateFitBoundUnschedulableJobCache/a_zone_that_the_total_resources_remove_for_the_job_and_a_rack_that_is_left_out_for_a_SubGroup/rankVerify=true/fitBound=true
+  fails: TestAllocateFitBoundUnschedulableJobCache/a_rack_that_is_left_out_for_a_SubGroup_after_a_trial_of_another_SubGroup_failed_and_was_dropped/rankVerify=false/fitBound=true
+
+### M42 the HyperNodes left out for one job count for the next
+  fails: TestAllocateFitBoundUnschedulableJobCache
+  fails: TestAllocateFitBoundUnschedulableJobCache/the_total_resources_remove_both_racks_for_another_job/rankVerify=false/fitBound=true
+  fails: TestAllocateFitBoundUnschedulableJobCache/the_total_resources_remove_both_racks_for_another_job/rankVerify=true/fitBound=true
+
+### M43 the rejections of a job that is not placed are not completed
+  fails: TestAllocateFitBoundUnschedulableJobCache
+  fails: TestAllocateFitBoundUnschedulableJobCache/both_racks_have_room_for_one_of_the_two_tasks/rankVerify=false/fitBound=true
+  fails: TestAllocateFitBoundUnschedulableJobCache/both_racks_have_room_for_one_of_the_two_tasks/rankVerify=true/fitBound=true
+  fails: TestAllocateFitBoundUnschedulableJobCache/a_rack_that_is_tried_and_a_rack_that_is_left_out/rankVerify=false/fitBound=true
+  fails: TestAllocateFitBoundUnschedulableJobCache/a_rack_that_is_tried_and_a_rack_that_is_left_out/rankVerify=true/fitBound=true
+  fails: TestAllocateFitBoundUnschedulableJobCache/a_rack_that_is_tried_and_a_rack_that_the_total_resources_remove/rankVerify=false/fitBound=true
+  fails: TestAllocateFitBoundUnschedulableJobCache/a_rack_that_is_tried_and_a_rack_that_the_total_resources_remove/rankVerify=true/fitBound=true
+  fails: TestAllocateFitBoundUnschedulableJobCache/a_rack_that_is_tried_and_a_rack_that_the_total_resources_remove_for_the_job/rankVerify=false/fitBound=true
+  fails: TestAllocateFitBoundUnschedulableJobCache/a_rack_that_is_tried_and_a_rack_that_the_total_resources_remove_for_the_job/rankVerify=true/fitBound=true
+  fails: TestAllocateFitBoundUnschedulableJobCache/a_zone_that_the_total_resources_remove_for_the_job_and_a_rack_that_is_left_out_for_a_SubGroup/rankVerify=false/fitBound=true
+  fails: TestAllocateFitBoundUnschedulableJobCache/a_zone_that_the_total_resources_remove_for_the_job_and_a_rack_that_is_left_out_for_a_SubGroup/rankVerify=true/fitBound=true
+  fails: TestAllocateFitBoundUnschedulableJobCache/a_rack_that_is_tried,_a_rack_that_is_left_out_and_a_rack_without_nodes/rankVerify=false/fitBound=true
+  fails: TestAllocateFitBoundUnschedulableJobCache/a_rack_that_is_tried,_a_rack_that_is_left_out_and_a_rack_without_nodes/rankVerify=true/fitBound=true
+  fails: TestAllocateFitBoundUnschedulableJobCache/a_rack_that_is_left_out_for_a_SubGroup_after_a_trial_of_another_SubGroup_failed_and_was_dropped/rankVerify=false/fitBound=true
+
+### M44 a ready function that is disabled still asks for tasks
+  fails: TestSubJobPlacementLowerBound
+  fails: TestSubJobPlacementLowerBound/the_ready_function_of_the_plugin_is_disabled/SubGroup_policy=false
+  fails: TestSubJobPlacementLowerBound/the_ready_function_of_the_plugin_is_disabled/SubGroup_policy=true
+  fails: TestSubJobPlacementLowerBound/the_ready_function_for_SubJobs_is_disabled/SubGroup_policy=true
+
+### M45 a plugin without a ready function asks for tasks
+  fails: TestSubJobPlacementLowerBound
+  fails: TestSubJobPlacementLowerBound/the_plugin_that_declares_has_no_ready_function/SubGroup_policy=false
+  fails: TestSubJobPlacementLowerBound/the_plugin_that_declares_has_no_ready_function/SubGroup_policy=true
+
+### M46 a pipelined function that is disabled still votes
+  fails: TestSubJobPlacementLowerBound
+  fails: TestSubJobPlacementLowerBound/the_pipelined_function_of_the_plugin_is_disabled/SubGroup_policy=false
+  fails: TestSubJobPlacementLowerBound/the_pipelined_function_of_the_plugin_is_disabled/SubGroup_policy=true
+
+### M47 the declarations of later tiers count for pipelined
+  fails: TestSubJobPlacementLowerBound
+  fails: TestSubJobPlacementLowerBound/another_plugin_votes_in_an_earlier_tier/SubGroup_policy=false
+  fails: TestSubJobPlacementLowerBound/another_plugin_votes_in_an_earlier_tier/SubGroup_policy=true
+
+### M48 the larger of the two sides is asked
+  fails: TestSubJobPlacementLowerBound
+  fails: TestSubJobPlacementLowerBound/the_plugin_that_declares_has_no_ready_function/SubGroup_policy=false
+  fails: TestSubJobPlacementLowerBound/the_plugin_that_declares_has_no_ready_function/SubGroup_policy=true
+  fails: TestSubJobPlacementLowerBound/the_pipelined_function_of_the_plugin_is_disabled/SubGroup_policy=false
+  fails: TestSubJobPlacementLowerBound/the_pipelined_function_of_the_plugin_is_disabled/SubGroup_policy=true
+  fails: TestSubJobPlacementLowerBound/the_ready_function_of_the_plugin_is_disabled/SubGroup_policy=false
+  fails: TestSubJobPlacementLowerBound/the_ready_function_of_the_plugin_is_disabled/SubGroup_policy=true
+  fails: TestSubJobPlacementLowerBound/the_ready_function_for_SubJobs_is_disabled/SubGroup_policy=true
+  fails: TestSubJobPlacementLowerBound/another_plugin_votes_in_an_earlier_tier/SubGroup_policy=false
+  fails: TestSubJobPlacementLowerBound/another_plugin_votes_in_an_earlier_tier/SubGroup_policy=true
+
+### M49 no task may be asked
+  fails: TestSubJobPlacementLowerBound
+  fails: TestSubJobPlacementLowerBound/no_plugin_decides,_so_one_task_is_enough/SubGroup_policy=false
+  fails: TestSubJobPlacementLowerBound/no_plugin_decides,_so_one_task_is_enough/SubGroup_policy=true
+  fails: TestSubJobPlacementLowerBound/the_plugin_that_declares_has_no_ready_function/SubGroup_policy=false
+  fails: TestSubJobPlacementLowerBound/the_plugin_that_declares_has_no_ready_function/SubGroup_policy=true
+  fails: TestSubJobPlacementLowerBound/the_pipelined_function_of_the_plugin_is_disabled/SubGroup_policy=false
+  fails: TestSubJobPlacementLowerBound/the_pipelined_function_of_the_plugin_is_disabled/SubGroup_policy=true
+  fails: TestSubJobPlacementLowerBound/the_ready_function_of_the_plugin_is_disabled/SubGroup_policy=false
+  fails: TestSubJobPlacementLowerBound/the_ready_function_of_the_plugin_is_disabled/SubGroup_policy=true
+  fails: TestSubJobPlacementLowerBound/the_ready_function_for_SubJobs_is_disabled/SubGroup_policy=true
+  fails: TestSubJobPlacementLowerBound/another_plugin_votes_in_an_earlier_tier/SubGroup_policy=false
+  fails: TestSubJobPlacementLowerBound/another_plugin_votes_in_an_earlier_tier/SubGroup_policy=true
+
+### M50 a SubJob of a job with SubGroup policy is decided by the functions for jobs
+  fails: TestSubJobPlacementLowerBound
+  fails: TestSubJobPlacementLowerBound/the_plugin_that_decides_both_declares_its_count/SubGroup_policy=true
+  fails: TestSubJobPlacementLowerBound/two_plugins_decide_and_declare_different_counts/SubGroup_policy=true
+  fails: TestSubJobPlacementLowerBound/another_plugin_votes_in_the_same_tier/SubGroup_policy=true
+  fails: TestSubJobPlacementLowerBound/another_plugin_votes_in_a_later_tier/SubGroup_policy=true
+
+### M51 gang does not count the tasks that are ready
+  fails: TestSubJobMinTasks
+  fails: TestSubJobMinTasks/running_tasks_and_pending_tasks_without_requests_count
+
+### M52 gang does not count the tasks that wait
+  fails: TestSubJobMinTasks
+  fails: TestSubJobMinTasks/tasks_that_wait_for_resources_count
+
+### M53 gang does not count the pending tasks without requests
+  fails: TestSubJobMinTasks
+  fails: TestSubJobMinTasks/running_tasks_and_pending_tasks_without_requests_count
+
+### M54 gang declares the number of the job for a SubGroup
+  fails: TestSubJobMinTasks
+  fails: TestSubJobMinTasks/the_SubGroups_of_a_job_with_SubGroup_policy
+
+### M55 an amount too large to count is counted
+  fails: TestFitDemand
+  fails: TestFitDemand/a_resource_the_node_has_too_much_of_to_count_is_not_counted
+  fails: TestFitDemandMatchesResourceCheck
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=9007199254741/needs=1Ti/keeps=1Ti
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=9007199254741/needs=2Ti/keeps=2Ti
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=9007199254741/needs=4Ti/keeps=4Ti
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=9007199254741/needs=500G/keeps=500G
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=9007199254741/needs=2Ti/keeps=1Ti
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=10T/needs=1Ti/keeps=1Ti
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=10T/needs=2Ti/keeps=2Ti
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=10T/needs=4Ti/keeps=4Ti
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=10T/needs=500G/keeps=500G
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=10T/needs=2Ti/keeps=1Ti
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=16Ti/needs=1Ti/keeps=1Ti
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=16Ti/needs=2Ti/keeps=2Ti
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=16Ti/needs=4Ti/keeps=4Ti
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=16Ti/needs=2Ti/keeps=1Ti
+
+### M56 twice as much counts
+  fails: TestFitDemand
+  fails: TestFitDemand/a_resource_the_node_has_too_much_of_to_count_is_not_counted
+  fails: TestFitDemandMatchesResourceCheck
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=9007199254741/needs=1Ti/keeps=1Ti
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=9007199254741/needs=2Ti/keeps=2Ti
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=9007199254741/needs=4Ti/keeps=4Ti
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=9007199254741/needs=500G/keeps=500G
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=9007199254741/needs=2Ti/keeps=1Ti
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=10T/needs=1Ti/keeps=1Ti
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=10T/needs=2Ti/keeps=2Ti
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=10T/needs=4Ti/keeps=4Ti
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=10T/needs=500G/keeps=500G
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=10T/needs=2Ti/keeps=1Ti
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=16Ti/needs=1Ti/keeps=1Ti
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=16Ti/needs=2Ti/keeps=2Ti
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=16Ti/needs=4Ti/keeps=4Ti
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=16Ti/needs=2Ti/keeps=1Ti
+
+### M57 half as much counts
+  fails: TestFitDemandMatchesResourceCheck
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=5Ti/needs=1Ti/keeps=1Ti
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=5Ti/needs=2Ti/keeps=2Ti
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=5Ti/needs=4Ti/keeps=4Ti
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=5Ti/needs=500G/keeps=500G
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=5Ti/needs=2Ti/keeps=1Ti
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=6Ti/needs=1Ti/keeps=1Ti
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=6Ti/needs=2Ti/keeps=2Ti
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=6Ti/needs=4Ti/keeps=4Ti
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=6Ti/needs=500G/keeps=500G
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=6Ti/needs=2Ti/keeps=1Ti
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=8Ti/needs=1Ti/keeps=1Ti
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=8Ti/needs=2Ti/keeps=2Ti
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=8Ti/needs=4Ti/keeps=4Ti
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=8Ti/needs=500G/keeps=500G
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=8Ti/needs=2Ti/keeps=1Ti
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=9007199254740/needs=1Ti/keeps=1Ti
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=9007199254740/needs=2Ti/keeps=2Ti
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=9007199254740/needs=4Ti/keeps=4Ti
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=9007199254740/needs=500G/keeps=500G
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=9007199254740/needs=2Ti/keeps=1Ti
+  fails: TestFitDemandMatchesResourceCheck/hugepages-1Gi/free=6144Gi/needs=512Gi/keeps=512Gi
+
+### M58 what is being released does not tell whether the amounts count
+  fails: TestFitDemand
+  fails: TestFitDemand/a_resource_the_node_has_too_much_of_to_count_is_not_counted
+
+### M59 what is free tells whether the amounts count
+  fails: TestFitDemand
+  fails: TestFitDemand/a_resource_the_node_has_too_much_of_to_count_is_not_counted
+
+### M60 a difference below zero counts as it is (equivalent: requests and free amounts are whole numbers, for which the difference is not below zero once the first task fits)
+  no test failed, as expected: the mutation is marked equivalent
+
+### M61 a HyperNode that is left out is recorded at once, also for a job that is placed
+  fails: TestAllocateFitBoundUnschedulableJobCache
+  fails: TestAllocateFitBoundUnschedulableJobCache/a_rack_that_is_left_out_and_a_rack_whose_trial_leaves_no_rejection/rankVerify=false/fitBound=true
+  fails: TestAllocateFitBoundUnschedulableJobCache/a_rack_that_is_left_out_and_a_rack_whose_trial_leaves_no_rejection/rankVerify=true/fitBound=true
+  fails: TestAllocateFitBoundPlacedJobCache
+  fails: TestAllocateFitBoundPlacedJobCache/tasks_remain_that_the_rack_that_was_left_out_holds_one_by_one/rankVerify=false/fitBound=true
+  fails: TestAllocateFitBoundPlacedJobCache/tasks_remain_that_the_rack_that_was_left_out_holds_one_by_one/rankVerify=true/fitBound=true
+  fails: TestAllocateFitBoundPlacedJobCache/a_task_remains_that_no_rack_holds/rankVerify=false/fitBound=true
+  fails: TestAllocateFitBoundPlacedJobCache/a_task_remains_that_no_rack_holds/rankVerify=true/fitBound=true
+
+### M62 the removed HyperNodes are not added to a record that the HyperNodes left out make on their own
+  fails: TestAllocateFitBoundUnschedulableJobCache
+  fails: TestAllocateFitBoundUnschedulableJobCache/a_zone_that_the_total_resources_remove_for_the_job_and_a_rack_that_is_left_out_for_a_SubGroup/rankVerify=false/fitBound=true
+  fails: TestAllocateFitBoundUnschedulableJobCache/a_zone_that_the_total_resources_remove_for_the_job_and_a_rack_that_is_left_out_for_a_SubGroup/rankVerify=true/fitBound=true
+  fails: TestAllocateFitBoundUnschedulableJobCache/a_rack_that_is_left_out_for_a_SubGroup_after_a_trial_of_another_SubGroup_failed_and_was_dropped/rankVerify=false/fitBound=true
+
+### M63 the bound is checked before the reasons of the SubJob are reset
+  fails: TestAllocateFitBoundNeededTasks
+  fails: TestAllocateFitBoundNeededTasks/a_SubGroup_whose_first_rack_is_tried_and_whose_second_rack_is_left_out
+
+### M64 a resource that is short for two sizes is named twice
+  fails: TestFitDemand
+  fails: TestFitDemand/a_resource_that_is_short_for_two_sizes_is_named_once
+  fails: TestFitDemand/a_size_counts_for_no_more_tasks_than_it_has
+  fails: TestAllocateFitBoundNeededTasks
+  fails: TestAllocateFitBoundNeededTasks/a_SubGroup_whose_first_rack_is_tried_and_whose_second_rack_is_left_out
+
+### M65 a resource that limits two sizes is named twice
+  fails: TestFitDemand
+  fails: TestFitDemand/the_resources_that_limit_a_node_for_two_sizes_are_named_once
+
+### M66 a size counts for more tasks than it has when one resource is looked at
+  fails: TestFitDemand
+  fails: TestFitDemand/a_size_counts_for_no_more_tasks_than_it_has
+
+### M67 the resources are separated by a semicolon
+  fails: TestFitBoundMessage
+  fails: TestFitBoundMessage/several_resources_are_short
+
+### M68 the last plugin that declares decides what ready asks for
+  fails: TestSubJobPlacementLowerBound
+  fails: TestSubJobPlacementLowerBound/two_plugins_decide_and_declare_different_counts/SubGroup_policy=false
+  fails: TestSubJobPlacementLowerBound/two_plugins_decide_and_declare_different_counts/SubGroup_policy=true
+
+### M69 the last plugin that declares decides what pipelined asks for
+  fails: TestSubJobPlacementLowerBound
+  fails: TestSubJobPlacementLowerBound/two_plugins_decide_and_declare_different_counts/SubGroup_policy=false
+  fails: TestSubJobPlacementLowerBound/two_plugins_decide_and_declare_different_counts/SubGroup_policy=true
+
+### M70 a SubJob of a job with SubGroup policy is decided by the flags for jobs
+  fails: TestSubJobPlacementLowerBound
+  fails: TestSubJobPlacementLowerBound/the_ready_function_for_SubJobs_is_disabled/SubGroup_policy=true
+
+### M71 the message asks for no more pods than are pending
+  fails: TestAllocateFitBoundNeededTasks
+  fails: TestAllocateFitBoundNeededTasks/a_job_that_needs_more_tasks_than_it_has_to_place,_in_a_rack_with_room_for_one
+
+### M72 the first copy is admitted by the memory the task takes
+  fails: TestFitDemandMatchesResourceCheck
+  fails: TestFitDemandMatchesResourceCheck/memory/free=0/needs=4Gi/keeps=0
+  fails: TestFitDemandMatchesResourceCheck/memory/free=1023Mi/needs=4Gi/keeps=0
+  fails: TestFitDemandMatchesResourceCheck/memory/free=1Gi/needs=4Gi/keeps=1Gi
+  fails: TestFitDemandMatchesResourceCheck/memory/free=1Gi/needs=4Gi/keeps=0
+  fails: TestFitDemandMatchesResourceCheck/memory/free=4095Mi/needs=4Gi/keeps=1Gi
+  fails: TestFitDemandMatchesResourceCheck/memory/free=4095Mi/needs=4Gi/keeps=0
+  fails: TestFitDemandMatchesResourceCheck/memory/free=4Gi/needs=4Gi/keeps=1Gi
+  fails: TestFitDemandMatchesResourceCheck/memory/free=4Gi/needs=8Gi/keeps=4Gi
+  fails: TestFitDemandMatchesResourceCheck/memory/free=4097Mi/needs=4Gi/keeps=1Gi
+  fails: TestFitDemandMatchesResourceCheck/memory/free=4097Mi/needs=8Gi/keeps=4Gi
+  fails: TestFitDemandMatchesResourceCheck/memory/free=8Gi/needs=4Gi/keeps=1Gi
+  fails: TestFitDemandMatchesResourceCheck/memory/free=8Gi/needs=8Gi/keeps=4Gi
+  fails: TestFitDemandMatchesResourceCheck/memory/free=16Gi/needs=4Gi/keeps=1Gi
+  fails: TestFitDemandMatchesResourceCheck/memory/free=16Gi/needs=8Gi/keeps=4Gi
+
+### M73 further copies take the memory a task needs to start
+  fails: TestFitDemandMatchesResourceCheck
+  fails: TestFitDemandMatchesResourceCheck/memory/free=4Gi/needs=4Gi/keeps=0
+  fails: TestFitDemandMatchesResourceCheck/memory/free=4097Mi/needs=4Gi/keeps=0
+  fails: TestFitDemandMatchesResourceCheck/memory/free=8Gi/needs=4Gi/keeps=1Gi
+  fails: TestFitDemandMatchesResourceCheck/memory/free=8Gi/needs=4Gi/keeps=0
+  fails: TestFitDemandMatchesResourceCheck/memory/free=16Gi/needs=4Gi/keeps=1Gi
+  fails: TestFitDemandMatchesResourceCheck/memory/free=16Gi/needs=8Gi/keeps=4Gi
+  fails: TestFitDemandMatchesResourceCheck/memory/free=16Gi/needs=4Gi/keeps=0
+
+### M74 the first copy is admitted by the scalar resource the task takes
+  fails: TestFitDemandMatchesResourceCheck
+  fails: TestFitDemandMatchesResourceCheck/example.com/device/free=0/needs=4/keeps=0
+  fails: TestFitDemandMatchesResourceCheck/example.com/device/free=1/needs=4/keeps=1
+  fails: TestFitDemandMatchesResourceCheck/example.com/device/free=1/needs=4/keeps=0
+  fails: TestFitDemandMatchesResourceCheck/example.com/device/free=3/needs=4/keeps=1
+  fails: TestFitDemandMatchesResourceCheck/example.com/device/free=3/needs=4/keeps=0
+  fails: TestFitDemandMatchesResourceCheck/example.com/device/free=4/needs=4/keeps=1
+  fails: TestFitDemandMatchesResourceCheck/example.com/device/free=4/needs=8/keeps=4
+  fails: TestFitDemandMatchesResourceCheck/example.com/device/free=5/needs=4/keeps=1
+  fails: TestFitDemandMatchesResourceCheck/example.com/device/free=5/needs=8/keeps=4
+  fails: TestFitDemandMatchesResourceCheck/example.com/device/free=8/needs=4/keeps=1
+  fails: TestFitDemandMatchesResourceCheck/example.com/device/free=8/needs=8/keeps=4
+  fails: TestFitDemandMatchesResourceCheck/example.com/device/free=16/needs=4/keeps=1
+  fails: TestFitDemandMatchesResourceCheck/example.com/device/free=16/needs=8/keeps=4
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=4Ti/needs=2Ti/keeps=1Ti
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=5Ti/needs=2Ti/keeps=1Ti
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=6Ti/needs=2Ti/keeps=1Ti
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=8Ti/needs=2Ti/keeps=1Ti
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=9007199254740/needs=2Ti/keeps=1Ti
+
+### M75 further copies take the scalar resource a task needs to start
+  fails: TestFitDemandMatchesResourceCheck
+  fails: TestFitDemandMatchesResourceCheck/example.com/device/free=4/needs=4/keeps=0
+  fails: TestFitDemandMatchesResourceCheck/example.com/device/free=5/needs=4/keeps=1
+  fails: TestFitDemandMatchesResourceCheck/example.com/device/free=5/needs=4/keeps=0
+  fails: TestFitDemandMatchesResourceCheck/example.com/device/free=8/needs=4/keeps=1
+  fails: TestFitDemandMatchesResourceCheck/example.com/device/free=8/needs=4/keeps=0
+  fails: TestFitDemandMatchesResourceCheck/example.com/device/free=16/needs=4/keeps=1
+  fails: TestFitDemandMatchesResourceCheck/example.com/device/free=16/needs=8/keeps=4
+  fails: TestFitDemandMatchesResourceCheck/example.com/device/free=16/needs=4/keeps=0
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=4Ti/needs=2Ti/keeps=1Ti
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=5Ti/needs=2Ti/keeps=1Ti
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=6Ti/needs=2Ti/keeps=1Ti
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=8Ti/needs=2Ti/keeps=1Ti
+  fails: TestFitDemandMatchesResourceCheck/ephemeral-storage/free=9007199254740/needs=2Ti/keeps=1Ti
+
+### M76 a trial that leaves no rejection is not noted
+  fails: TestAllocateFitBoundUnschedulableJobCache
+  fails: TestAllocateFitBoundUnschedulableJobCache/a_rack_that_is_left_out_and_a_rack_whose_trial_leaves_no_rejection/rankVerify=false/fitBound=true
+  fails: TestAllocateFitBoundUnschedulableJobCache/a_rack_that_is_left_out_and_a_rack_whose_trial_leaves_no_rejection/rankVerify=true/fitBound=true
+
+### M77 a HyperNode that is left out counts as a trial that leaves no rejection
+  fails: TestAllocateFitBoundUnschedulableJobCache
+  fails: TestAllocateFitBoundUnschedulableJobCache/both_racks_have_room_for_one_of_the_two_tasks/rankVerify=false/fitBound=true
+  fails: TestAllocateFitBoundUnschedulableJobCache/both_racks_have_room_for_one_of_the_two_tasks/rankVerify=true/fitBound=true
+  fails: TestAllocateFitBoundUnschedulableJobCache/a_zone_that_the_total_resources_remove_for_the_job_and_a_rack_that_is_left_out_for_a_SubGroup/rankVerify=false/fitBound=true
+  fails: TestAllocateFitBoundUnschedulableJobCache/a_zone_that_the_total_resources_remove_for_the_job_and_a_rack_that_is_left_out_for_a_SubGroup/rankVerify=true/fitBound=true
+  fails: TestAllocateFitBoundUnschedulableJobCache/a_rack_that_is_left_out_for_a_SubGroup_after_a_trial_of_another_SubGroup_failed_and_was_dropped/rankVerify=false/fitBound=true
+
+### M78 a trial that placed tasks and left no rejection is noted
+  fails: TestAllocateFitBoundUnschedulableJobCache
+  fails: TestAllocateFitBoundUnschedulableJobCache/a_zone_that_the_total_resources_remove_for_the_job_and_a_rack_that_is_left_out_for_a_SubGroup/rankVerify=false/fitBound=true
+  fails: TestAllocateFitBoundUnschedulableJobCache/a_zone_that_the_total_resources_remove_for_the_job_and_a_rack_that_is_left_out_for_a_SubGroup/rankVerify=true/fitBound=true
+  fails: TestAllocateFitBoundUnschedulableJobCache/a_rack_that_is_left_out_for_a_SubGroup_after_a_trial_of_another_SubGroup_failed_and_was_dropped/rankVerify=false/fitBound=true
+
+### M79 a trial that placed no task is noted although it left rejections
+  fails: TestAllocateFitBoundUnschedulableJobCache
+  fails: TestAllocateFitBoundUnschedulableJobCache/a_rack_that_is_left_out_for_a_SubGroup_after_a_trial_of_another_SubGroup_failed_and_was_dropped/rankVerify=false/fitBound=true
+
+### M80 a job is recorded for the HyperNodes left out although a trial left no rejection
+  fails: TestAllocateFitBoundUnschedulableJobCache
+  fails: TestAllocateFitBoundUnschedulableJobCache/a_rack_that_is_left_out_and_a_rack_whose_trial_leaves_no_rejection/rankVerify=false/fitBound=true
+  fails: TestAllocateFitBoundUnschedulableJobCache/a_rack_that_is_left_out_and_a_rack_whose_trial_leaves_no_rejection/rankVerify=true/fitBound=true
+
+### M81 a job that is placed by the search that tries all is recorded although a HyperNode was left out
+  fails: TestAllocateFitBoundPlacedJobCache
+  fails: TestAllocateFitBoundPlacedJobCache/a_task_remains_that_no_rack_holds/rankVerify=false/fitBound=true
+
+### M82 a job that is placed by the search that ranks is recorded although a HyperNode was left out
+  fails: TestAllocateFitBoundPlacedJobCache
+  fails: TestAllocateFitBoundPlacedJobCache/a_task_remains_that_no_rack_holds/rankVerify=true/fitBound=true
+
+### M83 every job that is placed is kept out of the cache
+  fails: TestAllocateFitBoundPlacedJobCache
+  fails: TestAllocateFitBoundPlacedJobCache/tasks_remain_that_the_rack_that_was_left_out_holds_one_by_one/rankVerify=false/fitBound=false
+  fails: TestAllocateFitBoundPlacedJobCache/tasks_remain_that_the_rack_that_was_left_out_holds_one_by_one/rankVerify=true/fitBound=false
+  fails: TestAllocateFitBoundPlacedJobCache/a_task_remains_that_no_rack_holds/rankVerify=false/fitBound=false
+  fails: TestAllocateFitBoundPlacedJobCache/a_task_remains_that_no_rack_holds/rankVerify=true/fitBound=false
+
+### M84 a trial that left no rejection keeps the HyperNodes left out from completing the rejections of other trials
+  fails: TestAllocateFitBoundUnschedulableJobCache
+  fails: TestAllocateFitBoundUnschedulableJobCache/a_rack_that_is_tried,_a_rack_that_is_left_out_and_a_rack_without_nodes/rankVerify=false/fitBound=true
+  fails: TestAllocateFitBoundUnschedulableJobCache/a_rack_that_is_tried,_a_rack_that_is_left_out_and_a_rack_without_nodes/rankVerify=true/fitBound=true
+
+restored: all tests pass
+
+note: run on 6cbb5f4c3 with the 84 mutations M1-M84: 79 noticed by a test, 5 equivalent as marked (M2, M35, M36, M37, M60),
+none survived. M85 was added afterwards from the reviewer's third pass and run on its own:
+
+### M85 a job that is placed is kept out of the cache when only the check of the total resources removed HyperNodes (uncovered)
+  NOT COVERED: no test failed, as recorded: the mutation is marked uncovered
+
+restored: all tests pass

@@ -1,0 +1,7 @@
+p9a: 188a426f92380b95cdf2f04168a7105892aac4f3 docs: describe subJobOrderRetryEnable
+p9c: c3bef561a68ef4e0d563219619a27a04ec4b7732 docs: describe the candidates that subJobOrderRetryEnable does not try again
+p9b: e39182339b674381a24a50ea06e3a5d5f5ae7038 docs: describe the kinds of SubGroups in the retry with other orders
+base: volcanosh/vc-scheduler:2006640ed881e632119eedb9d3fac82819402301
+worktrees clean: p9a yes, p9c yes, p9b yes
+started: 2026-11-30T16:29:40Z
+finished: 2026-11-30T18:01:50Z; configurations that failed: none

@@ -1,0 +1,199 @@
+package allocate
+
+// Throwaway probes of the task 015 proposal analyst. Not part of any branch.
+
+import (
+	"fmt"
+	"strings"
+	"testing"
+
+	v1 "k8s.io/api/core/v1"
+	"k8s.io/apimachinery/pkg/util/sets"
+
+	schedulingv1 "volcano.sh/apis/pkg/apis/scheduling/v1beta1"
+	topologyv1alpha1 "volcano.sh/apis/pkg/apis/topology/v1alpha1"
+	"volcano.sh/volcano/pkg/scheduler/api"
+	"volcano.sh/volcano/pkg/scheduler/conf"
+	"volcano.sh/volcano/pkg/scheduler/framework"
+	"volcano.sh/volcano/pkg/scheduler/plugins/gang"
+	networktopologyaware "volcano.sh/volcano/pkg/scheduler/plugins/network-topology-aware"
+	"volcano.sh/volcano/pkg/scheduler/plugins/predicates"
+	"volcano.sh/volcano/pkg/scheduler/uthelper"
+	"volcano.sh/volcano/pkg/scheduler/util"
+)
+
+// Probe A: one Action instance serves every scheduling cycle. A key that was
+// set in one cycle and is removed from the configuration in the next one.
+func TestAnalystProbeStickyActionArgument(t *testing.T) {
+	action := New()
+	for cycle, arguments := range []map[string]interface{}{
+		{conf.EnablePredicateErrCacheKey: false},
+		{}, // the key was deleted from the ConfigMap
+	} {
+		test := uthelper.TestCommonStruct{Name: "sticky"}
+		test.RegisterSession(nil, []conf.Configuration{{Name: action.Name(), Arguments: arguments}})
+		test.Run([]framework.Action{action})
+		test.Close()
+		t.Logf("PROBE-A cycle %d arguments=%v enablePredicateErrorCache=%v (default is true)", cycle, arguments, action.enablePredicateErrorCache)
+	}
+}
+
+func analystRacks(sizes map[string]int, cpu string, cpus ...map[string][]string) ([]*v1.Node, map[string]*api.HyperNodeInfo, map[string]sets.Set[string], map[int]sets.Set[string]) {
+	var nodes []*v1.Node
+	hyperNodes := map[string]*api.HyperNodeInfo{}
+	members := map[string]sets.Set[string]{}
+	tier1 := sets.New[string]()
+	var rackMembers []api.MemberConfig
+	all := sets.New[string]()
+	for _, rack := range sets.List(sets.KeySet(sizes)) {
+		var cfg []api.MemberConfig
+		members[rack] = sets.New[string]()
+		for i := 0; i < sizes[rack]; i++ {
+			name := fmt.Sprintf("%s-n%d", rack, i)
+			nodeCPU := cpu
+			if len(cpus) > 0 {
+				nodeCPU = cpus[0][rack][i]
+			}
+			nodes = append(nodes, util.BuildNode(name, api.BuildResourceList(nodeCPU, "8Gi", []api.ScalarResource{{Name: "pods", Value: "10"}}...), nil))
+			cfg = append(cfg, api.MemberConfig{Name: name, Type: topologyv1alpha1.MemberTypeNode, Selector: "exact"})
+			members[rack].Insert(name)
+			all.Insert(name)
+		}
+		hyperNodes[rack] = api.NewHyperNodeInfo(api.BuildHyperNode(rack, 1, cfg))
+		tier1.Insert(rack)
+		rackMembers = append(rackMembers, api.MemberConfig{Name: rack, Type: topologyv1alpha1.MemberTypeHyperNode, Selector: "exact"})
+	}
+	hyperNodes["zone"] = api.NewHyperNodeInfo(api.BuildHyperNode("zone", 2, rackMembers))
+	members["zone"] = all
+	return nodes, hyperNodes, members, map[int]sets.Set[string]{1: tier1, 2: sets.New("zone")}
+}
+
+func analystTiers(withGang bool) ([]conf.Tier, map[string]framework.PluginBuilder) {
+	trueValue := true
+	plugins := map[string]framework.PluginBuilder{
+		predicates.PluginName:           predicates.New,
+		networktopologyaware.PluginName: networktopologyaware.New,
+	}
+	options := []conf.PluginOption{
+		{Name: predicates.PluginName, EnabledPredicate: &trueValue},
+		{Name: networktopologyaware.PluginName, EnabledNodeOrder: &trueValue, EnabledHyperNodeOrder: &trueValue, EnabledHyperNodeGradient: &trueValue},
+	}
+	if withGang {
+		plugins[gang.PluginName] = gang.New
+		options = append([]conf.PluginOption{{Name: gang.PluginName, EnabledJobOrder: &trueValue, EnabledJobReady: &trueValue, EnabledJobPipelined: &trueValue, EnabledJobStarving: &trueValue}}, options...)
+	}
+	return []conf.Tier{{Plugins: options}}, plugins
+}
+
+// Probe B: which candidate does the unschedulable text of a Job come from
+// when every candidate of the last layer fails? Two racks that fail with a
+// different node count; the names are swapped between the two runs.
+func TestAnalystProbeFailureTextFollowsTrialOrder(t *testing.T) {
+	for _, sizes := range []map[string]int{{"rack-a": 3, "rack-b": 4}, {"rack-a": 4, "rack-b": 3}} {
+		nodes, hyperNodes, members, byTier := analystRacks(sizes, "1500m")
+		tiers, plugins := analystTiers(true)
+		test := uthelper.TestCommonStruct{
+			Name:    "failure-text",
+			Plugins: plugins,
+			PodGroups: []*schedulingv1.PodGroup{
+				util.BuildPodGroupWithNetWorkTopologies("pg1", "c1", "", "q1", 2, nil, schedulingv1.PodGroupInqueue, "hard", 1),
+			},
+			Pods: []*v1.Pod{
+				util.BuildPod("c1", "p1", "", v1.PodPending, api.BuildResourceList("2", "1G"), "pg1", map[string]string{"volcano.sh/task-spec": "worker"}, nil),
+				util.BuildPod("c1", "p2", "", v1.PodPending, api.BuildResourceList("2", "1G"), "pg1", map[string]string{"volcano.sh/task-spec": "worker"}, nil),
+			},
+			Nodes:               nodes,
+			HyperNodesSetByTier: byTier,
+			HyperNodesMap:       hyperNodes,
+			HyperNodes:          members,
+			Queues:              []*schedulingv1.Queue{util.BuildQueue("q1", 1, nil)},
+		}
+		ssn := test.RegisterSession(tiers, nil)
+		test.Run([]framework.Action{New()})
+		for _, job := range ssn.Jobs {
+			t.Logf("PROBE-B racks=%v FitError=%q", sizes, job.FitError())
+		}
+		test.Close()
+	}
+}
+
+// Probe C: a hard-topology Job of 4 pods, every rack holds 2 of them.
+// With and without the gang plugin in the scheduler configuration.
+func TestAnalystProbePartialPlacementWithoutGang(t *testing.T) {
+	for _, withGang := range []bool{true, false} {
+		nodes, hyperNodes, members, byTier := analystRacks(map[string]int{"rack-a": 4, "rack-b": 4}, "", map[string][]string{"rack-a": {"3", "3", "1", "1"}, "rack-b": {"3", "3", "1", "1"}})
+		tiers, plugins := analystTiers(withGang)
+		var pods []*v1.Pod
+		for i := 0; i < 4; i++ {
+			pods = append(pods, util.BuildPod("c1", fmt.Sprintf("p%d", i), "", v1.PodPending, api.BuildResourceList("2", "1G"), "pg1", map[string]string{"volcano.sh/task-spec": "worker"}, nil))
+		}
+		test := uthelper.TestCommonStruct{
+			Name:    "partial",
+			Plugins: plugins,
+			PodGroups: []*schedulingv1.PodGroup{
+				util.BuildPodGroupWithNetWorkTopologies("pg1", "c1", "", "q1", 4, nil, schedulingv1.PodGroupInqueue, "hard", 1),
+			},
+			Pods:                pods,
+			Nodes:               nodes,
+			HyperNodesSetByTier: byTier,
+			HyperNodesMap:       hyperNodes,
+			HyperNodes:          members,
+			Queues:              []*schedulingv1.Queue{util.BuildQueue("q1", 1, nil)},
+		}
+		ssn := test.RegisterSession(tiers, nil)
+		test.Run([]framework.Action{New()})
+		for _, job := range ssn.Jobs {
+			placed := map[string]int{}
+			for _, task := range job.Tasks {
+				if task.Status == api.Binding || task.Status == api.Allocated {
+					placed[task.NodeName]++
+				}
+			}
+			t.Logf("PROBE-C gang=%v minAvailable=%d binding=%d allocated=%d pending=%d placed=%v",
+				withGang, job.MinAvailable, len(job.TaskStatusIndex[api.Binding]), len(job.TaskStatusIndex[api.Allocated]), len(job.TaskStatusIndex[api.Pending]), placed)
+		}
+		test.Close()
+	}
+}
+
+// Probe D (prototype patch applied): three identical racks that all fail on
+// fragmentation, so their scores tie. Which rack does the unschedulable text
+// name when the tie round advances from cycle to cycle?
+func TestAnalystProbeFailureTextWithRankedTies(t *testing.T) {
+	for _, ranked := range []bool{false, true} {
+		for round := 0; round < 6; round++ {
+			nodes, hyperNodes, members, byTier := analystRacks(map[string]int{"rack-a": 3, "rack-b": 3, "rack-c": 3}, "1500m")
+			tiers, plugins := analystTiers(true)
+			test := uthelper.TestCommonStruct{
+				Name:    "ranked-ties",
+				Plugins: plugins,
+				PodGroups: []*schedulingv1.PodGroup{
+					util.BuildPodGroupWithNetWorkTopologies("pg1", "c1", "", "q1", 2, nil, schedulingv1.PodGroupInqueue, "hard", 1),
+				},
+				Pods: []*v1.Pod{
+					util.BuildPod("c1", "p1", "", v1.PodPending, api.BuildResourceList("2", "1G"), "pg1", map[string]string{"volcano.sh/task-spec": "worker"}, nil),
+					util.BuildPod("c1", "p2", "", v1.PodPending, api.BuildResourceList("2", "1G"), "pg1", map[string]string{"volcano.sh/task-spec": "worker"}, nil),
+				},
+				Nodes:               nodes,
+				HyperNodesSetByTier: byTier,
+				HyperNodesMap:       hyperNodes,
+				HyperNodes:          members,
+				Queues:              []*schedulingv1.Queue{util.BuildQueue("q1", 1, nil)},
+			}
+			ssn := test.RegisterSession(tiers, nil)
+			action := New()
+			action.rankThenVerify = ranked
+			tieRound = round
+			test.Run([]framework.Action{action})
+			tieRound = 0
+			for _, job := range ssn.Jobs {
+				text := job.FitError()
+				if i := strings.Index(text, "Node: "); i >= 0 {
+					text = text[i:]
+				}
+				t.Logf("PROBE-D ranked=%v round=%d %q", ranked, round, text)
+			}
+			test.Close()
+		}
+	}
+}

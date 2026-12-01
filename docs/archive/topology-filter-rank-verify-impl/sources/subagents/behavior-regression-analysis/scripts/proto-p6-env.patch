@@ -1,0 +1,29 @@
+--- a/pkg/scheduler/actions/allocate/allocate.go
++++ b/pkg/scheduler/actions/allocate/allocate.go
+@@ -227,6 +227,10 @@ func New() *Action {
+ 		// suites run against the ranked path.
+ 		rankThenVerify:    os.Getenv("VC_PROBE_RANK_THEN_VERIFY") == "1",
+ 		fitBound:          os.Getenv("VC_PROBE_FIT_BOUND") == "1",
++		// issue 015, behavior analyst only: lets the unmodified suites run with the Job-level
++		// ranking of SubGroup Jobs (design step 8). 1 = rank by the estimate, keep the first
++		// candidate that verifies. The round-8 prototype has this field but no environment switch.
++		subGroupJobTopK:   probeSubGroupJobTopK(),
+ 		deterministicTies: os.Getenv("VC_PROBE_DETERMINISTIC") == "1",
+ 		repairBudget:      probeRepairBudget(),
+ 		repairOrder:       os.Getenv("VC_PROBE_REPAIR_ORDER"),
+--- a/pkg/scheduler/actions/allocate/rank_verify.go
++++ b/pkg/scheduler/actions/allocate/rank_verify.go
+@@ -138,6 +138,13 @@ func probeRepairBudget() int {
+ 	return budget
+ }
+ 
++// probeSubGroupJobTopK reads VC_PROBE_SUBGROUP_JOB_TOPK (issue 015, behavior analyst only).
++func probeSubGroupJobTopK() int {
++	k := 0
++	fmt.Sscanf(os.Getenv("VC_PROBE_SUBGROUP_JOB_TOPK"), "%d", &k)
++	return k
++}
++
+ func (t *DecisionTrace) add(record DecisionRecord) {
+ 	if t != nil {
+ 		t.Records = append(t.Records, record)

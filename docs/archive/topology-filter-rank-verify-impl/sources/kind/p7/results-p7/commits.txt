@@ -1,0 +1,5 @@
+p7b: 9eeffa322f92c940ca1eecda3198337d4aa50d6a docs: describe the usable region of required PodGroup anti-affinity
+p8: 1a520955f25c0a2bc5aee4c2385a7c48f8237384 docs: describe hyperNodeQueueNodeFilterEnable
+base: volcanosh/vc-scheduler:2006640ed881e632119eedb9d3fac82819402301
+worktrees clean: p7b yes, p8 yes
+p8 before the review fixes (label p8-prefix-on): 55dd8f42c7904af486df4b8a39f1ff6e931aa8e5 docs: describe hyperNodeQueueNodeFilterEnable

@@ -1,0 +1,73 @@
+=== RUN   TestP6Options
+=== RUN   TestP6Options/boolean_values
+=== RUN   TestP6Options/strings_that_parse_as_booleans
+=== RUN   TestP6Options/values_that_are_not_booleans_are_off
+=== RUN   TestP6Options/alone_it_is_ignored_and_reported_in_the_first_of_consecutive_sessions
+=== RUN   TestP6Options/it_is_reported_again_after_the_combination_went_away
+=== RUN   TestP6Options/a_value_of_the_other_argument_that_is_not_a_boolean_counts_as_off
+=== RUN   TestP6Options/the_other_search_options_do_not_stand_in_for_the_rank_of_HyperNodes
+--- PASS: TestP6Options (0.03s)
+    --- PASS: TestP6Options/boolean_values (0.01s)
+    --- PASS: TestP6Options/strings_that_parse_as_booleans (0.00s)
+    --- PASS: TestP6Options/values_that_are_not_booleans_are_off (0.00s)
+    --- PASS: TestP6Options/alone_it_is_ignored_and_reported_in_the_first_of_consecutive_sessions (0.00s)
+    --- PASS: TestP6Options/it_is_reported_again_after_the_combination_went_away (0.01s)
+    --- PASS: TestP6Options/a_value_of_the_other_argument_that_is_not_a_boolean_counts_as_off (0.00s)
+    --- PASS: TestP6Options/the_other_search_options_do_not_stand_in_for_the_rank_of_HyperNodes (0.00s)
+=== RUN   TestP6ReproWaitsWhereItWasBound
+=== RUN   TestP6ReproWaitsWhereItWasBound/no_argument
+    zz_p6_targeted_test.go:190: ready=true pipelined=true: pod group is ready, 2 Binding, 2 minAvailable. HyperNode: 3/4 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 1/1; tier-1 2/2
+=== RUN   TestP6ReproWaitsWhereItWasBound/ranking_for_the_SubGroups
+    zz_p6_targeted_test.go:190: ready=true pipelined=true: pod group is ready, 2 Binding, 2 minAvailable. HyperNode: 3/4 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 1/1; tier-1 2/2
+=== RUN   TestP6ReproWaitsWhereItWasBound/ranking_for_the_job
+    zz_p6_targeted_test.go:190: ready=false pipelined=true: pod group is not ready, 1 Allocated, 1 Pipelined, 2 minAvailable. HyperNode: 3/4 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 1/1; tier-1 2/2
+=== RUN   TestP6ReproWaitsWhereItWasBound/ranking_for_the_job,_with_the_fit_bound_and_the_tie-break
+    zz_p6_targeted_test.go:190: ready=false pipelined=true: pod group is not ready, 1 Allocated, 1 Pipelined, 2 minAvailable. HyperNode: 3/4 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 1/1; tier-1 2/2
+--- PASS: TestP6ReproWaitsWhereItWasBound (0.01s)
+    --- PASS: TestP6ReproWaitsWhereItWasBound/no_argument (0.00s)
+    --- PASS: TestP6ReproWaitsWhereItWasBound/ranking_for_the_SubGroups (0.00s)
+    --- PASS: TestP6ReproWaitsWhereItWasBound/ranking_for_the_job (0.00s)
+    --- PASS: TestP6ReproWaitsWhereItWasBound/ranking_for_the_job,_with_the_fit_bound_and_the_tie-break (0.00s)
+=== RUN   TestP6ReproSurplusSubGroups
+=== RUN   TestP6ReproSurplusSubGroups/no_argument
+=== RUN   TestP6ReproSurplusSubGroups/ranking_for_the_SubGroups
+=== RUN   TestP6ReproSurplusSubGroups/ranking_for_the_job
+--- PASS: TestP6ReproSurplusSubGroups (0.01s)
+    --- PASS: TestP6ReproSurplusSubGroups/no_argument (0.01s)
+    --- PASS: TestP6ReproSurplusSubGroups/ranking_for_the_SubGroups (0.00s)
+    --- PASS: TestP6ReproSurplusSubGroups/ranking_for_the_job (0.00s)
+=== RUN   TestP6ReproLaterJob
+=== RUN   TestP6ReproLaterJob/ranking_for_the_SubGroups
+=== RUN   TestP6ReproLaterJob/ranking_for_the_job
+--- PASS: TestP6ReproLaterJob (0.01s)
+    --- PASS: TestP6ReproLaterJob/ranking_for_the_SubGroups (0.00s)
+    --- PASS: TestP6ReproLaterJob/ranking_for_the_job (0.00s)
+=== RUN   TestP6ScoreCalls
+=== RUN   TestP6ScoreCalls/[]
+    zz_p6_targeted_test.go:337: attempts=28 predicates=46 allocates=58 deallocates=52 orders=12; scoring calls before the first allocation: 0; calls about one HyperNode: 0, about several: 12
+    zz_p6_targeted_test.go:339: sequence (+ allocations, - releases): + | - | worker-0 [zone-0-rack-0] | + | - | + | - | worker-0 [zone-0-rack-1] | + | - | worker-1 [zone-0-rack-1] | + | - | + | - | worker-0 [zone-1-rack-0] | + | - | + | - | worker-0 [zone-1-rack-1] | + | - | worker-1 [zone-1-rack-1] | + | - | + | - | + | - | worker-0 [zone-0-rack-0 zone-0-rack-1] | + | - | worker-1 [zone-0-rack-1] | + | - | worker-2 [zone-0-rack-1] | + | - | + | - | + | - | worker-0 [zone-1-rack-0 zone-1-rack-1] | + | - | worker-1 [zone-1-rack-1] | + | - | worker-2 [zone-1-rack-1] | + | - | +
+=== RUN   TestP6ScoreCalls/[hyperNodeRankVerifyEnable]
+    zz_p6_targeted_test.go:337: attempts=24 predicates=37 allocates=30 deallocates=24 orders=12; scoring calls before the first allocation: 1; calls about one HyperNode: 0, about several: 12
+    zz_p6_targeted_test.go:339: sequence (+ allocations, - releases): worker-0 [zone-0-rack-0] | + | - | worker-0 [zone-0-rack-1] | + | worker-1 [zone-0-rack-1] | + | - | worker-0 [zone-1-rack-0] | + | - | worker-0 [zone-1-rack-1] | + | worker-1 [zone-1-rack-1] | + | - | worker-0 [zone-0-rack-0 zone-0-rack-1] | + | worker-1 [zone-0-rack-1] | + | worker-2 [zone-0-rack-1] | + | - | worker-0 [zone-1-rack-0 zone-1-rack-1] | + | worker-1 [zone-1-rack-1] | + | worker-2 [zone-1-rack-1] | + | - | +
+=== RUN   TestP6ScoreCalls/[hyperNodeRankVerifyEnable_subGroupJobRankVerifyEnable]
+    zz_p6_targeted_test.go:337: attempts=18 predicates=27 allocates=18 deallocates=12 orders=27; scoring calls before the first allocation: 13; calls about one HyperNode: 6, about several: 21
+    zz_p6_targeted_test.go:339: sequence (+ allocations, - releases): worker-0 [zone-0-rack-0] | worker-1 [zone-0-rack-0] | worker-2 [zone-0-rack-0] | worker-0 [zone-0-rack-1] | worker-1 [zone-0-rack-1] | worker-2 [zone-0-rack-1] | worker-0 [zone-1-rack-0] | worker-1 [zone-1-rack-0] | worker-2 [zone-1-rack-0] | worker-0 [zone-1-rack-1] | worker-1 [zone-1-rack-1] | worker-2 [zone-1-rack-1] | worker-0 [zone-0-rack-0] | + | - | worker-0 [zone-1-rack-0] | + | - | worker-0 [zone-0-rack-1] | + | worker-1 [zone-0-rack-1] | + | - | worker-0 [zone-1-rack-1] | + | worker-1 [zone-1-rack-1] | + | - | worker-0 [zone-0] | worker-1 [zone-0] | worker-2 [zone-0] | worker-0 [zone-1] | worker-1 [zone-1] | worker-2 [zone-1] | worker-0 [zone-0-rack-0 zone-0-rack-1] | + | worker-1 [zone-0-rack-1] | + | worker-2 [zone-0-rack-1] | +
+--- PASS: TestP6ScoreCalls (0.01s)
+    --- PASS: TestP6ScoreCalls/[] (0.01s)
+    --- PASS: TestP6ScoreCalls/[hyperNodeRankVerifyEnable] (0.00s)
+    --- PASS: TestP6ScoreCalls/[hyperNodeRankVerifyEnable_subGroupJobRankVerifyEnable] (0.00s)
+=== RUN   TestP6UnrankableTier
+=== RUN   TestP6UnrankableTier/every_zone_can_be_scored
+    zz_p6_targeted_test.go:394: without the argument: attempts=20 predicates=24 allocates=24 deallocates=20 orders=10; with it: attempts=16 predicates=20 allocates=16 deallocates=12 orders=24
+=== RUN   TestP6UnrankableTier/a_plugin_fails_to_score_the_tight_zone
+    zz_p6_targeted_test.go:394: without the argument: attempts=20 predicates=24 allocates=24 deallocates=20 orders=10; with it: attempts=20 predicates=24 allocates=24 deallocates=20 orders=23
+=== RUN   TestP6UnrankableTier/a_plugin_scores_the_tight_zone_negative_infinity
+    zz_p6_targeted_test.go:394: without the argument: attempts=20 predicates=24 allocates=24 deallocates=20 orders=10; with it: attempts=20 predicates=24 allocates=24 deallocates=20 orders=23
+=== RUN   TestP6UnrankableTier/a_plugin_scores_the_tight_zone_not_a_number
+    zz_p6_targeted_test.go:394: without the argument: attempts=20 predicates=24 allocates=24 deallocates=20 orders=10; with it: attempts=20 predicates=24 allocates=24 deallocates=20 orders=23
+--- PASS: TestP6UnrankableTier (0.03s)
+    --- PASS: TestP6UnrankableTier/every_zone_can_be_scored (0.01s)
+    --- PASS: TestP6UnrankableTier/a_plugin_fails_to_score_the_tight_zone (0.01s)
+    --- PASS: TestP6UnrankableTier/a_plugin_scores_the_tight_zone_negative_infinity (0.01s)
+    --- PASS: TestP6UnrankableTier/a_plugin_scores_the_tight_zone_not_a_number (0.01s)
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	0.138s

@@ -1,0 +1,630 @@
+## configurations
+base: scheduler image 2006640ed881e632119eedb9d3fac82819402301, allocate arguments {}, group-topology-affinity arguments {}
+    images: volcanosh/vc-scheduler:2006640ed881e632119eedb9d3fac82819402301 (6 scheduler pods)
+    imageIDs: f32b997b30a4… (6)
+    search options the scheduler logged: none (they are logged when one is on)
+ok: base: /vc-scheduler in each of the 6 scheduler pods has the sha256 of the local image: 4db23e3cdc01c0bcb715439ffe071759e09f78a90c5f931558a948996863a19f 
+base-key: scheduler image 2006640ed881e632119eedb9d3fac82819402301, allocate arguments {"hyperNodeQueueNodeFilterEnable": true}, group-topology-affinity arguments {"antiaffinity.usable-region.enable": true}
+    images: volcanosh/vc-scheduler:2006640ed881e632119eedb9d3fac82819402301 (4 scheduler pods)
+    imageIDs: f32b997b30a4… (4)
+    search options the scheduler logged: none (they are logged when one is on)
+ok: base-key: /vc-scheduler in each of the 4 scheduler pods has the sha256 of the local image: 4db23e3cdc01c0bcb715439ffe071759e09f78a90c5f931558a948996863a19f 
+off: scheduler image dev-015-p7, allocate arguments {}, group-topology-affinity arguments {}
+    images: volcanosh/vc-scheduler:dev-015-p7 (6 scheduler pods)
+    imageIDs: 4c8bbaf49110… (6)
+    search options the scheduler logged: none (they are logged when one is on)
+ok: off: /vc-scheduler in each of the 6 scheduler pods has the sha256 of the local image: 9ffc399679f6e7cdbc61194a22ba493399490aa5e813fdcc519cd0d927d791ae 
+on: scheduler image dev-015-p7, allocate arguments {}, group-topology-affinity arguments {"antiaffinity.usable-region.enable": true}
+    images: volcanosh/vc-scheduler:dev-015-p7 (4 scheduler pods)
+    imageIDs: 4c8bbaf49110… (4)
+    search options the scheduler logged: none (they are logged when one is on)
+ok: on: /vc-scheduler in each of the 4 scheduler pods has the sha256 of the local image: 9ffc399679f6e7cdbc61194a22ba493399490aa5e813fdcc519cd0d927d791ae 
+on-all: scheduler image dev-015-p7, allocate arguments {"hyperNodeRankVerifyEnable": true, "hyperNodeFitBoundEnable": true, "deterministicTieBreakEnable": true, "subGroupJobRankVerifyEnable": true}, group-topology-affinity arguments {"antiaffinity.usable-region.enable": true}
+    images: volcanosh/vc-scheduler:dev-015-p7 (4 scheduler pods)
+    imageIDs: 4c8bbaf49110… (4)
+    search options the scheduler logged: deterministicTieBreak=true hyperNodeRankVerify=true hyperNodeFitBound=true subGroupJobRankVerify=true
+ok: on-all: /vc-scheduler in each of the 4 scheduler pods has the sha256 of the local image: 9ffc399679f6e7cdbc61194a22ba493399490aa5e813fdcc519cd0d927d791ae 
+toggle: scheduler image dev-015-p7, then 2006640ed881e632119eedb9d3fac82819402301; allocate arguments {}; group-topology-affinity arguments changed through the ConfigMap
+    images: volcanosh/vc-scheduler:2006640ed881e632119eedb9d3fac82819402301 (1 scheduler pods), volcanosh/vc-scheduler:dev-015-p7 (1 scheduler pods)
+    imageIDs: 4c8bbaf49110… (1), f32b997b30a4… (1)
+    search options the scheduler logged: none (they are logged when one is on)
+ok: toggle: /vc-scheduler in each of the 2 scheduler pods has the sha256 of the local image: 4db23e3cdc01c0bcb715439ffe071759e09f78a90c5f931558a948996863a19f 9ffc399679f6e7cdbc61194a22ba493399490aa5e813fdcc519cd0d927d791ae 
+p8-off: scheduler image dev-015-p7-p8, allocate arguments {}, group-topology-affinity arguments {}
+    images: volcanosh/vc-scheduler:dev-015-p7-p8 (3 scheduler pods)
+    imageIDs: a4e8564ad82c… (3)
+    search options the scheduler logged: none (they are logged when one is on)
+ok: p8-off: /vc-scheduler in each of the 3 scheduler pods has the sha256 of the local image: eb59c57a526e073ccf78629761746258abd1a465379bf75533fbaa834624200a 
+p8-on: scheduler image dev-015-p7-p8, allocate arguments {"hyperNodeQueueNodeFilterEnable": true}, group-topology-affinity arguments {}
+    images: volcanosh/vc-scheduler:dev-015-p7-p8 (3 scheduler pods)
+    imageIDs: a4e8564ad82c… (3)
+    search options the scheduler logged: deterministicTieBreak=false hyperNodeRankVerify=false hyperNodeFitBound=false subGroupJobRankVerify=false hyperNodeQueueNodeFilter=true
+ok: p8-on: /vc-scheduler in each of the 3 scheduler pods has the sha256 of the local image: eb59c57a526e073ccf78629761746258abd1a465379bf75533fbaa834624200a 
+p8-on-all: scheduler image dev-015-p7-p8, allocate arguments {"hyperNodeQueueNodeFilterEnable": true, "hyperNodeRankVerifyEnable": true, "hyperNodeFitBoundEnable": true, "deterministicTieBreakEnable": true, "subGroupJobRankVerifyEnable": true}, group-topology-affinity arguments {"antiaffinity.usable-region.enable": true}
+    images: volcanosh/vc-scheduler:dev-015-p7-p8 (4 scheduler pods)
+    imageIDs: a4e8564ad82c… (4)
+    search options the scheduler logged: deterministicTieBreak=true hyperNodeRankVerify=true hyperNodeFitBound=true subGroupJobRankVerify=true hyperNodeQueueNodeFilter=true
+ok: p8-on-all: /vc-scheduler in each of the 4 scheduler pods has the sha256 of the local image: eb59c57a526e073ccf78629761746258abd1a465379bf75533fbaa834624200a 
+p8-prefix-on: scheduler image dev-015-p7-p8-prefix, allocate arguments {"hyperNodeQueueNodeFilterEnable": true}, group-topology-affinity arguments {}
+    images: volcanosh/vc-scheduler:dev-015-p7-p8-prefix (1 scheduler pods)
+    imageIDs: 3efbb0432423… (1)
+    search options the scheduler logged: deterministicTieBreak=false hyperNodeRankVerify=false hyperNodeFitBound=false hyperNodeQueueNodeFilter=true
+ok: p8-prefix-on: /vc-scheduler in each of the 1 scheduler pods has the sha256 of the local image: ddf10cc3e32657827186b4c8f3172de1a434bad76db0c2ec1ae2bddcd0407644 
+
+## hb: a job that needs the nodes of two free zones (zone a is occupied, zone d is full)
+  k1
+    base, base-key, off:                 2x 0/4 - (-)
+    on, on-all, p8-on-all:               2x 4/4 b+c (region-1)
+  k2a
+    base, base-key, off:                 2x 0/4 - (-)
+    on, on-all, p8-on-all:               2x 4/4 b+c (region-1)
+  k2b
+    base, base-key, off:                 2x 0/4 - (-)
+    on, on-all, p8-on-all:               2x 4/4 b+c (region-1)
+  hb4
+    base, base-key, off:                 2x 0/4 - (-)
+    on, on-all, p8-on-all:               2x 4/4 b+c (region-1)
+  hb5
+    base, base-key, off:                 2x 0/4 - (-)
+    on, on-all, p8-on-all:               2x 4/4 b+c (region-1)
+  hb6
+    base, base-key, off:                 2x 0/4 - (-)
+    on, on-all, p8-on-all:               2x 4/4 b+c (region-1)
+  k2c
+    base, base-key, off:                 2x 0/4 - (-)
+    on, on-all, p8-on-all:               2x 4/4 b+c (<cluster-top-hypernode>)
+  k2d
+    base, base-key, off:                 2x 0/4 - (-)
+    on, on-all, p8-on-all:               2x 4/4 b+c (<cluster-top-hypernode>)
+  k3
+    base, base-key, off, on, on-all, p8-on-all: 2x 0/4 - (-)
+  five
+    base, base-key, off, on, on-all, p8-on-all: 2x 0/5 - (-)
+  record
+    base, base-key, off:                 3x 0/2 - (-)
+    on:                                  3x 2/2 c (zone-c)
+    on-all:                              2x 2/2 c (zone-c); 1x 2/2 b (zone-b)
+    p8-on-all:                           1x 2/2 c (zone-c); 1x 2/2 b (zone-b); 1x 2/2 c (zone-c)
+  no-tier
+    base, base-key, off, on, on-all, p8-on-all: 1x 0/2 - (-)
+  no-term-no-region
+    base, base-key, on, on-all, p8-on-all: 2x 4/4 a+b+c (<cluster-top-hypernode>)
+    off:                                 1x 4/4 a+b+c (<cluster-top-hypernode>); 1x 4/4 a+c (<cluster-top-hypernode>)
+ok: base: the eight variants of the defect are not placed (16 records)
+ok: base: the job whose PodGroup asks for more than a zone has is not placed (3 records)
+ok: base-key: the eight variants of the defect are not placed (16 records)
+ok: base-key: the job whose PodGroup asks for more than a zone has is not placed (3 records)
+ok: off: the eight variants of the defect are not placed (16 records)
+ok: off: the job whose PodGroup asks for more than a zone has is not placed (3 records)
+ok: on: the eight variants of the defect run on the four nodes of zones b and c (16 records)
+ok: on: with a region the placement is recorded in region-1 (12 records)
+ok: on: the job whose PodGroup asks for more than a zone has runs outside zone a and is recorded where its pods are (3 records)
+ok: on-all: the eight variants of the defect run on the four nodes of zones b and c (16 records)
+ok: on-all: with a region the placement is recorded in region-1 (12 records)
+ok: on-all: the job whose PodGroup asks for more than a zone has runs outside zone a and is recorded where its pods are (3 records)
+ok: p8-on-all: the eight variants of the defect run on the four nodes of zones b and c (16 records)
+ok: p8-on-all: with a region the placement is recorded in region-1 (12 records)
+ok: p8-on-all: the job whose PodGroup asks for more than a zone has runs outside zone a and is recorded where its pods are (3 records)
+ok: base: the job that must fit one zone and the job of 5 pods are not placed (4 records)
+ok: base: the job whose term names a tier that no node has above it is not placed (1 records)
+ok: base: the job without the term runs (2 records)
+ok: base-key: the job that must fit one zone and the job of 5 pods are not placed (4 records)
+ok: base-key: the job whose term names a tier that no node has above it is not placed (1 records)
+ok: base-key: the job without the term runs (2 records)
+ok: off: the job that must fit one zone and the job of 5 pods are not placed (4 records)
+ok: off: the job whose term names a tier that no node has above it is not placed (1 records)
+ok: off: the job without the term runs (2 records)
+ok: on: the job that must fit one zone and the job of 5 pods are not placed (4 records)
+ok: on: the job whose term names a tier that no node has above it is not placed (1 records)
+ok: on: the job without the term runs (2 records)
+ok: on-all: the job that must fit one zone and the job of 5 pods are not placed (4 records)
+ok: on-all: the job whose term names a tier that no node has above it is not placed (1 records)
+ok: on-all: the job without the term runs (2 records)
+ok: p8-on-all: the job that must fit one zone and the job of 5 pods are not placed (4 records)
+ok: p8-on-all: the job whose term names a tier that no node has above it is not placed (1 records)
+ok: p8-on-all: the job without the term runs (2 records)
+ok: on-all: the jobs with SubGroups and the term run on the four nodes of zones b and c, with subGroupJobRankVerifyEnable (10 records)
+ok: on-all: every scheduler pod logged subGroupJobRankVerify=true
+ok: on-all: the scheduler logged a rank of the HyperNodes of the job k1, which has SubGroups: 2 distinct lines
+ok: p8-on-all: the jobs with SubGroups and the term run on the four nodes of zones b and c, with subGroupJobRankVerifyEnable (10 records)
+ok: p8-on-all: every scheduler pod logged subGroupJobRankVerify=true
+ok: p8-on-all: the scheduler logged a rank of the HyperNodes of the job k1, which has SubGroups: 2 distinct lines
+ok: on: no rank of the HyperNodes of the job k1 without the option
+  what the PodGroup reports while the job is not placed:
+  k1
+    base, base-key, off:
+        2/4 tasks in gang unschedulable: pod group is not ready, 4 Pending, 4 minAvailable; Pending: 2 Schedulable, 2 Unschedulable. HyperNode: 9/14 hyperNodes available: tier-4 0/1 (1 podGroupAntiAffinity); region 0/1 (1 podGroupAntiAffinity); zone 3/4 (1 podGroupAntiAffinity); rack 6/8 (2 podGroupAntiAffinity); subJob default/job/decode-3: 0/14 hyperNodes available (minResource: cpu 0.00, memory 0.00, pods 1.00, vc015.volcano.sh/slot 6000.00): tier-4 0/1 (1 podGroupAntiAffinity, 1 networkTopology); region 0/1 (1 podGroupAntiAffinity, 1 networkTopology); zone 0/4 (3 podGroupAntiAffinity, 4 networkTopology); rack 0/8 (6 podGroupAntiAffinity, 6 networkTopology, 2 minResource)
+  k2a
+    base, base-key, off:
+        4/4 tasks in gang unschedulable: pod group is not ready, 4 Pending, 4 minAvailable; Pending: 4 Unschedulable. HyperNode: 9/14 hyperNodes available: tier-4 0/1 (1 podGroupAntiAffinity); region 0/1 (1 podGroupAntiAffinity); zone 3/4 (1 podGroupAntiAffinity); rack 6/8 (2 podGroupAntiAffinity); subJob default/job: 0/14 hyperNodes available (minResource: cpu 0.00, memory 0.00, pods 4.00, vc015.volcano.sh/slot 24000.00): tier-4 0/1 (1 podGroupAntiAffinity, 1 networkTopology); region 0/1 (1 podGroupAntiAffinity, 1 networkTopology); zone 0/4 (3 podGroupAntiAffinity, 3 networkTopology, 1 minResource); rack 0/8 (6 podGroupAntiAffinity, 8 networkTopology)
+  k3
+    base, base-key, off:
+        2/4 tasks in gang unschedulable: pod group is not ready, 4 Pending, 4 minAvailable; Pending: 2 Schedulable, 2 Unschedulable. HyperNode: 9/14 hyperNodes available: tier-4 0/1 (1 podGroupAntiAffinity, 1 networkTopology); region 0/1 (1 podGroupAntiAffinity, 1 networkTopology); zone 3/4 (1 podGroupAntiAffinity); rack 6/8 (2 podGroupAntiAffinity); subJob default/job/decode-3: 0/14 hyperNodes available (minResource: cpu 0.00, memory 0.00, pods 1.00, vc015.volcano.sh/slot 6000.00): tier-4 0/1 (1 podGroupAntiAffinity, 1 networkTopology); region 0/1 (1 podGroupAntiAffinity, 1 networkTopology); zone 0/4 (3 podGroupAntiAffinity, 4 networkTopology); rack 0/8 (6 podGroupAntiAffinity, 6 networkTopology, 2 minResource)
+    on, on-all, p8-on-all:
+        2/4 tasks in gang unschedulable: pod group is not ready, 4 Pending, 4 minAvailable; Pending: 2 Schedulable, 2 Unschedulable. HyperNode: 9/14 hyperNodes available: tier-4 0/1 (1 networkTopology); region 0/1 (1 networkTopology); zone 3/4 (1 excluded by podGroupAntiAffinity); rack 6/8 (2 excluded by podGroupAntiAffinity); subJob default/job/decode-3: 0/14 hyperNodes available (minResource: cpu 0.00, memory 0.00, pods 1.00, vc015.volcano.sh/slot 6000.00): tier-4 0/1 (1 networkTopology); region 0/1 (1 networkTopology); zone 0/4 (4 networkTopology); rack 0/8 (6 networkTopology, 2 minResource)
+  five
+    base, base-key, off:
+        5/5 tasks in gang unschedulable: pod group is not ready, 5 Pending, 5 minAvailable; Pending: 5 Unschedulable. HyperNode: 9/14 hyperNodes available: tier-4 0/1 (1 podGroupAntiAffinity); region 0/1 (1 podGroupAntiAffinity); zone 3/4 (1 podGroupAntiAffinity); rack 6/8 (2 podGroupAntiAffinity); subJob default/job: 0/14 hyperNodes available (minResource: cpu 0.00, memory 0.00, pods 5.00, vc015.volcano.sh/slot 30000.00): tier-4 0/1 (1 podGroupAntiAffinity, 1 networkTopology); region 0/1 (1 podGroupAntiAffinity, 1 networkTopology); zone 0/4 (3 podGroupAntiAffinity, 3 networkTopology, 1 minResource); rack 0/8 (6 podGroupAntiAffinity, 8 networkTopology)
+    on, on-all, p8-on-all:
+        1/5 tasks in gang unschedulable: pod group is not ready, 5 Pending, 5 minAvailable; Pending: 1 Unschedulable, 4 Schedulable. HyperNode: 11/14 hyperNodes available: tier-4 1/1 (1 partly excluded by podGroupAntiAffinity); region 1/1 (1 partly excluded by podGroupAntiAffinity); zone 3/4 (1 excluded by podGroupAntiAffinity); rack 6/8 (2 excluded by podGroupAntiAffinity); Node: job-<n>: 0/6 nodes are unavailable: 6 Insufficient vc015.volcano.sh/slot.
+
+## controls: jobs that are placed without the usable region
+  fit-one
+    base, base-key, off, on, on-all, p8-on-all: 3x 2/2 b (zone-b)
+  fit-one-zone
+    base, base-key, off, on, on-all, p8-on-all: 3x 2/2 b (zone-b)
+  preferred
+    base, base-key, off, on-all, p8-on-all: 3x 2/2 b (zone-b)
+    on:                                  1x 2/2 b (zone-b); 1x 2/2 c (zone-c); 1x 2/2 b (zone-b)
+  preferred-span
+    base:                                2x 4/4 a+c (region-1); 1x 4/4 a+b (region-1)
+    base-key:                            1x 4/4 a+b (region-1); 2x 4/4 a+c (region-1)
+    off:                                 3x 4/4 a+c (region-1)
+    on:                                  2x 4/4 a+b (region-1); 1x 4/4 a+c (region-1)
+    on-all:                              1x 4/4 a+b (region-1); 1x 4/4 a+c (region-1); 1x 4/4 a+b (region-1)
+    p8-on-all:                           3x 4/4 a+b (region-1)
+  no-term
+    base, base-key, off, on, on-all, p8-on-all: 3x 2/2 a (zone-a)
+  no-term-span
+    base:                                2x 4/4 a+b+c (region-1); 1x 4/4 a+c (region-1)
+    base-key:                            1x 4/4 a+b+c (region-1); 1x 4/4 a+b (region-1); 1x 4/4 a+b+c (region-1)
+    off, on, on-all, p8-on-all:          3x 4/4 a+b+c (region-1)
+ok: base: a job with the term that fits a free zone runs in zone b, the fuller one (6 records)
+ok: base: a job with a preferred term only runs outside zone a (3 records)
+ok: base: a job without a term that must fit a zone runs in zone a, the fullest (3 records)
+ok: base: the jobs that may use several zones run (6 records)
+ok: base-key: a job with the term that fits a free zone runs in zone b, the fuller one (6 records)
+ok: base-key: a job with a preferred term only runs outside zone a (3 records)
+ok: base-key: a job without a term that must fit a zone runs in zone a, the fullest (3 records)
+ok: base-key: the jobs that may use several zones run (6 records)
+ok: off: a job with the term that fits a free zone runs in zone b, the fuller one (6 records)
+ok: off: a job with a preferred term only runs outside zone a (3 records)
+ok: off: a job without a term that must fit a zone runs in zone a, the fullest (3 records)
+ok: off: the jobs that may use several zones run (6 records)
+ok: on: a job with the term that fits a free zone runs in zone b, the fuller one (6 records)
+ok: on: a job with a preferred term only runs outside zone a (3 records)
+ok: on: a job without a term that must fit a zone runs in zone a, the fullest (3 records)
+ok: on: the jobs that may use several zones run (6 records)
+ok: on-all: a job with the term that fits a free zone runs in zone b, the fuller one (6 records)
+ok: on-all: a job with a preferred term only runs outside zone a (3 records)
+ok: on-all: a job without a term that must fit a zone runs in zone a, the fullest (3 records)
+ok: on-all: the jobs that may use several zones run (6 records)
+ok: p8-on-all: a job with the term that fits a free zone runs in zone b, the fuller one (6 records)
+ok: p8-on-all: a job with a preferred term only runs outside zone a (3 records)
+ok: p8-on-all: a job without a term that must fit a zone runs in zone a, the fullest (3 records)
+ok: p8-on-all: the jobs that may use several zones run (6 records)
+
+## empty: every zone is occupied by a PodGroup the job must avoid
+  plain
+    base, base-key, off, on, on-all:     1x 0/4 - (-)
+  subgroups
+    base, base-key, off, on, on-all:     1x 0/4 - (-)
+ok: base: not placed (2 records)
+ok: base-key: not placed (2 records)
+ok: off: not placed (2 records)
+ok: on: not placed (2 records)
+ok: on-all: not placed (2 records)
+  what the PodGroup reports:
+  plain
+    base, base-key, off:
+        4/4 tasks in gang unschedulable: pod group is not ready, 4 Pending, 4 minAvailable; Pending: 4 Unschedulable. HyperNode: 0/14 hyperNodes available: tier-4 0/1 (1 podGroupAntiAffinity); region 0/1 (1 podGroupAntiAffinity); zone 0/4 (4 podGroupAntiAffinity); rack 0/8 (8 podGroupAntiAffinity)
+    on, on-all:
+        4/4 tasks in gang unschedulable: pod group is not ready, 4 Pending, 4 minAvailable; Pending: 4 Unschedulable. HyperNode: 0/14 hyperNodes available: tier-4 0/1 (1 excluded by podGroupAntiAffinity); region 0/1 (1 excluded by podGroupAntiAffinity); zone 0/4 (4 excluded by podGroupAntiAffinity); rack 0/8 (8 excluded by podGroupAntiAffinity)
+  subgroups
+    base, base-key, off:
+        4/4 tasks in gang unschedulable: pod group is not ready, 4 Pending, 4 minAvailable; Pending: 4 Unschedulable. HyperNode: 0/14 hyperNodes available: tier-4 0/1 (1 podGroupAntiAffinity); region 0/1 (1 podGroupAntiAffinity); zone 0/4 (4 podGroupAntiAffinity); rack 0/8 (8 podGroupAntiAffinity)
+    on, on-all:
+        4/4 tasks in gang unschedulable: pod group is not ready, 4 Pending, 4 minAvailable; Pending: 4 Unschedulable. HyperNode: 0/14 hyperNodes available: tier-4 0/1 (1 excluded by podGroupAntiAffinity); region 0/1 (1 excluded by podGroupAntiAffinity); zone 0/4 (4 excluded by podGroupAntiAffinity); rack 0/8 (8 excluded by podGroupAntiAffinity)
+
+## churn: a job that stays pending, over 20 sessions
+  empty
+    base:                                1x PodGroup updates 0, pod updates 0, events 19, session 2.49 ms on average
+    base-key:                            1x PodGroup updates 0, pod updates 0, events 19, session 2.53 ms on average
+    off:                                 1x PodGroup updates 0, pod updates 0, events 19, session 2.45 ms on average
+    on:                                  1x PodGroup updates 0, pod updates 0, events 19, session 2.54 ms on average
+    on-all:                              1x PodGroup updates 0, pod updates 0, events 18, session 2.56 ms on average
+  k3
+    base:                                1x PodGroup updates 0, pod updates 20, events 43, session 13.47 ms on average
+    off:                                 1x PodGroup updates 0, pod updates 22, events 41, session 10.72 ms on average
+    on:                                  1x PodGroup updates 0, pod updates 12, events 37, session 9.14 ms on average
+    on-all:                              1x PodGroup updates 0, pod updates 16, events 35, session 8.47 ms on average
+  five
+    base:                                1x PodGroup updates 0, pod updates 0, events 18, session 2.65 ms on average
+    off:                                 1x PodGroup updates 0, pod updates 0, events 19, session 2.78 ms on average
+    on:                                  1x PodGroup updates 0, pod updates 64, events 93, session 12.04 ms on average
+    on-all:                              1x PodGroup updates 0, pod updates 56, events 89, session 10.18 ms on average
+  q-pending
+    base:                                1x PodGroup updates 0, pod updates 0, events 19, session 3.32 ms on average
+    base-key:                            1x PodGroup updates 0, pod updates 0, events 18, session 3.20 ms on average
+    off:                                 1x PodGroup updates 0, pod updates 0, events 18, session 3.30 ms on average
+    p8-on-all:                           1x PodGroup updates 0, pod updates 0, events 19, session 1.83 ms on average
+    p8-off:                              1x PodGroup updates 0, pod updates 0, events 19, session 3.15 ms on average
+    p8-on:                               1x PodGroup updates 0, pod updates 0, events 19, session 3.29 ms on average
+ok: base: the PodGroup is not updated (4 records)
+ok: base-key: the PodGroup is not updated (2 records)
+ok: off: the PodGroup is not updated (4 records)
+ok: on: the PodGroup is not updated (3 records)
+ok: on-all: the PodGroup is not updated (3 records)
+ok: p8-on-all: the PodGroup is not updated (1 records)
+ok: p8-off: the PodGroup is not updated (1 records)
+ok: p8-on: the PodGroup is not updated (1 records)
+
+## mutual: two jobs with the term to each other (zone d is free)
+  small, x-first
+    base:        mx 2/2 a, my 2/2 b, zones shared: none
+    off:         mx 2/2 a, my 2/2 b, zones shared: none
+    on:          mx 2/2 a, my 2/2 d, zones shared: none
+    on-all:      mx 2/2 a, my 2/2 b, zones shared: none
+  small, y-first
+    base:        mx 2/2 b, my 2/2 a, zones shared: none
+    off:         mx 2/2 b, my 2/2 a, zones shared: none
+    on:          mx 2/2 d, my 2/2 a, zones shared: none
+    on-all:      mx 2/2 c, my 2/2 a, zones shared: none
+  small, together
+    base:        mx 2/2 a, my 2/2 b, zones shared: none
+    off:         mx 2/2 a, my 2/2 b, zones shared: none
+    on:          mx 2/2 a, my 2/2 b, zones shared: none
+    on-all:      mx 2/2 a, my 2/2 b, zones shared: none
+  span, x-first
+    base:        mx 0/4 -, my 0/4 -, zones shared: none | mx 0/4 -, my 0/4 -, zones shared: none
+    off:         mx 0/4 -, my 0/4 -, zones shared: none | mx 0/4 -, my 0/4 -, zones shared: none
+    on:          mx 4/4 a+d, my 4/4 b+c, zones shared: none | mx 4/4 a+d, my 4/4 b+c, zones shared: none
+    on-all:      mx 4/4 a+c, my 4/4 b+d, zones shared: none | mx 4/4 a+c, my 4/4 b+d, zones shared: none
+  span, y-first
+    base:        mx 0/4 -, my 0/4 -, zones shared: none
+    off:         mx 0/4 -, my 0/4 -, zones shared: none
+    on:          mx 4/4 b+c, my 4/4 a+d, zones shared: none
+    on-all:      mx 4/4 b+c, my 4/4 a+d, zones shared: none
+  span, together
+    base:        mx 0/4 -, my 0/4 -, zones shared: none
+    off:         mx 0/4 -, my 0/4 -, zones shared: none
+    on:          mx 4/4 a+d, my 4/4 b+c, zones shared: none
+    on-all:      mx 4/4 a+c, my 4/4 b+d, zones shared: none
+  plain, x-first
+    base:        mx 0/4 -, my 0/4 -, zones shared: none
+    off:         mx 0/4 -, my 0/4 -, zones shared: none
+    on:          mx 4/4 a+d, my 4/4 b+c, zones shared: none
+    on-all:      mx 4/4 a+b, my 4/4 c+d, zones shared: none
+  plain, y-first
+    base:        mx 0/4 -, my 0/4 -, zones shared: none
+    off:         mx 0/4 -, my 0/4 -, zones shared: none
+    on:          mx 4/4 b+d, my 4/4 a+c, zones shared: none
+    on-all:      mx 4/4 b+d, my 4/4 a+c, zones shared: none
+  plain, together
+    base:        mx 0/4 -, my 0/4 -, zones shared: none
+    off:         mx 0/4 -, my 0/4 -, zones shared: none
+    on:          mx 4/4 a+b, my 4/4 c+d, zones shared: none
+    on-all:      mx 4/4 a+d, my 4/4 b+c, zones shared: none
+ok: base: the two jobs never share a zone (10 records)
+ok: base: two jobs of 2 pods run in a zone each (3 records)
+ok: off: the two jobs never share a zone (10 records)
+ok: off: two jobs of 2 pods run in a zone each (3 records)
+ok: on: the two jobs never share a zone (10 records)
+ok: on: two jobs of 2 pods run in a zone each (3 records)
+ok: on-all: the two jobs never share a zone (10 records)
+ok: on-all: two jobs of 2 pods run in a zone each (3 records)
+ok: base: jobs of 4 pods, which need two zones, are not placed (7 records)
+ok: off: jobs of 4 pods, which need two zones, are not placed (7 records)
+ok: on: jobs of 4 pods run in two zones each (7 records)
+ok: on-all: jobs of 4 pods run in two zones each (7 records)
+
+## recover: a job across zones b and c loses a pod, gets more pods, the scheduler restarts
+  base
+    placed: running=0/4 domains=- nodes=- annotation=-
+    the job is not placed in this configuration, so the steps below, which need a job that runs across zones, were not run
+  off
+    placed: running=0/4 domains=- nodes=- annotation=-
+    the job is not placed in this configuration, so the steps below, which need a job that runs across zones, were not run
+  on
+    placed: running=4/4 domains=b+c nodes=b1,b2,c1,c2 annotation=region-1
+    pod rec-1 deleted and created again: running=4/4 domains=b+c nodes=b1,b2,c1,c2 annotation=region-1
+    pod rec-4 added while only zone a has room: running=4/5 domains=b+c nodes=b1,b2,c1,c2 annotation=region-1
+    zone d freed: running=5/5 domains=b+c+d nodes=b1,b2,c1,c2,d1 annotation=region-1
+    after the restart: running=5/5 domains=b+c+d nodes=b1,b2,c1,c2,d1 annotation=region-1
+    pod rec-2 deleted and created again after the restart: running=5/5 domains=b+c+d nodes=b1,b2,c1,c2,d1 annotation=region-1
+    pod rec-5 added after the restart: running=6/6 domains=b+c+d nodes=b1,b2,c1,c2,d1,d2 annotation=region-1
+    pod rec-6 added while only zone a has room: running=6/7 domains=b+c+d nodes=b1,b2,c1,c2,d1,d2 annotation=region-1
+ok: on: no pod of the job runs in zone a at any step
+ok: on: a pod that is added while only zone a has room stays pending
+ok: on: pods that are created again or added run again, before and after the restart, and the restart replaces no pod
+  on-all
+    placed: running=4/4 domains=b+c nodes=b1,b2,c1,c2 annotation=region-1
+    pod rec-1 deleted and created again: running=4/4 domains=b+c nodes=b1,b2,c1,c2 annotation=region-1
+    pod rec-4 added while only zone a has room: running=4/5 domains=b+c nodes=b1,b2,c1,c2 annotation=region-1
+    zone d freed: running=5/5 domains=b+c+d nodes=b1,b2,c1,c2,d2 annotation=region-1
+    after the restart: running=5/5 domains=b+c+d nodes=b1,b2,c1,c2,d2 annotation=region-1
+    pod rec-2 deleted and created again after the restart: running=5/5 domains=b+c+d nodes=b2,c1,c2,d1,d2 annotation=region-1
+    pod rec-5 added after the restart: running=6/6 domains=b+c+d nodes=b1,b2,c1,c2,d1,d2 annotation=region-1
+    pod rec-6 added while only zone a has room: running=6/7 domains=b+c+d nodes=b1,b2,c1,c2,d1,d2 annotation=region-1
+ok: on-all: no pod of the job runs in zone a at any step
+ok: on-all: a pod that is added while only zone a has room stays pending
+ok: on-all: pods that are created again or added run again, before and after the restart, and the restart replaces no pod
+ok: base: the job is not placed (1 records)
+ok: off: the job is not placed (1 records)
+
+## nominated: pods nominated to nodes before the scheduler sees them
+  k18
+    base, off:                           2x 0/4 - (-), pods on their nominated node 0/4; log lines about a nominated node that is not used: 0, naming 0 pods, reason -
+    on, on-all:                          2x 4/4 b+c (region-1), pods on their nominated node 0/4; log lines about a nominated node that is not used: 4, naming 4 pods, reason podGroupAntiAffinity
+  k19
+    base, off:                           3x 0/4 - (-), pods on their nominated node 0/4; log lines about a nominated node that is not used: 0, naming 0 pods, reason -
+    on, on-all:                          3x 4/4 b+c (region-1), pods on their nominated node 4/4; log lines about a nominated node that is not used: 0, naming 0 pods, reason -
+ok: base: not placed, and no log line about a nominated node that is not used (5 records)
+ok: off: not placed, and no log line about a nominated node that is not used (5 records)
+ok: on: pods nominated to a free node of zone a run in zones b and c (2 records)
+ok: on: the scheduler logs for each of the 4 pods that the nominated node is not used, with the reason podGroupAntiAffinity (2 records)
+ok: on: pods nominated to the nodes of zones b and c run on them, and nothing is logged about them (3 records)
+ok: on-all: pods nominated to a free node of zone a run in zones b and c (2 records)
+ok: on-all: the scheduler logs for each of the 4 pods that the nominated node is not used, with the reason podGroupAntiAffinity (2 records)
+ok: on-all: pods nominated to the nodes of zones b and c run on them, and nothing is logged about them (3 records)
+    05:21:25.649966 "Nominated node is not among the nodes the job can use, not trying it first" pod="default/nom-0" node="<a2>" hyperNode="region-1" reason="podGroupAntiAffinity"
+    05:37:29.293969 "Nominated node is not among the nodes the job can use, not trying it first" pod="default/nom-2" node="<a2>" hyperNode="region-1" reason="podGroupAntiAffinity"
+
+## irregular: a node is a member of two racks
+  base
+    k1 with rack-x: running=0/4 domains=- nodes=- annotation=- log-lines=0 sessions=10
+    k1 after rack-x is removed: running=0/4 domains=- nodes=- annotation=-
+    rack-x again: running=0/4 domains=- nodes=- annotation=- log-lines=0 sessions=13
+  off
+    k1 with rack-x: running=0/4 domains=- nodes=- annotation=- log-lines=0 sessions=17
+    k1 after rack-x is removed: running=0/4 domains=- nodes=- annotation=-
+    rack-x again: running=0/4 domains=- nodes=- annotation=- log-lines=0 sessions=14
+  on
+    k1 with rack-x: running=0/4 domains=- nodes=- annotation=- log-lines=1 sessions=15
+    k1 after rack-x is removed: running=4/4 domains=b+c nodes=b1,b2,c1,c2 annotation=region-1
+    rack-x again: running=4/4 domains=b+c nodes=b1,b2,c1,c2 annotation=region-1 log-lines=1 sessions=14
+    05:22:16.969249 "The usable region of required podGroup anti-affinity is not applied: the HyperNodes are not a regular tree" argument="antiaffinity.usable-region.enable" reason="a node is a member
+  on-all
+    k1 with rack-x: running=0/4 domains=- nodes=- annotation=- log-lines=1 sessions=16
+    k1 after rack-x is removed: running=4/4 domains=b+c nodes=b1,b2,c1,c2 annotation=region-1
+    rack-x again: running=4/4 domains=b+c nodes=b1,b2,c1,c2 annotation=region-1 log-lines=1 sessions=14
+    05:38:21.596614 "The usable region of required podGroup anti-affinity is not applied: the HyperNodes are not a regular tree" argument="antiaffinity.usable-region.enable" reason="a node is a member
+ok: base: not placed while the HyperNodes are not a tree (1 records)
+ok: off: not placed while the HyperNodes are not a tree (1 records)
+ok: on: not placed while the HyperNodes are not a tree (1 records)
+ok: on-all: not placed while the HyperNodes are not a tree (1 records)
+ok: base: not placed after the extra rack is removed either (1 records)
+ok: off: not placed after the extra rack is removed either (1 records)
+ok: on: placed once the extra rack is removed (1 records)
+ok: on: the scheduler logs once, over 10 sessions or more, that the usable region is not applied (1 records)
+ok: on: and once more when the HyperNodes stop being a tree again (1 records)
+ok: on-all: placed once the extra rack is removed (1 records)
+ok: on-all: the scheduler logs once, over 10 sessions or more, that the usable region is not applied (1 records)
+ok: on-all: and once more when the HyperNodes stop being a tree again (1 records)
+ok: base: nothing is logged about the usable region (2 records)
+ok: off: nothing is logged about the usable region (2 records)
+
+## cache: the unschedulable job cache; the PodGroup a pending job avoids is deleted
+  fit-one
+    base, on:                            1x before 0/2, skipped by the cache 0 times in 10 s; after the deletion 2/2 b after 2 s
+    off, on-all:                         1x before 0/2, skipped by the cache 0 times in 10 s; after the deletion 2/2 b after 1 s
+  span
+    base, off:                           1x before 0/5, skipped by the cache 0 times in 10 s; after the deletion 0/5 - after timeout s
+    on:                                  1x before 0/5, skipped by the cache 0 times in 10 s; after the deletion 5/5 a+b+c after 2 s
+    on-all:                              1x before 0/5, skipped by the cache 0 times in 10 s; after the deletion 5/5 a+b+c after 1 s
+ok: base: a job of 2 pods runs in the freed zone within 5 seconds (1 records)
+ok: off: a job of 2 pods runs in the freed zone within 5 seconds (1 records)
+ok: on: a job of 2 pods runs in the freed zone within 5 seconds (1 records)
+ok: on-all: a job of 2 pods runs in the freed zone within 5 seconds (1 records)
+ok: base: a job of 5 pods is still not placed: it needs more than one zone (1 records)
+ok: off: a job of 5 pods is still not placed: it needs more than one zone (1 records)
+ok: on: a job of 5 pods runs within 5 seconds, using the freed zone (1 records)
+ok: on-all: a job of 5 pods runs within 5 seconds, using the freed zone (1 records)
+
+## grow: jobs that change after they were placed
+  base
+    g1 placed: running=2/2 domains=b nodes=b1,b2 annotation=zone-b
+    g1 two pods added: running=4/4 domains=b+c nodes=b1,b2,c1,c2 annotation=region-1
+    g2 placed: running=0/4 domains=- nodes=- annotation=-
+    g2 the job is not placed in this configuration, so the steps below were not run
+  off
+    g1 placed: running=2/2 domains=b nodes=b1,b2 annotation=zone-b
+    g1 two pods added: running=4/4 domains=b+c nodes=b1,b2,c1,c2 annotation=region-1
+    g2 placed: running=0/4 domains=- nodes=- annotation=-
+    g2 the job is not placed in this configuration, so the steps below were not run
+  on
+    g1 placed: running=2/2 domains=b nodes=b1,b2 annotation=zone-b
+    g1 two pods added: running=4/4 domains=b+c nodes=b1,b2,c1,c2 annotation=region-1
+    g2 placed: running=4/4 domains=b+c nodes=b1,b2,c1,c2 annotation=<cluster-top-hypernode>
+    g2 pod grow-0 deleted and created again: running=4/4 domains=b+c nodes=b1,b2,c1,c2 annotation=<cluster-top-hypernode>
+    g2 after a restart of the scheduler: running=4/4 domains=b+c nodes=b1,b2,c1,c2 annotation=<cluster-top-hypernode>
+    g2 pod grow-1 deleted and created again after the restart: running=4/4 domains=b+c nodes=b1,b2,c1,c2 annotation=<cluster-top-hypernode>
+    g2 zone d freed and pod grow-4 added: running=5/5 domains=b+c+d nodes=b1,b2,c1,c2,d1 annotation=<cluster-top-hypernode>
+  on-all
+    g1 placed: running=2/2 domains=b nodes=b1,b2 annotation=zone-b
+    g1 two pods added: running=4/4 domains=b+c nodes=b1,b2,c1,c2 annotation=region-1
+    g2 placed: running=4/4 domains=b+c nodes=b1,b2,c1,c2 annotation=<cluster-top-hypernode>
+    g2 pod grow-0 deleted and created again: running=4/4 domains=b+c nodes=b1,b2,c1,c2 annotation=<cluster-top-hypernode>
+    g2 after a restart of the scheduler: running=4/4 domains=b+c nodes=b1,b2,c1,c2 annotation=<cluster-top-hypernode>
+    g2 pod grow-1 deleted and created again after the restart: running=4/4 domains=b+c nodes=b1,b2,c1,c2 annotation=<cluster-top-hypernode>
+    g2 zone d freed and pod grow-4 added: running=5/5 domains=b+c+d nodes=b1,b2,c1,c2,d2 annotation=<cluster-top-hypernode>
+ok: base: the job of 2 pods is placed in zone b (1 records)
+ok: off: the job of 2 pods is placed in zone b (1 records)
+ok: on: the job of 2 pods is placed in zone b (1 records)
+ok: on-all: the job of 2 pods is placed in zone b (1 records)
+ok: base: the job of k2d is not placed (1 records)
+ok: off: the job of k2d is not placed (1 records)
+ok: on: the job of k2d runs in zones b and c (1 records)
+ok: on: its pods that are created again run in zones b and c again, before and after a restart of the scheduler (2 records)
+ok: on: a fifth pod runs in zone d once it is free (1 records)
+ok: on-all: the job of k2d runs in zones b and c (1 records)
+ok: on-all: its pods that are created again run in zones b and c again, before and after a restart of the scheduler (2 records)
+ok: on-all: a fifth pod runs in zone d once it is free (1 records)
+
+## queue: the queue team is limited to the nodes of a node group (topology racks)
+  q-excluded
+    base, base-key, off, p8-off:         3x 2/2 2 (rack-2) tried rack-1,rack-2,rack-3,rack-4
+    p8-on:                               3x 2/2 2 (rack-2) tried rack-1,rack-2,rack-3
+    p8-on-all:                           3x 2/2 2 (rack-2) tried rack-2
+  q-pending
+    base, base-key, off, p8-off:         1x 0/2 - (-) tried rack-1,rack-2,rack-3,rack-4
+    p8-on:                               1x 0/2 - (-) tried rack-1,rack-2,rack-3
+    p8-on-all:                           1x 0/2 - (-) tried
+  q-partial
+    base, base-key, off, p8-off:         3x 2/2 1 (rack-1) tried rack-1,rack-2,rack-3,rack-4
+    p8-on:                               3x 2/2 2 (rack-2) tried rack-1,rack-2,rack-3,rack-4
+    p8-on-all:                           3x 2/2 2 (rack-2) tried rack-2
+  q-none
+    base, base-key, off, p8-off, p8-on:  3x 2/2 4 (rack-4) tried rack-1,rack-2,rack-3,rack-4
+    p8-on-all:                           3x 2/2 4 (rack-4) tried rack-4
+ok: base: the rack without a node of the group is tried; the job runs in rack 2 (3 records)
+ok: base: the job that fits no rack of the group is tried in every rack (1 records)
+ok: base: the rack that is fuller as a whole is chosen: rack 1 (3 records)
+ok: base-key: the rack without a node of the group is tried; the job runs in rack 2 (3 records)
+ok: base-key: the job that fits no rack of the group is tried in every rack (1 records)
+ok: base-key: the rack that is fuller as a whole is chosen: rack 1 (3 records)
+ok: off: the rack without a node of the group is tried; the job runs in rack 2 (3 records)
+ok: off: the job that fits no rack of the group is tried in every rack (1 records)
+ok: off: the rack that is fuller as a whole is chosen: rack 1 (3 records)
+ok: p8-off: the rack without a node of the group is tried; the job runs in rack 2 (3 records)
+ok: p8-off: the job that fits no rack of the group is tried in every rack (1 records)
+ok: p8-off: the rack that is fuller as a whole is chosen: rack 1 (3 records)
+ok: p8-on: the rack without a node of the group is not tried; the job runs in rack 2 (3 records)
+ok: p8-on: the job that fits no rack of the group is not tried in rack 4 (1 records)
+ok: p8-on: the rack that is fuller on the nodes of the group is chosen: rack 2 (3 records)
+ok: p8-on-all: the rack without a node of the group is not tried; the job runs in rack 2 (3 records)
+ok: p8-on-all: the job that fits no rack of the group is not tried in rack 4 (1 records)
+ok: p8-on-all: the rack that is fuller on the nodes of the group is chosen: rack 2 (3 records)
+ok: base: a job of a queue without node group runs in rack 4, the fullest (3 records)
+ok: base-key: a job of a queue without node group runs in rack 4, the fullest (3 records)
+ok: off: a job of a queue without node group runs in rack 4, the fullest (3 records)
+ok: p8-off: a job of a queue without node group runs in rack 4, the fullest (3 records)
+ok: p8-on: a job of a queue without node group runs in rack 4, the fullest (3 records)
+ok: p8-on-all: a job of a queue without node group runs in rack 4, the fullest (3 records)
+  what the PodGroup of q-pending reports:
+    base, base-key, off, p8-off:
+        1/2 tasks in gang unschedulable: pod group is not ready, 2 Pending, 2 minAvailable; Pending: 1 Schedulable, 1 Unschedulable. HyperNode: 4/7 hyperNodes available: tier-3 0/1 (1 networkTopology); zone 0/2 (2 networkTopology); rack 4/4; Node: job-<n>: 0/0 nodes are unavailable
+    p8-on:
+        1/2 tasks in gang unschedulable: pod group is not ready, 2 Pending, 2 minAvailable; Pending: 1 Schedulable, 1 Unschedulable. HyperNode: 3/7 hyperNodes available: tier-3 0/1 (1 networkTopology); zone 0/2 (2 networkTopology); rack 3/4 (1 excluded by queueNodeFilter); Node: job-<n>: In hyperNode rack-3: 0/2 nodes are unavailable: 2 Insufficient vc015.volcano.sh/slot.
+    p8-on-all:
+        2/2 tasks in gang unschedulable: pod group is not ready, 2 Pending, 2 minAvailable; Pending: 2 Unschedulable. HyperNode: 3/7 hyperNodes available: tier-3 0/1 (1 networkTopology); zone 0/2 (2 networkTopology); rack 3/4 (1 excluded by queueNodeFilter); Node: job-<n>: In hyperNode rack-3: resources fit at most 1 of 2 required pods: Insufficient vc015.volcano.sh/slot.
+
+## queue-cache: the queue filter with the unschedulable job cache; the pod that fills the queue's node of rack 1 is deleted
+  r1
+    base, off:                           1x before 0/2, skipped by the cache 20 times in 10 s, tried in rack-1,rack-2; after the deletion 2/2 on 1a,1a after 3 s
+    base-key, p8-off:                    1x before 0/2, skipped by the cache 22 times in 10 s, tried in rack-1,rack-2; after the deletion 2/2 on 1a,1a after 1 s
+    p8-on:                               1x before 0/2, skipped by the cache 20 times in 10 s, tried in rack-2; after the deletion 2/2 on 1a,1a after 3 s
+    p8-on-all:                           1x before 0/2, skipped by the cache 20 times in 10 s, tried in -; after the deletion 2/2 on 1a,1a after 3 s
+    p8-prefix-on:                        1x before 0/2, skipped by the cache 22 times in 10 s, tried in rack-2; after the deletion 2/2 on 1a,1a after 81 s
+ok: base: the job is in the cache while it is pending (1 records)
+ok: base: the job runs on the freed node within 5 seconds (1 records)
+ok: base-key: the job is in the cache while it is pending (1 records)
+ok: base-key: the job runs on the freed node within 5 seconds (1 records)
+ok: off: the job is in the cache while it is pending (1 records)
+ok: off: the job runs on the freed node within 5 seconds (1 records)
+ok: p8-off: the job is in the cache while it is pending (1 records)
+ok: p8-off: the job runs on the freed node within 5 seconds (1 records)
+ok: p8-on: the job is in the cache while it is pending (1 records)
+ok: p8-on: the job runs on the freed node within 5 seconds (1 records)
+ok: p8-on-all: the job is in the cache while it is pending (1 records)
+ok: p8-on-all: the job runs on the freed node within 5 seconds (1 records)
+ok: base: rack 1 is tried while the job is pending (1 records)
+ok: base-key: rack 1 is tried while the job is pending (1 records)
+ok: off: rack 1 is tried while the job is pending (1 records)
+ok: p8-off: rack 1 is tried while the job is pending (1 records)
+ok: p8-on: rack 1 is not tried while the job is pending (1 records)
+ok: p8-prefix-on: the commit before the fix waits for the maximum skip time of the cache (30 seconds or more) (1 records)
+
+## stack: the job has the term and its queue is limited to a node group (topology hb, both plugins)
+  s-fit
+    base, base-key, off, p8-off, p8-on:  3x 0/3 - (-)
+    on, on-all, p8-on-all:               3x 3/3 b+c (region-1)
+  s-none
+    base, base-key, off, on, on-all, p8-off, p8-on, p8-on-all: 1x 0/1 - (-)
+ok: base: without the usable region the job of 3 pods, which needs two zones, is not placed (3 records)
+ok: base-key: without the usable region the job of 3 pods, which needs two zones, is not placed (3 records)
+ok: off: without the usable region the job of 3 pods, which needs two zones, is not placed (3 records)
+ok: p8-off: without the usable region the job of 3 pods, which needs two zones, is not placed (3 records)
+ok: p8-on: without the usable region the job of 3 pods, which needs two zones, is not placed (3 records)
+ok: on: the job of 3 pods runs on the nodes of the group outside zone a (3 records)
+ok: on-all: the job of 3 pods runs on the nodes of the group outside zone a (3 records)
+ok: p8-on-all: the job of 3 pods runs on the nodes of the group outside zone a (3 records)
+ok: base: the job whose queue can only use a node of zone a is not placed (1 records)
+ok: base-key: the job whose queue can only use a node of zone a is not placed (1 records)
+ok: off: the job whose queue can only use a node of zone a is not placed (1 records)
+ok: on: the job whose queue can only use a node of zone a is not placed (1 records)
+ok: on-all: the job whose queue can only use a node of zone a is not placed (1 records)
+ok: p8-off: the job whose queue can only use a node of zone a is not placed (1 records)
+ok: p8-on: the job whose queue can only use a node of zone a is not placed (1 records)
+ok: p8-on-all: the job whose queue can only use a node of zone a is not placed (1 records)
+  what the PodGroup of s-none reports, and the HyperNodes it was tried in:
+    base, base-key, off, p8-off:
+        1/1 tasks in gang unschedulable: pod group is not ready, 1 Pending, 1 minAvailable; Pending: 1 Unschedulable. HyperNode: 9/14 hyperNodes available: tier-4 0/1 (1 podGroupAntiAffinity); region 0/1 (1 podGroupAntiAffinity); zone 3/4 (1 podGroupAntiAffinity); rack 6/8 (2 podGroupAntiAffinity); Node: job-<n>: 0/0 nodes are unavailable
+    on, on-all:
+        1/1 tasks in gang unschedulable: pod group is not ready, 1 Pending, 1 minAvailable; Pending: 1 Unschedulable. HyperNode: 11/14 hyperNodes available: tier-4 1/1 (1 partly excluded by podGroupAntiAffinity); region 1/1 (1 partly excluded by podGroupAntiAffinity); zone 3/4 (1 excluded by podGroupAntiAffinity); rack 6/8 (2 excluded by podGroupAntiAffinity); Node: job-<n>: 0/0 nodes are unavailable
+    p8-on:
+        1/1 tasks in gang unschedulable: pod group is not ready, 1 Pending, 1 minAvailable; Pending: 1 Unschedulable. HyperNode: 0/14 hyperNodes available: tier-4 0/1 (1 podGroupAntiAffinity); region 0/1 (1 podGroupAntiAffinity); zone 0/4 (1 podGroupAntiAffinity, 3 excluded by queueNodeFilter); rack 0/8 (2 podGroupAntiAffinity, 6 excluded by queueNodeFilter)
+    p8-on-all:
+        1/1 tasks in gang unschedulable: pod group is not ready, 1 Pending, 1 minAvailable; Pending: 1 Unschedulable. HyperNode: 0/14 hyperNodes available: tier-4 0/1 (1 excluded by podGroupAntiAffinity and queueNodeFilter); region 0/1 (1 excluded by podGroupAntiAffinity and queueNodeFilter); zone 0/4 (1 excluded by podGroupAntiAffinity and queueNodeFilter, 3 excluded by queueNodeFilter); rack 0/8 (1 excluded by podGroupAntiAffinity, 7 excluded by queueNodeFilter)
+    base:        tried: rack-b1,rack-b2,rack-c1,rack-c2,zone-b,zone-c,zone-d
+    base-key:    tried: rack-b1,rack-b2,rack-c1,rack-c2,zone-b,zone-c,zone-d
+    off:         tried: rack-b1,rack-b2,rack-c1,rack-c2,zone-b,zone-c,zone-d
+    on:          tried: <cluster-top-hypernode>,rack-b1,rack-b2,rack-c1,rack-c2,region-1,zone-b,zone-c,zone-d
+    on-all:      tried: <cluster-top-hypernode>,rack-b1,rack-b2,rack-c1,rack-c2,region-1,zone-b,zone-c
+    p8-off:      tried: rack-b1,rack-b2,rack-c1,rack-c2,zone-b,zone-c,zone-d
+    p8-on:       tried: 
+    p8-on-all:   tried: 
+
+## toggle: the argument changed by the ConfigMap only, then the unmodified scheduler
+    scheduler: volcano-scheduler-6dc59bdf87-r5z5h uid=8364b0f8-f1f2-4710-a423-17f370e76e5c restarts=0 image=volcanosh/vc-scheduler:dev-015-p7
+    1 argument off ({}): running=0/4 domains=- nodes=- annotation=-
+    2 argument on by the ConfigMap, loaded after 56s (arguments: {"antiaffinity.usable-region.enable": true}): running=4/4 domains=b+c nodes=b1,b2,c1,c2 annotation=region-1; all pods run 56s after the change
+    scheduler: volcano-scheduler-6dc59bdf87-r5z5h uid=8364b0f8-f1f2-4710-a423-17f370e76e5c restarts=0 image=volcanosh/vc-scheduler:dev-015-p7
+    3 argument off by the ConfigMap, loaded after 67s (arguments: {}): running=4/4 domains=b+c nodes=b1,b2,c1,c2 annotation=region-1; pods replaced: none
+    scheduler: volcano-scheduler-6dc59bdf87-r5z5h uid=8364b0f8-f1f2-4710-a423-17f370e76e5c restarts=0 image=volcanosh/vc-scheduler:dev-015-p7
+    4 pod tog-0 deleted and created again: running=4/4 domains=b+c nodes=b1,b2,c1,c2 annotation=region-1
+    5 pods tog-1 (zone b) and tog-0 (zone c) deleted and created again: running=2/4 domains=b+c nodes=b1,c1 annotation=region-1
+    6 argument on by the ConfigMap, loaded after 30s (arguments: {"antiaffinity.usable-region.enable": true}): running=4/4 domains=b+c nodes=b1,b2,c1,c2 annotation=region-1; all pods run 32s after the change
+    scheduler: volcano-scheduler-6dc59bdf87-r5z5h uid=8364b0f8-f1f2-4710-a423-17f370e76e5c restarts=0 image=volcanosh/vc-scheduler:dev-015-p7
+    7 unmodified scheduler 2006640ed881e632119eedb9d3fac82819402301 ({}): running=4/4 domains=b+c nodes=b1,b2,c1,c2 annotation=region-1; pods replaced: none
+    scheduler: volcano-scheduler-7c5fffdc88-pfn2m uid=d7ac9fb9-560a-478c-9648-f8f36d57f08a restarts=0 image=volcanosh/vc-scheduler:2006640ed881e632119eedb9d3fac82819402301
+    8 pod tog-0 deleted and created again: running=4/4 domains=b+c nodes=b1,b2,c1,c2 annotation=region-1
+    9 pods tog-1 (zone b) and tog-0 (zone c) deleted and created again: running=2/4 domains=b+c nodes=b1,c1 annotation=region-1
+ok: toggle: the same scheduler pod, not restarted, from step 1 to step 6
+ok: toggle: step 1: argument off: the job is not placed
+ok: toggle: step 2: argument on by the ConfigMap: the job runs in zones b and c
+ok: toggle: step 3: argument off by the ConfigMap: the pods stay
+ok: toggle: step 4: argument off: one pod that is created again runs again
+ok: toggle: step 5: argument off: two pods of two zones that are created again stay pending
+ok: toggle: step 6: argument on by the ConfigMap: the two pods run
+ok: toggle: step 7: unmodified scheduler: the pods stay
+ok: toggle: step 8: unmodified scheduler: one pod that is created again runs again
+ok: toggle: step 9: unmodified scheduler: two pods of two zones that are created again stay pending
+
+## the unmodified scheduler ignores the new arguments, and the changed schedulers do the same with the arguments off
+ok: base = base-key: hb
+ok: base = base-key: controls
+ok: base = base-key: empty
+ok: base = base-key: queue
+ok: base = base-key: queue-cache
+ok: base = base-key: stack
+ok: base = base-key: message of the PodGroup of every job that is not placed (18 jobs)
+ok: base = off: hb
+ok: base = off: controls
+ok: base = off: empty
+ok: base = off: nominated
+ok: base = off: irregular
+ok: base = off: grow
+ok: base = off: queue
+ok: base = off: queue-cache
+ok: base = off: stack
+ok: base = off: mutual
+ok: base = off: message of the PodGroup of every job that is not placed (23 jobs)
+ok: base = p8-off: queue
+ok: base = p8-off: queue-cache
+ok: base = p8-off: stack
+ok: base = p8-off: queue: message of the PodGroup of q-pending
+
+## the search options and the P8 build on top of the usable region
+ok: on = on-all: hb
+ok: on = on-all: controls
+ok: on = on-all: empty
+ok: on = on-all: nominated
+ok: on = on-all: irregular
+ok: on = on-all: stack
+ok: on = on-all: mutual
+ok: on = p8-on-all: hb
+ok: on = p8-on-all: controls
+ok: on = p8-on-all: stack
+ok: p8-on = p8-on-all: queue: where the jobs run
+
+every check is ok

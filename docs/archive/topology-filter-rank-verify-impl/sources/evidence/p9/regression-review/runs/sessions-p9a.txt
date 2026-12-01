@@ -1,0 +1,52 @@
+p9a off cache=0 delete=0 sub seed=1: 900 sessions
+p9a on cache=0 delete=0 sub seed=1: 900 sessions
+p9a onoff cache=0 delete=0 sub seed=1: 900 sessions
+p9a off cache=0 delete=2 sub seed=1: 900 sessions
+p9a on cache=0 delete=2 sub seed=1: 900 sessions
+p9a onoff cache=0 delete=2 sub seed=1: 900 sessions
+p9a off cache=1 delete=2 sub seed=1: 900 sessions
+p9a on cache=1 delete=2 sub seed=1: 900 sessions
+p9a off cache=0 delete=0 sub seed=2: 900 sessions
+p9a on cache=0 delete=0 sub seed=2: 900 sessions
+p9a onoff cache=0 delete=0 sub seed=2: 900 sessions
+p9a off cache=0 delete=2 sub seed=2: 900 sessions
+p9a on cache=0 delete=2 sub seed=2: 900 sessions
+p9a onoff cache=0 delete=2 sub seed=2: 900 sessions
+p9a off cache=1 delete=2 sub seed=2: 900 sessions
+p9a on cache=1 delete=2 sub seed=2: 900 sessions
+p9a off cache=0 delete=0 queue seed=1: 900 sessions
+p9a on cache=0 delete=0 queue seed=1: 900 sessions
+p9a onoff cache=0 delete=0 queue seed=1: 900 sessions
+p9a off cache=0 delete=2 queue seed=1: 900 sessions
+p9a on cache=0 delete=2 queue seed=1: 900 sessions
+p9a onoff cache=0 delete=2 queue seed=1: 900 sessions
+p9a off cache=1 delete=2 queue seed=1: 900 sessions
+p9a on cache=1 delete=2 queue seed=1: 900 sessions
+p9a off cache=0 delete=0 queue seed=2: 900 sessions
+p9a on cache=0 delete=0 queue seed=2: 900 sessions
+p9a onoff cache=0 delete=0 queue seed=2: 900 sessions
+p9a off cache=0 delete=2 queue seed=2: 900 sessions
+p9a on cache=0 delete=2 queue seed=2: 900 sessions
+p9a onoff cache=0 delete=2 queue seed=2: 900 sessions
+p9a off cache=1 delete=2 queue seed=2: 900 sessions
+p9a on cache=1 delete=2 queue seed=2: 900 sessions
+p9a off cache=0 delete=0 anti seed=1: 900 sessions
+p9a on cache=0 delete=0 anti seed=1: 900 sessions
+p9a onoff cache=0 delete=0 anti seed=1: 900 sessions
+p9a off cache=0 delete=2 anti seed=1: 900 sessions
+p9a on cache=0 delete=2 anti seed=1: 900 sessions
+p9a onoff cache=0 delete=2 anti seed=1: 900 sessions
+p9a off cache=1 delete=2 anti seed=1: 900 sessions
+p9a on cache=1 delete=2 anti seed=1: 900 sessions
+p9a off cache=0 delete=0 anti seed=2: 900 sessions
+p9a on cache=0 delete=0 anti seed=2: 900 sessions
+p9a onoff cache=0 delete=0 anti seed=2: 900 sessions
+p9a off cache=0 delete=2 anti seed=2: 900 sessions
+p9a on cache=0 delete=2 anti seed=2: 900 sessions
+p9a onoff cache=0 delete=2 anti seed=2: 900 sessions
+p9a off cache=1 delete=2 anti seed=2: 900 sessions
+p9a on cache=1 delete=2 anti seed=2: 900 sessions
+
+real	4m54.956s
+user	6m14.523s
+sys	1m3.815s

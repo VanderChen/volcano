@@ -1,0 +1,49 @@
+# P9a: cost on the failure path. BenchmarkAllocateWithHyperNodeSearch/failure/short-of-rack, -benchtime=1x, one run each.
+# Tree: volcano-015-p9 @ 4237f471f (wip; the production code is that of the final P9a commits).
+# go1.27.3 linux/amd64, 32 CPUs, GOFLAGS=-p=4 GOMAXPROCS=8, cap 16G. 2026-11-30 03:27–03:40 UTC.
+# Load average of the host during the runs: 3.4–4.8 (another job was running on the host; not a quiet host).
+# Options forced with tools/go-test-with-options.sh; "ranked" = deterministicTieBreak, rankVerify, fitBound, subGroupJobRank.
+# The job: 2 policies x 16 (or x 64) SubGroups of 8 tasks that fill a rack each, hard topology of the job = zone,
+# 2 zones, each one rack short (by pool: one rack is not of the pool the pods select; by room: two racks have room
+# for all tasks of a SubGroup but one). The job fits nowhere in any order; the retry makes k-1 retries in each zone.
+
+## search that tries all, argument off
+failure/short-of-rack/racks=64/nodes=64/jobs=1/policies=2/subgroups=16/tasks=8/short-of-rack=pool     588972081 ns/op      8432 allocate-events/op      8432 deallocate-events/op      8000 predicates/op      8000 task-attempts/op   229514648 B/op    2677988 allocs/op
+failure/short-of-rack/racks=66/nodes=66/jobs=1/policies=2/subgroups=16/tasks=8/short-of-rack=room     480948584 ns/op      8432 allocate-events/op      8432 deallocate-events/op      7936 predicates/op      7936 task-attempts/op   227953632 B/op    2647515 allocs/op
+failure/short-of-rack/racks=256/nodes=256/jobs=1/policies=2/subgroups=64/tasks=8/short-of-rack=pool  8543090296 ns/op    132080 allocate-events/op    132080 deallocate-events/op    130304 predicates/op    130304 task-attempts/op  3588982496 B/op   42430004 allocs/op
+failure/short-of-rack/racks=258/nodes=258/jobs=1/policies=2/subgroups=64/tasks=8/short-of-rack=room  8381677943 ns/op    132080 allocate-events/op    132080 deallocate-events/op    130048 predicates/op    130048 task-attempts/op  3568080544 B/op   42006675 allocs/op
+
+## search that tries all, orderRetry: true
+failure/short-of-rack/racks=64/nodes=64/jobs=1/policies=2/subgroups=16/tasks=8/short-of-rack=pool   15221162802 ns/op    269824 allocate-events/op    269824 deallocate-events/op    256000 predicates/op    256000 task-attempts/op  7350139752 B/op   87421854 allocs/op
+failure/short-of-rack/racks=66/nodes=66/jobs=1/policies=2/subgroups=16/tasks=8/short-of-rack=room   14456036805 ns/op    269824 allocate-events/op    269824 deallocate-events/op    253952 predicates/op    253952 task-attempts/op  7294941040 B/op   86441384 allocs/op
+# racks=256 and racks=258 (2 x 64 SubGroups) NOT RUN with the search that tries all: by the ratio above (x k, k = 128)
+# one session would make about 16.7 million task attempts and take about 18 minutes.
+
+## ranked, argument off
+failure/short-of-rack/racks=64/nodes=64/jobs=1/policies=2/subgroups=16/tasks=8/short-of-rack=pool      45987187 ns/op       496 allocate-events/op       496 deallocate-events/op       504 predicates/op       504 task-attempts/op    19011112 B/op     228585 allocs/op
+failure/short-of-rack/racks=66/nodes=66/jobs=1/policies=2/subgroups=16/tasks=8/short-of-rack=room      45065666 ns/op       496 allocate-events/op       496 deallocate-events/op       496 predicates/op       496 task-attempts/op    19041640 B/op     227152 allocs/op
+failure/short-of-rack/racks=256/nodes=256/jobs=1/policies=2/subgroups=64/tasks=8/short-of-rack=pool   367956616 ns/op      2032 allocate-events/op      2032 deallocate-events/op      2049 predicates/op      2049 task-attempts/op   128618728 B/op    1567260 allocs/op
+failure/short-of-rack/racks=258/nodes=258/jobs=1/policies=2/subgroups=64/tasks=8/short-of-rack=room   330439936 ns/op      2032 allocate-events/op      2032 deallocate-events/op      2032 predicates/op      2032 task-attempts/op   128239416 B/op    1562966 allocs/op
+
+## ranked, orderRetry: true
+failure/short-of-rack/racks=64/nodes=64/jobs=1/policies=2/subgroups=16/tasks=8/short-of-rack=pool    1323253047 ns/op     15872 allocate-events/op     15872 deallocate-events/op     16105 predicates/op     16105 task-attempts/op   563247032 B/op    7020056 allocs/op
+failure/short-of-rack/racks=66/nodes=66/jobs=1/policies=2/subgroups=16/tasks=8/short-of-rack=room    1275672332 ns/op     15872 allocate-events/op     15872 deallocate-events/op     15872 predicates/op     15872 task-attempts/op   561933680 B/op    6966830 allocs/op
+failure/short-of-rack/racks=256/nodes=256/jobs=1/policies=2/subgroups=64/tasks=8/short-of-rack=pool 43177170876 ns/op    260096 allocate-events/op    260096 deallocate-events/op    261893 predicates/op    261893 task-attempts/op 15653404536 B/op  195624587 allocs/op
+failure/short-of-rack/racks=258/nodes=258/jobs=1/policies=2/subgroups=64/tasks=8/short-of-rack=room 41655597854 ns/op    260096 allocate-events/op    260096 deallocate-events/op    260096 predicates/op    260096 task-attempts/op 15607193096 B/op  194981254 allocs/op
+
+## summary (task attempts, time; with the retry / without)
+#                      32 SubGroups                         128 SubGroups
+# tries all   8,000 -> 256,000 (x32), 0.59 s -> 15.2 s      130,304 -> not run (x128 expected: ~16.7 M, ~18 min)
+# ranked        504 ->  16,105 (x32), 46 ms  -> 1.32 s        2,049 -> 261,893 (x128), 0.37 s -> 43.2 s
+# The factor is the number of SubGroups k: every SubGroup is a kind of its own, each retry blocks one more SubGroup,
+# and the retry in a zone ends after k-1 retries (step bound k).
+
+## re-check after the review fixes (P9a tree at wip 27416a6dd, 2026-11-30 06:05 UTC, load average 2.4-5.5): the callback counts are unchanged
+## ranked, orderRetry: true
+failure/short-of-rack/racks=64/nodes=64/jobs=1/policies=2/subgroups=16/tasks=8/short-of-rack=pool-8         	       1	1297468791 ns/op	     15872 allocate-events/op	     15872 deallocate-events/op	     16105 predicates/op	     16105 task-attempts/op	562960736 B/op	 7020168 allocs/op
+failure/short-of-rack/racks=66/nodes=66/jobs=1/policies=2/subgroups=16/tasks=8/short-of-rack=room-8         	       1	1252036767 ns/op	     15872 allocate-events/op	     15872 deallocate-events/op	     15872 predicates/op	     15872 task-attempts/op	560781328 B/op	 6968905 allocs/op
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	2.605s
+## search that tries all, orderRetry: true
+failure/short-of-rack/racks=64/nodes=64/jobs=1/policies=2/subgroups=16/tasks=8/short-of-rack=pool-8         	       1	15089683112 ns/op	    269824 allocate-events/op	    269824 deallocate-events/op	    256000 predicates/op	    256000 task-attempts/op	7352093120 B/op	87414291 allocs/op
+failure/short-of-rack/racks=66/nodes=66/jobs=1/policies=2/subgroups=16/tasks=8/short-of-rack=room-8         	       1	15032847297 ns/op	    269824 allocate-events/op	    269824 deallocate-events/op	    253952 predicates/op	    253952 task-attempts/op	7290380584 B/op	86410774 allocs/op
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	30.179s

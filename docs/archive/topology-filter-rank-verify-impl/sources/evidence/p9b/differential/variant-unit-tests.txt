@@ -1,0 +1,7 @@
+--- FAIL: TestAllocateOrderRetrySkipsSizesOfAKind (0.07s)
+    --- FAIL: TestAllocateOrderRetrySkipsSizesOfAKind/three_of_four_SubGroups_of_a_kind_are_not_tried_first/trying_all (0.01s)
+    --- FAIL: TestAllocateOrderRetrySkipsSizesOfAKind/three_of_four_SubGroups_of_a_kind_are_not_tried_first/rankVerify (0.02s)
+    --- FAIL: TestAllocateOrderRetrySkipsSizesOfAKind/three_of_four_SubGroups_of_a_kind_are_not_tried_first/every_other_argument (0.01s)
+FAIL
+FAIL	volcano.sh/volcano/pkg/scheduler/actions/allocate	6.625s
+FAIL

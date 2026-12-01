@@ -1,0 +1,19 @@
+FAIL
+FAIL
+--- FAIL: TestAllocateFitBoundLeavesToTrial
+--- FAIL: TestAllocateFitBoundNeededTasks
+--- FAIL: TestAllocateFitBoundPlacesTheSame
+--- FAIL: TestAllocateFitBoundUnschedulableJobCache
+--- FAIL: TestAllocateForJobCallbacks
+--- FAIL: TestAllocateForJobFitErrors
+--- FAIL: TestAllocateRankVerifyLayers
+--- FAIL: TestAllocateRankVerifyLeftoverTasks
+--- FAIL: TestAllocateRankVerifyMatchesTryingAllHyperNodes
+--- FAIL: TestAllocateRankVerifyNomination
+--- FAIL: TestAllocateRankVerifyTiedRacks
+--- FAIL: TestAllocateRankVerifyUnschedulableJobCache
+--- FAIL: TestAllocateTieBreak
+--- FAIL: TestAllocateTieRoundsLifecycle
+--- FAIL: TestAllocateTopologyRejectionsRespectHighestAllowedTier
+--- FAIL: TestParseArgs
+FAIL	volcano.sh/volcano/pkg/scheduler/actions/allocate

@@ -1,0 +1,4 @@
+tip: d8a41c4db74d861508f2f10200ad1a6d47c4c0fc
+d8a41c4db docs: describe subGroupJobRankVerifyEnable
+e66a85dd5 feat(allocate): rank the HyperNodes of a job with SubGroups
+0f36d2b09 feat(allocate): score the HyperNodes of a job with SubGroups beforehand

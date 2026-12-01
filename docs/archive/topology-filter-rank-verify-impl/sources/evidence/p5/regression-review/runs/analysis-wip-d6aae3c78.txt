@@ -1,0 +1,58 @@
+PRELIMINARY: the work-in-progress commit d6aae3c78 ("wip: review round of the decision record, not compiled yet", 17:23 UTC), the tip of the P5 branch at 18:06 UTC.
+It compiles with the harness. Single sessions, tag key, seed 11, 5 families x 120 scenarios x 8 sets with rank and tie-break.
+
+    4800  sessions
+    3099  summaries at 9b972fccd
+    3091  summaries at d6aae3c78
+    2400  summaries that differ between the two commits
+    2400  ... of them only in the order of the tiers
+       8  jobs with a summary at one commit only
+   example only ('queue', 46, 'tie+rank', 'job1', 'bound', ['no placement exists, tier-1: 2 skipped by resources; tier-2: 1 skipped by resources; tier-3: 1 skipped by resources'], [], 'pod group is ready, 1 Pipelined, 5 Binding, 5 Pending, 5 minAvailable; Pending: 5 Unschedulable. HyperNode: 4/4 hyperNodes available: tier-3 1/1; tier-2 1/1; ti')
+   example only ('queue', 46, 'tie+rank+fit', 'job1', 'bound', ['no placement exists, tier-1: 2 skipped by resources; tier-2: 1 skipped by resources; tier-3: 1 skipped by resources'], [], 'pod group is ready, 1 Pipelined, 5 Binding, 5 Pending, 5 minAvailable; Pending: 5 Unschedulable. HyperNode: 4/4 hyperNodes available: tier-3 1/1; tier-2 1/1; ti')
+   example only ('queue', 46, 'tie+rank+fit+sg', 'job1', 'bound', ['no placement exists, tier-1: 2 skipped by resources; tier-2: 1 skipped by resources; tier-3: 1 skipped by resources'], [], 'pod group is ready, 1 Pipelined, 5 Binding, 5 Pending, 5 minAvailable; Pending: 5 Unschedulable. HyperNode: 4/4 hyperNodes available: tier-3 1/1; tier-2 1/1; ti')
+
+Case c14 (a job behind a job that waits), 20 sessions in an unchanged cluster: PodGroup updates of job1 without / with the argument
+   tie+rank                         1 / 11
+   tie+rank+fit                     1 / 11
+   rank                             1 / 10
+   rank+fit                         1 / 10
+   tie+rank+fit+sg+queue+retry      1 / 11
+   rank+fit+sg+queue+retry          1 / 9
+   tie+rank+retry                   1 / 11
+   tie+rank+fit+sg                  1 / 11
+
+A later action pipelines the job (REGR_PIPELINE=1, emulation), set tie+rank+fit: PodGroup condition with the argument
+   c00-rack-job-no-room | has Search: False | Unschedulable=True/NotEnoughResources: 2/2 tasks in gang unschedulable: pod group is not ready, 2 Pipelined, 2 minAvailable. HyperNode: 4/6 hyperNodes
+   c01-rack-job-mixed-reasons | has Search: False | Unschedulable=True/NotEnoughResources: 2/2 tasks in gang unschedulable: pod group is not ready, 2 Pipelined, 2 minAvailable. HyperNode: 4/6 hyperNodes
+   c02-subgroup-job | has Search: False | Unschedulable=True/NotEnoughResources: 4/4 tasks in gang unschedulable: pod group is not ready, 4 Pipelined, 4 minAvailable. HyperNode: 6/7 hyperNodes
+   c03-usable-region | has Search: False | Unschedulable=True/NotEnoughResources: 2/2 tasks in gang unschedulable: pod group is not ready, 2 Pipelined, 2 minAvailable. HyperNode: 3/8 hyperNodes
+   c04-queue-filter-and-excluded-node | has Search: False | Unschedulable=True/NotEnoughResources: 2/2 tasks in gang unschedulable: pod group is not ready, 2 Pipelined, 2 minAvailable. HyperNode: 3/5 hyperNodes
+   c05-retry-finds-nothing | has Search: False | Unschedulable=True/NotEnoughResources: 2/2 tasks in gang unschedulable: pod group is not ready, 2 Pipelined, 2 minAvailable. HyperNode: 3/4 hyperNodes
+   c07a-releasing-enough | has Search: False | Unschedulable=True/NotEnoughResources: 1/2 tasks in gang unschedulable: pod group is not ready, 1 Allocated, 1 Pipelined, 2 minAvailable. HyperNode: 2
+   c07b-releasing-short | has Search: False | Unschedulable=True/NotEnoughResources: 2/2 tasks in gang unschedulable: pod group is not ready, 2 Pipelined, 2 minAvailable. HyperNode: 2/4 hyperNodes
+   c09b-wider-tier-short | has Search: False | Unschedulable=True/NotEnoughResources: 3/3 tasks in gang unschedulable: pod group is not ready, 3 Pipelined, 3 minAvailable. HyperNode: 3/4 hyperNodes
+   c10-minresources-above-requests | has Search: False | Unschedulable=True/NotEnoughResources: 2/2 tasks in gang unschedulable: pod group is not ready, 2 Pipelined, 2 minAvailable. HyperNode: 0/4 hyperNodes
+   c11-soft-topology-only | has Search: False | Unschedulable=True/NotEnoughResources: 2/2 tasks in gang unschedulable: pod group is not ready, 2 Pipelined, 2 minAvailable. HyperNode: 4/4 hyperNodes
+   c12-second-job-finds-the-room-taken | has Search: False | Unschedulable=True/NotEnoughResources: 2/2 tasks in gang unschedulable: pod group is not ready, 2 Pipelined, 2 minAvailable. HyperNode: 2/4 hyperNodes
+   c14-behind-a-job-that-waits | has Search: False | Unschedulable=True/NotEnoughResources: 1/1 tasks in gang unschedulable: pod group is not ready, 1 Pipelined, 1 minAvailable. HyperNode: 2/4 hyperNodes
+   c14-behind-a-job-that-waits | has Search: False | Unschedulable=True/NotEnoughResources: 2/2 tasks in gang unschedulable: pod group is not ready, 2 Pipelined, 2 minAvailable. HyperNode: 2/4 hyperNodes
+
+Cases with the argument at d6aae3c78, set tie+rank+fit: the summary
+   c00-rack-job-no-room                   job0 nothing  no placement exists, tier-1: 4 skipped by resources
+   c01-rack-job-mixed-reasons             job0 nothing  no placement found, tier-1: 2 failed verification, 2 skipped by resources
+   c02-subgroup-job                       job0 nothing  no placement found, tier-2: 1 failed verification, 1 skipped by resources; tier-1: 1 failed verification, 3 skipped by resources
+   c03-usable-region                      job0 nothing  no placement exists, tier-2: 1 skipped by resources; tier-1: 2 skipped by resources
+   c04-queue-filter-and-excluded-node     job0 nothing  no placement found, tier-1: 2 failed verification, 1 skipped by resources
+   c05-retry-finds-nothing                job0 nothing  no placement found, tier-2: 1 failed verification; tier-1: 1 failed verification, 1 skipped by resources
+   c06-elastic-ready-with-pod-left        job0 bound    no placement exists, tier-1: 1 skipped by resources
+   c07a-releasing-enough                  job0 waiting  (none)
+   c07b-releasing-short                   job0 nothing  no placement exists, tier-1: 2 skipped by resources
+   c09a-wider-tier-fits                   job0 bound    (none)
+   c09b-wider-tier-short                  job0 nothing  no placement exists, tier-2: 1 skipped by resources; tier-1: 2 skipped by resources
+   c10-minresources-above-requests        job0 nothing  no placement exists, no hyperNode is available
+   c11-soft-topology-only                 job0 nothing  no placement found, tier-3: 1 failed verification; tier-2: 1 skipped by resources; tier-1: 2 skipped by resources
+   c12-second-job-finds-the-room-taken    job0 bound    (none)
+   c12-second-job-finds-the-room-taken    job1 nothing  no placement exists, tier-1: 2 skipped by resources
+   c13-optional-subgroup-left             job0 bound    no placement exists, tier-2: 1 skipped by resources; tier-1: 1 skipped by resources
+   c14-behind-a-job-that-waits            job0 waiting  (none)
+   c14-behind-a-job-that-waits            job1 nothing  no placement found, tier-1: 1 failed verification, 1 skipped by resources

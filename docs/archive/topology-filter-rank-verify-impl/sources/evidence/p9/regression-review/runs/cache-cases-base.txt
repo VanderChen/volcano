@@ -1,0 +1,190 @@
+
+### C1 tried again and still unplaced
+## [tie] argument=false cache=true, deleted after session 2: occupant of zone-0-rack-0-node-0
+  session 1: cache leaves out: job=false tasks=0; record at the start: not recorded
+             -> nothing, placed [], task attempts 21, retry [], writes: 3 pods, 2 PodGroups
+  session 2: cache leaves out: job=true tasks=0; record at the start: NodeAffinity/predicate tasks=[ns-job0-p1-g1-0 ns-job0-p1-g2-0] keys=[]
+             -> nothing, placed [], task attempts 0, retry [], writes: 3 pods, 1 PodGroups
+  session 3: cache leaves out: job=true tasks=0; record at the start: NodeAffinity/predicate tasks=[ns-job0-p1-g1-0 ns-job0-p1-g2-0] keys=[]
+             -> nothing, placed [], task attempts 0, retry [], writes: 0 pods, 1 PodGroups
+  session 4: cache leaves out: job=true tasks=0; record at the start: NodeAffinity/predicate tasks=[ns-job0-p1-g1-0 ns-job0-p1-g2-0] keys=[]
+             -> nothing, placed [], task attempts 0, retry [], writes: 0 pods, 0 PodGroups
+## [tie] argument=false cache=true, deleted after session 2: occupant of zone-0-rack-2-node-0
+  session 1: cache leaves out: job=false tasks=0; record at the start: not recorded
+             -> nothing, placed [], task attempts 21, retry [], writes: 3 pods, 2 PodGroups
+  session 2: cache leaves out: job=true tasks=0; record at the start: NodeAffinity/predicate tasks=[ns-job0-p1-g1-0 ns-job0-p1-g2-0] keys=[]
+             -> nothing, placed [], task attempts 0, retry [], writes: 3 pods, 1 PodGroups
+  session 3: cache leaves out: job=true tasks=0; record at the start: NodeAffinity/predicate tasks=[ns-job0-p1-g1-0 ns-job0-p1-g2-0] keys=[]
+             -> nothing, placed [], task attempts 0, retry [], writes: 0 pods, 1 PodGroups
+  session 4: cache leaves out: job=true tasks=0; record at the start: NodeAffinity/predicate tasks=[ns-job0-p1-g1-0 ns-job0-p1-g2-0] keys=[]
+             -> nothing, placed [], task attempts 0, retry [], writes: 0 pods, 0 PodGroups
+## [tie] argument=true cache=true, deleted after session 2: occupant of zone-0-rack-0-node-0
+  session 1: cache leaves out: job=false tasks=0; record at the start: not recorded
+             -> nothing, placed [], task attempts 21, retry [], writes: 3 pods, 2 PodGroups
+  session 2: cache leaves out: job=true tasks=0; record at the start: NodeAffinity/predicate tasks=[ns-job0-p1-g1-0 ns-job0-p1-g2-0] keys=[]
+             -> nothing, placed [], task attempts 0, retry [], writes: 3 pods, 1 PodGroups
+  session 3: cache leaves out: job=true tasks=0; record at the start: NodeAffinity/predicate tasks=[ns-job0-p1-g1-0 ns-job0-p1-g2-0] keys=[]
+             -> nothing, placed [], task attempts 0, retry [], writes: 0 pods, 1 PodGroups
+  session 4: cache leaves out: job=true tasks=0; record at the start: NodeAffinity/predicate tasks=[ns-job0-p1-g1-0 ns-job0-p1-g2-0] keys=[]
+             -> nothing, placed [], task attempts 0, retry [], writes: 0 pods, 0 PodGroups
+## [tie] argument=true cache=true, deleted after session 2: occupant of zone-0-rack-2-node-0
+  session 1: cache leaves out: job=false tasks=0; record at the start: not recorded
+             -> nothing, placed [], task attempts 21, retry [], writes: 3 pods, 2 PodGroups
+  session 2: cache leaves out: job=true tasks=0; record at the start: NodeAffinity/predicate tasks=[ns-job0-p1-g1-0 ns-job0-p1-g2-0] keys=[]
+             -> nothing, placed [], task attempts 0, retry [], writes: 3 pods, 1 PodGroups
+  session 3: cache leaves out: job=true tasks=0; record at the start: NodeAffinity/predicate tasks=[ns-job0-p1-g1-0 ns-job0-p1-g2-0] keys=[]
+             -> nothing, placed [], task attempts 0, retry [], writes: 0 pods, 1 PodGroups
+  session 4: cache leaves out: job=true tasks=0; record at the start: NodeAffinity/predicate tasks=[ns-job0-p1-g1-0 ns-job0-p1-g2-0] keys=[]
+             -> nothing, placed [], task attempts 0, retry [], writes: 0 pods, 0 PodGroups
+
+### C2 SubGroups of one kind, one rack short
+## [tie] argument=false cache=true, deleted after session 2: occupant of zone-0-rack-1-node-0
+  session 1: cache leaves out: job=false tasks=0; record at the start: not recorded
+             -> nothing, placed [], task attempts 9, retry [], writes: 2 pods, 2 PodGroups
+  session 2: cache leaves out: job=true tasks=0; record at the start: NodeAffinity/predicate tasks=[ns-job0-p0-g0-0 ns-job0-p0-g1-0] keys=[]
+             -> nothing, placed [], task attempts 0, retry [], writes: 2 pods, 1 PodGroups
+  session 3: cache leaves out: job=true tasks=0; record at the start: NodeAffinity/predicate tasks=[ns-job0-p0-g0-0 ns-job0-p0-g1-0] keys=[]
+             -> nothing, placed [], task attempts 0, retry [], writes: 0 pods, 1 PodGroups
+  session 4: cache leaves out: job=true tasks=0; record at the start: NodeAffinity/predicate tasks=[ns-job0-p0-g0-0 ns-job0-p0-g1-0] keys=[]
+             -> nothing, placed [], task attempts 0, retry [], writes: 0 pods, 0 PodGroups
+## [tie] argument=false cache=true, deleted after session 2: occupant of zone-0-rack-2-node-0
+  session 1: cache leaves out: job=false tasks=0; record at the start: not recorded
+             -> nothing, placed [], task attempts 9, retry [], writes: 2 pods, 2 PodGroups
+  session 2: cache leaves out: job=true tasks=0; record at the start: NodeAffinity/predicate tasks=[ns-job0-p0-g0-0 ns-job0-p0-g1-0] keys=[]
+             -> nothing, placed [], task attempts 0, retry [], writes: 2 pods, 1 PodGroups
+  session 3: cache leaves out: job=true tasks=0; record at the start: NodeAffinity/predicate tasks=[ns-job0-p0-g0-0 ns-job0-p0-g1-0] keys=[]
+             -> nothing, placed [], task attempts 0, retry [], writes: 0 pods, 1 PodGroups
+  session 4: cache leaves out: job=true tasks=0; record at the start: NodeAffinity/predicate tasks=[ns-job0-p0-g0-0 ns-job0-p0-g1-0] keys=[]
+             -> nothing, placed [], task attempts 0, retry [], writes: 0 pods, 0 PodGroups
+## [tie] argument=true cache=true, deleted after session 2: occupant of zone-0-rack-1-node-0
+  session 1: cache leaves out: job=false tasks=0; record at the start: not recorded
+             -> nothing, placed [], task attempts 9, retry [], writes: 2 pods, 2 PodGroups
+  session 2: cache leaves out: job=true tasks=0; record at the start: NodeAffinity/predicate tasks=[ns-job0-p0-g0-0 ns-job0-p0-g1-0] keys=[]
+             -> nothing, placed [], task attempts 0, retry [], writes: 2 pods, 1 PodGroups
+  session 3: cache leaves out: job=true tasks=0; record at the start: NodeAffinity/predicate tasks=[ns-job0-p0-g0-0 ns-job0-p0-g1-0] keys=[]
+             -> nothing, placed [], task attempts 0, retry [], writes: 0 pods, 1 PodGroups
+  session 4: cache leaves out: job=true tasks=0; record at the start: NodeAffinity/predicate tasks=[ns-job0-p0-g0-0 ns-job0-p0-g1-0] keys=[]
+             -> nothing, placed [], task attempts 0, retry [], writes: 0 pods, 0 PodGroups
+## [tie] argument=true cache=true, deleted after session 2: occupant of zone-0-rack-2-node-0
+  session 1: cache leaves out: job=false tasks=0; record at the start: not recorded
+             -> nothing, placed [], task attempts 9, retry [], writes: 2 pods, 2 PodGroups
+  session 2: cache leaves out: job=true tasks=0; record at the start: NodeAffinity/predicate tasks=[ns-job0-p0-g0-0 ns-job0-p0-g1-0] keys=[]
+             -> nothing, placed [], task attempts 0, retry [], writes: 2 pods, 1 PodGroups
+  session 3: cache leaves out: job=true tasks=0; record at the start: NodeAffinity/predicate tasks=[ns-job0-p0-g0-0 ns-job0-p0-g1-0] keys=[]
+             -> nothing, placed [], task attempts 0, retry [], writes: 0 pods, 1 PodGroups
+  session 4: cache leaves out: job=true tasks=0; record at the start: NodeAffinity/predicate tasks=[ns-job0-p0-g0-0 ns-job0-p0-g1-0] keys=[]
+             -> nothing, placed [], task attempts 0, retry [], writes: 0 pods, 0 PodGroups
+
+### C2z the same job, hard in the zone with minResources
+## [tie] argument=false cache=true, deleted after session 2: occupant of zone-0-rack-1-node-0
+  session 1: cache leaves out: job=false tasks=0; record at the start: not recorded
+             -> nothing, placed [], task attempts 3, retry [], writes: 2 pods, 2 PodGroups
+  session 2: cache leaves out: job=true tasks=0; record at the start: NodeAffinity/predicate tasks=[ns-job0-p0-g1-0] keys=[]
+             -> nothing, placed [], task attempts 0, retry [], writes: 2 pods, 1 PodGroups
+  session 3: cache leaves out: job=true tasks=0; record at the start: NodeAffinity/predicate tasks=[ns-job0-p0-g1-0] keys=[]
+             -> nothing, placed [], task attempts 0, retry [], writes: 0 pods, 1 PodGroups
+  session 4: cache leaves out: job=true tasks=0; record at the start: NodeAffinity/predicate tasks=[ns-job0-p0-g1-0] keys=[]
+             -> nothing, placed [], task attempts 0, retry [], writes: 0 pods, 0 PodGroups
+## [tie] argument=false cache=true, deleted after session 2: occupant of zone-0-rack-2-node-0
+  session 1: cache leaves out: job=false tasks=0; record at the start: not recorded
+             -> nothing, placed [], task attempts 3, retry [], writes: 2 pods, 2 PodGroups
+  session 2: cache leaves out: job=true tasks=0; record at the start: NodeAffinity/predicate tasks=[ns-job0-p0-g1-0] keys=[]
+             -> nothing, placed [], task attempts 0, retry [], writes: 2 pods, 1 PodGroups
+  session 3: cache leaves out: job=true tasks=0; record at the start: NodeAffinity/predicate tasks=[ns-job0-p0-g1-0] keys=[]
+             -> nothing, placed [], task attempts 0, retry [], writes: 0 pods, 1 PodGroups
+  session 4: cache leaves out: job=true tasks=0; record at the start: NodeAffinity/predicate tasks=[ns-job0-p0-g1-0] keys=[]
+             -> nothing, placed [], task attempts 0, retry [], writes: 0 pods, 0 PodGroups
+## [tie] argument=true cache=true, deleted after session 2: occupant of zone-0-rack-1-node-0
+  session 1: cache leaves out: job=false tasks=0; record at the start: not recorded
+             -> nothing, placed [], task attempts 3, retry [], writes: 2 pods, 2 PodGroups
+  session 2: cache leaves out: job=true tasks=0; record at the start: NodeAffinity/predicate tasks=[ns-job0-p0-g1-0] keys=[]
+             -> nothing, placed [], task attempts 0, retry [], writes: 2 pods, 1 PodGroups
+  session 3: cache leaves out: job=true tasks=0; record at the start: NodeAffinity/predicate tasks=[ns-job0-p0-g1-0] keys=[]
+             -> nothing, placed [], task attempts 0, retry [], writes: 0 pods, 1 PodGroups
+  session 4: cache leaves out: job=true tasks=0; record at the start: NodeAffinity/predicate tasks=[ns-job0-p0-g1-0] keys=[]
+             -> nothing, placed [], task attempts 0, retry [], writes: 0 pods, 0 PodGroups
+## [tie] argument=true cache=true, deleted after session 2: occupant of zone-0-rack-2-node-0
+  session 1: cache leaves out: job=false tasks=0; record at the start: not recorded
+             -> nothing, placed [], task attempts 3, retry [], writes: 2 pods, 2 PodGroups
+  session 2: cache leaves out: job=true tasks=0; record at the start: NodeAffinity/predicate tasks=[ns-job0-p0-g1-0] keys=[]
+             -> nothing, placed [], task attempts 0, retry [], writes: 2 pods, 1 PodGroups
+  session 3: cache leaves out: job=true tasks=0; record at the start: NodeAffinity/predicate tasks=[ns-job0-p0-g1-0] keys=[]
+             -> nothing, placed [], task attempts 0, retry [], writes: 0 pods, 1 PodGroups
+  session 4: cache leaves out: job=true tasks=0; record at the start: NodeAffinity/predicate tasks=[ns-job0-p0-g1-0] keys=[]
+             -> nothing, placed [], task attempts 0, retry [], writes: 0 pods, 0 PodGroups
+
+### C3 every candidate short of free resources
+## [tie] argument=false cache=true, deleted after session 2: occupant of zone-0-rack-0-node-0
+  session 1: cache leaves out: job=false tasks=0; record at the start: not recorded
+             -> nothing, placed [], task attempts 9, retry [], writes: 3 pods, 2 PodGroups
+  session 2: cache leaves out: job=true tasks=0; record at the start: NodeAffinity/predicate tasks=[ns-job0-p1-g1-0 ns-job0-p1-g2-0] keys=[]
+             -> nothing, placed [], task attempts 0, retry [], writes: 3 pods, 1 PodGroups
+  session 3: cache leaves out: job=true tasks=0; record at the start: NodeAffinity/predicate tasks=[ns-job0-p1-g1-0 ns-job0-p1-g2-0] keys=[]
+             -> nothing, placed [], task attempts 0, retry [], writes: 0 pods, 1 PodGroups
+  session 4: cache leaves out: job=true tasks=0; record at the start: NodeAffinity/predicate tasks=[ns-job0-p1-g1-0 ns-job0-p1-g2-0] keys=[]
+             -> nothing, placed [], task attempts 0, retry [], writes: 0 pods, 0 PodGroups
+## [tie] argument=false cache=true, deleted after session 2: occupant of zone-0-rack-2-node-0
+  session 1: cache leaves out: job=false tasks=0; record at the start: not recorded
+             -> nothing, placed [], task attempts 9, retry [], writes: 3 pods, 2 PodGroups
+  session 2: cache leaves out: job=true tasks=0; record at the start: NodeAffinity/predicate tasks=[ns-job0-p1-g1-0 ns-job0-p1-g2-0] keys=[]
+             -> nothing, placed [], task attempts 0, retry [], writes: 3 pods, 1 PodGroups
+  session 3: cache leaves out: job=true tasks=0; record at the start: NodeAffinity/predicate tasks=[ns-job0-p1-g1-0 ns-job0-p1-g2-0] keys=[]
+             -> nothing, placed [], task attempts 0, retry [], writes: 0 pods, 1 PodGroups
+  session 4: cache leaves out: job=true tasks=0; record at the start: NodeAffinity/predicate tasks=[ns-job0-p1-g1-0 ns-job0-p1-g2-0] keys=[]
+             -> nothing, placed [], task attempts 0, retry [], writes: 0 pods, 0 PodGroups
+## [tie] argument=true cache=true, deleted after session 2: occupant of zone-0-rack-0-node-0
+  session 1: cache leaves out: job=false tasks=0; record at the start: not recorded
+             -> nothing, placed [], task attempts 9, retry [], writes: 3 pods, 2 PodGroups
+  session 2: cache leaves out: job=true tasks=0; record at the start: NodeAffinity/predicate tasks=[ns-job0-p1-g1-0 ns-job0-p1-g2-0] keys=[]
+             -> nothing, placed [], task attempts 0, retry [], writes: 3 pods, 1 PodGroups
+  session 3: cache leaves out: job=true tasks=0; record at the start: NodeAffinity/predicate tasks=[ns-job0-p1-g1-0 ns-job0-p1-g2-0] keys=[]
+             -> nothing, placed [], task attempts 0, retry [], writes: 0 pods, 1 PodGroups
+  session 4: cache leaves out: job=true tasks=0; record at the start: NodeAffinity/predicate tasks=[ns-job0-p1-g1-0 ns-job0-p1-g2-0] keys=[]
+             -> nothing, placed [], task attempts 0, retry [], writes: 0 pods, 0 PodGroups
+## [tie] argument=true cache=true, deleted after session 2: occupant of zone-0-rack-2-node-0
+  session 1: cache leaves out: job=false tasks=0; record at the start: not recorded
+             -> nothing, placed [], task attempts 9, retry [], writes: 3 pods, 2 PodGroups
+  session 2: cache leaves out: job=true tasks=0; record at the start: NodeAffinity/predicate tasks=[ns-job0-p1-g1-0 ns-job0-p1-g2-0] keys=[]
+             -> nothing, placed [], task attempts 0, retry [], writes: 3 pods, 1 PodGroups
+  session 3: cache leaves out: job=true tasks=0; record at the start: NodeAffinity/predicate tasks=[ns-job0-p1-g1-0 ns-job0-p1-g2-0] keys=[]
+             -> nothing, placed [], task attempts 0, retry [], writes: 0 pods, 1 PodGroups
+  session 4: cache leaves out: job=true tasks=0; record at the start: NodeAffinity/predicate tasks=[ns-job0-p1-g1-0 ns-job0-p1-g2-0] keys=[]
+             -> nothing, placed [], task attempts 0, retry [], writes: 0 pods, 0 PodGroups
+
+### C4 placed by the retry with a pod left
+## [tie] argument=false cache=true, deleted after session 2: occupant of zone-0-rack-0-node-0
+  session 1: cache leaves out: job=false tasks=0; record at the start: not recorded
+             -> nothing, placed [], task attempts 15, retry [], writes: 3 pods, 2 PodGroups
+  session 2: cache leaves out: job=false tasks=1; record at the start: NodeAffinity/predicate tasks=[ns-job0-p1-g1-0] keys=[]
+             -> nothing, placed [], task attempts 15, retry [], writes: 2 pods, 1 PodGroups
+  session 3: cache leaves out: job=false tasks=1; record at the start: NodeAffinity/predicate tasks=[ns-job0-p1-g1-1] keys=[]
+             -> bound, placed [job0-p0-g0-0=zone-0-rack-0-node-0,job0-p1-g1-0=zone-0-rack-0-node-0], task attempts 6, retry [], writes: 1 pods, 2 PodGroups
+  session 4: cache leaves out: job=false tasks=1; record at the start: NodeAffinity/predicate tasks=[ns-job0-p1-g1-1] keys=[]
+             -> bound, placed [job0-p0-g0-0=zone-0-rack-0-node-0,job0-p1-g1-0=zone-0-rack-0-node-0], task attempts 0, retry [], writes: 1 pods, 0 PodGroups
+## [tie] argument=false cache=true, deleted after session 2: occupant of zone-0-rack-2-node-0
+  session 1: cache leaves out: job=false tasks=0; record at the start: not recorded
+             -> nothing, placed [], task attempts 15, retry [], writes: 3 pods, 2 PodGroups
+  session 2: cache leaves out: job=false tasks=1; record at the start: NodeAffinity/predicate tasks=[ns-job0-p1-g1-0] keys=[]
+             -> nothing, placed [], task attempts 15, retry [], writes: 2 pods, 1 PodGroups
+  session 3: cache leaves out: job=false tasks=1; record at the start: NodeAffinity/predicate tasks=[ns-job0-p1-g1-1] keys=[]
+             -> nothing, placed [], task attempts 15, retry [], writes: 2 pods, 2 PodGroups
+  session 4: cache leaves out: job=false tasks=1; record at the start: NodeAffinity/predicate tasks=[ns-job0-p1-g1-0] keys=[]
+             -> nothing, placed [], task attempts 15, retry [], writes: 2 pods, 1 PodGroups
+## [tie] argument=true cache=true, deleted after session 2: occupant of zone-0-rack-0-node-0
+  session 1: cache leaves out: job=false tasks=0; record at the start: not recorded
+             -> nothing, placed [], task attempts 15, retry [], writes: 3 pods, 2 PodGroups
+  session 2: cache leaves out: job=false tasks=1; record at the start: NodeAffinity/predicate tasks=[ns-job0-p1-g1-0] keys=[]
+             -> nothing, placed [], task attempts 15, retry [], writes: 2 pods, 1 PodGroups
+  session 3: cache leaves out: job=false tasks=1; record at the start: NodeAffinity/predicate tasks=[ns-job0-p1-g1-1] keys=[]
+             -> bound, placed [job0-p0-g0-0=zone-0-rack-0-node-0,job0-p1-g1-0=zone-0-rack-0-node-0], task attempts 6, retry [], writes: 1 pods, 2 PodGroups
+  session 4: cache leaves out: job=false tasks=1; record at the start: NodeAffinity/predicate tasks=[ns-job0-p1-g1-1] keys=[]
+             -> bound, placed [job0-p0-g0-0=zone-0-rack-0-node-0,job0-p1-g1-0=zone-0-rack-0-node-0], task attempts 0, retry [], writes: 1 pods, 0 PodGroups
+## [tie] argument=true cache=true, deleted after session 2: occupant of zone-0-rack-2-node-0
+  session 1: cache leaves out: job=false tasks=0; record at the start: not recorded
+             -> nothing, placed [], task attempts 15, retry [], writes: 3 pods, 2 PodGroups
+  session 2: cache leaves out: job=false tasks=1; record at the start: NodeAffinity/predicate tasks=[ns-job0-p1-g1-0] keys=[]
+             -> nothing, placed [], task attempts 15, retry [], writes: 2 pods, 1 PodGroups
+  session 3: cache leaves out: job=false tasks=1; record at the start: NodeAffinity/predicate tasks=[ns-job0-p1-g1-1] keys=[]
+             -> nothing, placed [], task attempts 15, retry [], writes: 2 pods, 2 PodGroups
+  session 4: cache leaves out: job=false tasks=1; record at the start: NodeAffinity/predicate tasks=[ns-job0-p1-g1-0] keys=[]
+             -> nothing, placed [], task attempts 15, retry [], writes: 2 pods, 1 PodGroups

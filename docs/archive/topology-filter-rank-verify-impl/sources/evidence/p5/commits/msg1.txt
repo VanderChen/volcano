@@ -1,0 +1,31 @@
+feat(metrics): count the searches of the allocate action for a HyperNode
+
+The decision record of the allocate action, which the argument
+hyperNodeDecisionRecordEnable of the following commits turns on, counts
+every search of a job and of a SubGroup for a HyperNode. These are the
+metrics it counts with:
+
+  volcano_hypernode_search_decisions_total{unit, result}    counter
+  volcano_hypernode_search_candidates{unit}                 histogram
+  volcano_hypernode_search_trials{unit}                     histogram
+  volcano_hypernode_search_candidates_left_out{unit}        histogram
+  volcano_hypernode_search_winner_rank{unit}                histogram
+
+unit is job or subjob. result is placed, not_found (no candidate was
+selected, and the unit was tried in one at least) or no_placement (none
+was selected and none was tried: every candidate was removed before the
+search or skipped by resources). The histograms observe, for one search,
+its candidates, its trials, the candidates that were skipped by resources
+and the rank of the candidate that was selected, in buckets of 0, 1, 2, 4
+... 1024 HyperNodes. No label names a job, so the number of series does not
+grow with the jobs.
+
+A SubGroup is searched in every trial of its job, so the series of a unit
+are looked up once, when its first search is registered, and not for every
+search. All series of the unit exist from then on.
+
+Nothing registers a search yet, and a metric with labels exports no series
+before it is used: the scheduler exports what it exported.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+

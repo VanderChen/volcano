@@ -1,0 +1,17 @@
+== 14:05:13 off-path base vs p9a
+   identical chunks: 14, different: 0
+== 14:07:01 off-path base vs prechecks
+   identical chunks: 14, different: 0
+== 14:08:51 off-path base vs p9b
+   identical chunks: 14, different: 0
+== 14:10:40 retry-dump p9a vs prechecks, all families
+   identical: 18, different: 2
+== 14:13:24 retry-dump prechecks vs p9b, all families
+   identical: 43, different: 4
+== 14:20:08 mutation rows of the changed lines, P9a at 188a426f9
+   exit 0;   fails: TestAllocateOrderRetryKeepsNominations/another_SubGroup_takes_the_room_of_the_nominated_node_first/every_other_argument  restored: all tests pass 
+== 14:22:38 mutation rows of the changed lines, P9c at c3bef561a
+   exit 1;   fails: TestAllocateOrderRetry/a_SubGroup_that_is_nominated_to_another_rack,_in_a_job_without_network_topology/every_other_argument  restored: all tests pass 
+== 14:26:09 mutation rows of the changed lines, P9b at e39182339
+   exit 1;   fails: TestPodMetadataKeysOfPlugins/sla  restored: all tests pass 
+== 14:31:36 done

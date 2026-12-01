@@ -1,0 +1,131 @@
+unmutated: all tests of ./pkg/scheduler/actions/allocate/ matching 'TestAllocateRankVerify|TestAllocateDecisionRecord$' pass
+
+### S1-01 remember the trial of every waiting candidate, so that the last one is replayed in the name of the first
+  fails: TestAllocateRankVerifySubGroupJobTriedAgain
+  fails: TestAllocateRankVerifySubGroupJobTriedAgain/no_second_trial_places_a_task_in_either_of_two_zones/fitBound=false
+  fails: TestAllocateRankVerifySubGroupJobTriedAgain/no_second_trial_places_a_task_in_either_of_two_zones/fitBound=true
+
+### S1-02 never remember a waiting trial (the behaviour before the fix)
+  fails: TestAllocateDecisionRecord
+  fails: TestAllocateDecisionRecord/the_first_zone_in_which_the_job_could_only_wait_is_selected_when_none_takes_the_job_again
+  fails: TestAllocateRankVerifySubGroupJobTriedAgain
+  fails: TestAllocateRankVerifySubGroupJobTriedAgain/the_second_trial_places_no_task/fitBound=false
+  fails: TestAllocateRankVerifySubGroupJobTriedAgain/the_second_trial_places_no_task/fitBound=true
+  fails: TestAllocateRankVerifySubGroupJobTriedAgain/the_second_trial_places_no_task_of_a_job_that_waits_with_one_SubGroup/fitBound=false
+  fails: TestAllocateRankVerifySubGroupJobTriedAgain/the_second_trial_places_no_task_of_a_job_that_waits_with_one_SubGroup/fitBound=true
+  fails: TestAllocateRankVerifySubGroupJobTriedAgain/no_second_trial_places_a_task_in_either_of_two_zones/fitBound=false
+  fails: TestAllocateRankVerifySubGroupJobTriedAgain/no_second_trial_places_a_task_in_either_of_two_zones/fitBound=true
+  fails: TestAllocateRankVerifySubGroupJobTriedAgain/the_other_zone_placed_tasks_in_between/fitBound=false
+  fails: TestAllocateRankVerifySubGroupJobTriedAgain/the_other_zone_placed_tasks_in_between/fitBound=true
+  fails: TestAllocateRankVerifySubGroupJobTriedAgain/a_task_cannot_be_placed_again/fitBound=false
+  fails: TestAllocateRankVerifySubGroupJobTriedAgain/a_task_cannot_be_placed_again/fitBound=true
+  fails: TestAllocateRankVerifySubGroupJobWaitsOnNomination
+  fails: TestAllocateRankVerifySubGroupJobWaitsOnNomination/the_other_zone_rejects_the_job_and_the_second_trial_places_no_task/crossed=false
+  fails: TestAllocateRankVerifySubGroupJobWaitsOnNomination/the_other_zone_rejects_the_job_and_the_second_trial_places_no_task/crossed=true
+  fails: TestAllocateRankVerifySubGroupJobWaitsOnNomination/the_other_zone_rejects_the_job,_whose_SubGroups_have_one_task,_and_the_second_trial_places_no_task/crossed=false
+  fails: TestAllocateRankVerifySubGroupJobWaitsOnNomination/the_other_zone_rejects_the_job,_whose_SubGroups_have_one_task,_and_the_second_trial_places_no_task/crossed=true
+  fails: TestAllocateRankVerifyUnschedulableJobCache
+  fails: TestAllocateRankVerifyUnschedulableJobCache/a_job_with_SubGroups_that_waits_where_a_second_trial_places_no_task/subGroupJobRank
+
+### S1-03 do not clear the Recorder decisions of the candidate before its second trial
+  fails: TestAllocateRankVerifySubGroupJobTriedAgain
+  fails: TestAllocateRankVerifySubGroupJobTriedAgain/the_second_trial_places_one_SubGroup_only/fitBound=false
+  fails: TestAllocateRankVerifySubGroupJobTriedAgain/the_second_trial_places_one_SubGroup_only/fitBound=true
+
+### S1-04 select the last waiting candidate for the replay of the first
+  fails: TestAllocateDecisionRecord
+  fails: TestAllocateDecisionRecord/the_first_zone_in_which_the_job_could_only_wait_is_selected_when_none_takes_the_job_again
+  fails: TestAllocateRankVerifySubGroupJobTriedAgain
+  fails: TestAllocateRankVerifySubGroupJobTriedAgain/no_second_trial_places_a_task_in_either_of_two_zones/fitBound=false
+  fails: TestAllocateRankVerifySubGroupJobTriedAgain/no_second_trial_places_a_task_in_either_of_two_zones/fitBound=true
+
+### S1-05 do not mark the job uncacheable after a replay
+  fails: TestAllocateRankVerifyUnschedulableJobCache
+  fails: TestAllocateRankVerifyUnschedulableJobCache/a_job_with_SubGroups_that_waits_where_a_second_trial_places_no_task/subGroupJobRank
+
+### S1-06 decision record: the replayed candidate is not marked as one the job waited in
+  fails: TestAllocateDecisionRecord
+  fails: TestAllocateDecisionRecord/the_first_zone_in_which_the_job_could_only_wait_is_selected_when_none_takes_the_job_again
+
+### S1-07 decision record: the replayed candidate is not selected
+  fails: TestAllocateDecisionRecord
+  fails: TestAllocateDecisionRecord/the_first_zone_in_which_the_job_could_only_wait_is_selected_when_none_takes_the_job_again
+
+### S1-08 the replay keeps the worksheet of the last trial instead of that of the first
+  SURVIVED: no test failed
+
+### S1-09 a failed replay is treated as a success
+  fails: TestAllocateRankVerifySubGroupJobTriedAgain
+  fails: TestAllocateRankVerifySubGroupJobTriedAgain/a_task_cannot_be_placed_again/fitBound=false
+
+### S1-10 replay: the nodes of the pods are not put back before the tasks are placed again
+  fails: TestAllocateRankVerifySubGroupJobTriedAgain
+  fails: TestAllocateRankVerifySubGroupJobTriedAgain/the_other_zone_placed_tasks_in_between/fitBound=false
+  fails: TestAllocateRankVerifySubGroupJobTriedAgain/the_other_zone_placed_tasks_in_between/fitBound=true
+
+### S1-11 replay: a failed replay leaves the tasks it placed again on their nodes
+  fails: TestAllocateRankVerifySubGroupJobTriedAgain
+  fails: TestAllocateRankVerifySubGroupJobTriedAgain/a_task_cannot_be_placed_again/fitBound=false
+  fails: TestAllocateRankVerifySubGroupJobTriedAgain/a_task_cannot_be_placed_again/fitBound=true
+
+### S1-12 replay: the fit errors of the job are not put back (equal in every fixture: both trials leave the baseline of the job)
+  SURVIVED: no test failed
+
+### S1-13 replay: the fit errors of the tasks are not put back
+  fails: TestAllocateRankVerifySubGroupJobTriedAgain
+  fails: TestAllocateRankVerifySubGroupJobTriedAgain/the_second_trial_places_no_task/fitBound=false
+  fails: TestAllocateRankVerifySubGroupJobTriedAgain/the_second_trial_places_no_task/fitBound=true
+  fails: TestAllocateRankVerifySubGroupJobTriedAgain/the_second_trial_places_no_task_of_a_job_that_waits_with_one_SubGroup/fitBound=false
+  fails: TestAllocateRankVerifySubGroupJobTriedAgain/the_second_trial_places_no_task_of_a_job_that_waits_with_one_SubGroup/fitBound=true
+
+### S1-14 replay: the HyperNodes of the tasks are not put back
+  fails: TestAllocateRankVerifySubGroupJobTriedAgain
+  fails: TestAllocateRankVerifySubGroupJobTriedAgain/the_second_trial_places_no_task/fitBound=false
+  fails: TestAllocateRankVerifySubGroupJobTriedAgain/the_second_trial_places_no_task/fitBound=true
+  fails: TestAllocateRankVerifySubGroupJobTriedAgain/the_second_trial_places_no_task_of_a_job_that_waits_with_one_SubGroup/fitBound=false
+  fails: TestAllocateRankVerifySubGroupJobTriedAgain/the_second_trial_places_no_task_of_a_job_that_waits_with_one_SubGroup/fitBound=true
+
+### S1-15 replay: the nominations are not put back
+  fails: TestAllocateRankVerifySubGroupJobWaitsOnNomination
+  fails: TestAllocateRankVerifySubGroupJobWaitsOnNomination/the_other_zone_rejects_the_job_and_the_second_trial_places_no_task/crossed=false
+  fails: TestAllocateRankVerifySubGroupJobWaitsOnNomination/the_other_zone_rejects_the_job_and_the_second_trial_places_no_task/crossed=true
+  fails: TestAllocateRankVerifySubGroupJobWaitsOnNomination/the_other_zone_rejects_the_job,_whose_SubGroups_have_one_task,_and_the_second_trial_places_no_task/crossed=false
+  fails: TestAllocateRankVerifySubGroupJobWaitsOnNomination/the_other_zone_rejects_the_job,_whose_SubGroups_have_one_task,_and_the_second_trial_places_no_task/crossed=true
+
+### S1-16 replay: the Recorder decisions are not put back
+  fails: TestAllocateRankVerifySubGroupJobTriedAgain
+  fails: TestAllocateRankVerifySubGroupJobTriedAgain/the_second_trial_places_no_task/fitBound=false
+  fails: TestAllocateRankVerifySubGroupJobTriedAgain/the_second_trial_places_no_task/fitBound=true
+  fails: TestAllocateRankVerifySubGroupJobTriedAgain/the_second_trial_places_no_task_of_a_job_that_waits_with_one_SubGroup/fitBound=false
+  fails: TestAllocateRankVerifySubGroupJobTriedAgain/the_second_trial_places_no_task_of_a_job_that_waits_with_one_SubGroup/fitBound=true
+  fails: TestAllocateRankVerifySubGroupJobTriedAgain/no_second_trial_places_a_task_in_either_of_two_zones/fitBound=false
+  fails: TestAllocateRankVerifySubGroupJobTriedAgain/no_second_trial_places_a_task_in_either_of_two_zones/fitBound=true
+  fails: TestAllocateRankVerifySubGroupJobTriedAgain/the_other_zone_placed_tasks_in_between/fitBound=false
+  fails: TestAllocateRankVerifySubGroupJobTriedAgain/the_other_zone_placed_tasks_in_between/fitBound=true
+
+### S1-17 remember: the nominations the trial began with instead of those it left
+  SURVIVED: no test failed
+
+### S1-18 remember: the fit errors of the tasks are not copied (equivalent: every trial of a job begins with a new map)
+  no test failed, as expected: the mutation is marked equivalent
+
+### S1-19 remember: the nodes of the pods are not kept
+  fails: TestAllocateRankVerifySubGroupJobTriedAgain
+  fails: TestAllocateRankVerifySubGroupJobTriedAgain/the_other_zone_placed_tasks_in_between/fitBound=false
+  fails: TestAllocateRankVerifySubGroupJobTriedAgain/the_other_zone_placed_tasks_in_between/fitBound=true
+
+### S1-20 remember: the HyperNodes of the tasks are not kept
+  fails: TestAllocateRankVerifySubGroupJobTriedAgain
+  fails: TestAllocateRankVerifySubGroupJobTriedAgain/the_second_trial_places_no_task/fitBound=false
+  fails: TestAllocateRankVerifySubGroupJobTriedAgain/the_second_trial_places_no_task/fitBound=true
+  fails: TestAllocateRankVerifySubGroupJobTriedAgain/the_second_trial_places_no_task_of_a_job_that_waits_with_one_SubGroup/fitBound=false
+  fails: TestAllocateRankVerifySubGroupJobTriedAgain/the_second_trial_places_no_task_of_a_job_that_waits_with_one_SubGroup/fitBound=true
+
+### S1-21 current: the nominated HyperNodes of the subJobs are not read
+  SURVIVED: no test failed
+
+### S1-22 current: the nominated nodes of the tasks are not read
+  SURVIVED: no test failed
+
+restored: all tests pass
+exit 1

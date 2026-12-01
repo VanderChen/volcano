@@ -1,0 +1,40 @@
+
+--- on against off (delete after session 0, unschedulable job cache off)
+       512  compared
+       260  compared, with a job that stays unplaced in some session
+         0  compared, with a job the retry placed
+        70  compared, with trials of the retry
+       540  scenario x argument set
+      2560  sessions compared
+       350  sessions compared with trials of the retry
+        28  with a job the retry places (not compared)
+    PROBLEMS: 0
+
+--- the argument only in the first session (onoff) against off (delete after session 0, unschedulable job cache off)
+       512  compared
+       260  compared, with a job that stays unplaced in some session
+         0  compared, with a job the retry placed
+        70  compared, with trials of the retry
+       540  scenario x argument set
+      2560  sessions compared
+        70  sessions compared with trials of the retry
+        28  with a job the retry places (not compared)
+    PROBLEMS: 0
+
+--- the argument only in the first session (onoff) against always on, from session 2, where on makes no trial later (delete after session 0, unschedulable job cache off)
+       457  compared
+       195  compared, with a job that stays unplaced in some session
+        28  compared, with a job the retry placed
+        15  compared, with trials of the retry
+       540  scenario x argument set
+      1828  sessions compared
+         0  sessions compared with trials of the retry
+        83  with trials of the retry in a later session (not compared)
+    PROBLEMS: 0
+
+--- on against off WITH the cache: differences are expected where one arm caches the job (delete after session 2, unschedulable job cache on)
+    PROBLEMS: 0
+
+--- unschedulable job cache, arm off: jobs left unplaced at the end that the run without the cache places (delete after session 2)
+
+--- unschedulable job cache, arm on: jobs left unplaced at the end that the run without the cache places (delete after session 2)

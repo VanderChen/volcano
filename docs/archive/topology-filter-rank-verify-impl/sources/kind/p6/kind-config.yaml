@@ -1,0 +1,15 @@
+# One control-plane node and eight workers. The scenarios arrange them in two
+# zones of two racks of two nodes, or in a zone of two racks of two nodes and a
+# zone of four racks of one node (see lib.sh).
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+nodes:
+- role: control-plane
+- role: worker
+- role: worker
+- role: worker
+- role: worker
+- role: worker
+- role: worker
+- role: worker
+- role: worker

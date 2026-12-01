@@ -1,0 +1,28 @@
+Variant of the tried fix. Not committed anywhere.
+
+`git diff` against 9723e8291 (recorder.go is the same blob at upstream 2006640ed).
+
+What it does: right after UpdateDecisionToJob applied the decisions of the committed candidate, all SubGroup
+decisions of the job are dropped. A job is searched again in a session only after a commit (allocate.go:395-404
+at 2006640ed), so a later search starts without decisions, as with recorder-stale-decision-fix.patch. Decisions
+of a search that is not committed stay in the Recorder; nothing searches such a job again in the session today.
+
+It changes the records in the same cases as recorder-stale-decision-fix.patch.
+
+Run with it at 9723e8291: the reproduction test 50 times (pass) and the unit tests of the Recorder (pass). The
+tests of the whole package were NOT run with this variant. See recorder-stale-decision-test-output.txt, section 7.
+
+diff --git a/pkg/scheduler/actions/allocate/recorder.go b/pkg/scheduler/actions/allocate/recorder.go
+index 13d95bbe2..0b9ae2c8d 100644
+--- a/pkg/scheduler/actions/allocate/recorder.go
++++ b/pkg/scheduler/actions/allocate/recorder.go
+@@ -98,6 +98,9 @@ func (d *Recorder) UpdateDecisionToJob(job *api.JobInfo, hyperNodes api.HyperNod
+ 			subJob.NominatedHyperNode = ""
+ 		}
+ 	}
++	// The decisions of this search are applied. A later search of the job in
++	// the same session must not find them, nor those of the trials given up.
++	delete(d.subJobDecisions, job.UID)
+ }
+ 
+ func (d *Recorder) SnapshotSubJobStatus(job *api.JobInfo, worksheet *JobWorksheet) {

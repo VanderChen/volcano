@@ -1,0 +1,10 @@
+== 0a88f7935 refactor(allocate): read the nodes of HyperNodes through a node view
+build ok
+vet ok
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	38.306s
+== b636d0699 feat(network-topology-aware): score a HyperNode by the nodes it is given
+build ok
+vet ok
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/network-topology-aware	0.116s
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	38.216s
+done

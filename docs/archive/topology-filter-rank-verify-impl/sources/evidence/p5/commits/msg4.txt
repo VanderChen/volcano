@@ -1,0 +1,85 @@
+feat(allocate): add an option to record what the search decides about HyperNodes
+
+With the allocate argument hyperNodeDecisionRecordEnable, the search for a
+HyperNode records one verdict for every candidate of a job and of each of
+its SubGroups. The argument takes effect only together with
+hyperNodeRankVerifyEnable, as subGroupJobRankVerifyEnable does: without it
+the argument is ignored, with one warning when the configuration begins to
+ask for it alone.
+
+What changes for a user, with the argument:
+
+- A job for which no HyperNode is found reports the summary of its search
+  in the message of the Unschedulable condition and of the Unschedulable
+  event of its PodGroup, between the parts "HyperNode:" and "Node:":
+
+    Search: no placement found, tier-1: 1 failed verification, 3 skipped by resources
+    Search: no placement exists, tier-1: 4 skipped by resources
+    Search: no placement exists, no hyperNode is available
+
+  The summary counts the candidates of the job by tier and verdict, the
+  widest tier first, as the part "HyperNode:" lists the tiers. It names no
+  HyperNode and holds no rank, score or tie round, and nothing of the retry
+  with other orders of the SubGroups: for a job that is searched from the
+  same state the counts are the same in every session, whatever the order
+  of the trials, and the status of its PodGroup is written as often as
+  without the argument. The pods report what they report without it.
+
+  The counts follow the state the job is searched from. That state holds
+  where the jobs that are searched before it in the session wait for
+  resources that are being released, and a job that waits is given a place
+  anew in every session, among equally scored nodes by its tie round or at
+  random. A HyperNode can so be skipped by resources for a job behind in
+  one session and fail verification in the next, in a cluster whose pods
+  and nodes do not change, and the status of that PodGroup is written at
+  each change (in a test of 20 sessions: 11 updates instead of 1). Not
+  advancing the tie round of a job that waits would remove the cause; that
+  is not part of this change. The unschedulable job cache removes it for
+  the jobs it holds, which are not searched.
+
+  In a cluster that changes, a count changes when the free resources of a
+  candidate cross what the job needs, also where the rest of the message
+  stays as it is: the status of the PodGroup is then written for the
+  summary alone. In randomly drawn scenarios that added 0.4 % to 1.9 %
+  updates of PodGroups; in a constructed case of 20 pending jobs and 64
+  racks that cross the threshold one after the other, 140 instead of 20.
+  No pod is updated more often.
+
+  "no placement exists" is relative to the resources that are free or being
+  released when the job is searched, and to no eviction. A job that preempt
+  lets wait later in the session reports no summary (see the commit that
+  adds JobInfo.SearchSummary).
+
+  The job controller copies the message of the condition into the
+  PodGroupPending event of a Volcano Job, which so shows the summary too.
+- A candidate of a job counts as skipped by resources when its trial tried
+  no SubGroup in any HyperNode and left one out at least for the resources:
+  by the fit bound, or because the check of the total resources left the
+  SubGroup no HyperNode inside the candidate. A job without SubGroups whose
+  only subJob the fit bound leaves out of a HyperNode is so recorded as
+  skipped there, not as failed.
+- A job that is placed logs one line at verbosity 3, "Selected hyperNode
+  for job": the HyperNode, its tier, its rank and score, the counts of the
+  verdicts, and at most 16 candidates that were left before it with their
+  reasons. At verbosity 4 every tier of every search logs the verdict of
+  each candidate, and a job that is not placed logs its summary. The
+  reasons are made texts only for these lines: at verbosity 3 for a job
+  that is placed, at verbosity 4 for the candidates a line lists.
+- Every search of a job and of a SubGroup is counted by the
+  volcano_hypernode_search metrics.
+
+What does not change: the HyperNodes that are tried and the order they are
+tried in, the HyperNode that is chosen, the calls of the plugins, the
+messages of the pods and what is recorded in the unschedulable job cache.
+Without the argument, and with it and without hyperNodeRankVerifyEnable,
+the action does what it did; the line that logs the search options has one
+key more.
+
+The record of a session is built anew by every session and holds the last
+search of each job: its counts, and none of the candidates. The layer of
+candidates of a search is made by functions that are small enough to be
+inlined, so that it stays on the stack of the search as it does without the
+argument.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+

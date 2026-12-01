@@ -1,0 +1,546 @@
+[
+ {
+  "name": "M1 a request must be below what is free, not equal to it",
+  "file": "pkg/scheduler/actions/allocate/fit_bound.go",
+  "old": "\tfitMargin = 0.5\n",
+  "new": "\tfitMargin = 0.0\n"
+ },
+ {
+  "name": "M2 the margin is the tolerance of the predicate (equivalent: requests and free resources are whole numbers, for which every margin below one decides the same)",
+  "file": "pkg/scheduler/actions/allocate/fit_bound.go",
+  "old": "\tfitMargin = 0.5\n",
+  "new": "\tfitMargin = 0.1\n",
+  "equivalent": true
+ },
+ {
+  "name": "M3 the task that fits first is not counted",
+  "file": "pkg/scheduler/actions/allocate/fit_bound.go",
+  "old": "copies := math.Floor(max(available-first, 0)/step) + 1",
+  "new": "copies := math.Floor(max(available-first, 0) / step)"
+ },
+ {
+  "name": "M4 one copy too many on a node",
+  "file": "pkg/scheduler/actions/allocate/fit_bound.go",
+  "old": "copies := math.Floor(max(available-first, 0)/step) + 1",
+  "new": "copies := math.Floor(max(available-first, 0)/step) + 2"
+ },
+ {
+  "name": "M5 a task that takes nothing of a resource is limited by it",
+  "file": "pkg/scheduler/actions/allocate/fit_bound.go",
+  "old": "\tif step <= 0 {\n\t\treturn limit\n\t}\n",
+  "new": "\tif step < 0 {\n\t\treturn limit\n\t}\n"
+ },
+ {
+  "name": "M6 the first copy is admitted by what the task takes, not by what it needs to start",
+  "file": "pkg/scheduler/actions/allocate/fit_bound.go",
+  "old": "sizeResource{name: v1.ResourceCPU, first: task.InitResreq.MilliCPU, step: task.Resreq.MilliCPU}",
+  "new": "sizeResource{name: v1.ResourceCPU, first: task.Resreq.MilliCPU, step: task.Resreq.MilliCPU}"
+ },
+ {
+  "name": "M7 further copies take what a task needs to start",
+  "file": "pkg/scheduler/actions/allocate/fit_bound.go",
+  "old": "sizeResource{name: v1.ResourceCPU, first: task.InitResreq.MilliCPU, step: task.Resreq.MilliCPU}",
+  "new": "sizeResource{name: v1.ResourceCPU, first: task.InitResreq.MilliCPU, step: task.InitResreq.MilliCPU}"
+ },
+ {
+  "name": "M8 memory is not counted",
+  "file": "pkg/scheduler/actions/allocate/fit_bound.go",
+  "old": "\t\tsizeResource{name: v1.ResourceMemory, first: task.InitResreq.Memory, step: task.Resreq.Memory})\n",
+  "new": "\t)\n"
+ },
+ {
+  "name": "M9 scalar resources are not counted",
+  "file": "pkg/scheduler/actions/allocate/fit_bound.go",
+  "old": "for _, name := range slices.Sorted(maps.Keys(task.InitResreq.ScalarResources)) {",
+  "new": "for _, name := range []v1.ResourceName{} {"
+ },
+ {
+  "name": "M10 only idle resources count, not those being released",
+  "file": "pkg/scheduler/actions/allocate/fit_bound.go",
+  "old": "\t\tfree := node.FutureIdle()\n",
+  "new": "\t\tfree := node.Idle\n"
+ },
+ {
+  "name": "M11 the tasks of a size are counted on every node without limit",
+  "file": "pkg/scheduler/actions/allocate/fit_bound.go",
+  "old": "\t\t\tcopies = min(copies, size.tasks-held[i])\n",
+  "new": ""
+ },
+ {
+  "name": "M12 counting does not stop when the needed number is reached",
+  "file": "pkg/scheduler/actions/allocate/fit_bound.go",
+  "old": "\t\tif placeable >= needed {\n\t\t\treturn placeable, nil\n\t\t}\n\t}\n",
+  "new": "\t}\n"
+ },
+ {
+  "name": "M13 more tasks than the demand has are asked of the resources",
+  "file": "pkg/scheduler/actions/allocate/fit_bound.go",
+  "old": "\tneeded = min(needed, d.tasks)\n",
+  "new": ""
+ },
+ {
+  "name": "M14 a resource is short on its own when it holds exactly the needed tasks",
+  "file": "pkg/scheduler/actions/allocate/fit_bound.go",
+  "old": "\t\t\tif byResource < needed {\n",
+  "new": "\t\t\tif byResource <= needed {\n"
+ },
+ {
+  "name": "M15 the resources that limit a node are always named",
+  "file": "pkg/scheduler/actions/allocate/fit_bound.go",
+  "old": "\tshort = alone\n\tif len(short) == 0 {",
+  "new": "\tshort = alone\n\tif true {"
+ },
+ {
+  "name": "M16 the resources of a size the nodes hold are named",
+  "file": "pkg/scheduler/actions/allocate/fit_bound.go",
+  "old": "counts[offset+r].limiting && held[i] < d.sizes[i].tasks &&",
+  "new": "counts[offset+r].limiting &&"
+ },
+ {
+  "name": "M17 a size that does not request a resource counts as holding none by it",
+  "file": "pkg/scheduler/actions/allocate/fit_bound.go",
+  "old": "\t\t\t\tif at < 0 {\n\t\t\t\t\tbyResource += d.sizes[j].tasks\n",
+  "new": "\t\t\t\tif at < 0 {\n\t\t\t\t\tbyResource += 0\n"
+ },
+ {
+  "name": "M18 the resources are named in the order they were found",
+  "file": "pkg/scheduler/actions/allocate/fit_bound.go",
+  "old": "\tslices.SortFunc(short, func(l, r string) int {\n\t\treturn strings.Compare(resourceOrder(l), resourceOrder(r))\n\t})\n",
+  "new": ""
+ },
+ {
+  "name": "M19 memory is named before CPU",
+  "file": "pkg/scheduler/actions/allocate/fit_bound.go",
+  "old": "\tcase v1.ResourceCPU:\n\t\treturn \"0\"\n",
+  "new": "\tcase v1.ResourceCPU:\n\t\treturn \"11\"\n"
+ },
+ {
+  "name": "M20 a task behind a scheduling gate is counted like any other",
+  "file": "pkg/scheduler/actions/allocate/fit_bound.go",
+  "old": "\tif task.SchGated {\n\t\td.noBound = true\n\t\treturn\n\t}\n",
+  "new": ""
+ },
+ {
+  "name": "M21 there is no limit to the sizes",
+  "file": "pkg/scheduler/actions/allocate/fit_bound.go",
+  "old": "\tif len(d.sizes) == maxTaskSizes {\n\t\td.noBound = true\n\t\treturn\n\t}\n",
+  "new": ""
+ },
+ {
+  "name": "M22 tasks of different sizes are counted as one size",
+  "file": "pkg/scheduler/actions/allocate/fit_bound.go",
+  "old": "if sameResources(size.admitted, task.InitResreq) && sameResources(size.occupied, task.Resreq) {",
+  "new": "if true {"
+ },
+ {
+  "name": "M23 the fit bound ignores the option",
+  "file": "pkg/scheduler/actions/allocate/allocate.go",
+  "old": "if alloc.options.fitBound && alloc.ruledOutByResources(",
+  "new": "if alloc.ruledOutByResources("
+ },
+ {
+  "name": "M24 the fit bound is never used",
+  "file": "pkg/scheduler/actions/allocate/allocate.go",
+  "old": "if alloc.options.fitBound && alloc.ruledOutByResources(",
+  "new": "if false && alloc.ruledOutByResources("
+ },
+ {
+  "name": "M25 the cluster as a whole is left out like a HyperNode",
+  "file": "pkg/scheduler/actions/allocate/fit_bound.go",
+  "old": "\tif hyperNode.Name == framework.ClusterTopHyperNode {\n\t\treturn false\n\t}\n",
+  "new": "\tif hyperNode.Name == framework.ClusterTopHyperNode && false {\n\t\treturn false\n\t}\n"
+ },
+ {
+  "name": "M26 a HyperNode without nodes is left out",
+  "file": "pkg/scheduler/actions/allocate/fit_bound.go",
+  "old": "if len(nodes) == 0 || demand.noBound {",
+  "new": "if demand.noBound {"
+ },
+ {
+  "name": "M27 tasks without fit bound are counted",
+  "file": "pkg/scheduler/actions/allocate/fit_bound.go",
+  "old": "if len(nodes) == 0 || demand.noBound {",
+  "new": "if len(nodes) == 0 {"
+ },
+ {
+  "name": "M28 the needed number is minAvailable of the job",
+  "file": "pkg/scheduler/actions/allocate/fit_bound.go",
+  "old": "needed := ssn.SubJobPlacementLowerBound(job, subJob)",
+  "new": "needed := int(job.MinAvailable)"
+ },
+ {
+  "name": "M29 the needed number is one",
+  "file": "pkg/scheduler/actions/allocate/fit_bound.go",
+  "old": "needed := ssn.SubJobPlacementLowerBound(job, subJob)",
+  "new": "needed := 1"
+ },
+ {
+  "name": "M30 the reason is left with another task than the first",
+  "file": "pkg/scheduler/actions/allocate/fit_bound.go",
+  "old": "first := worksheet.tasks.Clone().Pop().(*api.TaskInfo)",
+  "new": "queue := worksheet.tasks.Clone()\n\tqueue.Pop()\n\tfirst := queue.Pop().(*api.TaskInfo)"
+ },
+ {
+  "name": "M31 a HyperNode that is left out is not noted for the cache",
+  "file": "pkg/scheduler/actions/allocate/fit_bound.go",
+  "old": "\t\talloc.leftOut.byFitBound = noteTasks(alloc.leftOut.byFitBound, worksheet.taskIDs())\n",
+  "new": ""
+ },
+ {
+  "name": "M32 the note of a HyperNode that is left out names the first task only",
+  "file": "pkg/scheduler/actions/allocate/fit_bound.go",
+  "old": "noteTasks(alloc.leftOut.byFitBound, worksheet.taskIDs())",
+  "new": "noteTasks(alloc.leftOut.byFitBound, []api.TaskID{first.UID})"
+ },
+ {
+  "name": "M33 the message does not name the HyperNode",
+  "file": "pkg/scheduler/actions/allocate/fit_bound.go",
+  "old": "\"In hyperNode %s: resources fit at most",
+  "new": "\"In domain %s: resources fit at most"
+ },
+ {
+  "name": "M34 the demand is not counted again when tasks have left the worksheet",
+  "file": "pkg/scheduler/actions/allocate/fit_bound.go",
+  "old": "if w.demand == nil || w.demand.tasks != w.tasks.Len() {",
+  "new": "if w.demand == nil {"
+ },
+ {
+  "name": "M35 the demand is counted for every HyperNode (equivalent: the result is the same, only the work differs)",
+  "file": "pkg/scheduler/actions/allocate/fit_bound.go",
+  "old": "if w.demand == nil || w.demand.tasks != w.tasks.Len() {",
+  "new": "if true {",
+  "equivalent": true
+ },
+ {
+  "name": "M36 the demand is not counted before the trials (equivalent: the clones count it themselves)",
+  "file": "pkg/scheduler/actions/allocate/allocate.go",
+  "old": "\t\tfor _, subJobWorksheet := range jobWorksheet.subJobWorksheets {\n\t\t\tsubJobWorksheet.fitDemand()\n\t\t}\n",
+  "new": "",
+  "equivalent": true
+ },
+ {
+  "name": "M37 a clone of a worksheet does not keep the demand (equivalent: it counts it itself)",
+  "file": "pkg/scheduler/actions/allocate/allocate.go",
+  "old": "\t\ttasks:  w.tasks.Clone(),\n\t\tdemand: w.demand,\n",
+  "new": "\t\ttasks:  w.tasks.Clone(),\n",
+  "equivalent": true
+ },
+ {
+  "name": "M38 removed HyperNodes are remembered without the fit bound",
+  "file": "pkg/scheduler/actions/allocate/fit_bound.go",
+  "old": "if !alloc.options.fitBound || !alloc.session.RejectionTrackingEnabled() ||",
+  "new": "if !alloc.session.RejectionTrackingEnabled() ||"
+ },
+ {
+  "name": "M39 a job without any rejection is recorded for the removed HyperNodes",
+  "file": "pkg/scheduler/actions/allocate/fit_bound.go",
+  "old": "if len(rejections) == 0 && (left.byFitBound.Len() == 0 || left.unexplained) {",
+  "new": "if false {"
+ },
+ {
+  "name": "M40 the HyperNodes removed for a SubJob are not remembered",
+  "file": "pkg/scheduler/actions/allocate/allocate.go",
+  "old": "\talloc.noteLeftOutByMinResource(resourceStats, subJobWorksheet.taskIDs)\n",
+  "new": ""
+ },
+ {
+  "name": "M41 the HyperNodes removed for a job are not remembered",
+  "file": "pkg/scheduler/actions/allocate/allocate.go",
+  "old": "\talloc.noteLeftOutByMinResource(resourceStats, func() []api.TaskID {",
+  "new": "\talloc.noteLeftOutByMinResource(nil, func() []api.TaskID {"
+ },
+ {
+  "name": "M42 the HyperNodes left out for one job count for the next",
+  "file": "pkg/scheduler/actions/allocate/allocate.go",
+  "old": "\talloc.leftOut = leftOutTasks{}\n\tvar failedCandidateRejections",
+  "new": "\tvar failedCandidateRejections"
+ },
+ {
+  "name": "M43 the rejections of a job that is not placed are not completed",
+  "file": "pkg/scheduler/actions/allocate/allocate.go",
+  "old": "recordJobRejections(ssn, job.UID, alloc.withLeftOut(failedCandidateRejections))",
+  "new": "recordJobRejections(ssn, job.UID, failedCandidateRejections)"
+ },
+ {
+  "name": "M44 a ready function that is disabled still asks for tasks",
+  "file": "pkg/scheduler/framework/session_plugins.go",
+  "old": "if hasReady && isEnabled(readyEnabled) && found {",
+  "new": "if hasReady && (isEnabled(readyEnabled) || true) && found {",
+  "package": "./pkg/scheduler/framework/",
+  "pattern": "TestSubJobPlacementLowerBound"
+ },
+ {
+  "name": "M45 a plugin without a ready function asks for tasks",
+  "file": "pkg/scheduler/framework/session_plugins.go",
+  "old": "if hasReady && isEnabled(readyEnabled) && found {",
+  "new": "if (hasReady || true) && isEnabled(readyEnabled) && found {",
+  "package": "./pkg/scheduler/framework/",
+  "pattern": "TestSubJobPlacementLowerBound"
+ },
+ {
+  "name": "M46 a pipelined function that is disabled still votes",
+  "file": "pkg/scheduler/framework/session_plugins.go",
+  "old": "if !voted && hasPipelined && isEnabled(pipelinedEnabled) {",
+  "new": "if !voted && hasPipelined && (isEnabled(pipelinedEnabled) || true) {",
+  "package": "./pkg/scheduler/framework/",
+  "pattern": "TestSubJobPlacementLowerBound"
+ },
+ {
+  "name": "M47 the declarations of later tiers count for pipelined",
+  "file": "pkg/scheduler/framework/session_plugins.go",
+  "old": "if !voted && hasPipelined && isEnabled(pipelinedEnabled) {",
+  "new": "if hasPipelined && isEnabled(pipelinedEnabled) {",
+  "package": "./pkg/scheduler/framework/",
+  "pattern": "TestSubJobPlacementLowerBound"
+ },
+ {
+  "name": "M48 the larger of the two sides is asked",
+  "file": "pkg/scheduler/framework/session_plugins.go",
+  "old": "return max(1, min(ready, pipelined))",
+  "new": "return max(1, max(ready, pipelined))",
+  "package": "./pkg/scheduler/framework/",
+  "pattern": "TestSubJobPlacementLowerBound"
+ },
+ {
+  "name": "M49 no task may be asked",
+  "file": "pkg/scheduler/framework/session_plugins.go",
+  "old": "return max(1, min(ready, pipelined))",
+  "new": "return min(ready, pipelined)",
+  "package": "./pkg/scheduler/framework/",
+  "pattern": "TestSubJobPlacementLowerBound"
+ },
+ {
+  "name": "M50 a SubJob of a job with SubGroup policy is decided by the functions for jobs",
+  "file": "pkg/scheduler/framework/session_plugins.go",
+  "old": "\t\t\tif withPolicy {\n\t\t\t\t_, hasReady = ssn.subJobReadyFns[plugin.Name]",
+  "new": "\t\t\tif withPolicy && false {\n\t\t\t\t_, hasReady = ssn.subJobReadyFns[plugin.Name]",
+  "package": "./pkg/scheduler/framework/",
+  "pattern": "TestSubJobPlacementLowerBound"
+ },
+ {
+  "name": "M51 gang does not count the tasks that are ready",
+  "file": "pkg/scheduler/plugins/gang/gang.go",
+  "old": "return int(job.MinAvailable - job.ReadyTaskNum() - job.WaitingTaskNum() - job.PendingBestEffortTaskNum())",
+  "new": "return int(job.MinAvailable - job.WaitingTaskNum() - job.PendingBestEffortTaskNum())",
+  "package": "./pkg/scheduler/plugins/gang/",
+  "pattern": "TestSubJobMinTasks"
+ },
+ {
+  "name": "M52 gang does not count the tasks that wait",
+  "file": "pkg/scheduler/plugins/gang/gang.go",
+  "old": "return int(job.MinAvailable - job.ReadyTaskNum() - job.WaitingTaskNum() - job.PendingBestEffortTaskNum())",
+  "new": "return int(job.MinAvailable - job.ReadyTaskNum() - job.PendingBestEffortTaskNum())",
+  "package": "./pkg/scheduler/plugins/gang/",
+  "pattern": "TestSubJobMinTasks"
+ },
+ {
+  "name": "M53 gang does not count the pending tasks without requests",
+  "file": "pkg/scheduler/plugins/gang/gang.go",
+  "old": "return int(job.MinAvailable - job.ReadyTaskNum() - job.WaitingTaskNum() - job.PendingBestEffortTaskNum())",
+  "new": "return int(job.MinAvailable - job.ReadyTaskNum() - job.WaitingTaskNum())",
+  "package": "./pkg/scheduler/plugins/gang/",
+  "pattern": "TestSubJobMinTasks"
+ },
+ {
+  "name": "M54 gang declares the number of the job for a SubGroup",
+  "file": "pkg/scheduler/plugins/gang/gang.go",
+  "old": "\t\tif job.ContainsSubJobPolicy() {\n\t\t\treturn int(subJob.MinAvailable - subJob.ReadyTaskNum()",
+  "new": "\t\tif false {\n\t\t\treturn int(subJob.MinAvailable - subJob.ReadyTaskNum()",
+  "package": "./pkg/scheduler/plugins/gang/",
+  "pattern": "TestSubJobMinTasks"
+ },
+ {
+  "name": "M55 an amount too large to count is counted",
+  "file": "pkg/scheduler/actions/allocate/fit_bound.go",
+  "old": "if node.Idle.Get(resource.name)+node.Releasing.Get(resource.name) < maxCountable {",
+  "new": "if true {"
+ },
+ {
+  "name": "M56 twice as much counts",
+  "file": "pkg/scheduler/actions/allocate/fit_bound.go",
+  "old": "maxCountable = 1 << 53",
+  "new": "maxCountable = 1 << 54"
+ },
+ {
+  "name": "M57 half as much counts",
+  "file": "pkg/scheduler/actions/allocate/fit_bound.go",
+  "old": "maxCountable = 1 << 53",
+  "new": "maxCountable = 1 << 52"
+ },
+ {
+  "name": "M58 what is being released does not tell whether the amounts count",
+  "file": "pkg/scheduler/actions/allocate/fit_bound.go",
+  "old": "if node.Idle.Get(resource.name)+node.Releasing.Get(resource.name) < maxCountable {",
+  "new": "if node.Idle.Get(resource.name) < maxCountable {"
+ },
+ {
+  "name": "M59 what is free tells whether the amounts count",
+  "file": "pkg/scheduler/actions/allocate/fit_bound.go",
+  "old": "if node.Idle.Get(resource.name)+node.Releasing.Get(resource.name) < maxCountable {",
+  "new": "if free.Get(resource.name) < maxCountable {"
+ },
+ {
+  "name": "M60 a difference below zero counts as it is (equivalent: requests and free amounts are whole numbers, for which the difference is not below zero once the first task fits)",
+  "file": "pkg/scheduler/actions/allocate/fit_bound.go",
+  "old": "copies := math.Floor(max(available-first, 0)/step) + 1",
+  "new": "copies := math.Floor((available-first)/step) + 1",
+  "equivalent": true
+ },
+ {
+  "name": "M61 a HyperNode that is left out is recorded at once, also for a job that is placed",
+  "file": "pkg/scheduler/actions/allocate/fit_bound.go",
+  "old": "\t\talloc.leftOut.byFitBound = noteTasks(alloc.leftOut.byFitBound, worksheet.taskIDs())\n",
+  "new": "\t\tssn.AddRejection(job.UID, resourcefit.ProviderName, unschedulable.RejectionPredicate, worksheet.taskIDs()...)\n"
+ },
+ {
+  "name": "M62 the removed HyperNodes are not added to a record that the HyperNodes left out make on their own",
+  "file": "pkg/scheduler/actions/allocate/fit_bound.go",
+  "old": "\ttasks := left.byFitBound.Union(left.byMinResource)\n",
+  "new": "\ttasks := left.byFitBound\n\tif len(rejections) > 0 {\n\t\ttasks = tasks.Union(left.byMinResource)\n\t}\n"
+ },
+ {
+  "name": "M63 the bound is checked before the reasons of the SubJob are reset",
+  "file": "pkg/scheduler/actions/allocate/allocate.go",
+  "old": "\t\tjob.ResetSubJobFitErr(subJob.UID)\n\t\tif alloc.options.fitBound && alloc.ruledOutByResources(job, subJob, subJobWorksheet, hyperNode) {\n\t\t\treturn\n\t\t}\n",
+  "new": "\t\tif alloc.options.fitBound && alloc.ruledOutByResources(job, subJob, subJobWorksheet, hyperNode) {\n\t\t\treturn\n\t\t}\n\t\tjob.ResetSubJobFitErr(subJob.UID)\n"
+ },
+ {
+  "name": "M64 a resource that is short for two sizes is named twice",
+  "file": "pkg/scheduler/actions/allocate/fit_bound.go",
+  "old": "\t\t\tif slices.Contains(alone, name) {\n\t\t\t\tcontinue\n\t\t\t}\n",
+  "new": ""
+ },
+ {
+  "name": "M65 a resource that limits two sizes is named twice",
+  "file": "pkg/scheduler/actions/allocate/fit_bound.go",
+  "old": " && !slices.Contains(limiting, name) {",
+  "new": " {"
+ },
+ {
+  "name": "M66 a size counts for more tasks than it has when one resource is looked at",
+  "file": "pkg/scheduler/actions/allocate/fit_bound.go",
+  "old": "ofSize[r].alone = min(ofSize[r].alone+ofSize[r].onNode, size.tasks)",
+  "new": "ofSize[r].alone = ofSize[r].alone + ofSize[r].onNode"
+ },
+ {
+  "name": "M67 the resources are separated by a semicolon",
+  "file": "pkg/scheduler/actions/allocate/fit_bound.go",
+  "old": "strings.Join(reasons, \", \")",
+  "new": "strings.Join(reasons, \"; \")"
+ },
+ {
+  "name": "M68 the last plugin that declares decides what ready asks for",
+  "file": "pkg/scheduler/framework/session_plugins.go",
+  "old": "ready = max(ready, declared(job, subJob))",
+  "new": "ready = declared(job, subJob)",
+  "package": "./pkg/scheduler/framework/",
+  "pattern": "TestSubJobPlacementLowerBound"
+ },
+ {
+  "name": "M69 the last plugin that declares decides what pipelined asks for",
+  "file": "pkg/scheduler/framework/session_plugins.go",
+  "old": "pipelined = max(pipelined, declared(job, subJob))",
+  "new": "pipelined = declared(job, subJob)",
+  "package": "./pkg/scheduler/framework/",
+  "pattern": "TestSubJobPlacementLowerBound"
+ },
+ {
+  "name": "M70 a SubJob of a job with SubGroup policy is decided by the flags for jobs",
+  "file": "pkg/scheduler/framework/session_plugins.go",
+  "old": "\t\t\t\treadyEnabled, pipelinedEnabled = plugin.EnabledSubJobReady, plugin.EnabledSubJobPipelined\n",
+  "new": "",
+  "package": "./pkg/scheduler/framework/",
+  "pattern": "TestSubJobPlacementLowerBound"
+ },
+ {
+  "name": "M71 the message asks for no more pods than are pending",
+  "file": "pkg/scheduler/actions/allocate/fit_bound.go",
+  "old": "fitBoundMessage(hyperNode.Name, placeable, needed, short)",
+  "new": "fitBoundMessage(hyperNode.Name, placeable, min(needed, demand.tasks), short)"
+ },
+ {
+  "name": "M72 the first copy is admitted by the memory the task takes",
+  "file": "pkg/scheduler/actions/allocate/fit_bound.go",
+  "old": "sizeResource{name: v1.ResourceMemory, first: task.InitResreq.Memory, step: task.Resreq.Memory}",
+  "new": "sizeResource{name: v1.ResourceMemory, first: task.Resreq.Memory, step: task.Resreq.Memory}"
+ },
+ {
+  "name": "M73 further copies take the memory a task needs to start",
+  "file": "pkg/scheduler/actions/allocate/fit_bound.go",
+  "old": "sizeResource{name: v1.ResourceMemory, first: task.InitResreq.Memory, step: task.Resreq.Memory}",
+  "new": "sizeResource{name: v1.ResourceMemory, first: task.InitResreq.Memory, step: task.InitResreq.Memory}"
+ },
+ {
+  "name": "M74 the first copy is admitted by the scalar resource the task takes",
+  "file": "pkg/scheduler/actions/allocate/fit_bound.go",
+  "old": "sizeResource{name: name, first: task.InitResreq.ScalarResources[name], step: task.Resreq.ScalarResources[name]}",
+  "new": "sizeResource{name: name, first: task.Resreq.ScalarResources[name], step: task.Resreq.ScalarResources[name]}"
+ },
+ {
+  "name": "M75 further copies take the scalar resource a task needs to start",
+  "file": "pkg/scheduler/actions/allocate/fit_bound.go",
+  "old": "sizeResource{name: name, first: task.InitResreq.ScalarResources[name], step: task.Resreq.ScalarResources[name]}",
+  "new": "sizeResource{name: name, first: task.InitResreq.ScalarResources[name], step: task.InitResreq.ScalarResources[name]}"
+ },
+ {
+  "name": "M76 a trial that leaves no rejection is not noted",
+  "file": "pkg/scheduler/actions/allocate/fit_bound.go",
+  "old": "\t\talloc.leftOut.unexplained = true\n",
+  "new": ""
+ },
+ {
+  "name": "M77 a HyperNode that is left out counts as a trial that leaves no rejection",
+  "file": "pkg/scheduler/actions/allocate/fit_bound.go",
+  "old": "tried := trial.worksheet != nil",
+  "new": "tried := true"
+ },
+ {
+  "name": "M78 a trial that placed tasks and left no rejection is noted",
+  "file": "pkg/scheduler/actions/allocate/fit_bound.go",
+  "old": "tried && len(trial.rejections) == 0 && (trial.statement == nil || len(trial.statement.Operations()) == 0)",
+  "new": "tried && len(trial.rejections) == 0"
+ },
+ {
+  "name": "M79 a trial that placed no task is noted although it left rejections",
+  "file": "pkg/scheduler/actions/allocate/fit_bound.go",
+  "old": "tried && len(trial.rejections) == 0 && (trial.statement == nil || len(trial.statement.Operations()) == 0)",
+  "new": "tried && (trial.statement == nil || len(trial.statement.Operations()) == 0)"
+ },
+ {
+  "name": "M80 a job is recorded for the HyperNodes left out although a trial left no rejection",
+  "file": "pkg/scheduler/actions/allocate/fit_bound.go",
+  "old": "(left.byFitBound.Len() == 0 || left.unexplained)",
+  "new": "left.byFitBound.Len() == 0"
+ },
+ {
+  "name": "M81 a job that is placed by the search that tries all is recorded although a HyperNode was left out",
+  "file": "pkg/scheduler/actions/allocate/allocate.go",
+  "old": "\t\talloc.adoptJobWinner(job, bestHyperNode, candidateRejectionsByHyperNode)\n\t\talloc.placedWithLeftOut(job)\n",
+  "new": "\t\talloc.adoptJobWinner(job, bestHyperNode, candidateRejectionsByHyperNode)\n"
+ },
+ {
+  "name": "M82 a job that is placed by the search that ranks is recorded although a HyperNode was left out",
+  "file": "pkg/scheduler/actions/allocate/allocate.go",
+  "old": "\t\t\t\t\talloc.placedWithLeftOut(job)\n\t\t\t\t\treturn stmt\n",
+  "new": "\t\t\t\t\treturn stmt\n"
+ },
+ {
+  "name": "M83 every job that is placed is kept out of the cache",
+  "file": "pkg/scheduler/actions/allocate/fit_bound.go",
+  "old": "\tif alloc.leftOut.byFitBound.Len() > 0 {\n\t\talloc.session.MarkJobUncacheable(job.UID)",
+  "new": "\tif true {\n\t\talloc.session.MarkJobUncacheable(job.UID)"
+ },
+ {
+  "name": "M84 a trial that left no rejection keeps the HyperNodes left out from completing the rejections of other trials",
+  "file": "pkg/scheduler/actions/allocate/fit_bound.go",
+  "old": "if len(rejections) == 0 && (left.byFitBound.Len() == 0 || left.unexplained) {",
+  "new": "if left.unexplained || len(rejections) == 0 && left.byFitBound.Len() == 0 {"
+ },
+ {
+  "name": "M85 a job that is placed is kept out of the cache when only the check of the total resources removed HyperNodes (uncovered: no row has a placed job whose candidates were removed by that check alone; the reviewer's nit, Issue 9, to be added in P10)",
+  "file": "pkg/scheduler/actions/allocate/fit_bound.go",
+  "old": "\tif alloc.leftOut.byFitBound.Len() > 0 {\n\t\talloc.session.MarkJobUncacheable(job.UID)",
+  "new": "\tif alloc.leftOut.byFitBound.Len() > 0 || alloc.leftOut.byMinResource.Len() > 0 {\n\t\talloc.session.MarkJobUncacheable(job.UID)",
+  "uncovered": true
+ }
+]

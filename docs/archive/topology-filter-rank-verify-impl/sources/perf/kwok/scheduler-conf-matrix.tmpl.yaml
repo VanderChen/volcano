@@ -1,0 +1,34 @@
+# Scheduler configuration of run-matrix.sh: scheduler-conf-topology.yaml (the
+# chart's default tiers plus network-topology-aware) with the arguments of the
+# allocate action and group-topology-affinity for the configuration under test.
+# __ALLOCATE_ARGUMENTS__ and __GROUP_TOPOLOGY_AFFINITY_ARGUMENTS__ are replaced
+# by JSON objects. The data key is the file name the benchmark framework's
+# installation makes the scheduler read (see scheduler-conf-topology.yaml).
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: volcano-scheduler-configmap
+  namespace: volcano-system
+data:
+  volcano-scheduler-configmap: |
+    actions: "enqueue, allocate, backfill"
+    configurations:
+    - name: allocate
+      arguments: __ALLOCATE_ARGUMENTS__
+    tiers:
+    - plugins:
+      - name: priority
+      - name: gang
+        enablePreemptable: false
+      - name: conformance
+    - plugins:
+      - name: overcommit
+      - name: drf
+        enablePreemptable: false
+      - name: predicates
+      - name: proportion
+      - name: nodeorder
+      - name: binpack
+      - name: network-topology-aware
+      - name: group-topology-affinity
+        arguments: __GROUP_TOPOLOGY_AFFINITY_ARGUMENTS__

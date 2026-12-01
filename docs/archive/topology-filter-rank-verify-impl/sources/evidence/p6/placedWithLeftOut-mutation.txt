@@ -1,0 +1,14 @@
+# tip 0edb15aad: TestAllocateFitBoundPlacedJobCache with the call of placedWithLeftOut removed from one exit of allocateForJob (go test -overlay, the worktree is not changed)
+== without placedWithLeftOut at exit 1 (1 = after verifyRankedForJob, the exit the ranked search of a job with SubGroups uses; 2 = after adoptJobWinner)
+--- FAIL: TestAllocateFitBoundPlacedJobCache (0.05s)
+    --- FAIL: TestAllocateFitBoundPlacedJobCache/a_task_remains_that_no_rack_holds/rankVerify=true/fitBound=true (0.00s)
+    --- FAIL: TestAllocateFitBoundPlacedJobCache/a_SubGroup_remains_that_no_rack_holds/rankVerify=true/fitBound=true/subGroupJobRank (0.00s)
+FAIL	volcano.sh/volcano/pkg/scheduler/actions/allocate	0.077s
+== without placedWithLeftOut at exit 2 (1 = after verifyRankedForJob, the exit the ranked search of a job with SubGroups uses; 2 = after adoptJobWinner)
+--- FAIL: TestAllocateFitBoundPlacedJobCache (0.05s)
+    --- FAIL: TestAllocateFitBoundPlacedJobCache/a_task_remains_that_no_rack_holds/rankVerify=false/fitBound=true (0.00s)
+    --- FAIL: TestAllocateFitBoundPlacedJobCache/a_SubGroup_remains_that_no_rack_holds/rankVerify=false/fitBound=true (0.00s)
+    --- FAIL: TestAllocateFitBoundPlacedJobCache/a_SubGroup_remains_that_no_rack_holds/rankVerify=true/fitBound=true (0.00s)
+FAIL	volcano.sh/volcano/pkg/scheduler/actions/allocate	0.078s
+== unchanged
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	0.102s

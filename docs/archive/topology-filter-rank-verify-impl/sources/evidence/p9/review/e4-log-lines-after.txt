@@ -1,0 +1,10 @@
+# E4 after the review fixes (A4): P9a branch at wip 28aad81a7. One session of the benchmark workload (2 zones, 2 policies x 16 SubGroups of 8 tasks), klog captured at the verbosity given.
+E4 v=3 short-of-rack=pool 32 SubGroups, tries all: log lines of the action 52529 -> 1680838 (x32.0), bytes 7185010 -> 230070312
+E4 v=3 short-of-rack=pool 32 SubGroups, ranked: log lines of the action 3326 -> 106218 (x31.9), bytes 459818 -> 14684681
+E4 v=3 short-of-rack=room 32 SubGroups, tries all: log lines of the action 52275 -> 1672710 (x32.0), bytes 7153881 -> 229098394
+E4 v=3 short-of-rack=room 32 SubGroups, ranked: log lines of the action 3296 -> 105350 (x32.0), bytes 456940 -> 14603881
+E4 v=4 short-of-rack=pool 32 SubGroups, tries all: log lines of the action 167834 -> 5493482 (x32.7), bytes 25890546 -> 851719159
+E4 v=4 short-of-rack=pool 32 SubGroups, ranked: log lines of the action 11081 -> 346190 (x31.2), bytes 1724333 -> 54068874
+E4 v=4 short-of-rack=room 32 SubGroups, tries all: log lines of the action 167546 -> 5483561 (x32.7), bytes 26137951 -> 859467832
+E4 v=4 short-of-rack=room 32 SubGroups, ranked: log lines of the action 11055 -> 345274 (x31.2), bytes 1735998 -> 54411033
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	116.917s

@@ -1,0 +1,88 @@
+== commit 8234bd8ba feat(framework): let a plugin declare the labels and annotations of a pod it reads: go vet, go test -count=1 ./pkg/scheduler/plugins/ ./pkg/scheduler/plugins/predicates/ ./pkg/scheduler/plugins/capacity/ ./pkg/scheduler/plugins/proportion/ ./pkg/scheduler/plugins/nodeorder/ ./pkg/scheduler/plugins/binpack/ ./pkg/scheduler/plugins/nodegroup/ ./pkg/scheduler/plugins/gang/ ./pkg/scheduler/plugins/sla/ ./pkg/scheduler/conf/
+vet exit 0
+ok  	volcano.sh/volcano/pkg/scheduler/plugins	0.026s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/predicates	2.255s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/capacity	17.698s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/proportion	11.621s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/nodeorder	3.020s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/binpack	0.032s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/nodegroup	0.065s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/gang	0.038s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/sla	0.037s
+?   	volcano.sh/volcano/pkg/scheduler/conf	[no test files]
+vet metrics exit 0
+ok  	volcano.sh/volcano/pkg/scheduler/metrics	0.035s
+== commit 26f8aea49 feat(plugins): declare what the plugins read of a pod when they decide where it goes: go vet, go test -count=1 ./pkg/scheduler/plugins/ ./pkg/scheduler/plugins/predicates/ ./pkg/scheduler/plugins/capacity/ ./pkg/scheduler/plugins/proportion/ ./pkg/scheduler/plugins/nodeorder/ ./pkg/scheduler/plugins/binpack/ ./pkg/scheduler/plugins/nodegroup/ ./pkg/scheduler/plugins/gang/ ./pkg/scheduler/plugins/sla/ ./pkg/scheduler/conf/
+vet exit 0
+ok  	volcano.sh/volcano/pkg/scheduler/plugins	0.076s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/predicates	2.253s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/capacity	17.705s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/proportion	11.621s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/nodeorder	3.018s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/binpack	0.031s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/nodegroup	0.060s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/gang	0.037s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/sla	0.030s
+?   	volcano.sh/volcano/pkg/scheduler/conf	[no test files]
+vet metrics exit 0
+ok  	volcano.sh/volcano/pkg/scheduler/metrics	0.037s
+== commit 4ee3b19bf feat(allocate): take SubGroups of one kind to be interchangeable in the retry with other orders: go vet, go test -count=1 ./pkg/scheduler/plugins/ ./pkg/scheduler/plugins/predicates/ ./pkg/scheduler/plugins/capacity/ ./pkg/scheduler/plugins/proportion/ ./pkg/scheduler/plugins/nodeorder/ ./pkg/scheduler/plugins/binpack/ ./pkg/scheduler/plugins/nodegroup/ ./pkg/scheduler/plugins/gang/ ./pkg/scheduler/plugins/sla/ ./pkg/scheduler/conf/
+vet exit 0
+ok  	volcano.sh/volcano/pkg/scheduler/plugins	0.075s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/predicates	2.253s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/capacity	17.694s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/proportion	11.617s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/nodeorder	3.017s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/binpack	0.033s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/nodegroup	0.065s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/gang	0.036s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/sla	0.031s
+?   	volcano.sh/volcano/pkg/scheduler/conf	[no test files]
+vet metrics exit 0
+ok  	volcano.sh/volcano/pkg/scheduler/metrics	0.037s
+== commit d7d736063 test(allocate): benchmark the retry for SubGroups of one kind: go vet, go test -count=1 ./pkg/scheduler/plugins/ ./pkg/scheduler/plugins/predicates/ ./pkg/scheduler/plugins/capacity/ ./pkg/scheduler/plugins/proportion/ ./pkg/scheduler/plugins/nodeorder/ ./pkg/scheduler/plugins/binpack/ ./pkg/scheduler/plugins/nodegroup/ ./pkg/scheduler/plugins/gang/ ./pkg/scheduler/plugins/sla/ ./pkg/scheduler/conf/
+vet exit 0
+ok  	volcano.sh/volcano/pkg/scheduler/plugins	0.065s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/predicates	2.247s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/capacity	17.692s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/proportion	11.620s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/nodeorder	3.016s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/binpack	0.030s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/nodegroup	0.062s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/gang	0.037s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/sla	0.034s
+?   	volcano.sh/volcano/pkg/scheduler/conf	[no test files]
+vet metrics exit 0
+ok  	volcano.sh/volcano/pkg/scheduler/metrics	0.036s
+== commit e39182339 docs: describe the kinds of SubGroups in the retry with other orders: go vet, go test -count=1 ./pkg/scheduler/plugins/ ./pkg/scheduler/plugins/predicates/ ./pkg/scheduler/plugins/capacity/ ./pkg/scheduler/plugins/proportion/ ./pkg/scheduler/plugins/nodeorder/ ./pkg/scheduler/plugins/binpack/ ./pkg/scheduler/plugins/nodegroup/ ./pkg/scheduler/plugins/gang/ ./pkg/scheduler/plugins/sla/ ./pkg/scheduler/conf/
+vet exit 0
+ok  	volcano.sh/volcano/pkg/scheduler/plugins	0.069s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/predicates	2.245s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/capacity	17.700s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/proportion	11.614s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/nodeorder	3.018s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/binpack	0.030s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/nodegroup	0.062s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/gang	0.037s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/sla	0.032s
+?   	volcano.sh/volcano/pkg/scheduler/conf	[no test files]
+vet metrics exit 0
+ok  	volcano.sh/volcano/pkg/scheduler/metrics	0.038s
+== tip e39182339: gofmt -l pkg/ cmd/
+(end of gofmt output)
+== tip: go build ./pkg/... ./cmd/...
+exit 0
+== tip: go test -race -shuffle=on -count=1 of the plugin packages P9b touches
+ok  	volcano.sh/volcano/pkg/scheduler/plugins	1.260s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/predicates	3.377s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/capacity	19.033s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/proportion	12.774s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/nodeorder	4.119s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/binpack	1.110s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/nodegroup	1.203s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/gang	1.125s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/sla	1.112s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/network-topology-aware	1.436s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/group-topology-affinity	1.268s
+== git status
+== done

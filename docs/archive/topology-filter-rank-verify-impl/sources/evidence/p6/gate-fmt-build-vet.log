@@ -1,0 +1,16 @@
+$ gofmt -l pkg/ cmd/
+(exit 0; no output means no file needs formatting)
+
+$ go build ./...
+# volcano.sh/volcano/example/custom-plugin
+runtime.main_main·f: function main is undeclared in the main package
+(exit 1)
+
+$ go build ./pkg/... ./cmd/...
+(exit 0)
+
+$ git diff --stat 6cbb5f4c3 HEAD -- example/   (the package that fails to build is not touched; it is a plugin, package main without func main)
+(exit 0)
+
+$ go vet ./pkg/scheduler/actions/allocate/ ./pkg/scheduler/framework/ ./pkg/scheduler/conf/ ./pkg/scheduler/plugins/gang/
+(exit 0)

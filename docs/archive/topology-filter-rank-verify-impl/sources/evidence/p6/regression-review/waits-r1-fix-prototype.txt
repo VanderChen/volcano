@@ -1,0 +1,6 @@
+  a pod is terminating: bound with off: 404
+  a pod is terminating: only waits with both: 13
+  a pod is terminating: only waits with off: 16
+  a pod is terminating: only waits with off, bound with on: 3
+  no pod is terminating: bound with off: 1888
+  examples: []

@@ -1,0 +1,768 @@
+# On/off differential of subJobOrderRetryEnable for P9a after the second pass of the code review and the regression review.
+# Harness: evidence/p9b/harness/ (zz_p9_gen_test.go, zz_p9_diff_test.go, diff-all.sh). 800 scenarios per run, 6 argument sets, 12 sessions per
+# scenario, 80 scenarios (960 sessions) per process, one process after the other, cap 16G. Logs read at verbosity 4.
+# 'PROBLEMS' counts violations of the checks of zz_p9_diff_test.go.
+#
+# Part A - 15 runs on the tree of dbaa872e8 (F1 applied). Production code of the final tip 188a426f9 differs from it only in searchLeft
+#          (the HyperNodes written into the tasks are put back, Part B): 0 problems.
+# Part B - the two runs of the families 'nominated' (P9_NOMINATED=1: the first SubGroup of about half of the jobs with SubGroups is nominated
+#          to a node, when it has two pods or more) on dbaa872e8: 62 problems in 11 of 1,600 scenarios - a failed retry left
+#          task.JobAllocatedHyperNode set by a trial that placed a subJob by its nomination. Fixed (searchLeft.placements).
+# Part C - on the tree of 5ec9d5bbf = the production code of the final tip 188a426f9 (only tests and documentation were added after it):
+#          the two 'nominated' runs again and three spot runs (single-1, multi-11, priority-41): 0 problems.
+
+## Part A: totals over the seeds (tree dbaa872e8)
+# single: 5 seeds x 800 scenarios
+  tie              problems 0; jobs: placed by the search 2572 (bound 2430, waiting 142), unplaced both ways 1363, placed by the retry 65 (bound 57, waiting 8); other jobs of those sessions that lose their place 0; record: same 591, recorded -> not recorded 772; record completed with a rejection that names no node 0; candidates with a blocked SubGroup 4047 (succeeded 65, front 1669, nothing blocked 80, promoted again 323, step bound 1910; not tried again: same nodes 0, capacity 0, count 0; ended without a trial 53), retries 9725; sessions with retries 972: task attempts 29647 -> 87449 (x2.95), at most x14.58, at most 9 retries in a candidate
+  tie+rank         problems 0; jobs: placed by the search 2572 (bound 2430, waiting 142), unplaced both ways 1363, placed by the retry 65 (bound 57, waiting 8); other jobs of those sessions that lose their place 0; record: same 798, recorded -> not recorded 565; record completed with a rejection that names no node 0; candidates with a blocked SubGroup 4047 (succeeded 65, front 1669, nothing blocked 80, promoted again 323, step bound 1910; not tried again: same nodes 0, capacity 0, count 0; ended without a trial 53), retries 9725; sessions with retries 972: task attempts 25092 -> 74955 (x2.99), at most x14.58, at most 9 retries in a candidate
+  tie+fit          problems 0; jobs: placed by the search 2572 (bound 2430, waiting 142), unplaced both ways 1363, placed by the retry 65 (bound 57, waiting 8); other jobs of those sessions that lose their place 0; record: same 591, recorded -> not recorded 772; record completed with a rejection that names no node 0; candidates with a blocked SubGroup 4047 (succeeded 65, front 1669, nothing blocked 80, promoted again 323, step bound 1910; not tried again: same nodes 0, capacity 0, count 0; ended without a trial 53), retries 9725; sessions with retries 971: task attempts 26561 -> 75625 (x2.85), at most x12.86, at most 9 retries in a candidate
+  tie+rank+fit     problems 0; jobs: placed by the search 2572 (bound 2430, waiting 142), unplaced both ways 1363, placed by the retry 65 (bound 57, waiting 8); other jobs of those sessions that lose their place 0; record: same 798, recorded -> not recorded 565; record completed with a rejection that names no node 0; candidates with a blocked SubGroup 4047 (succeeded 65, front 1669, nothing blocked 80, promoted again 323, step bound 1910; not tried again: same nodes 0, capacity 0, count 0; ended without a trial 53), retries 9725; sessions with retries 972: task attempts 22172 -> 63774 (x2.88), at most x12.86, at most 9 retries in a candidate
+  tie+rank+fit+sg  problems 0; jobs: placed by the search 2572 (bound 2457, waiting 115), unplaced both ways 1363, placed by the retry 65 (bound 57, waiting 8); other jobs of those sessions that lose their place 0; record: same 798, recorded -> not recorded 565; record completed with a rejection that names no node 0; candidates with a blocked SubGroup 4047 (succeeded 65, front 1669, nothing blocked 80, promoted again 323, step bound 1910; not tried again: same nodes 0, capacity 0, count 0; ended without a trial 53), retries 9725; sessions with retries 972: task attempts 22172 -> 63758 (x2.88), at most x12.86, at most 9 retries in a candidate
+  all              problems 0; jobs: placed by the search 2572 (bound 2457, waiting 115), unplaced both ways 1363, placed by the retry 65 (bound 57, waiting 8); other jobs of those sessions that lose their place 0; record: same 798, recorded -> not recorded 565; record completed with a rejection that names no node 0; candidates with a blocked SubGroup 4047 (succeeded 65, front 1669, nothing blocked 80, promoted again 323, step bound 1910; not tried again: same nodes 0, capacity 0, count 0; ended without a trial 53), retries 9725; sessions with retries 972: task attempts 22172 -> 63758 (x2.88), at most x12.86, at most 9 retries in a candidate
+# multi: 3 seeds x 800 scenarios
+  tie              problems 0; jobs: placed by the search 2576 (bound 2394, waiting 182), unplaced both ways 1825, placed by the retry 66 (bound 56, waiting 10); other jobs of those sessions that lose their place 13; record: same 822, recorded -> not recorded 1003; record completed with a rejection that names no node 0; candidates with a blocked SubGroup 5241 (succeeded 66, front 2286, nothing blocked 101, promoted again 345, step bound 2443; not tried again: same nodes 0, capacity 0, count 0; ended without a trial 56), retries 12551; sessions with retries 1021: task attempts 48204 -> 117406 (x2.44), at most x12.21, at most 9 retries in a candidate
+  tie+rank         problems 0; jobs: placed by the search 2576 (bound 2394, waiting 182), unplaced both ways 1825, placed by the retry 66 (bound 56, waiting 10); other jobs of those sessions that lose their place 13; record: same 1085, recorded -> not recorded 740; record completed with a rejection that names no node 0; candidates with a blocked SubGroup 5241 (succeeded 66, front 2286, nothing blocked 101, promoted again 345, step bound 2443; not tried again: same nodes 0, capacity 0, count 0; ended without a trial 56), retries 12551; sessions with retries 1021: task attempts 40769 -> 100845 (x2.47), at most x12.44, at most 9 retries in a candidate
+  tie+fit          problems 0; jobs: placed by the search 2576 (bound 2394, waiting 182), unplaced both ways 1825, placed by the retry 66 (bound 56, waiting 10); other jobs of those sessions that lose their place 13; record: same 822, recorded -> not recorded 1003; record completed with a rejection that names no node 0; candidates with a blocked SubGroup 5241 (succeeded 66, front 2286, nothing blocked 101, promoted again 345, step bound 2443; not tried again: same nodes 0, capacity 0, count 0; ended without a trial 56), retries 12551; sessions with retries 1019: task attempts 43320 -> 102190 (x2.36), at most x12.00, at most 9 retries in a candidate
+  tie+rank+fit     problems 0; jobs: placed by the search 2576 (bound 2394, waiting 182), unplaced both ways 1825, placed by the retry 66 (bound 56, waiting 10); other jobs of those sessions that lose their place 13; record: same 1085, recorded -> not recorded 740; record completed with a rejection that names no node 0; candidates with a blocked SubGroup 5241 (succeeded 66, front 2286, nothing blocked 101, promoted again 345, step bound 2443; not tried again: same nodes 0, capacity 0, count 0; ended without a trial 56), retries 12551; sessions with retries 1021: task attempts 36294 -> 86713 (x2.39), at most x12.00, at most 9 retries in a candidate
+  tie+rank+fit+sg  problems 0; jobs: placed by the search 2571 (bound 2416, waiting 155), unplaced both ways 1824, placed by the retry 68 (bound 57, waiting 11); other jobs of those sessions that lose their place 13; record: same 1084, recorded -> not recorded 740; record completed with a rejection that names no node 0; candidates with a blocked SubGroup 5251 (succeeded 68, front 2289, nothing blocked 105, promoted again 344, step bound 2445; not tried again: same nodes 0, capacity 0, count 0; ended without a trial 56), retries 12558; sessions with retries 1022: task attempts 34936 -> 85597 (x2.45), at most x12.00, at most 9 retries in a candidate
+  all              problems 0; jobs: placed by the search 2571 (bound 2416, waiting 155), unplaced both ways 1824, placed by the retry 68 (bound 57, waiting 11); other jobs of those sessions that lose their place 13; record: same 1084, recorded -> not recorded 740; record completed with a rejection that names no node 0; candidates with a blocked SubGroup 5251 (succeeded 68, front 2289, nothing blocked 105, promoted again 344, step bound 2445; not tried again: same nodes 0, capacity 0, count 0; ended without a trial 56), retries 12558; sessions with retries 1022: task attempts 34936 -> 85597 (x2.45), at most x12.00, at most 9 retries in a candidate
+# strict: 3 seeds x 800 scenarios
+  tie              problems 0; jobs: placed by the search 1598 (bound 1478, waiting 120), unplaced both ways 724, placed by the retry 78 (bound 65, waiting 13); other jobs of those sessions that lose their place 0; record: same 337, recorded -> not recorded 387; record completed with a rejection that names no node 0; candidates with a blocked SubGroup 2343 (succeeded 78, front 1135, nothing blocked 0, promoted again 30, step bound 1100; not tried again: same nodes 0, capacity 0, count 0; ended without a trial 0), retries 5434; sessions with retries 581: task attempts 16635 -> 45416 (x2.73), at most x12.75, at most 9 retries in a candidate
+  tie+rank         problems 0; jobs: placed by the search 1598 (bound 1478, waiting 120), unplaced both ways 724, placed by the retry 78 (bound 65, waiting 13); other jobs of those sessions that lose their place 0; record: same 455, recorded -> not recorded 269; record completed with a rejection that names no node 0; candidates with a blocked SubGroup 2343 (succeeded 78, front 1135, nothing blocked 0, promoted again 30, step bound 1100; not tried again: same nodes 0, capacity 0, count 0; ended without a trial 0), retries 5434; sessions with retries 581: task attempts 14219 -> 38356 (x2.70), at most x12.75, at most 9 retries in a candidate
+  tie+fit          problems 0; jobs: placed by the search 1598 (bound 1478, waiting 120), unplaced both ways 724, placed by the retry 78 (bound 65, waiting 13); other jobs of those sessions that lose their place 0; record: same 337, recorded -> not recorded 387; record completed with a rejection that names no node 0; candidates with a blocked SubGroup 2343 (succeeded 78, front 1135, nothing blocked 0, promoted again 30, step bound 1100; not tried again: same nodes 0, capacity 0, count 0; ended without a trial 0), retries 5434; sessions with retries 580: task attempts 15284 -> 41148 (x2.69), at most x10.18, at most 9 retries in a candidate
+  tie+rank+fit     problems 0; jobs: placed by the search 1598 (bound 1478, waiting 120), unplaced both ways 724, placed by the retry 78 (bound 65, waiting 13); other jobs of those sessions that lose their place 0; record: same 455, recorded -> not recorded 269; record completed with a rejection that names no node 0; candidates with a blocked SubGroup 2343 (succeeded 78, front 1135, nothing blocked 0, promoted again 30, step bound 1100; not tried again: same nodes 0, capacity 0, count 0; ended without a trial 0), retries 5434; sessions with retries 581: task attempts 12938 -> 34423 (x2.66), at most x9.29, at most 9 retries in a candidate
+  tie+rank+fit+sg  problems 0; jobs: placed by the search 1598 (bound 1498, waiting 100), unplaced both ways 724, placed by the retry 78 (bound 65, waiting 13); other jobs of those sessions that lose their place 0; record: same 455, recorded -> not recorded 269; record completed with a rejection that names no node 0; candidates with a blocked SubGroup 2344 (succeeded 78, front 1135, nothing blocked 0, promoted again 30, step bound 1101; not tried again: same nodes 0, capacity 0, count 0; ended without a trial 0), retries 5432; sessions with retries 581: task attempts 12938 -> 34378 (x2.66), at most x9.29, at most 9 retries in a candidate
+  all              problems 0; jobs: placed by the search 1598 (bound 1498, waiting 100), unplaced both ways 724, placed by the retry 78 (bound 65, waiting 13); other jobs of those sessions that lose their place 0; record: same 455, recorded -> not recorded 269; record completed with a rejection that names no node 0; candidates with a blocked SubGroup 2344 (succeeded 78, front 1135, nothing blocked 0, promoted again 30, step bound 1101; not tried again: same nodes 0, capacity 0, count 0; ended without a trial 0), retries 5432; sessions with retries 581: task attempts 12938 -> 34378 (x2.66), at most x9.29, at most 9 retries in a candidate
+# noterminating: 1 seeds x 800 scenarios
+  tie              problems 0; jobs: placed by the search 505 (bound 505, waiting 0), unplaced both ways 280, placed by the retry 15 (bound 15, waiting 0); other jobs of those sessions that lose their place 0; record: same 123, recorded -> not recorded 157; record completed with a rejection that names no node 0; candidates with a blocked SubGroup 825 (succeeded 15, front 294, nothing blocked 13, promoted again 103, step bound 400; not tried again: same nodes 0, capacity 0, count 0; ended without a trial 14), retries 2081; sessions with retries 202: task attempts 6574 -> 20135 (x3.06), at most x14.25, at most 9 retries in a candidate
+  tie+rank         problems 0; jobs: placed by the search 505 (bound 505, waiting 0), unplaced both ways 280, placed by the retry 15 (bound 15, waiting 0); other jobs of those sessions that lose their place 0; record: same 171, recorded -> not recorded 109; record completed with a rejection that names no node 0; candidates with a blocked SubGroup 825 (succeeded 15, front 294, nothing blocked 13, promoted again 103, step bound 400; not tried again: same nodes 0, capacity 0, count 0; ended without a trial 14), retries 2081; sessions with retries 202: task attempts 5584 -> 17223 (x3.08), at most x13.25, at most 9 retries in a candidate
+  tie+fit          problems 0; jobs: placed by the search 505 (bound 505, waiting 0), unplaced both ways 280, placed by the retry 15 (bound 15, waiting 0); other jobs of those sessions that lose their place 0; record: same 123, recorded -> not recorded 157; record completed with a rejection that names no node 0; candidates with a blocked SubGroup 825 (succeeded 15, front 294, nothing blocked 13, promoted again 103, step bound 400; not tried again: same nodes 0, capacity 0, count 0; ended without a trial 14), retries 2081; sessions with retries 202: task attempts 5835 -> 17265 (x2.96), at most x13.25, at most 9 retries in a candidate
+  tie+rank+fit     problems 0; jobs: placed by the search 505 (bound 505, waiting 0), unplaced both ways 280, placed by the retry 15 (bound 15, waiting 0); other jobs of those sessions that lose their place 0; record: same 171, recorded -> not recorded 109; record completed with a rejection that names no node 0; candidates with a blocked SubGroup 825 (succeeded 15, front 294, nothing blocked 13, promoted again 103, step bound 400; not tried again: same nodes 0, capacity 0, count 0; ended without a trial 14), retries 2081; sessions with retries 202: task attempts 4864 -> 14435 (x2.97), at most x13.25, at most 9 retries in a candidate
+  tie+rank+fit+sg  problems 0; jobs: placed by the search 505 (bound 505, waiting 0), unplaced both ways 280, placed by the retry 15 (bound 15, waiting 0); other jobs of those sessions that lose their place 0; record: same 171, recorded -> not recorded 109; record completed with a rejection that names no node 0; candidates with a blocked SubGroup 827 (succeeded 15, front 296, nothing blocked 13, promoted again 103, step bound 400; not tried again: same nodes 0, capacity 0, count 0; ended without a trial 14), retries 2086; sessions with retries 202: task attempts 4864 -> 14430 (x2.97), at most x13.25, at most 9 retries in a candidate
+  all              problems 0; jobs: placed by the search 505 (bound 505, waiting 0), unplaced both ways 280, placed by the retry 15 (bound 15, waiting 0); other jobs of those sessions that lose their place 0; record: same 171, recorded -> not recorded 109; record completed with a rejection that names no node 0; candidates with a blocked SubGroup 827 (succeeded 15, front 296, nothing blocked 13, promoted again 103, step bound 400; not tried again: same nodes 0, capacity 0, count 0; ended without a trial 14), retries 2086; sessions with retries 202: task attempts 4864 -> 14430 (x2.97), at most x13.25, at most 9 retries in a candidate
+# priority: 2 seeds x 800 scenarios
+  tie              problems 0; jobs: placed by the search 915 (bound 869, waiting 46), unplaced both ways 660, placed by the retry 25 (bound 22, waiting 3); other jobs of those sessions that lose their place 0; record: same 235, recorded -> not recorded 425; record completed with a rejection that names no node 0; candidates with a blocked SubGroup 2184 (succeeded 25, front 847, nothing blocked 38, promoted again 233, step bound 1041; not tried again: same nodes 0, capacity 0, count 0; ended without a trial 31), retries 5812; sessions with retries 473: task attempts 17480 -> 60387 (x3.45), at most x13.67, at most 9 retries in a candidate
+  tie+rank         problems 0; jobs: placed by the search 915 (bound 869, waiting 46), unplaced both ways 660, placed by the retry 25 (bound 22, waiting 3); other jobs of those sessions that lose their place 0; record: same 366, recorded -> not recorded 294; record completed with a rejection that names no node 0; candidates with a blocked SubGroup 2184 (succeeded 25, front 847, nothing blocked 38, promoted again 233, step bound 1041; not tried again: same nodes 0, capacity 0, count 0; ended without a trial 31), retries 5812; sessions with retries 473: task attempts 14562 -> 51208 (x3.52), at most x14.19, at most 9 retries in a candidate
+  tie+fit          problems 0; jobs: placed by the search 915 (bound 869, waiting 46), unplaced both ways 660, placed by the retry 25 (bound 22, waiting 3); other jobs of those sessions that lose their place 0; record: same 235, recorded -> not recorded 425; record completed with a rejection that names no node 0; candidates with a blocked SubGroup 2184 (succeeded 25, front 847, nothing blocked 38, promoted again 233, step bound 1041; not tried again: same nodes 0, capacity 0, count 0; ended without a trial 31), retries 5812; sessions with retries 473: task attempts 15005 -> 47854 (x3.19), at most x11.33, at most 9 retries in a candidate
+  tie+rank+fit     problems 0; jobs: placed by the search 915 (bound 869, waiting 46), unplaced both ways 660, placed by the retry 25 (bound 22, waiting 3); other jobs of those sessions that lose their place 0; record: same 366, recorded -> not recorded 294; record completed with a rejection that names no node 0; candidates with a blocked SubGroup 2184 (succeeded 25, front 847, nothing blocked 38, promoted again 233, step bound 1041; not tried again: same nodes 0, capacity 0, count 0; ended without a trial 31), retries 5812; sessions with retries 473: task attempts 12280 -> 39372 (x3.21), at most x11.33, at most 9 retries in a candidate
+  tie+rank+fit+sg  problems 0; jobs: placed by the search 915 (bound 873, waiting 42), unplaced both ways 660, placed by the retry 25 (bound 22, waiting 3); other jobs of those sessions that lose their place 0; record: same 366, recorded -> not recorded 294; record completed with a rejection that names no node 0; candidates with a blocked SubGroup 2186 (succeeded 25, front 848, nothing blocked 38, promoted again 233, step bound 1042; not tried again: same nodes 0, capacity 0, count 0; ended without a trial 31), retries 5815; sessions with retries 473: task attempts 12280 -> 39365 (x3.21), at most x11.33, at most 9 retries in a candidate
+  all              problems 0; jobs: placed by the search 915 (bound 873, waiting 42), unplaced both ways 660, placed by the retry 25 (bound 22, waiting 3); other jobs of those sessions that lose their place 0; record: same 366, recorded -> not recorded 294; record completed with a rejection that names no node 0; candidates with a blocked SubGroup 2186 (succeeded 25, front 848, nothing blocked 38, promoted again 233, step bound 1042; not tried again: same nodes 0, capacity 0, count 0; ended without a trial 31), retries 5815; sessions with retries 473: task attempts 12280 -> 39365 (x3.21), at most x11.33, at most 9 retries in a candidate
+# prioritymulti: 1 seeds x 800 scenarios
+  tie              problems 0; jobs: placed by the search 820 (bound 771, waiting 49), unplaced both ways 636, placed by the retry 28 (bound 23, waiting 5); other jobs of those sessions that lose their place 5; record: same 247, recorded -> not recorded 389; record completed with a rejection that names no node 0; candidates with a blocked SubGroup 2050 (succeeded 28, front 801, nothing blocked 49, promoted again 184, step bound 988; not tried again: same nodes 0, capacity 0, count 0; ended without a trial 21), retries 5502; sessions with retries 375: task attempts 22036 -> 61667 (x2.80), at most x9.45, at most 9 retries in a candidate
+  tie+rank         problems 0; jobs: placed by the search 820 (bound 771, waiting 49), unplaced both ways 636, placed by the retry 28 (bound 23, waiting 5); other jobs of those sessions that lose their place 5; record: same 355, recorded -> not recorded 281; record completed with a rejection that names no node 0; candidates with a blocked SubGroup 2050 (succeeded 28, front 801, nothing blocked 49, promoted again 184, step bound 988; not tried again: same nodes 0, capacity 0, count 0; ended without a trial 21), retries 5502; sessions with retries 375: task attempts 18313 -> 52815 (x2.88), at most x9.17, at most 9 retries in a candidate
+  tie+fit          problems 0; jobs: placed by the search 820 (bound 771, waiting 49), unplaced both ways 636, placed by the retry 28 (bound 23, waiting 5); other jobs of those sessions that lose their place 5; record: same 247, recorded -> not recorded 389; record completed with a rejection that names no node 0; candidates with a blocked SubGroup 2050 (succeeded 28, front 801, nothing blocked 49, promoted again 184, step bound 988; not tried again: same nodes 0, capacity 0, count 0; ended without a trial 21), retries 5502; sessions with retries 373: task attempts 18980 -> 48218 (x2.54), at most x7.83, at most 9 retries in a candidate
+  tie+rank+fit     problems 0; jobs: placed by the search 820 (bound 771, waiting 49), unplaced both ways 636, placed by the retry 28 (bound 23, waiting 5); other jobs of those sessions that lose their place 5; record: same 355, recorded -> not recorded 281; record completed with a rejection that names no node 0; candidates with a blocked SubGroup 2050 (succeeded 28, front 801, nothing blocked 49, promoted again 184, step bound 988; not tried again: same nodes 0, capacity 0, count 0; ended without a trial 21), retries 5502; sessions with retries 375: task attempts 15600 -> 40129 (x2.57), at most x7.50, at most 9 retries in a candidate
+  tie+rank+fit+sg  problems 0; jobs: placed by the search 822 (bound 777, waiting 45), unplaced both ways 636, placed by the retry 27 (bound 22, waiting 5); other jobs of those sessions that lose their place 5; record: same 355, recorded -> not recorded 281; record completed with a rejection that names no node 0; candidates with a blocked SubGroup 2047 (succeeded 27, front 800, nothing blocked 49, promoted again 187, step bound 984; not tried again: same nodes 0, capacity 0, count 0; ended without a trial 21), retries 5487; sessions with retries 374: task attempts 14929 -> 39366 (x2.64), at most x7.50, at most 9 retries in a candidate
+  all              problems 0; jobs: placed by the search 822 (bound 777, waiting 45), unplaced both ways 636, placed by the retry 27 (bound 22, waiting 5); other jobs of those sessions that lose their place 5; record: same 355, recorded -> not recorded 281; record completed with a rejection that names no node 0; candidates with a blocked SubGroup 2047 (succeeded 27, front 800, nothing blocked 49, promoted again 187, step bound 984; not tried again: same nodes 0, capacity 0, count 0; ended without a trial 21), retries 5487; sessions with retries 374: task attempts 14929 -> 39366 (x2.64), at most x7.50, at most 9 retries in a candidate
+
+## Part B: the families 'nominated' before the fix (tree dbaa872e8)
+# nominated: 1 seeds x 800 scenarios
+  tie              problems 6; jobs: placed by the search 525 (bound 488, waiting 37), unplaced both ways 261, placed by the retry 14 (bound 11, waiting 3); other jobs of those sessions that lose their place 0; record: same 118, recorded -> not recorded 143; record completed with a rejection that names no node 0; candidates with a blocked SubGroup 801 (succeeded 14, front 370, nothing blocked 15, promoted again 52, step bound 350; not tried again: same nodes 0, capacity 0, count 0; ended without a trial 13), retries 1874; sessions with retries 184: task attempts 5879 -> 16802 (x2.86), at most x11.27, at most 8 retries in a candidate
+  tie+rank         problems 6; jobs: placed by the search 525 (bound 488, waiting 37), unplaced both ways 261, placed by the retry 14 (bound 11, waiting 3); other jobs of those sessions that lose their place 0; record: same 155, recorded -> not recorded 106; record completed with a rejection that names no node 0; candidates with a blocked SubGroup 801 (succeeded 14, front 370, nothing blocked 15, promoted again 52, step bound 350; not tried again: same nodes 0, capacity 0, count 0; ended without a trial 13), retries 1874; sessions with retries 184: task attempts 4890 -> 14127 (x2.89), at most x11.27, at most 8 retries in a candidate
+  tie+fit          problems 6; jobs: placed by the search 525 (bound 488, waiting 37), unplaced both ways 261, placed by the retry 14 (bound 11, waiting 3); other jobs of those sessions that lose their place 0; record: same 118, recorded -> not recorded 143; record completed with a rejection that names no node 0; candidates with a blocked SubGroup 801 (succeeded 14, front 370, nothing blocked 15, promoted again 52, step bound 350; not tried again: same nodes 0, capacity 0, count 0; ended without a trial 13), retries 1874; sessions with retries 183: task attempts 5259 -> 14726 (x2.80), at most x9.95, at most 8 retries in a candidate
+  tie+rank+fit     problems 6; jobs: placed by the search 525 (bound 488, waiting 37), unplaced both ways 261, placed by the retry 14 (bound 11, waiting 3); other jobs of those sessions that lose their place 0; record: same 155, recorded -> not recorded 106; record completed with a rejection that names no node 0; candidates with a blocked SubGroup 801 (succeeded 14, front 370, nothing blocked 15, promoted again 52, step bound 350; not tried again: same nodes 0, capacity 0, count 0; ended without a trial 13), retries 1874; sessions with retries 184: task attempts 4323 -> 12229 (x2.83), at most x9.20, at most 8 retries in a candidate
+  tie+rank+fit+sg  problems 6; jobs: placed by the search 525 (bound 494, waiting 31), unplaced both ways 261, placed by the retry 14 (bound 11, waiting 3); other jobs of those sessions that lose their place 0; record: same 155, recorded -> not recorded 106; record completed with a rejection that names no node 0; candidates with a blocked SubGroup 801 (succeeded 14, front 371, nothing blocked 14, promoted again 52, step bound 350; not tried again: same nodes 0, capacity 0, count 0; ended without a trial 13), retries 1873; sessions with retries 184: task attempts 4320 -> 12197 (x2.82), at most x9.20, at most 8 retries in a candidate
+  all              problems 6; jobs: placed by the search 525 (bound 494, waiting 31), unplaced both ways 261, placed by the retry 14 (bound 11, waiting 3); other jobs of those sessions that lose their place 0; record: same 155, recorded -> not recorded 106; record completed with a rejection that names no node 0; candidates with a blocked SubGroup 801 (succeeded 14, front 371, nothing blocked 14, promoted again 52, step bound 350; not tried again: same nodes 0, capacity 0, count 0; ended without a trial 13), retries 1873; sessions with retries 184: task attempts 4320 -> 12197 (x2.82), at most x9.20, at most 8 retries in a candidate
+# nominatedmulti: 1 seeds x 800 scenarios
+  tie              problems 5; jobs: placed by the search 882 (bound 805, waiting 77), unplaced both ways 594, placed by the retry 27 (bound 17, waiting 10); other jobs of those sessions that lose their place 6; record: same 268, recorded -> not recorded 326; record completed with a rejection that names no node 0; candidates with a blocked SubGroup 1814 (succeeded 27, front 775, nothing blocked 30, promoted again 125, step bound 857; not tried again: same nodes 0, capacity 0, count 0; ended without a trial 24), retries 4162; sessions with retries 369: task attempts 16636 -> 38654 (x2.32), at most x14.50, at most 9 retries in a candidate
+  tie+rank         problems 4; jobs: placed by the search 882 (bound 805, waiting 77), unplaced both ways 594, placed by the retry 27 (bound 17, waiting 10); other jobs of those sessions that lose their place 6; record: same 357, recorded -> not recorded 237; record completed with a rejection that names no node 0; candidates with a blocked SubGroup 1814 (succeeded 27, front 775, nothing blocked 30, promoted again 125, step bound 857; not tried again: same nodes 0, capacity 0, count 0; ended without a trial 24), retries 4162; sessions with retries 369: task attempts 14242 -> 33404 (x2.35), at most x14.50, at most 9 retries in a candidate
+  tie+fit          problems 5; jobs: placed by the search 882 (bound 805, waiting 77), unplaced both ways 594, placed by the retry 27 (bound 17, waiting 10); other jobs of those sessions that lose their place 6; record: same 267, recorded -> not recorded 327; record completed with a rejection that names no node 0; candidates with a blocked SubGroup 1814 (succeeded 27, front 775, nothing blocked 30, promoted again 125, step bound 857; not tried again: same nodes 0, capacity 0, count 0; ended without a trial 24), retries 4162; sessions with retries 369: task attempts 15134 -> 34382 (x2.27), at most x11.33, at most 9 retries in a candidate
+  tie+rank+fit     problems 4; jobs: placed by the search 882 (bound 805, waiting 77), unplaced both ways 594, placed by the retry 27 (bound 17, waiting 10); other jobs of those sessions that lose their place 6; record: same 357, recorded -> not recorded 237; record completed with a rejection that names no node 0; candidates with a blocked SubGroup 1814 (succeeded 27, front 775, nothing blocked 30, promoted again 125, step bound 857; not tried again: same nodes 0, capacity 0, count 0; ended without a trial 24), retries 4162; sessions with retries 369: task attempts 12820 -> 29437 (x2.30), at most x11.33, at most 9 retries in a candidate
+  tie+rank+fit+sg  problems 4; jobs: placed by the search 881 (bound 814, waiting 67), unplaced both ways 593, placed by the retry 28 (bound 18, waiting 10); other jobs of those sessions that lose their place 5; record: same 357, recorded -> not recorded 236; record completed with a rejection that names no node 0; candidates with a blocked SubGroup 1813 (succeeded 28, front 776, nothing blocked 28, promoted again 124, step bound 857; not tried again: same nodes 0, capacity 0, count 0; ended without a trial 24), retries 4151; sessions with retries 370: task attempts 12293 -> 28818 (x2.34), at most x11.33, at most 9 retries in a candidate
+  all              problems 4; jobs: placed by the search 881 (bound 814, waiting 67), unplaced both ways 593, placed by the retry 28 (bound 18, waiting 10); other jobs of those sessions that lose their place 5; record: same 357, recorded -> not recorded 236; record completed with a rejection that names no node 0; candidates with a blocked SubGroup 1813 (succeeded 28, front 776, nothing blocked 28, promoted again 124, step bound 857; not tried again: same nodes 0, capacity 0, count 0; ended without a trial 24), retries 4151; sessions with retries 370: task attempts 12293 -> 28818 (x2.34), at most x11.33, at most 9 retries in a candidate
+# an example from diff-nominated-seed61.txt: the state of a task after a failed retry, with the argument (the HyperNode after 'in' is empty without it):
+            task job0-p0-g0-2: Pending on "" pod "" nominated "zone-0-rack-0-node-0" in "zone-0-rack-0": Unschedulable: HyperNode: 3/3 hyper
+
+## Part C: totals over the seeds (final tree)
+# single: 1 seeds x 800 scenarios
+  tie              problems 0; jobs: placed by the search 506 (bound 485, waiting 21), unplaced both ways 286, placed by the retry 8 (bound 8, waiting 0); other jobs of those sessions that lose their place 0; record: same 130, recorded -> not recorded 156; record completed with a rejection that names no node 0; candidates with a blocked SubGroup 812 (succeeded 8, front 341, nothing blocked 11, promoted again 75, step bound 377; not tried again: same nodes 0, capacity 0, count 0; ended without a trial 18), retries 1838; sessions with retries 195: task attempts 5671 -> 16378 (x2.89), at most x11.55, at most 8 retries in a candidate
+  tie+rank         problems 0; jobs: placed by the search 506 (bound 485, waiting 21), unplaced both ways 286, placed by the retry 8 (bound 8, waiting 0); other jobs of those sessions that lose their place 0; record: same 169, recorded -> not recorded 117; record completed with a rejection that names no node 0; candidates with a blocked SubGroup 812 (succeeded 8, front 341, nothing blocked 11, promoted again 75, step bound 377; not tried again: same nodes 0, capacity 0, count 0; ended without a trial 18), retries 1838; sessions with retries 195: task attempts 4805 -> 14079 (x2.93), at most x11.42, at most 8 retries in a candidate
+  tie+fit          problems 0; jobs: placed by the search 506 (bound 485, waiting 21), unplaced both ways 286, placed by the retry 8 (bound 8, waiting 0); other jobs of those sessions that lose their place 0; record: same 130, recorded -> not recorded 156; record completed with a rejection that names no node 0; candidates with a blocked SubGroup 812 (succeeded 8, front 341, nothing blocked 11, promoted again 75, step bound 377; not tried again: same nodes 0, capacity 0, count 0; ended without a trial 18), retries 1838; sessions with retries 195: task attempts 5144 -> 14290 (x2.78), at most x11.14, at most 8 retries in a candidate
+  tie+rank+fit     problems 0; jobs: placed by the search 506 (bound 485, waiting 21), unplaced both ways 286, placed by the retry 8 (bound 8, waiting 0); other jobs of those sessions that lose their place 0; record: same 169, recorded -> not recorded 117; record completed with a rejection that names no node 0; candidates with a blocked SubGroup 812 (succeeded 8, front 341, nothing blocked 11, promoted again 75, step bound 377; not tried again: same nodes 0, capacity 0, count 0; ended without a trial 18), retries 1838; sessions with retries 195: task attempts 4296 -> 12095 (x2.82), at most x11.00, at most 8 retries in a candidate
+  tie+rank+fit+sg  problems 0; jobs: placed by the search 506 (bound 489, waiting 17), unplaced both ways 286, placed by the retry 8 (bound 8, waiting 0); other jobs of those sessions that lose their place 0; record: same 169, recorded -> not recorded 117; record completed with a rejection that names no node 0; candidates with a blocked SubGroup 812 (succeeded 8, front 341, nothing blocked 11, promoted again 75, step bound 377; not tried again: same nodes 0, capacity 0, count 0; ended without a trial 18), retries 1838; sessions with retries 195: task attempts 4296 -> 12091 (x2.81), at most x11.00, at most 8 retries in a candidate
+  all              problems 0; jobs: placed by the search 506 (bound 489, waiting 17), unplaced both ways 286, placed by the retry 8 (bound 8, waiting 0); other jobs of those sessions that lose their place 0; record: same 169, recorded -> not recorded 117; record completed with a rejection that names no node 0; candidates with a blocked SubGroup 812 (succeeded 8, front 341, nothing blocked 11, promoted again 75, step bound 377; not tried again: same nodes 0, capacity 0, count 0; ended without a trial 18), retries 1838; sessions with retries 195: task attempts 4296 -> 12091 (x2.81), at most x11.00, at most 8 retries in a candidate
+# multi: 1 seeds x 800 scenarios
+  tie              problems 0; jobs: placed by the search 869 (bound 802, waiting 67), unplaced both ways 591, placed by the retry 19 (bound 18, waiting 1); other jobs of those sessions that lose their place 4; record: same 270, recorded -> not recorded 321; record completed with a rejection that names no node 0; candidates with a blocked SubGroup 1670 (succeeded 19, front 733, nothing blocked 27, promoted again 87, step bound 804; not tried again: same nodes 0, capacity 0, count 0; ended without a trial 11), retries 3949; sessions with retries 338: task attempts 14670 -> 35374 (x2.41), at most x11.64, at most 9 retries in a candidate
+  tie+rank         problems 0; jobs: placed by the search 869 (bound 802, waiting 67), unplaced both ways 591, placed by the retry 19 (bound 18, waiting 1); other jobs of those sessions that lose their place 4; record: same 349, recorded -> not recorded 242; record completed with a rejection that names no node 0; candidates with a blocked SubGroup 1670 (succeeded 19, front 733, nothing blocked 27, promoted again 87, step bound 804; not tried again: same nodes 0, capacity 0, count 0; ended without a trial 11), retries 3949; sessions with retries 338: task attempts 12580 -> 30675 (x2.44), at most x12.44, at most 9 retries in a candidate
+  tie+fit          problems 0; jobs: placed by the search 869 (bound 802, waiting 67), unplaced both ways 591, placed by the retry 19 (bound 18, waiting 1); other jobs of those sessions that lose their place 4; record: same 270, recorded -> not recorded 321; record completed with a rejection that names no node 0; candidates with a blocked SubGroup 1670 (succeeded 19, front 733, nothing blocked 27, promoted again 87, step bound 804; not tried again: same nodes 0, capacity 0, count 0; ended without a trial 11), retries 3949; sessions with retries 336: task attempts 13095 -> 30541 (x2.33), at most x8.53, at most 9 retries in a candidate
+  tie+rank+fit     problems 0; jobs: placed by the search 869 (bound 802, waiting 67), unplaced both ways 591, placed by the retry 19 (bound 18, waiting 1); other jobs of those sessions that lose their place 4; record: same 349, recorded -> not recorded 242; record completed with a rejection that names no node 0; candidates with a blocked SubGroup 1670 (succeeded 19, front 733, nothing blocked 27, promoted again 87, step bound 804; not tried again: same nodes 0, capacity 0, count 0; ended without a trial 11), retries 3949; sessions with retries 338: task attempts 11158 -> 26165 (x2.34), at most x7.89, at most 9 retries in a candidate
+  tie+rank+fit+sg  problems 0; jobs: placed by the search 867 (bound 812, waiting 55), unplaced both ways 590, placed by the retry 20 (bound 19, waiting 1); other jobs of those sessions that lose their place 4; record: same 349, recorded -> not recorded 241; record completed with a rejection that names no node 0; candidates with a blocked SubGroup 1669 (succeeded 20, front 734, nothing blocked 27, promoted again 86, step bound 802; not tried again: same nodes 0, capacity 0, count 0; ended without a trial 11), retries 3938; sessions with retries 338: task attempts 10816 -> 25879 (x2.39), at most x8.18, at most 9 retries in a candidate
+  all              problems 0; jobs: placed by the search 867 (bound 812, waiting 55), unplaced both ways 590, placed by the retry 20 (bound 19, waiting 1); other jobs of those sessions that lose their place 4; record: same 349, recorded -> not recorded 241; record completed with a rejection that names no node 0; candidates with a blocked SubGroup 1669 (succeeded 20, front 734, nothing blocked 27, promoted again 86, step bound 802; not tried again: same nodes 0, capacity 0, count 0; ended without a trial 11), retries 3938; sessions with retries 338: task attempts 10816 -> 25879 (x2.39), at most x8.18, at most 9 retries in a candidate
+# priority: 1 seeds x 800 scenarios
+  tie              problems 0; jobs: placed by the search 470 (bound 443, waiting 27), unplaced both ways 319, placed by the retry 11 (bound 10, waiting 1); other jobs of those sessions that lose their place 0; record: same 126, recorded -> not recorded 193; record completed with a rejection that names no node 0; candidates with a blocked SubGroup 1037 (succeeded 11, front 434, nothing blocked 19, promoted again 108, step bound 465; not tried again: same nodes 0, capacity 0, count 0; ended without a trial 26), retries 2615; sessions with retries 215: task attempts 8290 -> 26221 (x3.16), at most x13.67, at most 8 retries in a candidate
+  tie+rank         problems 0; jobs: placed by the search 470 (bound 443, waiting 27), unplaced both ways 319, placed by the retry 11 (bound 10, waiting 1); other jobs of those sessions that lose their place 0; record: same 191, recorded -> not recorded 128; record completed with a rejection that names no node 0; candidates with a blocked SubGroup 1037 (succeeded 11, front 434, nothing blocked 19, promoted again 108, step bound 465; not tried again: same nodes 0, capacity 0, count 0; ended without a trial 26), retries 2615; sessions with retries 215: task attempts 6835 -> 22155 (x3.24), at most x14.19, at most 8 retries in a candidate
+  tie+fit          problems 0; jobs: placed by the search 470 (bound 443, waiting 27), unplaced both ways 319, placed by the retry 11 (bound 10, waiting 1); other jobs of those sessions that lose their place 0; record: same 126, recorded -> not recorded 193; record completed with a rejection that names no node 0; candidates with a blocked SubGroup 1037 (succeeded 11, front 434, nothing blocked 19, promoted again 108, step bound 465; not tried again: same nodes 0, capacity 0, count 0; ended without a trial 26), retries 2615; sessions with retries 215: task attempts 7210 -> 21043 (x2.92), at most x11.33, at most 8 retries in a candidate
+  tie+rank+fit     problems 0; jobs: placed by the search 470 (bound 443, waiting 27), unplaced both ways 319, placed by the retry 11 (bound 10, waiting 1); other jobs of those sessions that lose their place 0; record: same 191, recorded -> not recorded 128; record completed with a rejection that names no node 0; candidates with a blocked SubGroup 1037 (succeeded 11, front 434, nothing blocked 19, promoted again 108, step bound 465; not tried again: same nodes 0, capacity 0, count 0; ended without a trial 26), retries 2615; sessions with retries 215: task attempts 5823 -> 17249 (x2.96), at most x11.33, at most 8 retries in a candidate
+  tie+rank+fit+sg  problems 0; jobs: placed by the search 470 (bound 445, waiting 25), unplaced both ways 319, placed by the retry 11 (bound 10, waiting 1); other jobs of those sessions that lose their place 0; record: same 191, recorded -> not recorded 128; record completed with a rejection that names no node 0; candidates with a blocked SubGroup 1039 (succeeded 11, front 435, nothing blocked 19, promoted again 108, step bound 466; not tried again: same nodes 0, capacity 0, count 0; ended without a trial 26), retries 2618; sessions with retries 215: task attempts 5823 -> 17255 (x2.96), at most x11.33, at most 8 retries in a candidate
+  all              problems 0; jobs: placed by the search 470 (bound 445, waiting 25), unplaced both ways 319, placed by the retry 11 (bound 10, waiting 1); other jobs of those sessions that lose their place 0; record: same 191, recorded -> not recorded 128; record completed with a rejection that names no node 0; candidates with a blocked SubGroup 1039 (succeeded 11, front 435, nothing blocked 19, promoted again 108, step bound 466; not tried again: same nodes 0, capacity 0, count 0; ended without a trial 26), retries 2618; sessions with retries 215: task attempts 5823 -> 17255 (x2.96), at most x11.33, at most 8 retries in a candidate
+# nominated: 1 seeds x 800 scenarios
+  tie              problems 0; jobs: placed by the search 525 (bound 488, waiting 37), unplaced both ways 261, placed by the retry 14 (bound 11, waiting 3); other jobs of those sessions that lose their place 0; record: same 118, recorded -> not recorded 143; record completed with a rejection that names no node 0; candidates with a blocked SubGroup 801 (succeeded 14, front 370, nothing blocked 15, promoted again 52, step bound 350; not tried again: same nodes 0, capacity 0, count 0; ended without a trial 13), retries 1874; sessions with retries 184: task attempts 5879 -> 16802 (x2.86), at most x11.27, at most 8 retries in a candidate
+  tie+rank         problems 0; jobs: placed by the search 525 (bound 488, waiting 37), unplaced both ways 261, placed by the retry 14 (bound 11, waiting 3); other jobs of those sessions that lose their place 0; record: same 155, recorded -> not recorded 106; record completed with a rejection that names no node 0; candidates with a blocked SubGroup 801 (succeeded 14, front 370, nothing blocked 15, promoted again 52, step bound 350; not tried again: same nodes 0, capacity 0, count 0; ended without a trial 13), retries 1874; sessions with retries 184: task attempts 4890 -> 14127 (x2.89), at most x11.27, at most 8 retries in a candidate
+  tie+fit          problems 0; jobs: placed by the search 525 (bound 488, waiting 37), unplaced both ways 261, placed by the retry 14 (bound 11, waiting 3); other jobs of those sessions that lose their place 0; record: same 118, recorded -> not recorded 143; record completed with a rejection that names no node 0; candidates with a blocked SubGroup 801 (succeeded 14, front 370, nothing blocked 15, promoted again 52, step bound 350; not tried again: same nodes 0, capacity 0, count 0; ended without a trial 13), retries 1874; sessions with retries 183: task attempts 5259 -> 14726 (x2.80), at most x9.95, at most 8 retries in a candidate
+  tie+rank+fit     problems 0; jobs: placed by the search 525 (bound 488, waiting 37), unplaced both ways 261, placed by the retry 14 (bound 11, waiting 3); other jobs of those sessions that lose their place 0; record: same 155, recorded -> not recorded 106; record completed with a rejection that names no node 0; candidates with a blocked SubGroup 801 (succeeded 14, front 370, nothing blocked 15, promoted again 52, step bound 350; not tried again: same nodes 0, capacity 0, count 0; ended without a trial 13), retries 1874; sessions with retries 184: task attempts 4323 -> 12229 (x2.83), at most x9.20, at most 8 retries in a candidate
+  tie+rank+fit+sg  problems 0; jobs: placed by the search 525 (bound 494, waiting 31), unplaced both ways 261, placed by the retry 14 (bound 11, waiting 3); other jobs of those sessions that lose their place 0; record: same 155, recorded -> not recorded 106; record completed with a rejection that names no node 0; candidates with a blocked SubGroup 801 (succeeded 14, front 371, nothing blocked 14, promoted again 52, step bound 350; not tried again: same nodes 0, capacity 0, count 0; ended without a trial 13), retries 1873; sessions with retries 184: task attempts 4320 -> 12197 (x2.82), at most x9.20, at most 8 retries in a candidate
+  all              problems 0; jobs: placed by the search 525 (bound 494, waiting 31), unplaced both ways 261, placed by the retry 14 (bound 11, waiting 3); other jobs of those sessions that lose their place 0; record: same 155, recorded -> not recorded 106; record completed with a rejection that names no node 0; candidates with a blocked SubGroup 801 (succeeded 14, front 371, nothing blocked 14, promoted again 52, step bound 350; not tried again: same nodes 0, capacity 0, count 0; ended without a trial 13), retries 1873; sessions with retries 184: task attempts 4320 -> 12197 (x2.82), at most x9.20, at most 8 retries in a candidate
+# nominatedmulti: 1 seeds x 800 scenarios
+  tie              problems 0; jobs: placed by the search 882 (bound 805, waiting 77), unplaced both ways 594, placed by the retry 27 (bound 17, waiting 10); other jobs of those sessions that lose their place 6; record: same 268, recorded -> not recorded 326; record completed with a rejection that names no node 0; candidates with a blocked SubGroup 1814 (succeeded 27, front 775, nothing blocked 30, promoted again 125, step bound 857; not tried again: same nodes 0, capacity 0, count 0; ended without a trial 24), retries 4162; sessions with retries 369: task attempts 16636 -> 38654 (x2.32), at most x14.50, at most 9 retries in a candidate
+  tie+rank         problems 0; jobs: placed by the search 882 (bound 805, waiting 77), unplaced both ways 594, placed by the retry 27 (bound 17, waiting 10); other jobs of those sessions that lose their place 6; record: same 357, recorded -> not recorded 237; record completed with a rejection that names no node 0; candidates with a blocked SubGroup 1814 (succeeded 27, front 775, nothing blocked 30, promoted again 125, step bound 857; not tried again: same nodes 0, capacity 0, count 0; ended without a trial 24), retries 4162; sessions with retries 369: task attempts 14242 -> 33404 (x2.35), at most x14.50, at most 9 retries in a candidate
+  tie+fit          problems 0; jobs: placed by the search 882 (bound 805, waiting 77), unplaced both ways 594, placed by the retry 27 (bound 17, waiting 10); other jobs of those sessions that lose their place 6; record: same 267, recorded -> not recorded 327; record completed with a rejection that names no node 0; candidates with a blocked SubGroup 1814 (succeeded 27, front 775, nothing blocked 30, promoted again 125, step bound 857; not tried again: same nodes 0, capacity 0, count 0; ended without a trial 24), retries 4162; sessions with retries 369: task attempts 15134 -> 34382 (x2.27), at most x11.33, at most 9 retries in a candidate
+  tie+rank+fit     problems 0; jobs: placed by the search 882 (bound 805, waiting 77), unplaced both ways 594, placed by the retry 27 (bound 17, waiting 10); other jobs of those sessions that lose their place 6; record: same 357, recorded -> not recorded 237; record completed with a rejection that names no node 0; candidates with a blocked SubGroup 1814 (succeeded 27, front 775, nothing blocked 30, promoted again 125, step bound 857; not tried again: same nodes 0, capacity 0, count 0; ended without a trial 24), retries 4162; sessions with retries 369: task attempts 12820 -> 29437 (x2.30), at most x11.33, at most 9 retries in a candidate
+  tie+rank+fit+sg  problems 0; jobs: placed by the search 881 (bound 814, waiting 67), unplaced both ways 593, placed by the retry 28 (bound 18, waiting 10); other jobs of those sessions that lose their place 5; record: same 357, recorded -> not recorded 236; record completed with a rejection that names no node 0; candidates with a blocked SubGroup 1813 (succeeded 28, front 776, nothing blocked 28, promoted again 124, step bound 857; not tried again: same nodes 0, capacity 0, count 0; ended without a trial 24), retries 4151; sessions with retries 370: task attempts 12293 -> 28818 (x2.34), at most x11.33, at most 9 retries in a candidate
+  all              problems 0; jobs: placed by the search 881 (bound 814, waiting 67), unplaced both ways 593, placed by the retry 28 (bound 18, waiting 10); other jobs of those sessions that lose their place 5; record: same 357, recorded -> not recorded 236; record completed with a rejection that names no node 0; candidates with a blocked SubGroup 1813 (succeeded 28, front 776, nothing blocked 28, promoted again 124, step bound 857; not tried again: same nodes 0, capacity 0, count 0; ended without a trial 24), retries 4151; sessions with retries 370: task attempts 12293 -> 28818 (x2.34), at most x11.33, at most 9 retries in a candidate
+
+## Part C: per seed
+# diff-multi-seed11.txt: seed 11, scenarios 0..79, options {jobs:3 terminating:true strictOnly:false priority:false kinds:false mixed:false shuffled:false nominated:false}, extra keys []
+# failing chunks or tests: 0
+## tie
+  candidates that end without a trial                        11
+  end: front_subgroup_unplaced                               733
+  end: nothing_blocked                                       27
+  end: promoted_subgroup_blocked_again                       87
+  end: step_bound                                            804
+  end: succeeded                                             19
+  job: bound -> bound                                        802
+  job: nothing -> bound (by the retry)                       18
+  job: nothing -> nothing                                    591
+  job: nothing -> waiting (by the retry)                     1
+  job: waiting -> waiting                                    67
+  other job of a session in which the retry places one: bound -> bound 14
+  other job of a session in which the retry places one: bound -> nothing 4
+  other job of a session in which the retry places one: differs 8
+  other job of a session in which the retry places one: nothing -> nothing 4
+  retries in all                                             3949
+  same outcome, more callbacks (tried again)                 319
+  sessions with fewer tasks held in all                      1
+  sessions with more tasks held in all                       16
+  sessions with trials of the retry and the same callbacks   3
+  unplaced: recorded -> not recorded                         321
+  unplaced: same record                                      270
+  sessions with other callback counts: 338; task attempts there: 14670 -> 35374 (x2.41); at most x11.64 in one session; at most 9 retries in a candidate, 9 steps
+## tie+rank
+  candidates that end without a trial                        11
+  end: front_subgroup_unplaced                               733
+  end: nothing_blocked                                       27
+  end: promoted_subgroup_blocked_again                       87
+  end: step_bound                                            804
+  end: succeeded                                             19
+  job: bound -> bound                                        802
+  job: nothing -> bound (by the retry)                       18
+  job: nothing -> nothing                                    591
+  job: nothing -> waiting (by the retry)                     1
+  job: waiting -> waiting                                    67
+  other job of a session in which the retry places one: bound -> bound 14
+  other job of a session in which the retry places one: bound -> nothing 4
+  other job of a session in which the retry places one: differs 8
+  other job of a session in which the retry places one: nothing -> nothing 4
+  retries in all                                             3949
+  same outcome, more callbacks (tried again)                 319
+  sessions with fewer tasks held in all                      1
+  sessions with more tasks held in all                       16
+  sessions with trials of the retry and the same callbacks   3
+  unplaced: recorded -> not recorded                         242
+  unplaced: same record                                      349
+  sessions with other callback counts: 338; task attempts there: 12580 -> 30675 (x2.44); at most x12.44 in one session; at most 9 retries in a candidate, 9 steps
+## tie+fit
+  candidates that end without a trial                        11
+  end: front_subgroup_unplaced                               733
+  end: nothing_blocked                                       27
+  end: promoted_subgroup_blocked_again                       87
+  end: step_bound                                            804
+  end: succeeded                                             19
+  job: bound -> bound                                        802
+  job: nothing -> bound (by the retry)                       18
+  job: nothing -> nothing                                    591
+  job: nothing -> waiting (by the retry)                     1
+  job: waiting -> waiting                                    67
+  other job of a session in which the retry places one: bound -> bound 14
+  other job of a session in which the retry places one: bound -> nothing 4
+  other job of a session in which the retry places one: differs 8
+  other job of a session in which the retry places one: nothing -> nothing 4
+  retries in all                                             3949
+  same outcome, more callbacks (tried again)                 317
+  sessions with fewer tasks held in all                      1
+  sessions with more tasks held in all                       16
+  sessions with trials of the retry and the same callbacks   5
+  unplaced: recorded -> not recorded                         321
+  unplaced: same record                                      270
+  sessions with other callback counts: 336; task attempts there: 13095 -> 30541 (x2.33); at most x8.53 in one session; at most 9 retries in a candidate, 9 steps
+## tie+rank+fit
+  candidates that end without a trial                        11
+  end: front_subgroup_unplaced                               733
+  end: nothing_blocked                                       27
+  end: promoted_subgroup_blocked_again                       87
+  end: step_bound                                            804
+  end: succeeded                                             19
+  job: bound -> bound                                        802
+  job: nothing -> bound (by the retry)                       18
+  job: nothing -> nothing                                    591
+  job: nothing -> waiting (by the retry)                     1
+  job: waiting -> waiting                                    67
+  other job of a session in which the retry places one: bound -> bound 14
+  other job of a session in which the retry places one: bound -> nothing 4
+  other job of a session in which the retry places one: differs 8
+  other job of a session in which the retry places one: nothing -> nothing 4
+  retries in all                                             3949
+  same outcome, more callbacks (tried again)                 319
+  sessions with fewer tasks held in all                      1
+  sessions with more tasks held in all                       16
+  sessions with trials of the retry and the same callbacks   3
+  unplaced: recorded -> not recorded                         242
+  unplaced: same record                                      349
+  sessions with other callback counts: 338; task attempts there: 11158 -> 26165 (x2.34); at most x7.89 in one session; at most 9 retries in a candidate, 9 steps
+## tie+rank+fit+sg
+  candidates that end without a trial                        11
+  end: front_subgroup_unplaced                               734
+  end: nothing_blocked                                       27
+  end: promoted_subgroup_blocked_again                       86
+  end: step_bound                                            802
+  end: succeeded                                             20
+  job: bound -> bound                                        812
+  job: nothing -> bound (by the retry)                       19
+  job: nothing -> nothing                                    590
+  job: nothing -> waiting (by the retry)                     1
+  job: waiting -> waiting                                    55
+  other job of a session in which the retry places one: bound -> bound 16
+  other job of a session in which the retry places one: bound -> nothing 4
+  other job of a session in which the retry places one: differs 8
+  other job of a session in which the retry places one: nothing -> nothing 4
+  retries in all                                             3938
+  same outcome, more callbacks (tried again)                 318
+  sessions with fewer tasks held in all                      1
+  sessions with more tasks held in all                       17
+  sessions with trials of the retry and the same callbacks   3
+  unplaced: recorded -> not recorded                         241
+  unplaced: same record                                      349
+  sessions with other callback counts: 338; task attempts there: 10816 -> 25879 (x2.39); at most x8.18 in one session; at most 9 retries in a candidate, 9 steps
+## all
+  candidates that end without a trial                        11
+  end: front_subgroup_unplaced                               734
+  end: nothing_blocked                                       27
+  end: promoted_subgroup_blocked_again                       86
+  end: step_bound                                            802
+  end: succeeded                                             20
+  job: bound -> bound                                        812
+  job: nothing -> bound (by the retry)                       19
+  job: nothing -> nothing                                    590
+  job: nothing -> waiting (by the retry)                     1
+  job: waiting -> waiting                                    55
+  other job of a session in which the retry places one: bound -> bound 16
+  other job of a session in which the retry places one: bound -> nothing 4
+  other job of a session in which the retry places one: differs 8
+  other job of a session in which the retry places one: nothing -> nothing 4
+  retries in all                                             3938
+  same outcome, more callbacks (tried again)                 318
+  sessions with fewer tasks held in all                      1
+  sessions with more tasks held in all                       17
+  sessions with trials of the retry and the same callbacks   3
+  unplaced: recorded -> not recorded                         241
+  unplaced: same record                                      349
+  sessions with other callback counts: 338; task attempts there: 10816 -> 25879 (x2.39); at most x8.18 in one session; at most 9 retries in a candidate, 9 steps
+
+# diff-nominatedmulti-seed62.txt: seed 62, scenarios 0..79, options {jobs:3 terminating:true strictOnly:false priority:false kinds:false mixed:false shuffled:false nominated:true}, extra keys []
+# failing chunks or tests: 0
+## tie
+  candidates that end without a trial                        24
+  end: front_subgroup_unplaced                               775
+  end: nothing_blocked                                       30
+  end: promoted_subgroup_blocked_again                       125
+  end: step_bound                                            857
+  end: succeeded                                             27
+  job: bound -> bound                                        805
+  job: nothing -> bound (by the retry)                       17
+  job: nothing -> nothing                                    594
+  job: nothing -> waiting (by the retry)                     10
+  job: waiting -> waiting                                    77
+  other job of a session in which the retry places one: bound -> bound 14
+  other job of a session in which the retry places one: bound -> nothing 5
+  other job of a session in which the retry places one: bound -> waiting 1
+  other job of a session in which the retry places one: differs 11
+  other job of a session in which the retry places one: nothing -> nothing 10
+  other job of a session in which the retry places one: waiting -> nothing 1
+  other job of a session in which the retry places one: waiting -> waiting 1
+  retries in all                                             4162
+  same outcome, more callbacks (tried again)                 342
+  sessions with fewer tasks held in all                      2
+  sessions with more tasks held in all                       23
+  sessions with trials of the retry and the same callbacks   4
+  unplaced: recorded -> not recorded                         326
+  unplaced: same record                                      268
+  sessions with other callback counts: 369; task attempts there: 16636 -> 38654 (x2.32); at most x14.50 in one session; at most 9 retries in a candidate, 9 steps
+## tie+rank
+  candidates that end without a trial                        24
+  end: front_subgroup_unplaced                               775
+  end: nothing_blocked                                       30
+  end: promoted_subgroup_blocked_again                       125
+  end: step_bound                                            857
+  end: succeeded                                             27
+  job: bound -> bound                                        805
+  job: nothing -> bound (by the retry)                       17
+  job: nothing -> nothing                                    594
+  job: nothing -> waiting (by the retry)                     10
+  job: waiting -> waiting                                    77
+  other job of a session in which the retry places one: bound -> bound 14
+  other job of a session in which the retry places one: bound -> nothing 5
+  other job of a session in which the retry places one: bound -> waiting 1
+  other job of a session in which the retry places one: differs 11
+  other job of a session in which the retry places one: nothing -> nothing 10
+  other job of a session in which the retry places one: waiting -> nothing 1
+  other job of a session in which the retry places one: waiting -> waiting 1
+  retries in all                                             4162
+  same outcome, more callbacks (tried again)                 342
+  sessions with fewer tasks held in all                      2
+  sessions with more tasks held in all                       23
+  sessions with trials of the retry and the same callbacks   4
+  unplaced: recorded -> not recorded                         237
+  unplaced: same record                                      357
+  sessions with other callback counts: 369; task attempts there: 14242 -> 33404 (x2.35); at most x14.50 in one session; at most 9 retries in a candidate, 9 steps
+## tie+fit
+  candidates that end without a trial                        24
+  end: front_subgroup_unplaced                               775
+  end: nothing_blocked                                       30
+  end: promoted_subgroup_blocked_again                       125
+  end: step_bound                                            857
+  end: succeeded                                             27
+  job: bound -> bound                                        805
+  job: nothing -> bound (by the retry)                       17
+  job: nothing -> nothing                                    594
+  job: nothing -> waiting (by the retry)                     10
+  job: waiting -> waiting                                    77
+  other job of a session in which the retry places one: bound -> bound 14
+  other job of a session in which the retry places one: bound -> nothing 5
+  other job of a session in which the retry places one: bound -> waiting 1
+  other job of a session in which the retry places one: differs 11
+  other job of a session in which the retry places one: nothing -> nothing 10
+  other job of a session in which the retry places one: waiting -> nothing 1
+  other job of a session in which the retry places one: waiting -> waiting 1
+  retries in all                                             4162
+  same outcome, more callbacks (tried again)                 342
+  sessions with fewer tasks held in all                      2
+  sessions with more tasks held in all                       23
+  sessions with trials of the retry and the same callbacks   4
+  unplaced: recorded -> not recorded                         327
+  unplaced: same record                                      267
+  sessions with other callback counts: 369; task attempts there: 15134 -> 34382 (x2.27); at most x11.33 in one session; at most 9 retries in a candidate, 9 steps
+## tie+rank+fit
+  candidates that end without a trial                        24
+  end: front_subgroup_unplaced                               775
+  end: nothing_blocked                                       30
+  end: promoted_subgroup_blocked_again                       125
+  end: step_bound                                            857
+  end: succeeded                                             27
+  job: bound -> bound                                        805
+  job: nothing -> bound (by the retry)                       17
+  job: nothing -> nothing                                    594
+  job: nothing -> waiting (by the retry)                     10
+  job: waiting -> waiting                                    77
+  other job of a session in which the retry places one: bound -> bound 14
+  other job of a session in which the retry places one: bound -> nothing 5
+  other job of a session in which the retry places one: bound -> waiting 1
+  other job of a session in which the retry places one: differs 11
+  other job of a session in which the retry places one: nothing -> nothing 10
+  other job of a session in which the retry places one: waiting -> nothing 1
+  other job of a session in which the retry places one: waiting -> waiting 1
+  retries in all                                             4162
+  same outcome, more callbacks (tried again)                 342
+  sessions with fewer tasks held in all                      2
+  sessions with more tasks held in all                       23
+  sessions with trials of the retry and the same callbacks   4
+  unplaced: recorded -> not recorded                         237
+  unplaced: same record                                      357
+  sessions with other callback counts: 369; task attempts there: 12820 -> 29437 (x2.30); at most x11.33 in one session; at most 9 retries in a candidate, 9 steps
+## tie+rank+fit+sg
+  candidates that end without a trial                        24
+  end: front_subgroup_unplaced                               776
+  end: nothing_blocked                                       28
+  end: promoted_subgroup_blocked_again                       124
+  end: step_bound                                            857
+  end: succeeded                                             28
+  job: bound -> bound                                        814
+  job: nothing -> bound (by the retry)                       18
+  job: nothing -> nothing                                    593
+  job: nothing -> waiting (by the retry)                     10
+  job: waiting -> waiting                                    67
+  other job of a session in which the retry places one: bound -> bound 16
+  other job of a session in which the retry places one: bound -> nothing 5
+  other job of a session in which the retry places one: differs 11
+  other job of a session in which the retry places one: nothing -> nothing 10
+  other job of a session in which the retry places one: waiting -> nothing 1
+  other job of a session in which the retry places one: waiting -> waiting 1
+  retries in all                                             4151
+  same outcome, more callbacks (tried again)                 342
+  sessions with fewer tasks held in all                      2
+  sessions with more tasks held in all                       24
+  sessions with trials of the retry and the same callbacks   4
+  unplaced: recorded -> not recorded                         236
+  unplaced: same record                                      357
+  sessions with other callback counts: 370; task attempts there: 12293 -> 28818 (x2.34); at most x11.33 in one session; at most 9 retries in a candidate, 9 steps
+## all
+  candidates that end without a trial                        24
+  end: front_subgroup_unplaced                               776
+  end: nothing_blocked                                       28
+  end: promoted_subgroup_blocked_again                       124
+  end: step_bound                                            857
+  end: succeeded                                             28
+  job: bound -> bound                                        814
+  job: nothing -> bound (by the retry)                       18
+  job: nothing -> nothing                                    593
+  job: nothing -> waiting (by the retry)                     10
+  job: waiting -> waiting                                    67
+  other job of a session in which the retry places one: bound -> bound 16
+  other job of a session in which the retry places one: bound -> nothing 5
+  other job of a session in which the retry places one: differs 11
+  other job of a session in which the retry places one: nothing -> nothing 10
+  other job of a session in which the retry places one: waiting -> nothing 1
+  other job of a session in which the retry places one: waiting -> waiting 1
+  retries in all                                             4151
+  same outcome, more callbacks (tried again)                 342
+  sessions with fewer tasks held in all                      2
+  sessions with more tasks held in all                       24
+  sessions with trials of the retry and the same callbacks   4
+  unplaced: recorded -> not recorded                         236
+  unplaced: same record                                      357
+  sessions with other callback counts: 370; task attempts there: 12293 -> 28818 (x2.34); at most x11.33 in one session; at most 9 retries in a candidate, 9 steps
+
+# diff-nominated-seed61.txt: seed 61, scenarios 0..79, options {jobs:1 terminating:true strictOnly:false priority:false kinds:false mixed:false shuffled:false nominated:true}, extra keys []
+# failing chunks or tests: 0
+## tie
+  candidates that end without a trial                        13
+  end: front_subgroup_unplaced                               370
+  end: nothing_blocked                                       15
+  end: promoted_subgroup_blocked_again                       52
+  end: step_bound                                            350
+  end: succeeded                                             14
+  job: bound -> bound                                        488
+  job: nothing -> bound (by the retry)                       11
+  job: nothing -> nothing                                    261
+  job: nothing -> waiting (by the retry)                     3
+  job: waiting -> waiting                                    37
+  retries in all                                             1874
+  same outcome, more callbacks (tried again)                 170
+  sessions with more tasks held in all                       14
+  sessions with trials of the retry and the same callbacks   2
+  unplaced: recorded -> not recorded                         143
+  unplaced: same record                                      118
+  sessions with other callback counts: 184; task attempts there: 5879 -> 16802 (x2.86); at most x11.27 in one session; at most 8 retries in a candidate, 9 steps
+## tie+rank
+  candidates that end without a trial                        13
+  end: front_subgroup_unplaced                               370
+  end: nothing_blocked                                       15
+  end: promoted_subgroup_blocked_again                       52
+  end: step_bound                                            350
+  end: succeeded                                             14
+  job: bound -> bound                                        488
+  job: nothing -> bound (by the retry)                       11
+  job: nothing -> nothing                                    261
+  job: nothing -> waiting (by the retry)                     3
+  job: waiting -> waiting                                    37
+  retries in all                                             1874
+  same outcome, more callbacks (tried again)                 170
+  sessions with more tasks held in all                       14
+  sessions with trials of the retry and the same callbacks   2
+  unplaced: recorded -> not recorded                         106
+  unplaced: same record                                      155
+  sessions with other callback counts: 184; task attempts there: 4890 -> 14127 (x2.89); at most x11.27 in one session; at most 8 retries in a candidate, 9 steps
+## tie+fit
+  candidates that end without a trial                        13
+  end: front_subgroup_unplaced                               370
+  end: nothing_blocked                                       15
+  end: promoted_subgroup_blocked_again                       52
+  end: step_bound                                            350
+  end: succeeded                                             14
+  job: bound -> bound                                        488
+  job: nothing -> bound (by the retry)                       11
+  job: nothing -> nothing                                    261
+  job: nothing -> waiting (by the retry)                     3
+  job: waiting -> waiting                                    37
+  retries in all                                             1874
+  same outcome, more callbacks (tried again)                 169
+  sessions with more tasks held in all                       14
+  sessions with trials of the retry and the same callbacks   3
+  unplaced: recorded -> not recorded                         143
+  unplaced: same record                                      118
+  sessions with other callback counts: 183; task attempts there: 5259 -> 14726 (x2.80); at most x9.95 in one session; at most 8 retries in a candidate, 9 steps
+## tie+rank+fit
+  candidates that end without a trial                        13
+  end: front_subgroup_unplaced                               370
+  end: nothing_blocked                                       15
+  end: promoted_subgroup_blocked_again                       52
+  end: step_bound                                            350
+  end: succeeded                                             14
+  job: bound -> bound                                        488
+  job: nothing -> bound (by the retry)                       11
+  job: nothing -> nothing                                    261
+  job: nothing -> waiting (by the retry)                     3
+  job: waiting -> waiting                                    37
+  retries in all                                             1874
+  same outcome, more callbacks (tried again)                 170
+  sessions with more tasks held in all                       14
+  sessions with trials of the retry and the same callbacks   2
+  unplaced: recorded -> not recorded                         106
+  unplaced: same record                                      155
+  sessions with other callback counts: 184; task attempts there: 4323 -> 12229 (x2.83); at most x9.20 in one session; at most 8 retries in a candidate, 9 steps
+## tie+rank+fit+sg
+  candidates that end without a trial                        13
+  end: front_subgroup_unplaced                               371
+  end: nothing_blocked                                       14
+  end: promoted_subgroup_blocked_again                       52
+  end: step_bound                                            350
+  end: succeeded                                             14
+  job: bound -> bound                                        494
+  job: nothing -> bound (by the retry)                       11
+  job: nothing -> nothing                                    261
+  job: nothing -> waiting (by the retry)                     3
+  job: waiting -> waiting                                    31
+  retries in all                                             1873
+  same outcome, more callbacks (tried again)                 170
+  sessions with more tasks held in all                       14
+  sessions with trials of the retry and the same callbacks   2
+  unplaced: recorded -> not recorded                         106
+  unplaced: same record                                      155
+  sessions with other callback counts: 184; task attempts there: 4320 -> 12197 (x2.82); at most x9.20 in one session; at most 8 retries in a candidate, 9 steps
+## all
+  candidates that end without a trial                        13
+  end: front_subgroup_unplaced                               371
+  end: nothing_blocked                                       14
+  end: promoted_subgroup_blocked_again                       52
+  end: step_bound                                            350
+  end: succeeded                                             14
+  job: bound -> bound                                        494
+  job: nothing -> bound (by the retry)                       11
+  job: nothing -> nothing                                    261
+  job: nothing -> waiting (by the retry)                     3
+  job: waiting -> waiting                                    31
+  retries in all                                             1873
+  same outcome, more callbacks (tried again)                 170
+  sessions with more tasks held in all                       14
+  sessions with trials of the retry and the same callbacks   2
+  unplaced: recorded -> not recorded                         106
+  unplaced: same record                                      155
+  sessions with other callback counts: 184; task attempts there: 4320 -> 12197 (x2.82); at most x9.20 in one session; at most 8 retries in a candidate, 9 steps
+
+# diff-priority-seed41.txt: seed 41, scenarios 0..79, options {jobs:1 terminating:true strictOnly:false priority:true kinds:false mixed:false shuffled:false nominated:false}, extra keys []
+# failing chunks or tests: 0
+## tie
+  candidates that end without a trial                        26
+  end: front_subgroup_unplaced                               434
+  end: nothing_blocked                                       19
+  end: promoted_subgroup_blocked_again                       108
+  end: step_bound                                            465
+  end: succeeded                                             11
+  job: bound -> bound                                        443
+  job: nothing -> bound (by the retry)                       10
+  job: nothing -> nothing                                    319
+  job: nothing -> waiting (by the retry)                     1
+  job: waiting -> waiting                                    27
+  retries in all                                             2615
+  same outcome, more callbacks (tried again)                 204
+  sessions with more tasks held in all                       11
+  sessions with trials of the retry and the same callbacks   3
+  unplaced: recorded -> not recorded                         193
+  unplaced: same record                                      126
+  sessions with other callback counts: 215; task attempts there: 8290 -> 26221 (x3.16); at most x13.67 in one session; at most 8 retries in a candidate, 8 steps
+## tie+rank
+  candidates that end without a trial                        26
+  end: front_subgroup_unplaced                               434
+  end: nothing_blocked                                       19
+  end: promoted_subgroup_blocked_again                       108
+  end: step_bound                                            465
+  end: succeeded                                             11
+  job: bound -> bound                                        443
+  job: nothing -> bound (by the retry)                       10
+  job: nothing -> nothing                                    319
+  job: nothing -> waiting (by the retry)                     1
+  job: waiting -> waiting                                    27
+  retries in all                                             2615
+  same outcome, more callbacks (tried again)                 204
+  sessions with more tasks held in all                       11
+  sessions with trials of the retry and the same callbacks   3
+  unplaced: recorded -> not recorded                         128
+  unplaced: same record                                      191
+  sessions with other callback counts: 215; task attempts there: 6835 -> 22155 (x3.24); at most x14.19 in one session; at most 8 retries in a candidate, 8 steps
+## tie+fit
+  candidates that end without a trial                        26
+  end: front_subgroup_unplaced                               434
+  end: nothing_blocked                                       19
+  end: promoted_subgroup_blocked_again                       108
+  end: step_bound                                            465
+  end: succeeded                                             11
+  job: bound -> bound                                        443
+  job: nothing -> bound (by the retry)                       10
+  job: nothing -> nothing                                    319
+  job: nothing -> waiting (by the retry)                     1
+  job: waiting -> waiting                                    27
+  retries in all                                             2615
+  same outcome, more callbacks (tried again)                 204
+  sessions with more tasks held in all                       11
+  sessions with trials of the retry and the same callbacks   3
+  unplaced: recorded -> not recorded                         193
+  unplaced: same record                                      126
+  sessions with other callback counts: 215; task attempts there: 7210 -> 21043 (x2.92); at most x11.33 in one session; at most 8 retries in a candidate, 8 steps
+## tie+rank+fit
+  candidates that end without a trial                        26
+  end: front_subgroup_unplaced                               434
+  end: nothing_blocked                                       19
+  end: promoted_subgroup_blocked_again                       108
+  end: step_bound                                            465
+  end: succeeded                                             11
+  job: bound -> bound                                        443
+  job: nothing -> bound (by the retry)                       10
+  job: nothing -> nothing                                    319
+  job: nothing -> waiting (by the retry)                     1
+  job: waiting -> waiting                                    27
+  retries in all                                             2615
+  same outcome, more callbacks (tried again)                 204
+  sessions with more tasks held in all                       11
+  sessions with trials of the retry and the same callbacks   3
+  unplaced: recorded -> not recorded                         128
+  unplaced: same record                                      191
+  sessions with other callback counts: 215; task attempts there: 5823 -> 17249 (x2.96); at most x11.33 in one session; at most 8 retries in a candidate, 8 steps
+## tie+rank+fit+sg
+  candidates that end without a trial                        26
+  end: front_subgroup_unplaced                               435
+  end: nothing_blocked                                       19
+  end: promoted_subgroup_blocked_again                       108
+  end: step_bound                                            466
+  end: succeeded                                             11
+  job: bound -> bound                                        445
+  job: nothing -> bound (by the retry)                       10
+  job: nothing -> nothing                                    319
+  job: nothing -> waiting (by the retry)                     1
+  job: waiting -> waiting                                    25
+  retries in all                                             2618
+  same outcome, more callbacks (tried again)                 204
+  sessions with more tasks held in all                       11
+  sessions with trials of the retry and the same callbacks   3
+  unplaced: recorded -> not recorded                         128
+  unplaced: same record                                      191
+  sessions with other callback counts: 215; task attempts there: 5823 -> 17255 (x2.96); at most x11.33 in one session; at most 8 retries in a candidate, 8 steps
+## all
+  candidates that end without a trial                        26
+  end: front_subgroup_unplaced                               435
+  end: nothing_blocked                                       19
+  end: promoted_subgroup_blocked_again                       108
+  end: step_bound                                            466
+  end: succeeded                                             11
+  job: bound -> bound                                        445
+  job: nothing -> bound (by the retry)                       10
+  job: nothing -> nothing                                    319
+  job: nothing -> waiting (by the retry)                     1
+  job: waiting -> waiting                                    25
+  retries in all                                             2618
+  same outcome, more callbacks (tried again)                 204
+  sessions with more tasks held in all                       11
+  sessions with trials of the retry and the same callbacks   3
+  unplaced: recorded -> not recorded                         128
+  unplaced: same record                                      191
+  sessions with other callback counts: 215; task attempts there: 5823 -> 17255 (x2.96); at most x11.33 in one session; at most 8 retries in a candidate, 8 steps
+
+# diff-single-seed1.txt: seed 1, scenarios 0..79, options {jobs:1 terminating:true strictOnly:false priority:false kinds:false mixed:false shuffled:false nominated:false}, extra keys []
+# failing chunks or tests: 0
+## tie
+  candidates that end without a trial                        18
+  end: front_subgroup_unplaced                               341
+  end: nothing_blocked                                       11
+  end: promoted_subgroup_blocked_again                       75
+  end: step_bound                                            377
+  end: succeeded                                             8
+  job: bound -> bound                                        485
+  job: nothing -> bound (by the retry)                       8
+  job: nothing -> nothing                                    286
+  job: waiting -> waiting                                    21
+  retries in all                                             1838
+  same outcome, more callbacks (tried again)                 187
+  sessions with more tasks held in all                       8
+  sessions with trials of the retry and the same callbacks   2
+  unplaced: recorded -> not recorded                         156
+  unplaced: same record                                      130
+  sessions with other callback counts: 195; task attempts there: 5671 -> 16378 (x2.89); at most x11.55 in one session; at most 8 retries in a candidate, 9 steps
+## tie+rank
+  candidates that end without a trial                        18
+  end: front_subgroup_unplaced                               341
+  end: nothing_blocked                                       11
+  end: promoted_subgroup_blocked_again                       75
+  end: step_bound                                            377
+  end: succeeded                                             8
+  job: bound -> bound                                        485
+  job: nothing -> bound (by the retry)                       8
+  job: nothing -> nothing                                    286
+  job: waiting -> waiting                                    21
+  retries in all                                             1838
+  same outcome, more callbacks (tried again)                 187
+  sessions with more tasks held in all                       8
+  sessions with trials of the retry and the same callbacks   2
+  unplaced: recorded -> not recorded                         117
+  unplaced: same record                                      169
+  sessions with other callback counts: 195; task attempts there: 4805 -> 14079 (x2.93); at most x11.42 in one session; at most 8 retries in a candidate, 9 steps
+## tie+fit
+  candidates that end without a trial                        18
+  end: front_subgroup_unplaced                               341
+  end: nothing_blocked                                       11
+  end: promoted_subgroup_blocked_again                       75
+  end: step_bound                                            377
+  end: succeeded                                             8
+  job: bound -> bound                                        485
+  job: nothing -> bound (by the retry)                       8
+  job: nothing -> nothing                                    286
+  job: waiting -> waiting                                    21
+  retries in all                                             1838
+  same outcome, more callbacks (tried again)                 187
+  sessions with more tasks held in all                       8
+  sessions with trials of the retry and the same callbacks   2
+  unplaced: recorded -> not recorded                         156
+  unplaced: same record                                      130
+  sessions with other callback counts: 195; task attempts there: 5144 -> 14290 (x2.78); at most x11.14 in one session; at most 8 retries in a candidate, 9 steps
+## tie+rank+fit
+  candidates that end without a trial                        18
+  end: front_subgroup_unplaced                               341
+  end: nothing_blocked                                       11
+  end: promoted_subgroup_blocked_again                       75
+  end: step_bound                                            377
+  end: succeeded                                             8
+  job: bound -> bound                                        485
+  job: nothing -> bound (by the retry)                       8
+  job: nothing -> nothing                                    286
+  job: waiting -> waiting                                    21
+  retries in all                                             1838
+  same outcome, more callbacks (tried again)                 187
+  sessions with more tasks held in all                       8
+  sessions with trials of the retry and the same callbacks   2
+  unplaced: recorded -> not recorded                         117
+  unplaced: same record                                      169
+  sessions with other callback counts: 195; task attempts there: 4296 -> 12095 (x2.82); at most x11.00 in one session; at most 8 retries in a candidate, 9 steps
+## tie+rank+fit+sg
+  candidates that end without a trial                        18
+  end: front_subgroup_unplaced                               341
+  end: nothing_blocked                                       11
+  end: promoted_subgroup_blocked_again                       75
+  end: step_bound                                            377
+  end: succeeded                                             8
+  job: bound -> bound                                        489
+  job: nothing -> bound (by the retry)                       8
+  job: nothing -> nothing                                    286
+  job: waiting -> waiting                                    17
+  retries in all                                             1838
+  same outcome, more callbacks (tried again)                 187
+  sessions with more tasks held in all                       8
+  sessions with trials of the retry and the same callbacks   2
+  unplaced: recorded -> not recorded                         117
+  unplaced: same record                                      169
+  sessions with other callback counts: 195; task attempts there: 4296 -> 12091 (x2.81); at most x11.00 in one session; at most 8 retries in a candidate, 9 steps
+## all
+  candidates that end without a trial                        18
+  end: front_subgroup_unplaced                               341
+  end: nothing_blocked                                       11
+  end: promoted_subgroup_blocked_again                       75
+  end: step_bound                                            377
+  end: succeeded                                             8
+  job: bound -> bound                                        489
+  job: nothing -> bound (by the retry)                       8
+  job: nothing -> nothing                                    286
+  job: waiting -> waiting                                    17
+  retries in all                                             1838
+  same outcome, more callbacks (tried again)                 187
+  sessions with more tasks held in all                       8
+  sessions with trials of the retry and the same callbacks   2
+  unplaced: recorded -> not recorded                         117
+  unplaced: same record                                      169
+  sessions with other callback counts: 195; task attempts there: 4296 -> 12091 (x2.81); at most x11.00 in one session; at most 8 retries in a candidate, 9 steps
+

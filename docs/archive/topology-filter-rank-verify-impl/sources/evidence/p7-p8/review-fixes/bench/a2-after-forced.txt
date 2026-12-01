@@ -1,0 +1,33 @@
+goos: linux
+goarch: amd64
+pkg: volcano.sh/volcano/pkg/scheduler/actions/allocate
+cpu: AMD EPYC 9474F 48-Core Processor               
+BenchmarkAllocateWithHyperNodeSearch/success/anti-affinity/racks=64/nodes=1024/jobs=20/tasks=8/usable-region=false-32         	       5	  58942388 ns/op	       160.0 allocate-events/op	         0 deallocate-events/op	      2440 predicates/op	       160.0 task-attempts/op	21518494 B/op	  230976 allocs/op
+BenchmarkAllocateWithHyperNodeSearch/success/anti-affinity/racks=64/nodes=1024/jobs=20/tasks=8/usable-region=true-32          	       5	  63227739 ns/op	       160.0 allocate-events/op	         0 deallocate-events/op	      2440 predicates/op	       160.0 task-attempts/op	22178572 B/op	  230402 allocs/op
+BenchmarkAllocateWithHyperNodeSearch/success/anti-affinity/racks=64/nodes=1024/jobs=20/tasks=8/peers=64/usable-region=false-32         	       5	  67589809 ns/op	       160.0 allocate-events/op	         0 deallocate-events/op	      2440 predicates/op	       160.0 task-attempts/op	22467819 B/op	  242410 allocs/op
+BenchmarkAllocateWithHyperNodeSearch/success/anti-affinity/racks=64/nodes=1024/jobs=20/tasks=8/peers=64/usable-region=true-32          	       5	  61734542 ns/op	       160.0 allocate-events/op	         0 deallocate-events/op	      2440 predicates/op	       160.0 task-attempts/op	22605444 B/op	  236623 allocs/op
+BenchmarkAllocateWithHyperNodeSearch/success/anti-affinity/racks=64/nodes=1024/jobs=20/tasks=8/peers=512/usable-region=false-32        	       5	  83655629 ns/op	       160.0 allocate-events/op	         0 deallocate-events/op	      2440 predicates/op	       160.0 task-attempts/op	30451350 B/op	  321057 allocs/op
+BenchmarkAllocateWithHyperNodeSearch/success/anti-affinity/racks=64/nodes=1024/jobs=20/tasks=8/peers=512/usable-region=true-32         	       5	  82329497 ns/op	       160.0 allocate-events/op	         0 deallocate-events/op	      2440 predicates/op	       160.0 task-attempts/op	26792875 B/op	  279274 allocs/op
+PASS
+goos: linux
+goarch: amd64
+pkg: volcano.sh/volcano/pkg/scheduler/actions/allocate
+cpu: AMD EPYC 9474F 48-Core Processor               
+BenchmarkAllocateWithHyperNodeSearch/success/anti-affinity/racks=64/nodes=1024/jobs=20/tasks=8/usable-region=false-32         	       5	  65605962 ns/op	       160.0 allocate-events/op	         0 deallocate-events/op	      2440 predicates/op	       160.0 task-attempts/op	21726889 B/op	  231068 allocs/op
+BenchmarkAllocateWithHyperNodeSearch/success/anti-affinity/racks=64/nodes=1024/jobs=20/tasks=8/usable-region=true-32          	       5	  63628672 ns/op	       160.0 allocate-events/op	         0 deallocate-events/op	      2440 predicates/op	       160.0 task-attempts/op	22176640 B/op	  230390 allocs/op
+BenchmarkAllocateWithHyperNodeSearch/success/anti-affinity/racks=64/nodes=1024/jobs=20/tasks=8/peers=64/usable-region=false-32         	       5	  65987091 ns/op	       160.0 allocate-events/op	         0 deallocate-events/op	      2440 predicates/op	       160.0 task-attempts/op	22468121 B/op	  242465 allocs/op
+BenchmarkAllocateWithHyperNodeSearch/success/anti-affinity/racks=64/nodes=1024/jobs=20/tasks=8/peers=64/usable-region=true-32          	       5	  66621151 ns/op	       160.0 allocate-events/op	         0 deallocate-events/op	      2440 predicates/op	       160.0 task-attempts/op	22587641 B/op	  236654 allocs/op
+BenchmarkAllocateWithHyperNodeSearch/success/anti-affinity/racks=64/nodes=1024/jobs=20/tasks=8/peers=512/usable-region=false-32        	       5	  92256597 ns/op	       160.0 allocate-events/op	         0 deallocate-events/op	      2440 predicates/op	       160.0 task-attempts/op	30487409 B/op	  321066 allocs/op
+BenchmarkAllocateWithHyperNodeSearch/success/anti-affinity/racks=64/nodes=1024/jobs=20/tasks=8/peers=512/usable-region=true-32         	       5	  92228263 ns/op	       160.0 allocate-events/op	         0 deallocate-events/op	      2440 predicates/op	       160.0 task-attempts/op	26837598 B/op	  279282 allocs/op
+PASS
+goos: linux
+goarch: amd64
+pkg: volcano.sh/volcano/pkg/scheduler/actions/allocate
+cpu: AMD EPYC 9474F 48-Core Processor               
+BenchmarkAllocateWithHyperNodeSearch/success/anti-affinity/racks=64/nodes=1024/jobs=20/tasks=8/usable-region=false-32         	       5	  65264641 ns/op	       160.0 allocate-events/op	         0 deallocate-events/op	      2440 predicates/op	       160.0 task-attempts/op	21554328 B/op	  230967 allocs/op
+BenchmarkAllocateWithHyperNodeSearch/success/anti-affinity/racks=64/nodes=1024/jobs=20/tasks=8/usable-region=true-32          	       5	  63152316 ns/op	       160.0 allocate-events/op	         0 deallocate-events/op	      2440 predicates/op	       160.0 task-attempts/op	22153624 B/op	  230441 allocs/op
+BenchmarkAllocateWithHyperNodeSearch/success/anti-affinity/racks=64/nodes=1024/jobs=20/tasks=8/peers=64/usable-region=false-32         	       5	  65850667 ns/op	       160.0 allocate-events/op	         0 deallocate-events/op	      2440 predicates/op	       160.0 task-attempts/op	22533819 B/op	  242418 allocs/op
+BenchmarkAllocateWithHyperNodeSearch/success/anti-affinity/racks=64/nodes=1024/jobs=20/tasks=8/peers=64/usable-region=true-32          	       5	  63963524 ns/op	       160.0 allocate-events/op	         0 deallocate-events/op	      2440 predicates/op	       160.0 task-attempts/op	22604600 B/op	  236623 allocs/op
+BenchmarkAllocateWithHyperNodeSearch/success/anti-affinity/racks=64/nodes=1024/jobs=20/tasks=8/peers=512/usable-region=false-32        	       5	  87718287 ns/op	       160.0 allocate-events/op	         0 deallocate-events/op	      2440 predicates/op	       160.0 task-attempts/op	30474145 B/op	  321087 allocs/op
+BenchmarkAllocateWithHyperNodeSearch/success/anti-affinity/racks=64/nodes=1024/jobs=20/tasks=8/peers=512/usable-region=true-32         	       5	  77376971 ns/op	       160.0 allocate-events/op	         0 deallocate-events/op	      2440 predicates/op	       160.0 task-attempts/op	26763638 B/op	  279289 allocs/op
+PASS

@@ -1,0 +1,32 @@
+
+=== unschedulable job cache off: PodGroup status writes of the jobs by session (tie-break sets of G1, seed 21, 18 scenarios per family)
+run                                           runs    1    2    3    4    5    6    7    8    9   10   11   12   13   14   15   16   17   18   19   20  | PodGroups whose last written status still holds "Search:" after session 20
+never the argument                             450  740  505   20   10   15   17   17   15   10   24   22   27   12   27   12   17   15   27   22   15  | 0   (written Unschedulable conditions with a summary at session 8: 0)
+always the argument                            450  740  510   20   10   15   17   17   15   10   24   22   27   12   27   12   17   15   27   22   15  | 274   (written Unschedulable conditions with a summary at session 8: 274)
+argument on, off after session 8               450  740  510   20   10   15   17   17   15  274   24   22   27   12   27   12   17   15   27   22   15  | 0   (written Unschedulable conditions with a summary at session 8: 274)
+argument off, on after session 8               450  740  505   20   10   15   17   17   15  274   24   22   27   12   27   12   17   15   27   22   15  | 274   (written Unschedulable conditions with a summary at session 8: 0)
+never, restart before session 9                450  740  505   20   10   15   17   17   15   19   22    9   10   15   17   17   15   10   24   22   27  | 0   (written Unschedulable conditions with a summary at session 8: 0)
+always, restart before session 9               450  740  510   20   10   15   17   17   15   19   22    9   10   15   17   17   15   10   24   22   27  | 274   (written Unschedulable conditions with a summary at session 8: 274)
+pod status writes of the jobs by session
+never the argument                             450 2491  564  388  316  376  349  333  383  305  415  391  416  353  324  294  338  350  357  333  327
+always the argument                            450 2491  564  388  316  376  349  333  383  305  415  391  416  353  324  294  338  350  357  333  327
+argument on, off after session 8               450 2491  564  388  316  376  349  333  383  305  415  391  416  353  324  294  338  350  357  333  327
+argument off, on after session 8               450 2491  564  388  316  376  349  333  383  305  415  391  416  353  324  294  338  350  357  333  327
+never, restart before session 9                450 2491  564  388  316  376  349  333  383  334  376  388  316  376  349  333  383  305  415  391  416
+always, restart before session 9               450 2491  564  388  316  376  349  333  383  334  376  388  316  376  349  333  383  305  415  391  416
+
+=== unschedulable job cache on: PodGroup status writes of the jobs by session (tie-break sets of G1, seed 21, 18 scenarios per family)
+run                                           runs    1    2    3    4    5    6    7    8    9   10   11   12   13   14   15   16   17   18   19   20  | PodGroups whose last written status still holds "Search:" after session 20
+never the argument                             450  740  598   21    1    6    6    6   10    5   11    6   15    6   16    5    6   10   16   10    6  | 0   (written Unschedulable conditions with a summary at session 8: 0)
+always the argument                            450  740  599   21    1    6    6    6   10    5   11    6   15    6   16    5    6   10   16   10    6  | 152   (written Unschedulable conditions with a summary at session 8: 152)
+argument on, off after session 8               450  740  599   21    1    6    6    6   10  152   11    6   15    6   16    5    6   10   16   10    6  | 0   (written Unschedulable conditions with a summary at session 8: 152)
+argument off, on after session 8               450  740  598   21    1    6    6    6   10  152   11    6   15    6   16    5    6   10   16   10    6  | 152   (written Unschedulable conditions with a summary at session 8: 0)
+never, restart before session 9                450  740  598   21    1    6    6    6   10  133  126   10    1    6    6    6   10    5   11    6   15  | 0   (written Unschedulable conditions with a summary at session 8: 0)
+always, restart before session 9               450  740  599   21    1    6    6    6   10  133  126   10    1    6    6    6   10    5   11    6   15  | 159   (written Unschedulable conditions with a summary at session 8: 152)
+pod status writes of the jobs by session
+never the argument                             450 2491 1331  286  158  246  185  141  213  164  250  209  198  180  176  161  175  202  205  178  181
+always the argument                            450 2491 1331  286  158  246  185  141  213  164  250  209  198  180  176  161  175  202  205  178  181
+argument on, off after session 8               450 2491 1331  286  158  246  185  141  213  164  250  209  198  180  176  161  175  202  205  178  181
+argument off, on after session 8               450 2491 1331  286  158  246  185  141  213  164  250  209  198  180  176  161  175  202  205  178  181
+never, restart before session 9                450 2491 1331  286  158  246  185  141  213 1215 1188  285  158  246  185  141  213  164  250  209  198
+always, restart before session 9               450 2491 1331  286  158  246  185  141  213 1215 1188  285  158  246  185  141  213  164  250  209  198

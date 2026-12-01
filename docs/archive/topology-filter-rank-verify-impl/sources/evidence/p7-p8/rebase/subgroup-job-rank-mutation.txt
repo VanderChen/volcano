@@ -1,0 +1,47 @@
+# Mutation: rankHyperNodesForSubGroupJob reads all nodes of a HyperNode (view.allNodes, which is what
+# ssn.RealNodesList gives and what the P6 code read) instead of view.rankNodes.
+# Tip 890e098e9 (P8). go test -count=1 -v -run 'TestAllocateUsableRegionRanksZonesOfSubGroupJob|TestAllocateQueueNodeFilterRanksZonesOfSubGroupJob' ./pkg/scheduler/actions/allocate/
+
+## unchanged code
+--- PASS: TestAllocateQueueNodeFilterRanksZonesOfSubGroupJob (0.01s)
+    --- PASS: TestAllocateQueueNodeFilterRanksZonesOfSubGroupJob/queueNodeFilter=false (0.01s)
+    --- PASS: TestAllocateQueueNodeFilterRanksZonesOfSubGroupJob/queueNodeFilter=true (0.00s)
+--- PASS: TestAllocateUsableRegionRanksZonesOfSubGroupJob (0.01s)
+    --- PASS: TestAllocateUsableRegionRanksZonesOfSubGroupJob/a_job_that_can_use_the_whole_zone_is_placed_in_the_zone_that_is_fuller_as_a_whole (0.00s)
+    --- PASS: TestAllocateUsableRegionRanksZonesOfSubGroupJob/a_job_that_is_kept_out_of_a_rack_is_placed_in_the_zone_that_is_fuller_where_it_can_use_it (0.00s)
+PASS
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	0.051s
+
+## mutated code: 1 file changed, 1 insertion(+), 1 deletion(-)
+@@ -289,7 +289,7 @@ func (alloc *Action) rankHyperNodesForSubGroupJob(
+-		nodes := map[string][]*api.NodeInfo{hyperNode.Name: view.rankNodes(hyperNode.Name)}
++		nodes := map[string][]*api.NodeInfo{hyperNode.Name: view.allNodes(hyperNode.Name)}
+        	Error:      	Not equal: 
+        	            	expected: "zone-1"
+        	            	actual  : "zone-0"
+        	            	--- Expected
+        	Messages:   	zone of job-group-0-task-0
+        	Error:      	Not equal: 
+        	            	expected: "zone-1"
+        	            	actual  : "zone-0"
+        	            	--- Expected
+        	Messages:   	zone of job-group-1-task-0
+--- FAIL: TestAllocateQueueNodeFilterRanksZonesOfSubGroupJob (0.01s)
+    --- PASS: TestAllocateQueueNodeFilterRanksZonesOfSubGroupJob/queueNodeFilter=false (0.01s)
+    --- FAIL: TestAllocateQueueNodeFilterRanksZonesOfSubGroupJob/queueNodeFilter=true (0.00s)
+        	Error:      	Not equal: 
+        	            	expected: "zone-1"
+        	            	actual  : "zone-0"
+        	            	--- Expected
+        	Messages:   	zone of job-group-0-task-0
+        	Error:      	Not equal: 
+        	            	expected: "zone-1"
+        	            	actual  : "zone-0"
+        	            	--- Expected
+        	Messages:   	zone of job-group-1-task-0
+--- FAIL: TestAllocateUsableRegionRanksZonesOfSubGroupJob (0.01s)
+    --- PASS: TestAllocateUsableRegionRanksZonesOfSubGroupJob/a_job_that_can_use_the_whole_zone_is_placed_in_the_zone_that_is_fuller_as_a_whole (0.00s)
+    --- FAIL: TestAllocateUsableRegionRanksZonesOfSubGroupJob/a_job_that_is_kept_out_of_a_rack_is_placed_in_the_zone_that_is_fuller_where_it_can_use_it (0.00s)
+FAIL
+FAIL	volcano.sh/volcano/pkg/scheduler/actions/allocate	0.048s
+FAIL

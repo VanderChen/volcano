@@ -1,0 +1,134 @@
+[
+ {
+  "name": "M1 the round is ignored in the tie key",
+  "file": "pkg/scheduler/actions/allocate/tie_break.go",
+  "old": "round: uint64(round) * 0x9e3779b97f4a7c15,",
+  "new": "round: 0,"
+ },
+ {
+  "name": "M2 the unit is ignored in the tie key",
+  "file": "pkg/scheduler/actions/allocate/tie_break.go",
+  "old": "unit:  fnv1a(fnv1a(fnvOffset64, unit), \"\\x00\"),",
+  "new": "unit:  fnvOffset64,"
+ },
+ {
+  "name": "M3 the separator between unit and candidate is dropped",
+  "file": "pkg/scheduler/actions/allocate/tie_break.go",
+  "old": "unit:  fnv1a(fnv1a(fnvOffset64, unit), \"\\x00\"),",
+  "new": "unit:  fnv1a(fnvOffset64, unit),"
+ },
+ {
+  "name": "M4 selectBestByTieKey prefers the last of the tie order",
+  "file": "pkg/scheduler/actions/allocate/tie_break.go",
+  "old": "if key < bestKey || (key == bestKey && candidateName < bestName) {",
+  "new": "if key > bestKey || (key == bestKey && candidateName < bestName) {"
+ },
+ {
+  "name": "M5 the round never advances",
+  "file": "pkg/scheduler/actions/allocate/tie_break.go",
+  "old": "\t\tcurrent.round++\n",
+  "new": ""
+ },
+ {
+  "name": "M6 a recreated PodGroup keeps the round",
+  "file": "pkg/scheduler/actions/allocate/tie_break.go",
+  "old": "if !found || current.podGroup != job.PgUID {",
+  "new": "if !found {"
+ },
+ {
+  "name": "M7 the job level keeps the random choice",
+  "file": "pkg/scheduler/actions/allocate/allocate.go",
+  "old": "} else if alloc.options.deterministicTieBreak && bestHyperNode != \"\" && score == highestScore && order.less(hyperNode, bestHyperNode) {",
+  "new": "} else if false && order.less(hyperNode, bestHyperNode) {"
+ },
+ {
+  "name": "M8 the SubJob level keeps the random choice",
+  "file": "pkg/scheduler/actions/allocate/allocate.go",
+  "old": "\tif alloc.options.deterministicTieBreak {\n\t\tbestHyperNode, bestScore, _ = selectBestByTieKey",
+  "new": "\tif false {\n\t\tbestHyperNode, bestScore, _ = selectBestByTieKey"
+ },
+ {
+  "name": "M9 the node level keeps the random choice",
+  "file": "pkg/scheduler/actions/allocate/allocate.go",
+  "old": "\t\t\t\tif alloc.options.deterministicTieBreak {\n\t\t\t\t\tbestNode, higestScore, _ = selectBestByTieKey",
+  "new": "\t\t\t\tif false {\n\t\t\t\t\tbestNode, higestScore, _ = selectBestByTieKey"
+ },
+ {
+  "name": "M10 the options are not reset when their key is removed",
+  "file": "pkg/scheduler/actions/allocate/allocate.go",
+  "old": "\toptions := searchOptions{}\n",
+  "new": "\toptions := alloc.options\n"
+ },
+ {
+  "name": "M11 the rounds are kept when the option is off",
+  "file": "pkg/scheduler/actions/allocate/allocate.go",
+  "old": "\t\talloc.tieRounds = nil\n\t\treturn",
+  "new": "\t\treturn"
+ },
+ {
+  "name": "M12 jobs that are gone are never forgotten",
+  "file": "pkg/scheduler/actions/allocate/allocate.go",
+  "old": "\talloc.tieRounds.prune(alloc.session.Jobs)\n",
+  "new": ""
+ },
+ {
+  "name": "M13 the round of a job is not begun when it is tried",
+  "file": "pkg/scheduler/actions/allocate/allocate.go",
+  "old": "\t\t\talloc.tieRounds.begin(ssn.UID, job)\n",
+  "new": ""
+ },
+ {
+  "name": "M14 the node level uses the job as the unit (review P2-CR-2)",
+  "file": "pkg/scheduler/actions/allocate/allocate.go",
+  "old": "newTieOrder(string(task.UID), alloc.tieRounds.of(task.Job)))",
+  "new": "newTieOrder(string(task.Job), alloc.tieRounds.of(task.Job)))"
+ },
+ {
+  "name": "M15 the SubJob level uses the job as the unit (review P2-CR-2)",
+  "file": "pkg/scheduler/actions/allocate/allocate.go",
+  "old": "newTieOrder(string(subJob.UID), alloc.tieRounds.of(subJob.Job)))",
+  "new": "newTieOrder(string(subJob.Job), alloc.tieRounds.of(subJob.Job)))"
+ },
+ {
+  "name": "M16 the job level ignores the round (review P2-CR-2)",
+  "file": "pkg/scheduler/actions/allocate/allocate.go",
+  "old": "order = newTieOrder(string(job.UID), alloc.tieRounds.of(job.UID))",
+  "new": "order = newTieOrder(string(job.UID), 0)"
+ },
+ {
+  "name": "M17 the job level ignores the job (review P2-CR-2)",
+  "file": "pkg/scheduler/actions/allocate/allocate.go",
+  "old": "order = newTieOrder(string(job.UID), alloc.tieRounds.of(job.UID))",
+  "new": "order = newTieOrder(\"\", alloc.tieRounds.of(job.UID))"
+ },
+ {
+  "name": "M18 the job level accepts a candidate that scores negative infinity (review P2-CR-3)",
+  "file": "pkg/scheduler/actions/allocate/allocate.go",
+  "old": "alloc.options.deterministicTieBreak && bestHyperNode != \"\" && score == highestScore",
+  "new": "alloc.options.deterministicTieBreak && score == highestScore"
+ },
+ {
+  "name": "M19 the SubJob level ignores the round",
+  "file": "pkg/scheduler/actions/allocate/allocate.go",
+  "old": "newTieOrder(string(subJob.UID), alloc.tieRounds.of(subJob.Job)))",
+  "new": "newTieOrder(string(subJob.UID), 0))"
+ },
+ {
+  "name": "M20 the node level ignores the round",
+  "file": "pkg/scheduler/actions/allocate/allocate.go",
+  "old": "newTieOrder(string(task.UID), alloc.tieRounds.of(task.Job)))",
+  "new": "newTieOrder(string(task.UID), 0))"
+ },
+ {
+  "name": "M21 a value that is not a boolean keeps the previous value of the option",
+  "file": "pkg/scheduler/actions/allocate/allocate.go",
+  "old": "\toptions := searchOptions{}\n",
+  "new": "\toptions := searchOptions{}\n\tif _, isBool := arguments[conf.EnableDeterministicTieBreakKey].(bool); !isBool && arguments[conf.EnableDeterministicTieBreakKey] != nil {\n\t\toptions = alloc.options\n\t}\n"
+ },
+ {
+  "name": "M22 the job level lets a lower-scored candidate win a tie-key comparison (recheck P2-CR-4)",
+  "file": "pkg/scheduler/actions/allocate/allocate.go",
+  "old": "alloc.options.deterministicTieBreak && bestHyperNode != \"\" && score == highestScore && order.less",
+  "new": "alloc.options.deterministicTieBreak && bestHyperNode != \"\" && order.less"
+ }
+]

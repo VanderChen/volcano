@@ -1,0 +1,22 @@
+=== 21:09:54 extra gates
+exit 0
+=== 21:11:19 forced-on suites
+1: 57 ok, 1 packages FAIL, 190 failing tests and subtests
+1-without-record: 57 ok, 1 packages FAIL, 87 failing tests and subtests
+2: 57 ok, 1 packages FAIL, 452 failing tests and subtests
+2-without-record: 57 ok, 1 packages FAIL, 375 failing tests and subtests
+=== 21:17:24 harness binaries
+base e39182339: exit 0
+tip a3f12ac8e: exit 0
+total 344252
+drwxr-xr-x  2 root root      4096 Nov 30 21:17 .
+drwxr-xr-x 10 root root      4096 Nov 30 20:57 ..
+-rwxr-xr-x  1 root root 175752040 Nov 30 21:17 allocate-base.test
+-rwxr-xr-x  1 root root 176741456 Nov 30 21:17 allocate-tip.test
+=== 21:17:44 off-path differential
+exit 0
+=== 21:25:45 on/off differential
+exit 0
+=== 21:30:22 mutation list
+exit 1
+=== 21:37:26 done

@@ -1,0 +1,412 @@
+unmutated: all tests matching 'TestSortRankedHyperNodes|TestAllocateRankVerify|TestAllocateForJob|TestAllocateTieBreak|TestAllocateTopologyRejections|TestParseArgs|TestAllocateWithHyperNodeSearch' pass
+
+### M1 the subJob level ignores the option and tries all HyperNodes
+  fails: TestAllocateForJobCallbacks
+  fails: TestAllocateForJobCallbacks/rank_and_verify:_the_trial_in_the_only_rack_is_kept
+  fails: TestAllocateForJobCallbacks/rank_and_verify:_the_first_rack_that_fits_is_the_only_one_tried
+  fails: TestAllocateForJobCallbacks/rank_and_verify:_the_trials_do_not_grow_with_the_number_of_racks
+  fails: TestAllocateRankVerifyMatchesTryingAllHyperNodes
+  fails: TestAllocateRankVerifyMatchesTryingAllHyperNodes/jobs_limited_to_one_rack_are_placed
+  fails: TestAllocateRankVerifyTiedRacks
+  fails: TestAllocateRankVerifyTiedRacks/a_SubGroup_that_does_not_fit_its_best-scored_rack
+  fails: TestAllocateRankVerifyTiedRacks/a_job_with_SubGroups_whose_tasks_are_placed_in_several_searches
+  fails: TestAllocateRankVerifyPipelinedJob
+  fails: TestAllocateRankVerifyPipelinedJob/a_job_with_a_SubGroup,_after_trials_in_the_racks_before_it_by_name
+  fails: TestAllocateRankVerifyLayers
+  fails: TestAllocateRankVerifyLayers/zones_with_racks_that_were_not_tried_are_tried_all
+  fails: TestAllocateRankVerifyUnschedulableJobCache
+  fails: TestAllocateRankVerifyUnschedulableJobCache/a_SubGroup_that_may_use_the_racks_of_its_zone/rankVerify=true
+
+### M2 the job level ignores the option and tries all HyperNodes
+  fails: TestAllocateTopologyRejectionsRespectHighestAllowedTier
+  fails: TestAllocateTopologyRejectionsRespectHighestAllowedTier/rank_and_verify:_an_eligible_sibling_that_was_not_tried_keeps_the_job_out_of_the_cache
+  fails: TestAllocateForJobCallbacks
+  fails: TestAllocateForJobCallbacks/rank_and_verify:_the_trial_in_the_only_rack_is_kept
+  fails: TestAllocateForJobCallbacks/rank_and_verify:_the_first_rack_that_fits_is_the_only_one_tried
+  fails: TestAllocateForJobCallbacks/rank_and_verify:_the_trials_do_not_grow_with_the_number_of_racks
+  fails: TestAllocateRankVerifyMatchesTryingAllHyperNodes
+  fails: TestAllocateRankVerifyMatchesTryingAllHyperNodes/jobs_limited_to_one_rack_are_placed
+  fails: TestAllocateRankVerifyLeftoverTasks
+  fails: TestAllocateRankVerifyLeftoverTasks/the_task_fits_no_rack,_and_the_chosen_rack_is_not_the_last_one_by_name
+  fails: TestAllocateRankVerifyLeftoverTasks/the_task_was_placed_by_the_trial_of_a_better-scored_rack_that_failed
+  fails: TestAllocateRankVerifyLayers
+  fails: TestAllocateRankVerifyLayers/zones_whose_racks_failed_are_ranked
+  fails: TestAllocateRankVerifyLayers/zones_whose_racks_are_too_small_are_ranked
+  fails: TestAllocateRankVerifyWithResourceClaim
+  fails: TestAllocateRankVerifyWithResourceClaim/the_best_rack_is_zone-0-rack-0
+  fails: TestAllocateRankVerifyNomination
+  fails: TestAllocateRankVerifyNomination/nominated_to_the_best-scored_rack,_which_is_the_first_one_by_name/rankVerify=true
+  fails: TestAllocateRankVerifyNomination/nominated_to_the_best-scored_rack,_which_is_the_last_one_by_name/rankVerify=true
+
+### M3 the option is on without being configured
+  fails: TestParseArgs
+  fails: TestParseArgs/set_cache_false
+  fails: TestParseArgs/search_options_are_off_unless_they_are_set
+  fails: TestParseArgs/a_search_option_whose_key_is_removed_returns_to_its_default
+  fails: TestParseArgs/set_a_search_option_again
+  fails: TestParseArgs/set_a_search_option_once_more
+  fails: TestParseArgs/a_search_option_whose_value_is_not_a_boolean_returns_to_its_default
+  fails: TestAllocateTopologyRejectionsRespectHighestAllowedTier
+  fails: TestAllocateTopologyRejectionsRespectHighestAllowedTier/sibling_HyperNodes_remain_eligible_within_the_allowed_tier
+  fails: TestAllocateForJobCallbacks
+  fails: TestAllocateForJobCallbacks/the_only_rack_is_tried_once
+  fails: TestAllocateForJobCallbacks/every_rack_that_fits_is_tried
+  fails: TestAllocateForJobCallbacks/the_trials_grow_with_the_number_of_racks
+  fails: TestAllocateForJobCallbacks/racks_that_fit_no_task_are_not_scored
+  fails: TestAllocateRankVerifyMatchesTryingAllHyperNodes
+  fails: TestAllocateRankVerifyMatchesTryingAllHyperNodes/jobs_limited_to_one_rack_are_placed
+  fails: TestAllocateRankVerifyLeftoverTasks
+  fails: TestAllocateRankVerifyLeftoverTasks/the_task_fits_no_rack,_and_the_chosen_rack_is_not_the_last_one_by_name
+  fails: TestAllocateRankVerifyLeftoverTasks/the_task_was_placed_by_the_trial_of_a_better-scored_rack_that_failed
+  fails: TestAllocateRankVerifyTiedRacks
+  fails: TestAllocateRankVerifyTiedRacks/a_SubGroup_that_does_not_fit_its_best-scored_rack
+  fails: TestAllocateRankVerifyTiedRacks/a_job_with_SubGroups_whose_tasks_are_placed_in_several_searches
+  fails: TestAllocateRankVerifyLayers
+  fails: TestAllocateRankVerifyLayers/zones_whose_racks_failed_are_ranked
+  fails: TestAllocateRankVerifyLayers/zones_whose_racks_are_too_small_are_ranked
+  fails: TestAllocateRankVerifyLayers/zones_with_racks_that_were_not_tried_are_tried_all
+  fails: TestAllocateRankVerifyNomination
+  fails: TestAllocateRankVerifyNomination/nominated_to_the_best-scored_rack,_which_is_the_first_one_by_name/rankVerify=false
+  fails: TestAllocateRankVerifyUnschedulableJobCache
+  fails: TestAllocateRankVerifyUnschedulableJobCache/a_SubGroup_that_may_use_the_racks_of_its_zone/rankVerify=false
+
+### M4 the option is never read
+  fails: TestParseArgs
+  fails: TestParseArgs/every_search_option_is_read
+  fails: TestParseArgs/one_search_option_does_not_turn_on_another
+  fails: TestAllocateTopologyRejectionsRespectHighestAllowedTier
+  fails: TestAllocateTopologyRejectionsRespectHighestAllowedTier/rank_and_verify:_an_eligible_sibling_that_was_not_tried_keeps_the_job_out_of_the_cache
+  fails: TestAllocateForJobCallbacks
+  fails: TestAllocateForJobCallbacks/rank_and_verify:_the_trial_in_the_only_rack_is_kept
+  fails: TestAllocateForJobCallbacks/rank_and_verify:_the_first_rack_that_fits_is_the_only_one_tried
+  fails: TestAllocateForJobCallbacks/rank_and_verify:_the_trials_do_not_grow_with_the_number_of_racks
+  fails: TestAllocateForJobCallbacks/rank_and_verify:_racks_that_fit_no_task_are_scored_and_tried
+  fails: TestAllocateRankVerifyMatchesTryingAllHyperNodes
+  fails: TestAllocateRankVerifyMatchesTryingAllHyperNodes/jobs_limited_to_one_rack_are_placed
+  fails: TestAllocateRankVerifyLeftoverTasks
+  fails: TestAllocateRankVerifyLeftoverTasks/the_task_fits_no_rack,_and_the_chosen_rack_is_not_the_last_one_by_name
+  fails: TestAllocateRankVerifyLeftoverTasks/the_task_was_placed_by_the_trial_of_a_better-scored_rack_that_failed
+  fails: TestAllocateRankVerifyTiedRacks
+  fails: TestAllocateRankVerifyTiedRacks/a_SubGroup_that_does_not_fit_its_best-scored_rack
+  fails: TestAllocateRankVerifyTiedRacks/a_job_with_SubGroups_whose_tasks_are_placed_in_several_searches
+  fails: TestAllocateRankVerifyPipelinedJob
+  fails: TestAllocateRankVerifyPipelinedJob/a_job_without_SubGroups,_after_a_better-scored_rack_failed
+  fails: TestAllocateRankVerifyPipelinedJob/a_job_with_a_SubGroup,_after_trials_in_the_racks_before_it_by_name
+  fails: TestAllocateRankVerifyLayers
+  fails: TestAllocateRankVerifyLayers/zones_whose_racks_failed_are_ranked
+  fails: TestAllocateRankVerifyLayers/zones_whose_racks_are_too_small_are_ranked
+  fails: TestAllocateRankVerifyLayers/zones_with_racks_that_were_not_tried_are_tried_all
+  fails: TestAllocateRankVerifyWithResourceClaim
+  fails: TestAllocateRankVerifyWithResourceClaim/the_best_rack_is_zone-0-rack-0
+  fails: TestAllocateRankVerifyNomination
+  fails: TestAllocateRankVerifyNomination/nominated_to_the_best-scored_rack,_which_is_the_first_one_by_name/rankVerify=true
+  fails: TestAllocateRankVerifyNomination/nominated_to_the_best-scored_rack,_which_is_the_last_one_by_name/rankVerify=true
+  fails: TestAllocateRankVerifyUnschedulableJobCache
+  fails: TestAllocateRankVerifyUnschedulableJobCache/a_SubGroup_that_may_use_the_racks_of_its_zone/rankVerify=true
+
+### M5 the rank-verify key turns on the tie-break as well
+  fails: TestParseArgs
+  fails: TestParseArgs/one_search_option_does_not_turn_on_another
+  fails: TestAllocateTieBreak
+  fails: TestAllocateTieBreak/racks_tie_as_the_HyperNode_of_a_job/deterministic=false/rankVerify=true
+  fails: TestAllocateTieBreak/racks_tie_as_the_HyperNode_of_a_SubGroup/deterministic=false/rankVerify=true
+  fails: TestAllocateTieBreak/nodes_tie_for_a_task/deterministic=false/rankVerify=true
+
+### M6 a trial that leaves the job neither ready nor pipelined counts as success
+  fails: TestAllocateForJobSubGroupScores
+  fails: TestAllocateForJobSubGroupScores/the_loose_zone_is_listed_last
+  fails: TestAllocateForJobSubGroupScores/the_loose_zone_is_listed_first
+  fails: TestAllocateRankVerifyLeftoverTasks
+  fails: TestAllocateRankVerifyLeftoverTasks/the_SubGroup_of_the_task_is_placed,_and_then_the_job_fails
+  fails: TestAllocateRankVerifyTiedRacks
+  fails: TestAllocateRankVerifyTiedRacks/a_SubGroup_that_does_not_fit_its_best-scored_rack
+  fails: TestAllocateRankVerifyTiedRacks/a_SubGroup_whose_best-scored_racks_tie
+  fails: TestAllocateRankVerifyTiedRacks/a_job_with_SubGroups_whose_tasks_are_placed_in_several_searches
+  fails: TestAllocateRankVerifyLayers
+  fails: TestAllocateRankVerifyLayers/racks_of_a_SubGroup_of_which_one_cannot_be_scored_are_tried_all
+  fails: TestAllocateRankVerifyUnschedulableJobCache
+  fails: TestAllocateRankVerifyUnschedulableJobCache/a_SubGroup_that_may_use_the_racks_of_its_zone/rankVerify=true
+  fails: TestAllocateTieBreak
+  fails: TestAllocateTieBreak/racks_tie_as_the_HyperNode_of_a_SubGroup/deterministic=false
+  fails: TestAllocateTieBreak/racks_tie_as_the_HyperNode_of_a_SubGroup/deterministic=true
+  fails: TestAllocateTieBreak/racks_tie_as_the_HyperNode_of_a_SubGroup/deterministic=false/rankVerify=true
+  fails: TestAllocateTieBreak/racks_tie_as_the_HyperNode_of_a_SubGroup/deterministic=true/rankVerify=true
+  fails: TestAllocateTieBreakAdvancesRounds
+  fails: TestAllocateTieBreakAdvancesRounds/the_first_SubGroup_chooses_between_two_racks
+
+### M7 without the tie-break the lowest score is tried first
+  fails: TestSortRankedHyperNodes
+  fails: TestSortRankedHyperNodes/higher_scores_come_first/deterministic=false
+  fails: TestSortRankedHyperNodes/equally_scored_candidates_stay_between_the_better_and_the_worse_ones/deterministic=false
+  fails: TestAllocateRankVerifyWithResourceClaim
+  fails: TestAllocateRankVerifyWithResourceClaim/the_best_rack_is_zone-0-rack-0
+  fails: TestAllocateRankVerifyWithResourceClaim/the_best_rack_is_zone-0-rack-1
+
+### M8 with the tie-break the lowest score is tried first
+  fails: TestSortRankedHyperNodes
+  fails: TestSortRankedHyperNodes/higher_scores_come_first/deterministic=true
+  fails: TestSortRankedHyperNodes/equally_scored_candidates_stay_between_the_better_and_the_worse_ones/deterministic=true
+  fails: TestAllocateRankVerifyMatchesTryingAllHyperNodes
+  fails: TestAllocateRankVerifyMatchesTryingAllHyperNodes/jobs_limited_to_one_rack_are_placed
+  fails: TestAllocateRankVerifyLeftoverTasks
+  fails: TestAllocateRankVerifyLeftoverTasks/the_task_fits_no_rack,_and_the_chosen_rack_is_not_the_last_one_by_name
+  fails: TestAllocateRankVerifyLeftoverTasks/the_task_was_placed_by_the_trial_of_a_better-scored_rack_that_failed
+  fails: TestAllocateRankVerifyLeftoverTasks/the_task_is_tried_after_the_job_is_placed,_in_a_search_that_places_nothing
+  fails: TestAllocateRankVerifyTiedRacks
+  fails: TestAllocateRankVerifyTiedRacks/a_SubGroup_whose_best-scored_racks_tie
+  fails: TestAllocateRankVerifyTiedRacks/a_job_with_SubGroups_whose_tasks_are_placed_in_several_searches
+  fails: TestAllocateRankVerifyLayers
+  fails: TestAllocateRankVerifyLayers/zones_whose_racks_failed_are_ranked
+  fails: TestAllocateRankVerifyLayers/zones_whose_racks_are_too_small_are_ranked
+  fails: TestAllocateRankVerifyLayers/zones_with_racks_that_were_not_tried_are_tried_all
+  fails: TestAllocateRankVerifyLayers/zones_are_tried_all_after_racks_that_were_not_ranked
+  fails: TestAllocateRankVerifyNomination
+  fails: TestAllocateRankVerifyNomination/nominated_to_the_best-scored_rack,_which_is_the_first_one_by_name/rankVerify=true
+  fails: TestAllocateRankVerifyNomination/nominated_to_the_other_rack/rankVerify=true
+  fails: TestAllocateRankVerifyNomination/nominated_to_the_best-scored_rack,_which_is_the_last_one_by_name/rankVerify=true
+  fails: TestAllocateRankVerifyUnschedulableJobCache
+  fails: TestAllocateRankVerifyUnschedulableJobCache/a_SubGroup_that_may_use_the_racks_of_its_zone/rankVerify=true
+
+### M9 without the tie-break equally scored HyperNodes keep the order of their names
+  fails: TestSortRankedHyperNodes
+  fails: TestSortRankedHyperNodes/equally_scored_candidates_are_in_random_order_without_the_tie-break
+  fails: TestAllocateTieBreak
+  fails: TestAllocateTieBreak/racks_tie_as_the_HyperNode_of_a_job/deterministic=false/rankVerify=true
+  fails: TestAllocateTieBreak/racks_tie_as_the_HyperNode_of_a_SubGroup/deterministic=false/rankVerify=true
+
+### M10 with the tie-break the order of equally scored HyperNodes ignores the unit and the round
+  fails: TestSortRankedHyperNodes
+  fails: TestSortRankedHyperNodes/equally_scored_candidates_follow_the_tie_order_of_the_unit
+  fails: TestSortRankedHyperNodes/units_differ_in_the_order_of_equally_scored_candidates
+  fails: TestSortRankedHyperNodes/a_unit_orders_equally_scored_candidates_differently_in_some_later_round
+  fails: TestAllocateRankVerifyMatchesTryingAllHyperNodes
+  fails: TestAllocateRankVerifyMatchesTryingAllHyperNodes/jobs_limited_to_one_rack_are_placed
+  fails: TestAllocateRankVerifyMatchesTryingAllHyperNodes/jobs_whose_SubGroups_fill_a_rack_each_use_one_zone
+  fails: TestAllocateRankVerifyTiedRacks
+  fails: TestAllocateRankVerifyTiedRacks/a_job_without_SubGroups
+  fails: TestAllocateRankVerifyTiedRacks/a_SubGroup_that_does_not_fit_its_best-scored_rack
+  fails: TestAllocateRankVerifyTiedRacks/SubGroups_that_choose_among_equally_full_racks
+
+### M11 with the tie-break the scores are ignored
+  fails: TestSortRankedHyperNodes
+  fails: TestSortRankedHyperNodes/equally_scored_candidates_stay_between_the_better_and_the_worse_ones/deterministic=true
+  fails: TestAllocateRankVerifyMatchesTryingAllHyperNodes
+  fails: TestAllocateRankVerifyMatchesTryingAllHyperNodes/jobs_limited_to_one_rack_are_placed
+  fails: TestAllocateRankVerifyLeftoverTasks
+  fails: TestAllocateRankVerifyLeftoverTasks/the_task_fits_no_rack,_and_the_chosen_rack_is_not_the_last_one_by_name
+  fails: TestAllocateRankVerifyLeftoverTasks/the_task_was_placed_by_the_trial_of_a_better-scored_rack_that_failed
+  fails: TestAllocateRankVerifyLeftoverTasks/the_task_is_tried_after_the_job_is_placed,_in_a_search_that_places_nothing
+  fails: TestAllocateRankVerifyTiedRacks
+  fails: TestAllocateRankVerifyTiedRacks/a_SubGroup_whose_best-scored_racks_tie
+  fails: TestAllocateRankVerifyTiedRacks/a_job_with_SubGroups_whose_tasks_are_placed_in_several_searches
+  fails: TestAllocateRankVerifyNomination
+  fails: TestAllocateRankVerifyNomination/nominated_to_the_best-scored_rack,_which_is_the_last_one_by_name/rankVerify=true
+
+### M12 the reasons of a subJob that fits no HyperNode are those of the last one tried
+  fails: TestAllocateRankVerifyMatchesTryingAllHyperNodes
+  fails: TestAllocateRankVerifyMatchesTryingAllHyperNodes/fragmented_nodes_fail_every_SubGroup_in_every_rack_of_every_zone
+  fails: TestAllocateRankVerifyLeftoverTasks
+  fails: TestAllocateRankVerifyLeftoverTasks/the_SubGroup_of_the_task_fits_no_rack,_and_the_racks_fail_for_different_tasks
+
+### M13 the reasons of a job that fits no HyperNode are those of the last one tried
+  fails: TestAllocateForJobFitErrors
+  fails: TestAllocateForJobFitErrors/every_rack_has_room_for_one_of_the_two_tasks/rankVerify=true
+  fails: TestAllocateForJobFitErrors/the_last_rack_fails_for_another_reason_than_the_racks_before_it/rankVerify=true
+  fails: TestAllocateForJobFitErrors/the_racks_score_in_the_reverse_order_of_their_names/rankVerify=true
+  fails: TestAllocateForJobFitErrors/racks_that_fail_the_first_task_score_between_racks_that_place_it/rankVerify=true
+  fails: TestAllocateForJobFitErrors/the_first_rack_is_left_out_for_the_SubJob/rankVerify=true
+
+### M14 the last transactions are not restored
+  fails: TestAllocateForJobFitErrors
+  fails: TestAllocateForJobFitErrors/the_last_rack_fails_for_another_reason_than_the_racks_before_it/rankVerify=true
+  fails: TestAllocateForJobFitErrors/the_racks_score_in_the_reverse_order_of_their_names/rankVerify=true
+
+### M15 the last transaction of the first candidate that placed a task is kept
+  fails: TestAllocateForJobFitErrors
+  fails: TestAllocateForJobFitErrors/every_rack_has_room_for_one_of_the_two_tasks/rankVerify=true
+  fails: TestAllocateForJobFitErrors/racks_that_fail_the_first_task_score_between_racks_that_place_it/rankVerify=true
+
+### M16 the fit errors of a job are captured from every candidate
+  fails: TestAllocateForJobFitErrors
+  fails: TestAllocateForJobFitErrors/no_node_of_any_rack_has_room_for_a_task/rankVerify=true
+  fails: TestAllocateForJobFitErrors/every_rack_has_room_for_one_of_the_two_tasks/rankVerify=true
+  fails: TestAllocateForJobFitErrors/the_racks_score_in_the_reverse_order_of_their_names/rankVerify=true
+  fails: TestAllocateForJobFitErrors/racks_that_fail_the_first_task_score_between_racks_that_place_it/rankVerify=true
+  fails: TestAllocateForJobFitErrors/the_first_rack_is_left_out_for_the_SubJob/rankVerify=true
+
+### M17 a job that stopped early is never kept out of the cache
+  fails: TestAllocateTopologyRejectionsRespectHighestAllowedTier
+  fails: TestAllocateTopologyRejectionsRespectHighestAllowedTier/rank_and_verify:_an_eligible_sibling_that_was_not_tried_keeps_the_job_out_of_the_cache
+  fails: TestAllocateRankVerifyUnschedulableJobCache
+  fails: TestAllocateRankVerifyUnschedulableJobCache/a_SubGroup_that_may_use_the_racks_of_its_zone/rankVerify=true
+
+### M18 a job that stopped early is kept out of the cache even when the untried HyperNodes are out of reach
+  fails: TestAllocateTopologyRejectionsRespectHighestAllowedTier
+  fails: TestAllocateTopologyRejectionsRespectHighestAllowedTier/rank_and_verify:_selected_tier_is_the_scheduling_boundary
+  fails: TestAllocateRankVerifyUnschedulableJobCache
+  fails: TestAllocateRankVerifyUnschedulableJobCache/a_job_that_is_not_held_to_its_rack/rankVerify=true
+
+### M19 the job-level trial that failed is not discarded (equivalent in this phase: the only subJob of a job without SubGroups is ready or pipelined exactly when the job is, so such a trial has no statement)
+  no test failed, as expected: the mutation is marked equivalent
+
+### M20 a layer with a HyperNode that scores negative infinity or NaN is ranked, without that HyperNode
+  fails: TestAllocateRankVerifyLayers
+  fails: TestAllocateRankVerifyLayers/racks_of_which_one_scores_negative_infinity_are_tried_all
+
+### M21 the job-level winner is discarded and replayed
+  fails: TestAllocateForJobCallbacks
+  fails: TestAllocateForJobCallbacks/rank_and_verify:_the_trial_in_the_only_rack_is_kept
+  fails: TestAllocateForJobCallbacks/rank_and_verify:_the_first_rack_that_fits_is_the_only_one_tried
+  fails: TestAllocateForJobCallbacks/rank_and_verify:_the_trials_do_not_grow_with_the_number_of_racks
+  fails: TestAllocateRankVerifyMatchesTryingAllHyperNodes
+  fails: TestAllocateRankVerifyMatchesTryingAllHyperNodes/jobs_limited_to_one_rack_are_placed
+
+### M22 the HyperNode placement is not restored before the subJob winner is adopted (equivalent: the trial leaves the placement that adopting computes)
+  no test failed, as expected: the mutation is marked equivalent
+
+### M23 the rejections of the HyperNodes tried before the subJob winner are dropped
+  fails: TestAllocateTopologyRejectionsRespectHighestAllowedTier
+  fails: TestAllocateTopologyRejectionsRespectHighestAllowedTier/rank_and_verify:_selected_tier_is_the_scheduling_boundary
+  fails: TestAllocateRankVerifyUnschedulableJobCache
+  fails: TestAllocateRankVerifyUnschedulableJobCache/a_job_that_is_not_held_to_its_rack/rankVerify=true
+
+### M24 the rejections of the HyperNodes a job failed in are dropped
+  fails: TestAllocateTopologyRejectionsRespectHighestAllowedTier
+  fails: TestAllocateTopologyRejectionsRespectHighestAllowedTier/rank_and_verify:_a_job_that_fits_no_HyperNode_records_every_HyperNode
+
+### M25 the candidates of a job are scored together
+  fails: TestAllocateRankVerifyTiedRacks
+  fails: TestAllocateRankVerifyTiedRacks/a_job_without_SubGroups
+
+### M26 a single candidate of a subJob is scored although the caller does not read the score
+  fails: TestAllocateForJobCallbacks
+  fails: TestAllocateForJobCallbacks/rank_and_verify:_the_trial_in_the_only_rack_is_kept
+  fails: TestAllocateForJobCallbacks/rank_and_verify:_the_first_rack_that_fits_is_the_only_one_tried
+  fails: TestAllocateForJobCallbacks/rank_and_verify:_the_trials_do_not_grow_with_the_number_of_racks
+  fails: TestAllocateForJobCallbacks/rank_and_verify:_racks_that_fit_no_task_are_scored_and_tried
+
+### M27 a single candidate of a subJob is not scored although the caller reads the score
+  fails: TestAllocateRankVerifyMatchesTryingAllHyperNodes
+  fails: TestAllocateRankVerifyMatchesTryingAllHyperNodes/jobs_whose_SubGroups_fit_one_rack_together_stay_in_it
+  fails: TestAllocateRankVerifyTiedRacks
+  fails: TestAllocateRankVerifyTiedRacks/a_job_with_SubGroups_whose_tasks_are_placed_in_several_searches
+  fails: TestAllocateRankVerifySubGroupsInOneRack
+  fails: TestAllocateRankVerifyPipelinedJob
+  fails: TestAllocateRankVerifyPipelinedJob/a_job_with_a_SubGroup,_after_trials_in_the_racks_before_it_by_name
+  fails: TestAllocateRankVerifyLayers
+  fails: TestAllocateRankVerifyLayers/racks_of_which_one_cannot_be_scored_are_tried_all
+  fails: TestAllocateRankVerifyLayers/racks_of_a_job_with_a_SubGroup_and_a_task_outside_it_are_tried_all
+  fails: TestAllocateRankVerifyLayers/racks_of_which_one_scores_negative_infinity_are_tried_all
+  fails: TestAllocateRankVerifyLayers/zones_are_tried_all_after_racks_that_were_not_ranked
+
+### M28 the tasks placed by the kept trial of a subJob keep the last transaction of a trial that was discarded
+  fails: TestAllocateRankVerifyPipelinedJob
+  fails: TestAllocateRankVerifyPipelinedJob/a_job_with_a_SubGroup,_after_trials_in_the_racks_before_it_by_name
+
+### M29 a SubGroup that stopped early does not keep the job out of the cache
+  fails: TestAllocateRankVerifyUnschedulableJobCache
+  fails: TestAllocateRankVerifyUnschedulableJobCache/a_SubGroup_that_may_use_the_racks_of_its_zone/rankVerify=true
+
+### M30 a job that stopped early does not keep itself out of the cache
+  fails: TestAllocateTopologyRejectionsRespectHighestAllowedTier
+  fails: TestAllocateTopologyRejectionsRespectHighestAllowedTier/rank_and_verify:_an_eligible_sibling_that_was_not_tried_keeps_the_job_out_of_the_cache
+
+### M31 the kept trial of a subJob drops the last transaction of every task of the subJob
+  fails: TestAllocateRankVerifyLeftoverTasks
+  fails: TestAllocateRankVerifyLeftoverTasks/the_SubGroup_of_the_task_is_placed,_and_then_the_job_fails
+
+### M32 the kept trial of a subJob drops the last transaction of allocated tasks only, not of tasks that wait
+  fails: TestAllocateRankVerifyPipelinedJob
+  fails: TestAllocateRankVerifyPipelinedJob/a_job_with_a_SubGroup,_after_trials_in_the_racks_before_it_by_name
+
+### M33 the kept trial of a job drops the last transaction of the tasks it placed only
+  fails: TestAllocateRankVerifyLeftoverTasks
+  fails: TestAllocateRankVerifyLeftoverTasks/the_task_was_placed_by_the_trial_of_a_better-scored_rack_that_failed
+
+### M34 a trial that placed nothing counts as success when the job is ready already
+  fails: TestAllocateRankVerifyLeftoverTasks
+  fails: TestAllocateRankVerifyLeftoverTasks/the_task_is_tried_after_the_job_is_placed,_in_a_search_that_places_nothing
+
+### M35 the candidates of a job are ranked although they hold HyperNodes the job was not tried in
+  fails: TestAllocateRankVerifyLayers
+  fails: TestAllocateRankVerifyLayers/zones_with_racks_that_were_not_tried_are_tried_all
+  fails: TestAllocateRankVerifyLayers/racks_of_which_one_scores_negative_infinity_are_tried_all
+  fails: TestAllocateRankVerifyLayers/zones_are_tried_all_after_racks_that_were_not_ranked
+
+### M36 candidates that hold smaller HyperNodes are never ranked, even when the job fits none of those
+  fails: TestAllocateRankVerifyLayers
+  fails: TestAllocateRankVerifyLayers/zones_whose_racks_failed_are_ranked
+
+### M37 the layers the job does not fit are not handed to the ranking of the next layer
+  fails: TestAllocateRankVerifyLayers
+  fails: TestAllocateRankVerifyLayers/zones_whose_racks_failed_are_ranked
+
+### M38 a layer that was searched by trying all counts as one the job does not fit
+  fails: TestAllocateRankVerifyLayers
+  fails: TestAllocateRankVerifyLayers/racks_of_which_one_scores_negative_infinity_are_tried_all
+  fails: TestAllocateRankVerifyLayers/zones_are_tried_all_after_racks_that_were_not_ranked
+
+### M39 the smaller HyperNodes inside a candidate are not filtered by what the subJob needs
+  fails: TestAllocateRankVerifyLayers
+  fails: TestAllocateRankVerifyLayers/zones_whose_racks_are_too_small_are_ranked
+
+### M40 the HyperNodes inside a candidate are looked up even when it holds none (equivalent: only saves work)
+  no test failed, as expected: the mutation is marked equivalent
+
+### M41 a layer of a subJob that cannot be scored is given up instead of trying all its HyperNodes
+  fails: TestAllocateRankVerifyLayers
+  fails: TestAllocateRankVerifyLayers/racks_of_which_one_cannot_be_scored_are_tried_all
+  fails: TestAllocateRankVerifyLayers/racks_of_a_SubGroup_of_which_one_cannot_be_scored_are_tried_all
+
+### M42 a layer of a job with a HyperNode that cannot be scored is ranked with the HyperNodes scored before it
+  fails: TestAllocateRankVerifyLayers
+  fails: TestAllocateRankVerifyLayers/racks_of_which_one_cannot_be_scored_are_tried_all
+
+### M43 a layer of a job with a HyperNode that scores negative infinity or NaN is ranked, without that HyperNode
+  fails: TestAllocateRankVerifyLayers
+  fails: TestAllocateRankVerifyLayers/racks_of_which_one_scores_negative_infinity_are_tried_all
+  fails: TestAllocateRankVerifyLayers/zones_are_tried_all_after_racks_that_were_not_ranked
+
+### M44 the candidates of a subJob are scored one at a time
+  fails: TestAllocateRankVerifyTiedRacks
+  fails: TestAllocateRankVerifyTiedRacks/a_SubGroup_whose_best-scored_racks_tie
+  fails: TestAllocateRankVerifyTiedRacks/a_job_with_SubGroups_whose_tasks_are_placed_in_several_searches
+
+### M45 the ties among the HyperNodes of a subJob are ordered by the job, not by the subJob
+  fails: TestAllocateRankVerifyTiedRacks
+  fails: TestAllocateRankVerifyTiedRacks/SubGroups_that_choose_among_equally_full_racks
+
+### M46 a job with SubGroups and a task outside them is ranked by that task alone
+  fails: TestAllocateRankVerifyLayers
+  fails: TestAllocateRankVerifyLayers/racks_of_a_job_with_a_SubGroup_and_a_task_outside_it_are_tried_all
+
+### M47 a layer of one candidate is diagnosed like any other (equivalent: there is one order to try it in)
+  no test failed, as expected: the mutation is marked equivalent
+
+### M48 the fit errors of every subJob are captured for the diagnosis of one subJob (equivalent: the trials of a subJob leave the fit errors of the other subJobs alone, so restoring them changes nothing)
+  no test failed, as expected: the mutation is marked equivalent
+
+### M49 restoring a subJob keeps the fit errors of the last trial next to the restored ones
+  fails: TestAllocateRankVerifyLeftoverTasks
+  fails: TestAllocateRankVerifyLeftoverTasks/the_SubGroup_of_the_task_fits_no_rack,_and_the_racks_fail_for_different_tasks
+
+### M50 restoring a job does not restore the HyperNode summary
+  fails: TestAllocateForJobFitErrors
+  fails: TestAllocateForJobFitErrors/the_first_rack_is_left_out_for_the_SubJob/rankVerify=true
+
+### M51 only the first statement of a kept job trial is merged (equivalent in effect: a trial of a job without SubGroups has a second statement only when the job waits, and a job that waits is kept without being committed, so which statement holds the operations is not observable)
+  no test failed, as expected: the mutation is marked equivalent
+
+### M52 a task that a trial did not touch counts as discarded by it
+  fails: TestAllocateForJobFitErrors
+  fails: TestAllocateForJobFitErrors/racks_that_fail_the_first_task_score_between_racks_that_place_it/rankVerify=true
+
+### M53 an untried HyperNode of a unit that is not held to its HyperNode keeps the job out of the cache
+  fails: TestAllocateRankVerifyUnschedulableJobCache
+  fails: TestAllocateRankVerifyUnschedulableJobCache/a_job_that_is_not_held_to_its_rack/rankVerify=true
+
+### M54 the kept trial of a job drops the last transaction of pending tasks only (equivalent: the tasks it placed lost theirs when the trial of the subJob was kept, or were replayed without one)
+  no test failed, as expected: the mutation is marked equivalent
+
+restored: all tests pass
+exit status: 0

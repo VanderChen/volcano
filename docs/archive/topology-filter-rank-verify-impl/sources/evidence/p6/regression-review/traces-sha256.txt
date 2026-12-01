@@ -1,0 +1,13 @@
+# sha256 of the trace files (not kept: 0.5 GB); written by analysis/run_traces.sh
+4d1b9b42ec64552e23cded1b3863aab074ad0d8ca691a502e3ae0ed8942eecab  p4-cache.txt
+2d7ef9cc2dd746b91144d9d54da3d324d5731d5f8d6c3cca51ba078345c94e0b  p6-cache.txt
+c65a0f610c36c96276a7c453e0c6ae0eb42d9f2ab886eddde1989d502b9344a2  p4-nocache.txt
+de62379d948cb5dac7e69b14117b2d7ee2295b367f6ddbb07d649510feb84fe8  p6-nocache.txt
+9a8ed46a39f663a13c6bb63b06bcd312130d3f62c3ec192e765bc86a1188e607  p6-onoff-more.txt
+
+# blocks per file
+p4-cache.txt: 42000 blocks, 6000 cases
+p6-cache.txt: 72000 blocks, 6000 cases
+p4-nocache.txt: 10500 blocks, 1500 cases
+p6-nocache.txt: 18000 blocks, 1500 cases
+p6-onoff-more.txt: 24000 blocks, 12000 cases

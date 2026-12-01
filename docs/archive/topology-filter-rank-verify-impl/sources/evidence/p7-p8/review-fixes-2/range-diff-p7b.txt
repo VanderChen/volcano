@@ -1,0 +1,150 @@
+1:  4df427abe = 1:  4df427abe refactor(allocate): read the nodes of HyperNodes through a node view
+2:  a1b7a5ac8 = 2:  a1b7a5ac8 feat(network-topology-aware): score a HyperNode by the nodes it is given
+3:  bf81fb2cc = 3:  bf81fb2cc feat(api,framework): let plugins narrow the nodes a job can use
+4:  2f214203d ! 4:  fccd1ad2e feat(allocate): place a job on the nodes of a HyperNode it can use
+    @@ pkg/scheduler/actions/allocate/job_node_filter_test.go (new)
+     +	return logs
+     +}
+     +
+    ++// assertOnlyPlacedTasksAllocated checks that nothing is left of the trials that
+    ++// were given up: the plugins saw as many tasks allocated and not deallocated
+    ++// again as the job has placed, and no node holds a task of the job that is not
+    ++// placed on it.
+    ++func assertOnlyPlacedTasksAllocated(t *testing.T, ssn *framework.Session, job *api.JobInfo, counts searchCallbackCounts) {
+    ++	t.Helper()
+    ++	placed := placedNodes(job)
+    ++	assert.Equal(t, int64(len(placed)), counts.allocates-counts.deallocates, "tasks that the plugins saw allocated and not deallocated")
+    ++	for _, node := range ssn.Nodes {
+    ++		for _, task := range node.Tasks {
+    ++			if task.Job == job.UID {
+    ++				assert.Equal(t, node.Name, placed[task.Name], "%s is held by a node it is not placed on", task.Name)
+    ++			}
+    ++		}
+    ++	}
+    ++}
+    ++
+     +// rackTreeNodes returns the names of the given nodes of a rack of zone 0.
+     +func rackTreeNodes(rack int, nodes ...int) []string {
+     +	names := make([]string, 0, len(nodes))
+    @@ pkg/scheduler/actions/allocate/job_node_filter_test.go (new)
+     +// the reasons of one HyperNode in their order, and the groups of a tier in
+     +// the order of their reasons.
+     +//
+    -+// The job must fit one of five racks of two nodes. One plugin keeps it off the
+    -+// first rack, another off the second, each off one node of the third, and the
+    -+// second one off a node of the fourth.
+    ++// The job must fit one of six racks of two nodes. One plugin keeps it off the
+    ++// first rack, another off the second, each off one node of the third, the
+    ++// second one off a node of the fourth and the first one off a node of the
+    ++// fifth. The order in which a session holds nodes and reasons is not fixed, so
+    ++// several sessions are run.
+     +func TestAllocateJobNodeFilterReasons(t *testing.T) {
+     +	const (
+     +		otherPlugin = "search-other-rule"
+     +		otherReason = "otherRule"
+    ++		sessions    = 10
+     +	)
+    -+	tree := newRackTree([]int{5}, 2, api.BuildResourceList("8", "16Gi", api.ScalarResource{Name: "pods", Value: "10"}))
+    -+	podGroup, pods := searchTestRackJob(2, api.BuildResourceList("4", "1Gi"))
+     +	node := func(rack, node int) string { return rackTreeNode(0, rack, node) }
+    -+	fixture := searchFixture{tree: tree, podGroups: []*schedulingv1beta1.PodGroup{podGroup}, pods: pods}.withNodeRules(
+    -+		&searchNodeRule{excluded: sets.New(node(0, 0), node(0, 1), node(2, 0))},
+    -+		&searchNodeRule{name: otherPlugin, reason: otherReason, excluded: sets.New(node(1, 0), node(1, 1), node(2, 1), node(3, 0))},
+    -+	)
+    ++	for session := 0; session < sessions; session++ {
+    ++		tree := newRackTree([]int{6}, 2, api.BuildResourceList("8", "16Gi", api.ScalarResource{Name: "pods", Value: "10"}))
+    ++		podGroup, pods := searchTestRackJob(2, api.BuildResourceList("4", "1Gi"))
+    ++		fixture := searchFixture{tree: tree, podGroups: []*schedulingv1beta1.PodGroup{podGroup}, pods: pods}.withNodeRules(
+    ++			&searchNodeRule{excluded: sets.New(node(0, 0), node(0, 1), node(2, 0), node(4, 0))},
+    ++			&searchNodeRule{name: otherPlugin, reason: otherReason, excluded: sets.New(node(1, 0), node(1, 1), node(2, 1), node(3, 0))},
+    ++		)
+     +
+    -+	ssn := fixture.execute(t, &searchCallbacks{})
+    ++		ssn := fixture.execute(t, &searchCallbacks{})
+     +
+    -+	job := ssn.Jobs[searchTestJobID()]
+    -+	require.Len(t, placedNodes(job), 2, job.FitError())
+    -+	assert.Equal(t, "2/7 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); "+
+    -+		"tier-1 2/5 (1 excluded by nodeRule, 1 excluded by nodeRule and otherRule, 1 excluded by otherRule, 1 partly excluded by otherRule)",
+    -+		job.JobFitErrors)
+    ++		job := ssn.Jobs[searchTestJobID()]
+    ++		require.Len(t, placedNodes(job), 2, job.FitError())
+    ++		require.Equal(t, "3/8 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); "+
+    ++			"tier-1 3/6 (1 excluded by nodeRule, 1 excluded by nodeRule and otherRule, 1 excluded by otherRule, "+
+    ++			"1 partly excluded by nodeRule, 1 partly excluded by otherRule)",
+    ++			job.JobFitErrors, "session %d", session)
+    ++	}
+     +}
+     +
+     +// A node that preemption nominated for a task is tried first, and the nodes
+    @@ pkg/scheduler/actions/allocate/job_node_filter_test.go (new)
+     +		usedCPU []int
+     +		// queueExcluded lists nodes the queue of the job is kept off.
+     +		queueExcluded []int
+    ++		// withoutRule leaves out the plugin that keeps the job off a node, so
+    ++		// that the job can use every node.
+    ++		withoutRule bool
+    ++		// wantUnplaced tells that the job is not placed and keeps the rack it
+    ++		// was nominated to.
+    ++		wantUnplaced bool
+     +		// wantIgnored is the nominated node that is logged as not used, and
+     +		// wantReason the reason that is logged with it.
+     +		wantIgnored *int
+    @@ pkg/scheduler/actions/allocate/job_node_filter_test.go (new)
+     +			withHyperNode: true,
+     +			usedCPU:       []int{4},
+     +		},
+    ++		{
+    ++			// A job that can use every node is not searched for: the
+    ++			// nomination counts as redeemed with the task it placed, which
+    ++			// does not make the job ready. That is how the action behaves
+    ++			// without a plugin that narrows the nodes of jobs, and it is left
+    ++			// as it is.
+    ++			name:          "without a node the job is kept off, such a nomination is kept and the job is not placed",
+    ++			nominated:     map[string]int{taskA: 0, taskB: 0},
+    ++			withHyperNode: true,
+    ++			usedCPU:       []int{4},
+    ++			withoutRule:   true,
+    ++			wantUnplaced:  true,
+    ++		},
+     +	}
+     +	for _, tt := range tests {
+     +		t.Run(tt.name, func(t *testing.T) {
+    @@ pkg/scheduler/actions/allocate/job_node_filter_test.go (new)
+     +			}
+     +			pods = append(pods, searchTestOccupants(0, 0, tt.usedCPU)...)
+     +			queueExcluded := sets.New(rackTreeNodes(0, tt.queueExcluded...)...)
+    -+			fixture := searchFixture{tree: tree, podGroups: []*schedulingv1beta1.PodGroup{podGroup}, pods: pods}.withNodeRules(
+    -+				&searchNodeRule{excluded: sets.New(rackTreeNode(0, 0, excludedNode)), queueExcluded: queueExcluded})
+    ++			fixture := searchFixture{tree: tree, podGroups: []*schedulingv1beta1.PodGroup{podGroup}, pods: pods}
+    ++			if !tt.withoutRule {
+    ++				fixture = fixture.withNodeRules(&searchNodeRule{excluded: sets.New(rackTreeNode(0, 0, excludedNode)), queueExcluded: queueExcluded})
+    ++			}
+     +			if tt.withHyperNode {
+     +				fixture.prepare = func(ssn *framework.Session) {
+     +					job := ssn.Jobs[searchTestJobID()]
+    @@ pkg/scheduler/actions/allocate/job_node_filter_test.go (new)
+     +			}
+     +
+     +			logs := collectLogs(t, "3")
+    ++			callbacks := &searchCallbacks{}
+     +
+    -+			ssn := fixture.execute(t, &searchCallbacks{})
+    ++			ssn := fixture.execute(t, callbacks)
+     +
+    -+			placed := placedNodes(ssn.Jobs[searchTestJobID()])
+    ++			job := ssn.Jobs[searchTestJobID()]
+    ++			placed := placedNodes(job)
+    ++			assertOnlyPlacedTasksAllocated(t, ssn, job, callbacks.counts())
+    ++			if tt.wantUnplaced {
+    ++				assert.Empty(t, placed)
+    ++				assert.Equal(t, rackTreeRack(0, 0), job.SubJobs[job.DefaultSubJobID()].NominatedHyperNode, "the nomination is kept")
+    ++				return
+    ++			}
+     +			require.Len(t, placed, 2)
+     +			for task, node := range placed {
+     +				assert.NotEqual(t, rackTreeNode(0, 0, excludedNode), node, "%s is on the node the job is kept off", task)
+5:  b86a87c09 = 5:  0be9c637c feat(group-topology-affinity): add the usable region of required anti-affinity
+6:  e5b00d367 = 6:  20b836371 test(allocate): place jobs with required anti-affinity across free domains
+7:  a8a4a0984 = 7:  0fe0e2655 feat(allocate): record a job where its tasks are in a HyperNode it uses in part
+8:  ba434833e = 8:  9eeffa322 docs: describe the usable region of required PodGroup anti-affinity

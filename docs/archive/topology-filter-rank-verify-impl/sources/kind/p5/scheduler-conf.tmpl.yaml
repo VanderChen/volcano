@@ -1,0 +1,37 @@
+# Scheduler configuration of the P5 scenarios. As in the earlier phases,
+# network-topology-aware scores a HyperNode by how full it would be after
+# placing the pods (binpack) on the extended resource vc015.volcano.sh/slot,
+# which models the capacity; the pods request neither CPU nor memory. No plugin
+# scores nodes. group-topology-affinity evaluates the PodGroup anti-affinity
+# term of the scenario "region".
+# lib.sh (render_conf) replaces the four placeholders below, which are written
+# in capitals between double underscores: the actions, the arguments of the
+# allocate action, those of group-topology-affinity, and the line after the
+# plugins, which becomes the nodegroup plugin (scenario "queue" of run.sh) or
+# nothing. (The placeholders are not named in this comment: they would be
+# replaced here as well.)
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: volcano-scheduler-configmap
+  namespace: volcano-system
+data:
+  volcano-scheduler.conf: |
+    actions: "__ACTIONS__"
+    configurations:
+    - name: allocate
+      arguments: __ALLOCATE_ARGUMENTS__
+    tiers:
+    - plugins:
+      - name: priority
+      - name: gang
+        enablePreemptable: false
+    - plugins:
+      - name: predicates
+      - name: network-topology-aware
+        arguments:
+          hypernode.binpack.resources: vc015.volcano.sh/slot
+          hypernode.binpack.resources.vc015.volcano.sh/slot: 10
+      - name: group-topology-affinity
+        arguments: __GROUP_TOPOLOGY_AFFINITY_ARGUMENTS__
+      __EXTRA_PLUGINS__

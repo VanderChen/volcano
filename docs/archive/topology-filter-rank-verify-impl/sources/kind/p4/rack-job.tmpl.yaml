@@ -1,0 +1,29 @@
+# A gang of __REPLICAS__ pods that must share one rack (tier 1). Each pod needs
+# __SLOTS__ slots. __NODE_SELECTOR__ is a nodeSelector entry or empty.
+apiVersion: batch.volcano.sh/v1alpha1
+kind: Job
+metadata:
+  name: __NAME__
+  namespace: default
+spec:
+  schedulerName: volcano
+  minAvailable: __REPLICAS__
+  queue: default
+  networkTopology:
+    mode: hard
+    highestTierAllowed: 1
+  tasks:
+  - name: worker
+    replicas: __REPLICAS__
+    template:
+      spec:
+        terminationGracePeriodSeconds: 0
+        nodeSelector: {__NODE_SELECTOR__}
+        containers:
+        - name: main
+          image: busybox:1.36
+          imagePullPolicy: IfNotPresent
+          command: ["sleep", "3600"]
+          resources:
+            requests: {vc015.volcano.sh/slot: "__SLOTS__"}
+            limits: {vc015.volcano.sh/slot: "__SLOTS__"}

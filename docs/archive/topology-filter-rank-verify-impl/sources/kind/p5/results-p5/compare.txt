@@ -1,0 +1,1095 @@
+# P5 Kind verification: comparison of the configurations
+results: <workspace>/issues/features/015-topology-filter-rank-verify-impl-IP/kind/p5/results-p5
+    p5: a3f12ac8ed7fb8ea988e09fe588984a8eb8bd4e5 docs: describe hyperNodeDecisionRecordEnable
+    before: e39182339b674381a24a50ea06e3a5d5f5ae7038 docs: describe the kinds of SubGroups in the retry with other orders
+    base: volcanosh/vc-scheduler:2006640ed881e632119eedb9d3fac82819402301
+    worktrees clean: p5 yes, before yes
+    commits of p5 on before: 5, before is an ancestor of p5: yes
+    expectations (expect.env): SEARCH_TIER_ORDER=widest-first SEARCH_WITH_PIPELINED=no SEARCH_OF_READY_JOB=yes SEARCH_WITH_REQUESTLESS_ALLOCATED=yes
+    started: 2026-11-30T22:19:06Z
+    finished: 2026-12-01T00:05:11Z; configurations that failed: none
+expectations that depend on the commit: SEARCH_TIER_ORDER=widest-first SEARCH_WITH_PIPELINED=no SEARCH_OF_READY_JOB=yes SEARCH_WITH_REQUESTLESS_ALLOCATED=yes
+
+## Configurations that ran
+ok: base: every scenario left its record (pending placed)
+ok: base-key: every scenario left its record (pending placed)
+ok: before: every scenario left its record (pending restart placed region wait elastic queue launcher)
+ok: off: every scenario left its record (pending restart placed region wait elastic queue launcher)
+ok: on-fit: every scenario left its record (pending restart placed region wait elastic queue launcher)
+ok: before-rank: every scenario left its record (pending placed region wait elastic launcher)
+ok: on: every scenario left its record (pending placed region wait elastic launcher)
+ok: before-all: every scenario left its record (pending placed region wait queue launcher)
+ok: on-all: every scenario left its record (pending placed region wait queue launcher)
+ok: on-random: every scenario left its record (pending placed wait launcher)
+ok: before-cache: every scenario left its record (pending restart wait)
+ok: on-cache: every scenario left its record (pending restart wait)
+ok: alone: every scenario left its record (pending placed)
+ok: before-v3: every scenario left its record (pending placed)
+ok: on-v3: every scenario left its record (pending placed)
+ok: preempt-before: every scenario left its record (preempt)
+ok: preempt: every scenario left its record (preempt)
+ok: toggle: every scenario left its record (toggle)
+
+## Scheduler pods: image, binary, arguments, restarts
+ok: base: 1 scheduler pods, image 2006640ed881e632119eedb9d3fac82819402301, sha256 of /vc-scheduler 4db23e3cdc01c0bc, options: none (they are logged when one is on); each ran the binary of its image, was the only scheduler pod and was not restarted
+ok: base-key: 1 scheduler pods, image 2006640ed881e632119eedb9d3fac82819402301, sha256 of /vc-scheduler 4db23e3cdc01c0bc, options: none (they are logged when one is on); each ran the binary of its image, was the only scheduler pod and was not restarted
+ok: before: 5 scheduler pods, image dev-015-p5-before, sha256 of /vc-scheduler 8faaf267734ec58f, options: deterministicTieBreak=true hyperNodeRankVerify=true hyperNodeFitBound=true subGroupJobRankVerify=false hyperNodeQueueNodeFilter=false subJobOrderRetry=false; each ran the binary of its image, was the only scheduler pod and was not restarted
+ok: off: 5 scheduler pods, image dev-015-p5, sha256 of /vc-scheduler 576ac2b4d931bd63, options: deterministicTieBreak=true hyperNodeRankVerify=true hyperNodeFitBound=true subGroupJobRankVerify=false hyperNodeQueueNodeFilter=false subJobOrderRetry=false hyperNodeDecisionRecord=false; each ran the binary of its image, was the only scheduler pod and was not restarted
+ok: on-fit: 5 scheduler pods, image dev-015-p5, sha256 of /vc-scheduler 576ac2b4d931bd63, options: deterministicTieBreak=true hyperNodeRankVerify=true hyperNodeFitBound=true subGroupJobRankVerify=false hyperNodeQueueNodeFilter=false subJobOrderRetry=false hyperNodeDecisionRecord=true; each ran the binary of its image, was the only scheduler pod and was not restarted
+ok: before-rank: 3 scheduler pods, image dev-015-p5-before, sha256 of /vc-scheduler 8faaf267734ec58f, options: deterministicTieBreak=true hyperNodeRankVerify=true hyperNodeFitBound=false subGroupJobRankVerify=false hyperNodeQueueNodeFilter=false subJobOrderRetry=false; each ran the binary of its image, was the only scheduler pod and was not restarted
+ok: on: 3 scheduler pods, image dev-015-p5, sha256 of /vc-scheduler 576ac2b4d931bd63, options: deterministicTieBreak=true hyperNodeRankVerify=true hyperNodeFitBound=false subGroupJobRankVerify=false hyperNodeQueueNodeFilter=false subJobOrderRetry=false hyperNodeDecisionRecord=true; each ran the binary of its image, was the only scheduler pod and was not restarted
+ok: before-all: 4 scheduler pods, image dev-015-p5-before, sha256 of /vc-scheduler 8faaf267734ec58f, options: deterministicTieBreak=true hyperNodeRankVerify=true hyperNodeFitBound=true subGroupJobRankVerify=true hyperNodeQueueNodeFilter=true subJobOrderRetry=true; each ran the binary of its image, was the only scheduler pod and was not restarted
+ok: on-all: 4 scheduler pods, image dev-015-p5, sha256 of /vc-scheduler 576ac2b4d931bd63, options: deterministicTieBreak=true hyperNodeRankVerify=true hyperNodeFitBound=true subGroupJobRankVerify=true hyperNodeQueueNodeFilter=true subJobOrderRetry=true hyperNodeDecisionRecord=true; each ran the binary of its image, was the only scheduler pod and was not restarted
+ok: on-random: 3 scheduler pods, image dev-015-p5, sha256 of /vc-scheduler 576ac2b4d931bd63, options: deterministicTieBreak=false hyperNodeRankVerify=true hyperNodeFitBound=false subGroupJobRankVerify=false hyperNodeQueueNodeFilter=false subJobOrderRetry=false hyperNodeDecisionRecord=true; each ran the binary of its image, was the only scheduler pod and was not restarted
+ok: before-cache: 3 scheduler pods, image dev-015-p5-before, sha256 of /vc-scheduler 8faaf267734ec58f, options: deterministicTieBreak=true hyperNodeRankVerify=true hyperNodeFitBound=true subGroupJobRankVerify=false hyperNodeQueueNodeFilter=false subJobOrderRetry=false; each ran the binary of its image, was the only scheduler pod and was not restarted
+ok: on-cache: 3 scheduler pods, image dev-015-p5, sha256 of /vc-scheduler 576ac2b4d931bd63, options: deterministicTieBreak=true hyperNodeRankVerify=true hyperNodeFitBound=true subGroupJobRankVerify=false hyperNodeQueueNodeFilter=false subJobOrderRetry=false hyperNodeDecisionRecord=true; each ran the binary of its image, was the only scheduler pod and was not restarted
+ok: alone: 1 scheduler pods, image dev-015-p5, sha256 of /vc-scheduler 576ac2b4d931bd63, options: none (they are logged when one is on); each ran the binary of its image, was the only scheduler pod and was not restarted
+ok: before-v3: 1 scheduler pods, image dev-015-p5-before, sha256 of /vc-scheduler 8faaf267734ec58f, options: deterministicTieBreak=true hyperNodeRankVerify=true hyperNodeFitBound=true subGroupJobRankVerify=false hyperNodeQueueNodeFilter=false subJobOrderRetry=false; each ran the binary of its image, was the only scheduler pod and was not restarted
+ok: on-v3: 1 scheduler pods, image dev-015-p5, sha256 of /vc-scheduler 576ac2b4d931bd63, options: deterministicTieBreak=true hyperNodeRankVerify=true hyperNodeFitBound=true subGroupJobRankVerify=false hyperNodeQueueNodeFilter=false subJobOrderRetry=false hyperNodeDecisionRecord=true; each ran the binary of its image, was the only scheduler pod and was not restarted
+ok: preempt-before: 2 scheduler pods, image dev-015-p5-before, sha256 of /vc-scheduler 8faaf267734ec58f, options: deterministicTieBreak=true hyperNodeRankVerify=true hyperNodeFitBound=true subGroupJobRankVerify=false hyperNodeQueueNodeFilter=false subJobOrderRetry=false; each ran the binary of its image, was the only scheduler pod and was not restarted
+ok: preempt: 2 scheduler pods, image dev-015-p5, sha256 of /vc-scheduler 576ac2b4d931bd63, options: deterministicTieBreak=true hyperNodeRankVerify=true hyperNodeFitBound=true subGroupJobRankVerify=false hyperNodeQueueNodeFilter=false subJobOrderRetry=false hyperNodeDecisionRecord=true; each ran the binary of its image, was the only scheduler pod and was not restarted
+    binary of image 2006640ed881e632119eedb9d3fac82819402301 4db23e3cdc01c0bcb715439ffe071759e09f78a90c5f931558a948996863a19f
+    binary of image dev-015-p5 576ac2b4d931bd6348e2d942669910226b97a2929ac6903c081d80a719fc7df3
+    binary of image dev-015-p5-before 8faaf267734ec58fd1f6c967c8554c9c602269625c2d50aff3e8e401f12e1a3a
+ok: the three images hold three different binaries (3)
+note: error lines in the scheduler logs (instances with any): base/instance-1=4 base-key/instance-1=2 before/instance-3=2 off/instance-2=2 before-rank/instance-2=2 preempt-before/instance-1=10 preempt/instance-1=7 preempt/instance-2=7 
+     18     Failed to clone subJob default/vlow for job default/vlow
+      2     Failed to update job <default/c07a>: podgroups.scheduling.volcano.sh "c07a" not found
+      2     Error while updating PodGroup with error: podgroups.scheduling.volcano.sh "c07a" not found
+      1     Failed to update job <default/rnone>: podgroups.scheduling.volcano.sh "rnone" not found
+      1     Failed to update job <default/c01>: podgroups.scheduling.volcano.sh "c01" not found
+      1     Failed to clone subJob default/rnone/w-1 for job default/rnone
+
+## K1: the argument without hyperNodeRankVerifyEnable; warnings
+ok: base: no warning that the argument is ignored (0)
+ok: base: no warning that the argument cannot be parsed (0)
+ok: base-key: no warning that the argument is ignored (0)
+ok: base-key: no warning that the argument cannot be parsed (0)
+ok: before: no warning that the argument is ignored (0,0,0,0,0)
+ok: before: no warning that the argument cannot be parsed (0)
+ok: off: no warning that the argument is ignored (0,0,0,0,0)
+ok: off: no warning that the argument cannot be parsed (0)
+ok: on-fit: no warning that the argument is ignored (0,0,0,0,0)
+ok: on-fit: no warning that the argument cannot be parsed (0)
+ok: before-rank: no warning that the argument is ignored (0,0,0)
+ok: before-rank: no warning that the argument cannot be parsed (0)
+ok: on: no warning that the argument is ignored (0,0,0)
+ok: on: no warning that the argument cannot be parsed (0)
+ok: before-all: no warning that the argument is ignored (0,0,0,0)
+ok: before-all: no warning that the argument cannot be parsed (0)
+ok: on-all: no warning that the argument is ignored (0,0,0,0)
+ok: on-all: no warning that the argument cannot be parsed (0)
+ok: on-random: no warning that the argument is ignored (0,0,0)
+ok: on-random: no warning that the argument cannot be parsed (0)
+ok: before-cache: no warning that the argument is ignored (0,0,0)
+ok: before-cache: no warning that the argument cannot be parsed (0)
+ok: on-cache: no warning that the argument is ignored (0,0,0)
+ok: on-cache: no warning that the argument cannot be parsed (0)
+ok: alone: the warning that the argument is ignored is logged once by every scheduler pod (instances: 1) (1)
+    23:44:08.504006 Argument hyperNodeDecisionRecordEnable of action allocate is ignored: it needs hyperNodeRankVerifyEnable, which is off
+ok: alone: no warning that the argument cannot be parsed (0)
+ok: before-v3: no warning that the argument is ignored (0)
+ok: before-v3: no warning that the argument cannot be parsed (0)
+ok: on-v3: no warning that the argument is ignored (0)
+ok: on-v3: no warning that the argument cannot be parsed (0)
+ok: preempt-before: no warning that the argument is ignored (0,0)
+ok: preempt-before: no warning that the argument cannot be parsed (0)
+ok: preempt: no warning that the argument is ignored (0,0)
+ok: preempt: no warning that the argument cannot be parsed (0)
+
+## K2, K5, K13, K14: what the jobs for which no HyperNode is found report
+  the part "Search:" of the Unschedulable condition of the PodGroup, by job
+  c01
+    base, base-key, before, off, before-rank, before-all, before-cache, on-cache, alone, before-v3: search=none
+    on-fit, on, on-all, on-random, on-v3:                      search=no placement found, rack: 2 failed verification, 2 skipped by resources
+  c00
+    base, base-key, before, off, before-rank, before-all, before-cache, alone, before-v3: search=none
+    on-fit, on, on-all, on-random, on-cache, on-v3:            search=no placement exists, rack: 4 skipped by resources
+  cfit
+    base, base-key, before, off, before-rank, before-all, before-cache, on-cache, alone, before-v3: search=none
+    on-fit, on-all, on-v3:                                     search=no placement exists, rack: 4 skipped by resources
+    on, on-random:                                             search=no placement found, rack: 2 failed verification, 2 skipped by resources
+  csg
+    base, base-key, before, off, before-rank, before-all, before-cache, on-cache, alone, before-v3: search=none
+    on-fit, on, on-all, on-random, on-v3:                      search=no placement found, zone: 1 failed verification, 1 skipped by resources; rack: 2 failed verification, 2 skipped by resources
+  cnt
+    base, base-key, before, off, before-rank, before-all, before-cache, on-cache, alone, before-v3: search=none
+    on-fit, on, on-all, on-random, on-v3:                      search=no placement found, tier-4: 1 failed verification; region: 1 failed verification; zone: 1 failed verification, 1 skipped by resources; rack: 2 failed verification, 2 skipped by resources
+  c10
+    base, base-key, before, off, before-rank, before-all, before-cache, alone, before-v3: search=none
+    on-fit, on, on-all, on-random, on-cache, on-v3:            search=no placement exists, no hyperNode is available
+  k13
+    base, base-key, before, off, before-rank, before-all, before-cache, alone, before-v3: search=none
+    on-fit, on, on-all, on-random, on-cache, on-v3:            search=no placement exists, tier-4: 1 skipped by resources; region: 1 skipped by resources; zone: 2 skipped by resources; rack: 4 skipped by resources
+  cvj
+    base, base-key, before, off, before-rank, before-all, before-cache, on-cache, alone, before-v3: search=none
+    on-fit, on, on-all, on-random, on-v3:                      search=no placement found, rack: 2 failed verification
+  c07a
+    before, off, on-fit, before-rank, on, before-all, on-all, on-random, before-cache, on-cache: running=0/2 search=none
+  c07b
+    before, off, before-rank, before-all, before-cache:        running=0/2 search=none
+    on-fit, on, on-all, on-random, on-cache:                   running=0/2 search=no placement exists, rack: 2 skipped by resources
+  c03 (usable region)
+    before, off, before-rank, before-all:                      search=none
+    on-fit:                                                    search=no placement exists, zone: 1 skipped by resources; rack: 2 skipped by resources
+    on:                                                        search=no placement found, zone: 1 failed verification; rack: 2 skipped by resources
+    on-all:                                                    search=no placement exists, region: 1 skipped by resources; zone: 1 skipped by resources; rack: 2 skipped by resources
+  c04 (queue that is limited to some nodes)
+    before, off, before-all:                                   search=none
+    on-fit:                                                    search=no placement found, rack: 2 failed verification, 2 skipped by resources
+    on-all:                                                    search=no placement exists, rack: 3 skipped by resources
+ok: base: c01 reports "none"
+ok: base: c00 reports "none"
+ok: base: cfit reports "none"
+ok: base: csg reports "none"
+ok: base: cnt reports "none"
+ok: base: c10 reports "none"
+ok: base: k13 reports "none"
+ok: base: cvj reports "none"
+ok: base-key: c01 reports "none"
+ok: base-key: c00 reports "none"
+ok: base-key: cfit reports "none"
+ok: base-key: csg reports "none"
+ok: base-key: cnt reports "none"
+ok: base-key: c10 reports "none"
+ok: base-key: k13 reports "none"
+ok: base-key: cvj reports "none"
+ok: before: c01 reports "none"
+ok: before: c00 reports "none"
+ok: before: cfit reports "none"
+ok: before: csg reports "none"
+ok: before: cnt reports "none"
+ok: before: c10 reports "none"
+ok: before: k13 reports "none"
+ok: before: cvj reports "none"
+ok: before: c07a reports "none"
+ok: before: c07b reports "none"
+ok: before: c03 reports "none"
+ok: before: c04 reports "none"
+ok: off: c01 reports "none"
+ok: off: c00 reports "none"
+ok: off: cfit reports "none"
+ok: off: csg reports "none"
+ok: off: cnt reports "none"
+ok: off: c10 reports "none"
+ok: off: k13 reports "none"
+ok: off: cvj reports "none"
+ok: off: c07a reports "none"
+ok: off: c07b reports "none"
+ok: off: c03 reports "none"
+ok: off: c04 reports "none"
+ok: on-fit: c01 reports "no placement found, rack: 2 failed verification, 2 skipped by resources"
+ok: on-fit: c00 reports "no placement exists, rack: 4 skipped by resources"
+ok: on-fit: cfit reports "no placement exists, rack: 4 skipped by resources"
+ok: on-fit: csg reports "no placement found, zone: 1 failed verification, 1 skipped by resources; rack: 2 failed verification, 2 skipped by resources"
+ok: on-fit: cnt reports "no placement found, tier-4: 1 failed verification; region: 1 failed verification; zone: 1 failed verification, 1 skipped by resources; rack: 2 failed verification, 2 skipped by resources"
+ok: on-fit: c10 reports "no placement exists, no hyperNode is available"
+ok: on-fit: k13 reports "no placement exists, tier-4: 1 skipped by resources; region: 1 skipped by resources; zone: 2 skipped by resources; rack: 4 skipped by resources"
+ok: on-fit: cvj reports "no placement found, rack: 2 failed verification"
+ok: on-fit: c07a reports "none"
+ok: on-fit: c07b reports "no placement exists, rack: 2 skipped by resources"
+ok: on-fit: c03 reports "no placement exists, zone: 1 skipped by resources; rack: 2 skipped by resources"
+ok: on-fit: c04 reports "no placement found, rack: 2 failed verification, 2 skipped by resources"
+ok: before-rank: c01 reports "none"
+ok: before-rank: c00 reports "none"
+ok: before-rank: cfit reports "none"
+ok: before-rank: csg reports "none"
+ok: before-rank: cnt reports "none"
+ok: before-rank: c10 reports "none"
+ok: before-rank: k13 reports "none"
+ok: before-rank: cvj reports "none"
+ok: before-rank: c07a reports "none"
+ok: before-rank: c07b reports "none"
+ok: before-rank: c03 reports "none"
+ok: on: c01 reports "no placement found, rack: 2 failed verification, 2 skipped by resources"
+ok: on: c00 reports "no placement exists, rack: 4 skipped by resources"
+ok: on: cfit reports "no placement found, rack: 2 failed verification, 2 skipped by resources"
+ok: on: csg reports "no placement found, zone: 1 failed verification, 1 skipped by resources; rack: 2 failed verification, 2 skipped by resources"
+ok: on: cnt reports "no placement found, tier-4: 1 failed verification; region: 1 failed verification; zone: 1 failed verification, 1 skipped by resources; rack: 2 failed verification, 2 skipped by resources"
+ok: on: c10 reports "no placement exists, no hyperNode is available"
+ok: on: k13 reports "no placement exists, tier-4: 1 skipped by resources; region: 1 skipped by resources; zone: 2 skipped by resources; rack: 4 skipped by resources"
+ok: on: cvj reports "no placement found, rack: 2 failed verification"
+ok: on: c07a reports "none"
+ok: on: c07b reports "no placement exists, rack: 2 skipped by resources"
+ok: on: c03 reports "no placement found, zone: 1 failed verification; rack: 2 skipped by resources"
+ok: before-all: c01 reports "none"
+ok: before-all: c00 reports "none"
+ok: before-all: cfit reports "none"
+ok: before-all: csg reports "none"
+ok: before-all: cnt reports "none"
+ok: before-all: c10 reports "none"
+ok: before-all: k13 reports "none"
+ok: before-all: cvj reports "none"
+ok: before-all: c07a reports "none"
+ok: before-all: c07b reports "none"
+ok: before-all: c03 reports "none"
+ok: before-all: c04 reports "none"
+ok: on-all: c01 reports "no placement found, rack: 2 failed verification, 2 skipped by resources"
+ok: on-all: c00 reports "no placement exists, rack: 4 skipped by resources"
+ok: on-all: cfit reports "no placement exists, rack: 4 skipped by resources"
+ok: on-all: csg reports "no placement found, zone: 1 failed verification, 1 skipped by resources; rack: 2 failed verification, 2 skipped by resources"
+ok: on-all: cnt reports "no placement found, tier-4: 1 failed verification; region: 1 failed verification; zone: 1 failed verification, 1 skipped by resources; rack: 2 failed verification, 2 skipped by resources"
+ok: on-all: c10 reports "no placement exists, no hyperNode is available"
+ok: on-all: k13 reports "no placement exists, tier-4: 1 skipped by resources; region: 1 skipped by resources; zone: 2 skipped by resources; rack: 4 skipped by resources"
+ok: on-all: cvj reports "no placement found, rack: 2 failed verification"
+ok: on-all: c07a reports "none"
+ok: on-all: c07b reports "no placement exists, rack: 2 skipped by resources"
+ok: on-all: c03 reports "no placement exists, region: 1 skipped by resources; zone: 1 skipped by resources; rack: 2 skipped by resources"
+ok: on-all: c04 reports "no placement exists, rack: 3 skipped by resources"
+ok: on-random: c01 reports "no placement found, rack: 2 failed verification, 2 skipped by resources"
+ok: on-random: c00 reports "no placement exists, rack: 4 skipped by resources"
+ok: on-random: cfit reports "no placement found, rack: 2 failed verification, 2 skipped by resources"
+ok: on-random: csg reports "no placement found, zone: 1 failed verification, 1 skipped by resources; rack: 2 failed verification, 2 skipped by resources"
+ok: on-random: cnt reports "no placement found, tier-4: 1 failed verification; region: 1 failed verification; zone: 1 failed verification, 1 skipped by resources; rack: 2 failed verification, 2 skipped by resources"
+ok: on-random: c10 reports "no placement exists, no hyperNode is available"
+ok: on-random: k13 reports "no placement exists, tier-4: 1 skipped by resources; region: 1 skipped by resources; zone: 2 skipped by resources; rack: 4 skipped by resources"
+ok: on-random: cvj reports "no placement found, rack: 2 failed verification"
+ok: on-random: c07a reports "none"
+ok: on-random: c07b reports "no placement exists, rack: 2 skipped by resources"
+ok: before-cache: c01 reports "none"; the summaries the scheduler logged: none (searched in 0 sessions, left out by the cache in 21)
+ok: before-cache: c00 reports "none"; the summaries the scheduler logged: none (searched in 21 sessions, left out by the cache in 0)
+ok: before-cache: cfit reports "none"; the summaries the scheduler logged: none (searched in 0 sessions, left out by the cache in 21)
+ok: before-cache: csg reports "none"; the summaries the scheduler logged: none (searched in 0 sessions, left out by the cache in 21)
+ok: before-cache: cnt reports "none"; the summaries the scheduler logged: none (searched in 0 sessions, left out by the cache in 21)
+ok: before-cache: c10 reports "none"; the summaries the scheduler logged: none (searched in 21 sessions, left out by the cache in 0)
+ok: before-cache: k13 reports "none"; the summaries the scheduler logged: none (searched in 21 sessions, left out by the cache in 0)
+ok: before-cache: cvj reports "none"; the summaries the scheduler logged: none (searched in 0 sessions, left out by the cache in 21)
+ok: before-cache: c07a reports "none"; the summaries the scheduler logged: none (searched in 10 sessions, left out by the cache in 0)
+ok: before-cache: c07b reports "none"; the summaries the scheduler logged: none (searched in 10 sessions, left out by the cache in 0)
+ok: on-cache: c01 reports "none"; the summaries the scheduler logged: none (searched in 0 sessions, left out by the cache in 21)
+ok: on-cache: c00 reports "no placement exists, rack: 4 skipped by resources"; the summaries the scheduler logged: no placement exists, rack: 4 skipped by resources (searched in 21 sessions, left out by the cache in 0)
+ok: on-cache: cfit reports "none"; the summaries the scheduler logged: none (searched in 0 sessions, left out by the cache in 21)
+ok: on-cache: csg reports "none"; the summaries the scheduler logged: none (searched in 0 sessions, left out by the cache in 21)
+ok: on-cache: cnt reports "none"; the summaries the scheduler logged: none (searched in 0 sessions, left out by the cache in 21)
+ok: on-cache: c10 reports "no placement exists, no hyperNode is available"; the summaries the scheduler logged: no placement exists, no hyperNode is available (searched in 21 sessions, left out by the cache in 0)
+ok: on-cache: k13 reports "no placement exists, tier-4: 1 skipped by resources; region: 1 skipped by resources; zone: 2 skipped by resources; rack: 4 skipped by resources"; the summaries the scheduler logged: no placement exists, tier-4: 1 skipped by resources; region: 1 skipped by resources; zone: 2 skipped by resources; rack: 4 skipped by resources (searched in 21 sessions, left out by the cache in 0)
+ok: on-cache: cvj reports "none"; the summaries the scheduler logged: none (searched in 0 sessions, left out by the cache in 21)
+ok: on-cache: c07a reports "none"; the summaries the scheduler logged: none (searched in 10 sessions, left out by the cache in 0)
+ok: on-cache: c07b reports "no placement exists, rack: 2 skipped by resources"; the summaries the scheduler logged: no placement exists, rack: 2 skipped by resources (searched in 10 sessions, left out by the cache in 0)
+ok: alone: c01 reports "none"
+ok: alone: c00 reports "none"
+ok: alone: cfit reports "none"
+ok: alone: csg reports "none"
+ok: alone: cnt reports "none"
+ok: alone: c10 reports "none"
+ok: alone: k13 reports "none"
+ok: alone: cvj reports "none"
+ok: before-v3: c01 reports "none"
+ok: before-v3: c00 reports "none"
+ok: before-v3: cfit reports "none"
+ok: before-v3: csg reports "none"
+ok: before-v3: cnt reports "none"
+ok: before-v3: c10 reports "none"
+ok: before-v3: k13 reports "none"
+ok: before-v3: cvj reports "none"
+ok: on-v3: c01 reports "no placement found, rack: 2 failed verification, 2 skipped by resources"
+ok: on-v3: c00 reports "no placement exists, rack: 4 skipped by resources"
+ok: on-v3: cfit reports "no placement exists, rack: 4 skipped by resources"
+ok: on-v3: csg reports "no placement found, zone: 1 failed verification, 1 skipped by resources; rack: 2 failed verification, 2 skipped by resources"
+ok: on-v3: cnt reports "no placement found, tier-4: 1 failed verification; region: 1 failed verification; zone: 1 failed verification, 1 skipped by resources; rack: 2 failed verification, 2 skipped by resources"
+ok: on-v3: c10 reports "no placement exists, no hyperNode is available"
+ok: on-v3: k13 reports "no placement exists, tier-4: 1 skipped by resources; region: 1 skipped by resources; zone: 2 skipped by resources; rack: 4 skipped by resources"
+ok: on-v3: cvj reports "no placement found, rack: 2 failed verification"
+
+## The part "Search:" appears nowhere without the argument, and in no pod
+ok: base: no condition and no event holds the part (0)
+ok: base-key: no condition and no event holds the part (0)
+ok: before: no condition and no event holds the part (0)
+ok: off: no condition and no event holds the part (0)
+ok: on-fit: no pod condition and no pod event holds the part (lines with the part: 46) (0)
+ok: before-rank: no condition and no event holds the part (0)
+ok: on: no pod condition and no pod event holds the part (lines with the part: 36) (0)
+ok: before-all: no condition and no event holds the part (0)
+ok: on-all: no pod condition and no pod event holds the part (lines with the part: 37) (0)
+ok: on-random: no pod condition and no pod event holds the part (lines with the part: 33) (0)
+ok: before-cache: no condition and no event holds the part (0)
+ok: on-cache: no pod condition and no pod event holds the part (lines with the part: 22) (0)
+ok: alone: no condition and no event holds the part (0)
+ok: before-v3: no condition and no event holds the part (0)
+ok: on-v3: no pod condition and no pod event holds the part (lines with the part: 26) (0)
+ok: preempt-before: no condition and no event holds the part (0)
+ok: preempt: no pod condition and no pod event holds the part (lines with the part: 0) (0)
+
+## The counts of every summary add up to the HyperNodes the part "HyperNode:" reports as available
+ok: on-fit: 17 distinct messages with a summary, tier by tier
+ok: on: 16 distinct messages with a summary, tier by tier
+ok: on-all: 17 distinct messages with a summary, tier by tier
+ok: on-random: 15 distinct messages with a summary, tier by tier
+ok: on-cache: 4 distinct messages with a summary, tier by tier
+ok: on-v3: 12 distinct messages with a summary, tier by tier
+
+## K2: the message without the part "Search:" is the message of the scheduler before P5; the pods report the same
+ok: off without "Search:" = before: pending: conditions of the PodGroups and of the pods (40 lines, 0 with the part in off, 0 in before)
+ok: off without "Search:" = before: pending: events of the PodGroups, the pods and the Volcano Job (41 lines, 0 with the part in off, 0 in before)
+ok: off without "Search:" = before: pending, after the extra occupant was deleted: conditions (40 lines, 0 with the part in off, 0 in before)
+ok: off without "Search:" = before: restart: conditions (40 lines, 0 with the part in off, 0 in before)
+ok: off without "Search:" = before: launcher: conditions (5 lines, 0 with the part in off, 0 in before)
+ok: off without "Search:" = before: launcher: events (5 lines, 0 with the part in off, 0 in before)
+ok: off without "Search:" = before: region: conditions (4 lines, 0 with the part in off, 0 in before)
+ok: off without "Search:" = before: region: events (4 lines, 0 with the part in off, 0 in before)
+ok: off without "Search:" = before: wait: conditions of c07a, c07b and c14b (12 lines, 0 with the part in off, 0 in before)
+ok: off without "Search:" = before: wait: events of c07b and c14b (8 lines, 0 with the part in off, 0 in before)
+ok: off without "Search:" = before: queue: conditions (4 lines, 0 with the part in off, 0 in before)
+ok: off without "Search:" = before: queue: events (4 lines, 0 with the part in off, 0 in before)
+ok: off without "Search:" = before: elastic: conditions (5 lines, 0 with the part in off, 0 in before)
+ok: off without "Search:" = before: elastic: events (4 lines, 0 with the part in off, 0 in before)
+ok: on-fit without "Search:" = before: pending: conditions of the PodGroups and of the pods (40 lines, 8 with the part in on-fit, 0 in before)
+ok: on-fit without "Search:" = before: pending: events of the PodGroups, the pods and the Volcano Job (41 lines, 9 with the part in on-fit, 0 in before)
+ok: on-fit without "Search:" = before: pending, after the extra occupant was deleted: conditions (40 lines, 8 with the part in on-fit, 0 in before)
+ok: on-fit without "Search:" = before: restart: conditions (40 lines, 8 with the part in on-fit, 0 in before)
+ok: on-fit without "Search:" = before: launcher: conditions (5 lines, 1 with the part in on-fit, 0 in before)
+ok: on-fit without "Search:" = before: launcher: events (5 lines, 1 with the part in on-fit, 0 in before)
+ok: on-fit without "Search:" = before: region: conditions (4 lines, 1 with the part in on-fit, 0 in before)
+ok: on-fit without "Search:" = before: region: events (4 lines, 1 with the part in on-fit, 0 in before)
+ok: on-fit without "Search:" = before: wait: conditions of c07a, c07b and c14b (12 lines, 2 with the part in on-fit, 0 in before)
+ok: on-fit without "Search:" = before: wait: events of c07b and c14b (8 lines, 3 with the part in on-fit, 0 in before)
+ok: on-fit without "Search:" = before: queue: conditions (4 lines, 1 with the part in on-fit, 0 in before)
+ok: on-fit without "Search:" = before: queue: events (4 lines, 1 with the part in on-fit, 0 in before)
+ok: on-fit without "Search:" = before: elastic: conditions (5 lines, 0 with the part in on-fit, 0 in before)
+ok: on-fit without "Search:" = before: elastic: events (4 lines, 1 with the part in on-fit, 0 in before)
+ok: on without "Search:" = before-rank: pending: conditions of the PodGroups and of the pods (37 lines, 8 with the part in on, 0 in before-rank)
+ok: on without "Search:" = before-rank: pending: events of the PodGroups, the pods and the Volcano Job (38 lines, 9 with the part in on, 0 in before-rank)
+ok: on without "Search:" = before-rank: pending, after the extra occupant was deleted: conditions (37 lines, 8 with the part in on, 0 in before-rank)
+ok: on without "Search:" = before-rank: launcher: conditions (5 lines, 1 with the part in on, 0 in before-rank)
+ok: on without "Search:" = before-rank: launcher: events (5 lines, 1 with the part in on, 0 in before-rank)
+ok: on without "Search:" = before-rank: region: conditions (4 lines, 1 with the part in on, 0 in before-rank)
+ok: on without "Search:" = before-rank: region: events (4 lines, 1 with the part in on, 0 in before-rank)
+ok: on without "Search:" = before-rank: wait: conditions of c07a, c07b and c14b (12 lines, 2 with the part in on, 0 in before-rank)
+ok: on without "Search:" = before-rank: wait: events of c07b and c14b (8 lines, 3 with the part in on, 0 in before-rank)
+ok: on without "Search:" = before-rank: elastic: conditions (5 lines, 0 with the part in on, 0 in before-rank)
+ok: on without "Search:" = before-rank: elastic: events (4 lines, 1 with the part in on, 0 in before-rank)
+ok: on-all without "Search:" = before-all: pending: conditions of the PodGroups and of the pods (40 lines, 8 with the part in on-all, 0 in before-all)
+ok: on-all without "Search:" = before-all: pending: events of the PodGroups, the pods and the Volcano Job (41 lines, 9 with the part in on-all, 0 in before-all)
+ok: on-all without "Search:" = before-all: pending, after the extra occupant was deleted: conditions (40 lines, 8 with the part in on-all, 0 in before-all)
+ok: on-all without "Search:" = before-all: launcher: conditions (5 lines, 1 with the part in on-all, 0 in before-all)
+ok: on-all without "Search:" = before-all: launcher: events (5 lines, 1 with the part in on-all, 0 in before-all)
+ok: on-all without "Search:" = before-all: region: conditions (4 lines, 1 with the part in on-all, 0 in before-all)
+ok: on-all without "Search:" = before-all: region: events (4 lines, 1 with the part in on-all, 0 in before-all)
+ok: on-all without "Search:" = before-all: wait: conditions of c07a, c07b and c14b (12 lines, 2 with the part in on-all, 0 in before-all)
+ok: on-all without "Search:" = before-all: wait: events of c07b and c14b (8 lines, 3 with the part in on-all, 0 in before-all)
+ok: on-all without "Search:" = before-all: queue: conditions (4 lines, 1 with the part in on-all, 0 in before-all)
+ok: on-all without "Search:" = before-all: queue: events (4 lines, 1 with the part in on-all, 0 in before-all)
+ok: on-random without "Search:" = before-rank: pending: conditions of the PodGroups and of the pods (37 lines, 8 with the part in on-random, 0 in before-rank)
+ok: on-random without "Search:" = before-rank: pending: events of the PodGroups, the pods and the Volcano Job (38 lines, 9 with the part in on-random, 0 in before-rank)
+ok: on-random without "Search:" = before-rank: pending, after the extra occupant was deleted: conditions (37 lines, 8 with the part in on-random, 0 in before-rank)
+ok: on-random without "Search:" = before-rank: launcher: conditions (5 lines, 1 with the part in on-random, 0 in before-rank)
+ok: on-random without "Search:" = before-rank: launcher: events (5 lines, 1 with the part in on-random, 0 in before-rank)
+ok: on-random without "Search:" = before-rank: wait: conditions of c07a, c07b and c14b (12 lines, 2 with the part in on-random, 0 in before-rank)
+ok: on-random without "Search:" = before-rank: wait: events of c07b and c14b (8 lines, 3 with the part in on-random, 0 in before-rank)
+ok: on-cache without "Search:" = before-cache: pending: conditions of the PodGroups and of the pods (40 lines, 3 with the part in on-cache, 0 in before-cache)
+ok: on-cache without "Search:" = before-cache: pending: events of the PodGroups, the pods and the Volcano Job (62 lines, 9 with the part in on-cache, 0 in before-cache)
+ok: on-cache without "Search:" = before-cache: pending, after the extra occupant was deleted: conditions (40 lines, 3 with the part in on-cache, 0 in before-cache)
+ok: on-cache without "Search:" = before-cache: restart: conditions (40 lines, 3 with the part in on-cache, 0 in before-cache)
+ok: on-cache without "Search:" = before-cache: wait: conditions of c07a, c07b and c14b (12 lines, 1 with the part in on-cache, 0 in before-cache)
+ok: on-cache without "Search:" = before-cache: wait: events of c07b and c14b (11 lines, 2 with the part in on-cache, 0 in before-cache)
+ok: on-v3 without "Search:" = before-v3: pending: conditions of the PodGroups and of the pods (40 lines, 8 with the part in on-v3, 0 in before-v3)
+ok: on-v3 without "Search:" = before-v3: pending: events of the PodGroups, the pods and the Volcano Job (41 lines, 9 with the part in on-v3, 0 in before-v3)
+ok: on-v3 without "Search:" = before-v3: pending, after the extra occupant was deleted: conditions (40 lines, 8 with the part in on-v3, 0 in before-v3)
+ok: base-key without "Search:" = base: pending: conditions of the PodGroups and of the pods (37 lines, 0 with the part in base-key, 0 in base)
+ok: base-key without "Search:" = base: pending: events of the PodGroups, the pods and the Volcano Job (38 lines, 0 with the part in base-key, 0 in base)
+ok: base-key without "Search:" = base: pending, after the extra occupant was deleted: conditions (37 lines, 0 with the part in base-key, 0 in base)
+ok: alone without "Search:" = base: pending: conditions of the PodGroups and of the pods (37 lines, 0 with the part in alone, 0 in base)
+ok: alone without "Search:" = base: pending: events of the PodGroups, the pods and the Volcano Job (38 lines, 0 with the part in alone, 0 in base)
+ok: alone without "Search:" = base: pending, after the extra occupant was deleted: conditions (37 lines, 0 with the part in alone, 0 in base)
+
+## K13: a message of about 1 kB; the event of the PodGroup holds the whole message of the condition
+ok: base: every PodGroup has an Unschedulable event with the message of its Unschedulable condition (bytes: c01=349 c00=514 cfit=365 csg=329 cnt=289 c10=334 k13=892 cvj=444 )
+ok: base-key: every PodGroup has an Unschedulable event with the message of its Unschedulable condition (bytes: c01=349 c00=514 cfit=365 csg=329 cnt=289 c10=334 k13=892 cvj=444 )
+ok: before: every PodGroup has an Unschedulable event with the message of its Unschedulable condition (bytes: c01=349 c00=514 cfit=367 csg=329 cnt=289 c10=334 k13=892 cvj=444 )
+ok: off: every PodGroup has an Unschedulable event with the message of its Unschedulable condition (bytes: c01=349 c00=514 cfit=367 csg=329 cnt=289 c10=334 k13=892 cvj=444 )
+ok: on-fit: every PodGroup has an Unschedulable event with the message of its Unschedulable condition (bytes: c01=430 c00=573 cfit=426 csg=463 cnt=485 c10=390 k13=1045 cvj=501 )
+ok: on-fit: bytes of the message of k13 (1045, expected 950..1300)
+ok: on-fit: the event of k13 holds as many bytes as the condition (1045)
+ok: before-rank: every PodGroup has an Unschedulable event with the message of its Unschedulable condition (bytes: c01=349 c00=514 cfit=365 csg=329 cnt=289 c10=334 k13=892 cvj=444 )
+ok: on: every PodGroup has an Unschedulable event with the message of its Unschedulable condition (bytes: c01=430 c00=573 cfit=446 csg=463 cnt=485 c10=390 k13=1045 cvj=501 )
+ok: on: bytes of the message of k13 (1045, expected 950..1300)
+ok: on: the event of k13 holds as many bytes as the condition (1045)
+ok: before-all: every PodGroup has an Unschedulable event with the message of its Unschedulable condition (bytes: c01=349 c00=514 cfit=367 csg=329 cnt=289 c10=334 k13=892 cvj=444 )
+ok: on-all: every PodGroup has an Unschedulable event with the message of its Unschedulable condition (bytes: c01=430 c00=573 cfit=426 csg=463 cnt=485 c10=390 k13=1045 cvj=501 )
+ok: on-all: bytes of the message of k13 (1045, expected 950..1300)
+ok: on-all: the event of k13 holds as many bytes as the condition (1045)
+ok: on-random: every PodGroup has an Unschedulable event with the message of its Unschedulable condition (bytes: c01=430 c00=573 cfit=446 csg=463 cnt=485 c10=390 k13=1045 cvj=501 )
+ok: on-random: bytes of the message of k13 (1045, expected 950..1300)
+ok: on-random: the event of k13 holds as many bytes as the condition (1045)
+ok: before-cache: every PodGroup has an Unschedulable event with the message of its Unschedulable condition (bytes: c01=108 c00=514 cfit=108 csg=108 cnt=108 c10=334 k13=892 cvj=108 )
+ok: on-cache: every PodGroup has an Unschedulable event with the message of its Unschedulable condition (bytes: c01=108 c00=573 cfit=108 csg=108 cnt=108 c10=390 k13=1045 cvj=108 )
+ok: alone: every PodGroup has an Unschedulable event with the message of its Unschedulable condition (bytes: c01=349 c00=514 cfit=365 csg=329 cnt=289 c10=334 k13=892 cvj=444 )
+ok: before-v3: every PodGroup has an Unschedulable event with the message of its Unschedulable condition (bytes: c01=349 c00=514 cfit=367 csg=329 cnt=289 c10=334 k13=892 cvj=444 )
+ok: on-v3: every PodGroup has an Unschedulable event with the message of its Unschedulable condition (bytes: c01=430 c00=573 cfit=426 csg=463 cnt=485 c10=390 k13=1045 cvj=501 )
+ok: on-v3: bytes of the message of k13 (1045, expected 950..1300)
+ok: on-v3: the event of k13 holds as many bytes as the condition (1045)
+
+## The event of the Volcano Job (PodGroupPending) carries the summary (regression review S5)
+ok: base: PodGroupPending events of the Volcano Job with the part "Search:" (events: 1) (0)
+ok: base-key: PodGroupPending events of the Volcano Job with the part "Search:" (events: 1) (0)
+ok: before: PodGroupPending events of the Volcano Job with the part "Search:" (events: 1) (0)
+ok: off: PodGroupPending events of the Volcano Job with the part "Search:" (events: 1) (0)
+ok: on-fit: PodGroupPending events of the Volcano Job with the part "Search:" (1, expected 1..9)
+ok: on-fit: PodGroupPending events that end with the message of the PodGroup (1, expected 1..9)
+ok: before-rank: PodGroupPending events of the Volcano Job with the part "Search:" (events: 1) (0)
+ok: on: PodGroupPending events of the Volcano Job with the part "Search:" (1, expected 1..9)
+ok: on: PodGroupPending events that end with the message of the PodGroup (1, expected 1..9)
+ok: before-all: PodGroupPending events of the Volcano Job with the part "Search:" (events: 1) (0)
+ok: on-all: PodGroupPending events of the Volcano Job with the part "Search:" (1, expected 1..9)
+ok: on-all: PodGroupPending events that end with the message of the PodGroup (1, expected 1..9)
+ok: on-random: PodGroupPending events of the Volcano Job with the part "Search:" (1, expected 1..9)
+ok: on-random: PodGroupPending events that end with the message of the PodGroup (1, expected 1..9)
+ok: before-cache: PodGroupPending events of the Volcano Job with the part "Search:" (events: 2) (0)
+note: on-cache: PodGroupPending events of the Volcano Job: 2, with the part: 1
+ok: alone: PodGroupPending events of the Volcano Job with the part "Search:" (events: 1) (0)
+ok: before-v3: PodGroupPending events of the Volcano Job with the part "Search:" (events: 1) (0)
+ok: on-v3: PodGroupPending events of the Volcano Job with the part "Search:" (1, expected 1..9)
+ok: on-v3: PodGroupPending events that end with the message of the PodGroup (1, expected 1..9)
+
+## K3: writes of the PodGroups and pods of jobs that stay pending in an unchanged cluster
+  <job>: PodGroup writes since its creation / in the sessions observed, pod writes since their creation / in the sessions observed; events of the PodGroup: objects/sum of counts
+    base          sessions=21  c01: 1/0 2/0 ev 1/25; c00: 1/0 3/0 ev 1/25; cfit: 1/0 43/20 ev 1/25; csg: 1/0 4/0 ev 1/25; cnt: 1/0 4/0 ev 1/25; c10: 1/0 2/0 ev 1/25; k13: 1/0 4/0 ev 1/25; cvj: 2/0 2/0 ev 2/25;
+    base-key      sessions=21  c01: 1/0 2/0 ev 1/25; c00: 1/0 3/0 ev 1/25; cfit: 1/0 45/22 ev 1/25; csg: 1/0 4/0 ev 1/25; cnt: 1/0 4/0 ev 1/25; c10: 1/0 2/0 ev 1/25; k13: 1/0 4/0 ev 1/25; cvj: 2/0 2/0 ev 2/25;
+    before        sessions=21  c01: 1/0 2/0 ev 1/25; c00: 1/0 3/0 ev 1/25; cfit: 1/0 3/0 ev 1/25; csg: 1/0 4/0 ev 1/25; cnt: 1/0 4/0 ev 1/25; c10: 1/0 2/0 ev 1/25; k13: 1/0 4/0 ev 1/25; cvj: 2/0 2/0 ev 2/25;
+    off           sessions=21  c01: 1/0 2/0 ev 1/25; c00: 1/0 3/0 ev 1/25; cfit: 1/0 3/0 ev 1/25; csg: 1/0 4/0 ev 1/25; cnt: 1/0 4/0 ev 1/25; c10: 1/0 2/0 ev 1/25; k13: 1/0 4/0 ev 1/25; cvj: 2/0 2/0 ev 2/25;
+    on-fit        sessions=21  c01: 1/0 2/0 ev 1/25; c00: 1/0 3/0 ev 1/25; cfit: 1/0 3/0 ev 1/25; csg: 1/0 4/0 ev 1/25; cnt: 1/0 4/0 ev 1/25; c10: 1/0 2/0 ev 1/25; k13: 1/0 4/0 ev 1/25; cvj: 2/0 2/0 ev 2/25;
+    before-rank   sessions=21  c01: 1/0 2/0 ev 1/25; c00: 1/0 3/0 ev 1/25; cfit: 1/0 49/24 ev 1/25; csg: 1/0 4/0 ev 1/25; cnt: 1/0 4/0 ev 1/25; c10: 1/0 2/0 ev 1/25; k13: 1/0 4/0 ev 1/25; cvj: 2/0 2/0 ev 2/25;
+    on            sessions=21  c01: 1/0 2/0 ev 1/25; c00: 1/0 3/0 ev 1/25; cfit: 1/0 43/16 ev 1/25; csg: 1/0 4/0 ev 1/25; cnt: 1/0 4/0 ev 1/25; c10: 1/0 2/0 ev 1/25; k13: 1/0 4/0 ev 1/25; cvj: 2/0 2/0 ev 2/25;
+    before-all    sessions=21  c01: 1/0 2/0 ev 1/25; c00: 1/0 3/0 ev 1/25; cfit: 1/0 3/0 ev 1/25; csg: 1/0 4/0 ev 1/25; cnt: 1/0 4/0 ev 1/25; c10: 1/0 2/0 ev 1/25; k13: 1/0 4/0 ev 1/25; cvj: 2/0 2/0 ev 2/25;
+    on-all        sessions=21  c01: 1/0 2/0 ev 1/25; c00: 1/0 3/0 ev 1/25; cfit: 1/0 3/0 ev 1/25; csg: 1/0 4/0 ev 1/25; cnt: 1/0 4/0 ev 1/25; c10: 1/0 2/0 ev 1/25; k13: 1/0 4/0 ev 1/25; cvj: 2/0 2/0 ev 2/25;
+    on-random     sessions=21  c01: 1/0 2/0 ev 1/25; c00: 1/0 3/0 ev 1/25; cfit: 1/0 65/32 ev 1/25; csg: 1/0 4/0 ev 1/25; cnt: 1/0 4/0 ev 1/25; c10: 1/0 2/0 ev 1/25; k13: 1/0 4/0 ev 1/25; cvj: 2/0 2/0 ev 2/25;
+    before-cache  sessions=21  c01: 2/0 4/0 ev 2/25; c00: 1/0 3/0 ev 1/25; cfit: 2/0 6/0 ev 2/25; csg: 2/0 8/0 ev 2/25; cnt: 2/0 8/0 ev 2/25; c10: 1/0 2/0 ev 1/25; k13: 1/0 4/0 ev 1/25; cvj: 3/0 4/0 ev 3/25;
+    on-cache      sessions=21  c01: 2/0 4/0 ev 2/25; c00: 1/0 3/0 ev 1/25; cfit: 2/0 6/0 ev 2/25; csg: 2/0 8/0 ev 2/25; cnt: 2/0 8/0 ev 2/25; c10: 1/0 2/0 ev 1/25; k13: 1/0 4/0 ev 1/25; cvj: 3/0 4/0 ev 3/25;
+    alone         sessions=21  c01: 1/0 2/0 ev 1/25; c00: 1/0 3/0 ev 1/25; cfit: 1/0 41/20 ev 1/25; csg: 1/0 4/0 ev 1/25; cnt: 1/0 4/0 ev 1/25; c10: 1/0 2/0 ev 1/25; k13: 1/0 4/0 ev 1/25; cvj: 2/0 2/0 ev 2/25;
+    before-v3     sessions=21  c01: 1/0 2/0 ev 1/25; c00: 1/0 3/0 ev 1/25; cfit: 1/0 3/0 ev 1/25; csg: 1/0 4/0 ev 1/25; cnt: 1/0 4/0 ev 1/25; c10: 1/0 2/0 ev 1/25; k13: 1/0 4/0 ev 1/25; cvj: 2/0 2/0 ev 2/25;
+    on-v3         sessions=21  c01: 1/0 2/0 ev 1/25; c00: 1/0 3/0 ev 1/25; cfit: 1/0 3/0 ev 1/25; csg: 1/0 4/0 ev 1/25; cnt: 1/0 4/0 ev 1/25; c10: 1/0 2/0 ev 1/25; k13: 1/0 4/0 ev 1/25; cvj: 2/0 2/0 ev 2/25;
+ok: base: sessions observed (21, expected 20..60)
+note: base: the pods of cfit were written 20 times in these sessions (without hyperNodeFitBoundEnable what they report changes from session to session; the unmodified scheduler and the scheduler before P5 do the same)
+ok: base: no PodGroup and no pod of the pending jobs was written in 21 sessions of an unchanged cluster (but the pods of cfit, see the note)
+ok: base: metadata.resourceVersion of every PodGroup and of every pod is the same before and after these sessions (but the pods of cfit)
+ok: base: every PodGroup has one Unschedulable event object whose count grows
+ok: base-key: sessions observed (21, expected 20..60)
+note: base-key: the pods of cfit were written 22 times in these sessions (without hyperNodeFitBoundEnable what they report changes from session to session; the unmodified scheduler and the scheduler before P5 do the same)
+ok: base-key: no PodGroup and no pod of the pending jobs was written in 21 sessions of an unchanged cluster (but the pods of cfit, see the note)
+ok: base-key: metadata.resourceVersion of every PodGroup and of every pod is the same before and after these sessions (but the pods of cfit)
+ok: base-key: every PodGroup has one Unschedulable event object whose count grows
+ok: before: sessions observed (21, expected 20..60)
+ok: before: no PodGroup and no pod of the pending jobs was written in 21 sessions of an unchanged cluster
+ok: before: metadata.resourceVersion of every PodGroup and of every pod is the same before and after these sessions
+ok: before: what the PodGroups and pods report is the same before and after these sessions (yes)
+ok: before: every PodGroup has one Unschedulable event object whose count grows
+ok: off: sessions observed (21, expected 20..60)
+ok: off: no PodGroup and no pod of the pending jobs was written in 21 sessions of an unchanged cluster
+ok: off: metadata.resourceVersion of every PodGroup and of every pod is the same before and after these sessions
+ok: off: what the PodGroups and pods report is the same before and after these sessions (yes)
+ok: off: every PodGroup has one Unschedulable event object whose count grows
+ok: on-fit: sessions observed (21, expected 20..60)
+ok: on-fit: no PodGroup and no pod of the pending jobs was written in 21 sessions of an unchanged cluster
+ok: on-fit: metadata.resourceVersion of every PodGroup and of every pod is the same before and after these sessions
+ok: on-fit: what the PodGroups and pods report is the same before and after these sessions (yes)
+ok: on-fit: every PodGroup has one Unschedulable event object whose count grows
+ok: before-rank: sessions observed (21, expected 20..60)
+note: before-rank: the pods of cfit were written 24 times in these sessions (without hyperNodeFitBoundEnable what they report changes from session to session; the unmodified scheduler and the scheduler before P5 do the same)
+ok: before-rank: no PodGroup and no pod of the pending jobs was written in 21 sessions of an unchanged cluster (but the pods of cfit, see the note)
+ok: before-rank: metadata.resourceVersion of every PodGroup and of every pod is the same before and after these sessions (but the pods of cfit)
+ok: before-rank: every PodGroup has one Unschedulable event object whose count grows
+ok: on: sessions observed (21, expected 20..60)
+note: on: the pods of cfit were written 16 times in these sessions (without hyperNodeFitBoundEnable what they report changes from session to session; the unmodified scheduler and the scheduler before P5 do the same)
+ok: on: no PodGroup and no pod of the pending jobs was written in 21 sessions of an unchanged cluster (but the pods of cfit, see the note)
+ok: on: metadata.resourceVersion of every PodGroup and of every pod is the same before and after these sessions (but the pods of cfit)
+ok: on: every PodGroup has one Unschedulable event object whose count grows
+ok: before-all: sessions observed (21, expected 20..60)
+ok: before-all: no PodGroup and no pod of the pending jobs was written in 21 sessions of an unchanged cluster
+ok: before-all: metadata.resourceVersion of every PodGroup and of every pod is the same before and after these sessions
+ok: before-all: what the PodGroups and pods report is the same before and after these sessions (yes)
+ok: before-all: every PodGroup has one Unschedulable event object whose count grows
+ok: on-all: sessions observed (21, expected 20..60)
+ok: on-all: no PodGroup and no pod of the pending jobs was written in 21 sessions of an unchanged cluster
+ok: on-all: metadata.resourceVersion of every PodGroup and of every pod is the same before and after these sessions
+ok: on-all: what the PodGroups and pods report is the same before and after these sessions (yes)
+ok: on-all: every PodGroup has one Unschedulable event object whose count grows
+ok: on-random: sessions observed (21, expected 20..60)
+note: on-random: the pods of cfit were written 32 times in these sessions (without hyperNodeFitBoundEnable what they report changes from session to session; the unmodified scheduler and the scheduler before P5 do the same)
+ok: on-random: no PodGroup and no pod of the pending jobs was written in 21 sessions of an unchanged cluster (but the pods of cfit, see the note)
+ok: on-random: metadata.resourceVersion of every PodGroup and of every pod is the same before and after these sessions (but the pods of cfit)
+ok: on-random: every PodGroup has one Unschedulable event object whose count grows
+ok: before-cache: sessions observed (21, expected 20..60)
+ok: before-cache: no PodGroup and no pod of the pending jobs was written in 21 sessions of an unchanged cluster
+ok: before-cache: metadata.resourceVersion of every PodGroup and of every pod is the same before and after these sessions
+ok: before-cache: what the PodGroups and pods report is the same before and after these sessions (yes)
+ok: on-cache: sessions observed (21, expected 20..60)
+ok: on-cache: no PodGroup and no pod of the pending jobs was written in 21 sessions of an unchanged cluster
+ok: on-cache: metadata.resourceVersion of every PodGroup and of every pod is the same before and after these sessions
+ok: on-cache: what the PodGroups and pods report is the same before and after these sessions (yes)
+ok: alone: sessions observed (21, expected 20..60)
+note: alone: the pods of cfit were written 20 times in these sessions (without hyperNodeFitBoundEnable what they report changes from session to session; the unmodified scheduler and the scheduler before P5 do the same)
+ok: alone: no PodGroup and no pod of the pending jobs was written in 21 sessions of an unchanged cluster (but the pods of cfit, see the note)
+ok: alone: metadata.resourceVersion of every PodGroup and of every pod is the same before and after these sessions (but the pods of cfit)
+ok: alone: every PodGroup has one Unschedulable event object whose count grows
+ok: before-v3: sessions observed (21, expected 20..60)
+ok: before-v3: no PodGroup and no pod of the pending jobs was written in 21 sessions of an unchanged cluster
+ok: before-v3: metadata.resourceVersion of every PodGroup and of every pod is the same before and after these sessions
+ok: before-v3: what the PodGroups and pods report is the same before and after these sessions (yes)
+ok: before-v3: every PodGroup has one Unschedulable event object whose count grows
+ok: on-v3: sessions observed (21, expected 20..60)
+ok: on-v3: no PodGroup and no pod of the pending jobs was written in 21 sessions of an unchanged cluster
+ok: on-v3: metadata.resourceVersion of every PodGroup and of every pod is the same before and after these sessions
+ok: on-v3: what the PodGroups and pods report is the same before and after these sessions (yes)
+ok: on-v3: every PodGroup has one Unschedulable event object whose count grows
+ok: off = before: PodGroup and pod writes of every pending job since its creation
+ok: on-fit = before: PodGroup and pod writes of every pending job since its creation
+ok: on = before-rank: PodGroup and pod writes of every pending job since its creation (but the pod writes of cfit)
+ok: on-all = before-all: PodGroup and pod writes of every pending job since its creation
+ok: on-random = before-rank: PodGroup and pod writes of every pending job since its creation (but the pod writes of cfit)
+ok: on-cache = before-cache: PodGroup and pod writes of every pending job since its creation
+ok: on-v3 = before-v3: PodGroup and pod writes of every pending job since its creation
+ok: base-key = base: PodGroup and pod writes of every pending job since its creation (but the pod writes of cfit)
+ok: alone = base: PodGroup and pod writes of every pending job since its creation (but the pod writes of cfit)
+
+## K4: a pod of another workload is deleted; rack-1 moves from "skipped by resources" to "failed verification" for c01
+  <job>: PodGroup writes/pod writes after the deletion, summary before -> after
+    base          c01: 0/0; c00: 0/0; cfit: 0/14; csg: 0/0; cnt: 0/0; c10: 0/0; k13: 0/0; cvj: 1/2;
+    base-key      c01: 0/0; c00: 0/0; cfit: 0/12; csg: 0/0; cnt: 0/0; c10: 0/0; k13: 0/0; cvj: 1/2;
+    before        c01: 0/0; c00: 0/0; cfit: 0/0; csg: 0/0; cnt: 0/0; c10: 0/0; k13: 0/0; cvj: 1/2;
+    off           c01: 0/0; c00: 0/0; cfit: 0/0; csg: 0/0; cnt: 0/0; c10: 0/0; k13: 0/0; cvj: 1/2;
+    on-fit        c01: 1/0; c00: 0/0; cfit: 0/0; csg: 1/0; cnt: 1/0; c10: 0/0; k13: 0/0; cvj: 1/2;
+    before-rank   c01: 0/0; c00: 0/0; cfit: 0/16; csg: 0/0; cnt: 0/0; c10: 0/0; k13: 0/0; cvj: 1/2;
+    on            c01: 1/0; c00: 0/0; cfit: 0/14; csg: 1/0; cnt: 1/0; c10: 0/0; k13: 0/0; cvj: 1/2;
+    before-all    c01: 0/0; c00: 0/0; cfit: 0/0; csg: 0/0; cnt: 0/0; c10: 0/0; k13: 0/0; cvj: 1/2;
+    on-all        c01: 1/0; c00: 0/0; cfit: 0/0; csg: 1/0; cnt: 1/0; c10: 0/0; k13: 0/0; cvj: 1/2;
+    on-random     c01: 1/0; c00: 0/0; cfit: 0/18; csg: 1/0; cnt: 1/0; c10: 0/0; k13: 0/0; cvj: 1/2;
+    before-cache  c01: 2/4; c00: 0/0; cfit: 2/6; csg: 2/8; cnt: 2/8; c10: 0/0; k13: 0/0; cvj: 2/4;
+    on-cache      c01: 2/4; c00: 0/0; cfit: 2/6; csg: 2/8; cnt: 2/8; c10: 0/0; k13: 0/0; cvj: 2/4;
+    alone         c01: 0/0; c00: 0/0; cfit: 0/4; csg: 0/0; cnt: 0/0; c10: 0/0; k13: 0/0; cvj: 1/2;
+    before-v3     c01: 0/0; c00: 0/0; cfit: 0/0; csg: 0/0; cnt: 0/0; c10: 0/0; k13: 0/0; cvj: 1/2;
+    on-v3         c01: 1/0; c00: 0/0; cfit: 0/0; csg: 1/0; cnt: 1/0; c10: 0/0; k13: 0/0; cvj: 1/2;
+ok: base: c01: neither the PodGroup nor a pod is written (PodGroup/pod writes) (0/0)
+ok: base-key: c01: neither the PodGroup nor a pod is written (PodGroup/pod writes) (0/0)
+ok: before: c01: neither the PodGroup nor a pod is written (PodGroup/pod writes) (0/0)
+ok: off: c01: neither the PodGroup nor a pod is written (PodGroup/pod writes) (0/0)
+ok: on-fit: c01: the PodGroup is written once (W1 of the regression review) (1)
+ok: on-fit: c01: no pod is written (0)
+ok: on-fit: c01: the summary after the deletion (no placement found, rack: 3 failed verification, 1 skipped by resources)
+ok: on-fit: c01: the summary before the deletion (no placement found, rack: 2 failed verification, 2 skipped by resources)
+ok: before-rank: c01: neither the PodGroup nor a pod is written (PodGroup/pod writes) (0/0)
+ok: on: c01: the PodGroup is written once (W1 of the regression review) (1)
+ok: on: c01: no pod is written (0)
+ok: on: c01: the summary after the deletion (no placement found, rack: 3 failed verification, 1 skipped by resources)
+ok: on: c01: the summary before the deletion (no placement found, rack: 2 failed verification, 2 skipped by resources)
+ok: before-all: c01: neither the PodGroup nor a pod is written (PodGroup/pod writes) (0/0)
+ok: on-all: c01: the PodGroup is written once (W1 of the regression review) (1)
+ok: on-all: c01: no pod is written (0)
+ok: on-all: c01: the summary after the deletion (no placement found, rack: 3 failed verification, 1 skipped by resources)
+ok: on-all: c01: the summary before the deletion (no placement found, rack: 2 failed verification, 2 skipped by resources)
+ok: on-random: c01: the PodGroup is written once (W1 of the regression review) (1)
+ok: on-random: c01: no pod is written (0)
+ok: on-random: c01: the summary after the deletion (no placement found, rack: 3 failed verification, 1 skipped by resources)
+ok: on-random: c01: the summary before the deletion (no placement found, rack: 2 failed verification, 2 skipped by resources)
+note: before-cache: c01: PodGroup writes 2, pod writes 4 (the deletion wakes the job in the cache; compared with its twin below)
+note: on-cache: c01: PodGroup writes 2, pod writes 4 (the deletion wakes the job in the cache; compared with before-cache below)
+ok: alone: c01: neither the PodGroup nor a pod is written (PodGroup/pod writes) (0/0)
+ok: before-v3: c01: neither the PodGroup nor a pod is written (PodGroup/pod writes) (0/0)
+ok: on-v3: c01: the PodGroup is written once (W1 of the regression review) (1)
+ok: on-v3: c01: no pod is written (0)
+ok: on-v3: c01: the summary after the deletion (no placement found, rack: 3 failed verification, 1 skipped by resources)
+ok: on-v3: c01: the summary before the deletion (no placement found, rack: 2 failed verification, 2 skipped by resources)
+ok: off = before: pod writes of every pending job after the deletion
+ok: off = before: PodGroup writes of every pending job after the deletion
+ok: on-fit = before: pod writes of every pending job after the deletion
+note: on-fit: PodGroups written more often than in before after the deletion (their summary changed, the rest of the message did not): c01(0->1) csg(0->1) cnt(0->1)
+ok: on = before-rank: pod writes of every pending job after the deletion
+note: on: PodGroups written more often than in before-rank after the deletion (their summary changed, the rest of the message did not): c01(0->1) csg(0->1) cnt(0->1)
+ok: on-all = before-all: pod writes of every pending job after the deletion
+note: on-all: PodGroups written more often than in before-all after the deletion (their summary changed, the rest of the message did not): c01(0->1) csg(0->1) cnt(0->1)
+ok: on-random = before-rank: pod writes of every pending job after the deletion
+note: on-random: PodGroups written more often than in before-rank after the deletion (their summary changed, the rest of the message did not): c01(0->1) csg(0->1) cnt(0->1)
+ok: on-cache = before-cache: pod writes of every pending job after the deletion
+ok: on-cache = before-cache: PodGroup writes of every pending job after the deletion
+ok: on-v3 = before-v3: pod writes of every pending job after the deletion
+note: on-v3: PodGroups written more often than in before-v3 after the deletion (their summary changed, the rest of the message did not): c01(0->1) csg(0->1) cnt(0->1)
+ok: base-key = base: pod writes of every pending job after the deletion
+ok: base-key = base: PodGroup writes of every pending job after the deletion
+ok: alone = base: pod writes of every pending job after the deletion
+ok: alone = base: PodGroup writes of every pending job after the deletion
+
+## K12: the scheduler pod is replaced while the jobs are pending
+  <job>: PodGroup writes/pod writes after the restart
+    before        c01: 0/0; c00: 0/0; cfit: 0/0; csg: 0/0; cnt: 0/0; c10: 0/0; k13: 0/0; cvj: 0/0;
+    off           c01: 0/0; c00: 0/0; cfit: 0/0; csg: 0/0; cnt: 0/0; c10: 0/0; k13: 0/0; cvj: 0/0;
+    on-fit        c01: 0/0; c00: 0/0; cfit: 0/0; csg: 0/0; cnt: 0/0; c10: 0/0; k13: 0/0; cvj: 0/0;
+    before-cache  c01: 2/4; c00: 0/0; cfit: 2/6; csg: 2/8; cnt: 2/8; c10: 0/0; k13: 0/0; cvj: 2/4;
+    on-cache      c01: 2/4; c00: 0/0; cfit: 2/6; csg: 2/8; cnt: 2/8; c10: 0/0; k13: 0/0; cvj: 2/4;
+ok: off = before: PodGroup and pod writes of every pending job after the restart
+ok: on-fit = before: PodGroup and pod writes of every pending job after the restart
+ok: on-cache = before-cache: PodGroup and pod writes of every pending job after the restart
+
+## K15 (R1 of the regression review): a job behind a job that can only wait, case c14
+  c14a can only wait, in rack-0 or rack-1; c14b is searched after it and is never placed. Per session: the rack c14a
+  waits in; the summary of c14b: A = one rack skipped by resources, B = both fail verification, - = none logged.
+  Harness of the regression review, 20 sessions, PodGroup writes of the second job without -> with the argument:
+  1 -> 11 with the tie-break, 1 -> 10..14 with ties at random, 2 -> 2 with the cache (the first write included).
+    before        sessions=21 c14a waits in 101101001101001000011 (12 changes), PodGroup 1/0, pods 21/13 | c14b --------------------- (0 changes), PodGroup 1/0, pods 2/0, events 1/25
+    off           sessions=21 c14a waits in 101101001101001000011 (12 changes), PodGroup 1/0, pods 22/13 | c14b --------------------- (0 changes), PodGroup 1/0, pods 2/0, events 1/25
+    on-fit        sessions=21 c14a waits in 101101001101001000011 (12 changes), PodGroup 1/0, pods 21/13 | c14b BABBABAABBABAABAAAABB (12 changes), PodGroup 21/13, pods 2/0, events 2/25
+    before-rank   sessions=21 c14a waits in 101101001101001000011 (12 changes), PodGroup 1/0, pods 21/13 | c14b --------------------- (0 changes), PodGroup 1/0, pods 2/0, events 1/25
+    on            sessions=21 c14a waits in 101101001101001000011 (12 changes), PodGroup 1/0, pods 21/13 | c14b BABBABAABBABAABAAAABB (12 changes), PodGroup 21/13, pods 2/0, events 2/25
+    before-all    sessions=21 c14a waits in 101101001101001000011 (12 changes), PodGroup 1/0, pods 21/13 | c14b --------------------- (0 changes), PodGroup 1/0, pods 2/0, events 1/25
+    on-all        sessions=21 c14a waits in 101101001101001000011 (12 changes), PodGroup 1/0, pods 22/13 | c14b BABBABAABBABAABAAAABB (12 changes), PodGroup 21/13, pods 2/0, events 2/25
+    on-random     sessions=21 c14a waits in 001110111000001101011 (9 changes), PodGroup 1/0, pods 17/9 | c14b AABBBABBBAAAAABBABABB (9 changes), PodGroup 18/9, pods 2/0, events 2/25
+    before-cache  sessions=21 c14a waits in 101101001101001000011 (12 changes), PodGroup 1/0, pods 21/13 | c14b --------------------- (0 changes), PodGroup 2/0, pods 4/0, events 2/25
+    on-cache      sessions=21 c14a waits in 101101001101001000011 (12 changes), PodGroup 1/0, pods 21/13 | c14b --------------------- (0 changes), PodGroup 2/0, pods 4/0, events 2/25
+  (writes: since the creation / in the sessions observed)
+ok: before: sessions observed (21, expected 20..60)
+ok: before: c14a is searched before c14b in every session (21)
+ok: before: no pod of c14b is written in these sessions (0)
+ok: before: c14a waits in a rack in every session (1)
+ok: before: the PodGroup of c14b is not written in these sessions (0)
+ok: off: sessions observed (21, expected 20..60)
+ok: off: c14a is searched before c14b in every session (21)
+ok: off: no pod of c14b is written in these sessions (0)
+ok: off: c14a waits in a rack in every session (1)
+ok: off: the PodGroup of c14b is not written in these sessions (0)
+ok: on-fit: sessions observed (21, expected 20..60)
+ok: on-fit: c14a is searched before c14b in every session (21)
+ok: on-fit: no pod of c14b is written in these sessions (0)
+ok: on-fit: c14a waits in a rack in every session (1)
+ok: on-fit: the PodGroup of c14b is written 13 times in 21 sessions (12 per 20 sessions) where it is not written without the argument: R1 as documented (harness: 10 changes in 20 sessions with the tie-break, 9..13 at random)
+ok: on-fit: writes of the PodGroup of c14b minus changes of its summary in the log (1, expected 0..2)
+ok: on-fit: the summary of c14b follows the rack c14a waits in (A with rack-0, B with rack-1) (0 A,1 B)
+ok: before-rank: sessions observed (21, expected 20..60)
+ok: before-rank: c14a is searched before c14b in every session (21)
+ok: before-rank: no pod of c14b is written in these sessions (0)
+ok: before-rank: c14a waits in a rack in every session (1)
+ok: before-rank: the PodGroup of c14b is not written in these sessions (0)
+ok: on: sessions observed (21, expected 20..60)
+ok: on: c14a is searched before c14b in every session (21)
+ok: on: no pod of c14b is written in these sessions (0)
+ok: on: c14a waits in a rack in every session (1)
+ok: on: the PodGroup of c14b is written 13 times in 21 sessions (12 per 20 sessions) where it is not written without the argument: R1 as documented (harness: 10 changes in 20 sessions with the tie-break, 9..13 at random)
+ok: on: writes of the PodGroup of c14b minus changes of its summary in the log (1, expected 0..2)
+ok: on: the summary of c14b follows the rack c14a waits in (A with rack-0, B with rack-1) (0 A,1 B)
+ok: before-all: sessions observed (21, expected 20..60)
+ok: before-all: c14a is searched before c14b in every session (21)
+ok: before-all: no pod of c14b is written in these sessions (0)
+ok: before-all: c14a waits in a rack in every session (1)
+ok: before-all: the PodGroup of c14b is not written in these sessions (0)
+ok: on-all: sessions observed (21, expected 20..60)
+ok: on-all: c14a is searched before c14b in every session (21)
+ok: on-all: no pod of c14b is written in these sessions (0)
+ok: on-all: c14a waits in a rack in every session (1)
+ok: on-all: the PodGroup of c14b is written 13 times in 21 sessions (12 per 20 sessions) where it is not written without the argument: R1 as documented (harness: 10 changes in 20 sessions with the tie-break, 9..13 at random)
+ok: on-all: writes of the PodGroup of c14b minus changes of its summary in the log (1, expected 0..2)
+ok: on-all: the summary of c14b follows the rack c14a waits in (A with rack-0, B with rack-1) (0 A,1 B)
+ok: on-random: sessions observed (21, expected 20..60)
+ok: on-random: c14a is searched before c14b in every session (21)
+ok: on-random: no pod of c14b is written in these sessions (0)
+ok: on-random: c14a waits in a rack in every session (1)
+ok: on-random: the PodGroup of c14b is written 9 times in 21 sessions (9 per 20 sessions) where it is not written without the argument: R1 as documented (harness: 10 changes in 20 sessions with the tie-break, 9..13 at random)
+ok: on-random: writes of the PodGroup of c14b minus changes of its summary in the log (0, expected 0..2)
+ok: on-random: the summary of c14b follows the rack c14a waits in (A with rack-0, B with rack-1) (0 A,1 B)
+ok: before-cache: sessions observed (21, expected 20..60)
+ok: before-cache: c14a is searched before c14b in every session (21)
+ok: before-cache: no pod of c14b is written in these sessions (0)
+ok: before-cache: c14a waits in a rack in every session (1)
+note: before-cache: the cache of unschedulable jobs left c14b out in 21 of 21 sessions (searched in 0)
+ok: before-cache: the PodGroup of c14b is not written in these sessions (0)
+ok: on-cache: sessions observed (21, expected 20..60)
+ok: on-cache: c14a is searched before c14b in every session (21)
+ok: on-cache: no pod of c14b is written in these sessions (0)
+ok: on-cache: c14a waits in a rack in every session (1)
+note: on-cache: the cache of unschedulable jobs left c14b out in 21 of 21 sessions (searched in 0)
+ok: on-cache: the PodGroup of c14b is not written in these sessions (the cache holds the job, which is not searched) (0)
+ok: off = before: pod writes of c14b since their creation (2)
+ok: off = before: PodGroup writes of c14b since its creation (1)
+note: off / before: c14a, the job that waits (written as its pod is nominated to another node, with and without the argument): PodGroup writes in the sessions observed 0 / 0, pod writes 13 / 13, changes of rack 12 / 12
+ok: on-fit = before: pod writes of c14b since their creation (2)
+note: on-fit / before: c14a, the job that waits (written as its pod is nominated to another node, with and without the argument): PodGroup writes in the sessions observed 0 / 0, pod writes 13 / 13, changes of rack 12 / 12
+ok: on = before-rank: pod writes of c14b since their creation (2)
+note: on / before-rank: c14a, the job that waits (written as its pod is nominated to another node, with and without the argument): PodGroup writes in the sessions observed 0 / 0, pod writes 13 / 13, changes of rack 12 / 12
+ok: on-all = before-all: pod writes of c14b since their creation (2)
+note: on-all / before-all: c14a, the job that waits (written as its pod is nominated to another node, with and without the argument): PodGroup writes in the sessions observed 0 / 0, pod writes 13 / 13, changes of rack 12 / 12
+ok: on-random = before-rank: pod writes of c14b since their creation (2)
+note: on-random / before-rank: c14a, the job that waits (written as its pod is nominated to another node, with and without the argument): PodGroup writes in the sessions observed 0 / 0, pod writes 9 / 13, changes of rack 9 / 12
+ok: on-cache = before-cache: pod writes of c14b since their creation (4)
+ok: on-cache = before-cache: PodGroup writes of c14b since its creation (2)
+note: on-cache / before-cache: c14a, the job that waits (written as its pod is nominated to another node, with and without the argument): PodGroup writes in the sessions observed 0 / 0, pod writes 13 / 13, changes of rack 12 / 12
+
+## K6: an elastic job that is ready with a pod left (case c06)
+    before, off, before-rank:                                  unschedulable-events-after-4s=1/1 unschedulable-events-after-16s=1/1 events-of-the-ready-job=1 their-count=1 search-of-the-ready-job=none
+    on-fit:                                                    unschedulable-events-after-4s=1/1 unschedulable-events-after-16s=1/1 events-of-the-ready-job=1 their-count=1 search-of-the-ready-job=no placement exists, rack: 1 skipped by resources
+    on:                                                        unschedulable-events-after-4s=1/1 unschedulable-events-after-16s=1/1 events-of-the-ready-job=1 their-count=1 search-of-the-ready-job=no placement found, rack: 1 failed verification
+    before, off, on-fit, before-rank, on:                      running=2/3 phase=Running unschedulable-condition=no
+ok: before: two of the three pods run, the PodGroup is Running (2/3 Running)
+ok: before: the PodGroup has no Unschedulable condition (no)
+ok: before: one Unschedulable event of the PodGroup that says "pod group is ready", recorded once (1/1)
+ok: before: no further Unschedulable event once the pods run (events after 4 s and after 16 s) (1/1)
+ok: before: that event carries no summary (none)
+ok: off: two of the three pods run, the PodGroup is Running (2/3 Running)
+ok: off: the PodGroup has no Unschedulable condition (no)
+ok: off: one Unschedulable event of the PodGroup that says "pod group is ready", recorded once (1/1)
+ok: off: no further Unschedulable event once the pods run (events after 4 s and after 16 s) (1/1)
+ok: off: that event carries no summary (none)
+ok: on-fit: two of the three pods run, the PodGroup is Running (2/3 Running)
+ok: on-fit: the PodGroup has no Unschedulable condition (no)
+ok: on-fit: one Unschedulable event of the PodGroup that says "pod group is ready", recorded once (1/1)
+ok: on-fit: no further Unschedulable event once the pods run (events after 4 s and after 16 s) (1/1)
+ok: on-fit: that event carries the summary of the second search (no placement exists, rack: 1 skipped by resources)
+ok: before-rank: two of the three pods run, the PodGroup is Running (2/3 Running)
+ok: before-rank: the PodGroup has no Unschedulable condition (no)
+ok: before-rank: one Unschedulable event of the PodGroup that says "pod group is ready", recorded once (1/1)
+ok: before-rank: no further Unschedulable event once the pods run (events after 4 s and after 16 s) (1/1)
+ok: before-rank: that event carries no summary (none)
+ok: on: two of the three pods run, the PodGroup is Running (2/3 Running)
+ok: on: the PodGroup has no Unschedulable condition (no)
+ok: on: one Unschedulable event of the PodGroup that says "pod group is ready", recorded once (1/1)
+ok: on: no further Unschedulable event once the pods run (events after 4 s and after 16 s) (1/1)
+ok: on: that event carries the summary of the second search (no placement found, rack: 1 failed verification)
+
+## Jobs that the search places: nodes, and the line "Selected hyperNode for job"
+  rhard
+    base, base-key, before, off, before-rank, before-all, alone, before-v3: running=4/4 on=s-0=n1,s-1=n1,t-0=n3,t-1=n3 annotation=zone-0 selected-lines=0 summary-lines=0
+    on-fit, on, on-all, on-random, on-v3:                      running=4/4 on=s-0=n1,s-1=n1,t-0=n3,t-1=n3 annotation=zone-0 selected-lines=1 summary-lines=0
+  rsoft
+    base, base-key, before, off, before-rank, before-all, alone, before-v3: running=4/4 on=s-0=n1,s-1=n1,t-0=n3,t-1=n3 annotation=zone-0 selected-lines=0 summary-lines=0
+    on-fit, on, on-all, on-random, on-v3:                      running=4/4 on=s-0=n1,s-1=n1,t-0=n3,t-1=n3 annotation=zone-0 selected-lines=1 summary-lines=0
+  rnone
+    base, base-key, before, off, before-rank, before-all, alone, before-v3: running=4/4 on=s-0=n1,s-1=n1,t-0=n3,t-1=n3 annotation=zone-0 selected-lines=0 summary-lines=0
+    on-fit, on, on-all, on-random, on-v3:                      running=4/4 on=s-0=n1,s-1=n1,t-0=n3,t-1=n3 annotation=zone-0 selected-lines=1 summary-lines=0
+  rplain
+    base, base-key, before, off, before-rank, before-all, alone, before-v3: running=2/2 on=s-0=n1,s-1=n1 annotation=rack-0 selected-lines=0 summary-lines=0
+    on-fit, on, on-all, on-random, on-v3:                      running=2/2 on=s-0=n1,s-1=n1 annotation=rack-0 selected-lines=1 summary-lines=0
+  rsoftp
+    base, base-key, before, off, before-rank, before-all, alone, before-v3: running=2/2 on=s-0=n1,s-1=n1 annotation=rack-0 selected-lines=0 summary-lines=0
+    on-fit, on, on-all, on-random, on-v3:                      running=2/2 on=s-0=n1,s-1=n1 annotation=rack-0 selected-lines=1 summary-lines=0
+  rgang
+    base, base-key, before, off, on-fit, before-rank, on, before-all, on-all, on-random, alone, before-v3, on-v3: running=2/2 on=s-0=n3,s-1=n3 annotation=- selected-lines=0 summary-lines=0
+ok: base: the six jobs run with all their pods
+ok: base: no line of the record (rhard=0/0 rsoft=0/0 rnone=0/0 rplain=0/0 rsoftp=0/0 rgang=0/0)
+ok: base-key: the six jobs run with all their pods
+ok: base-key: no line of the record (rhard=0/0 rsoft=0/0 rnone=0/0 rplain=0/0 rsoftp=0/0 rgang=0/0)
+ok: before: the six jobs run with all their pods
+ok: before: no line of the record (rhard=0/0 rsoft=0/0 rnone=0/0 rplain=0/0 rsoftp=0/0 rgang=0/0)
+ok: off: the six jobs run with all their pods
+ok: off: no line of the record (rhard=0/0 rsoft=0/0 rnone=0/0 rplain=0/0 rsoftp=0/0 rgang=0/0)
+ok: on-fit: the six jobs run with all their pods
+ok: on-fit: one line "Selected hyperNode for job" for every job that is placed by HyperNode, none for rgang; no summary of an unplaced job (lines/summaries) (rhard=1/0 rsoft=1/0 rnone=1/0 rplain=1/0 rsoftp=1/0 rgang=0/0)
+ok: before-rank: the six jobs run with all their pods
+ok: before-rank: no line of the record (rhard=0/0 rsoft=0/0 rnone=0/0 rplain=0/0 rsoftp=0/0 rgang=0/0)
+ok: on: the six jobs run with all their pods
+ok: on: one line "Selected hyperNode for job" for every job that is placed by HyperNode, none for rgang; no summary of an unplaced job (lines/summaries) (rhard=1/0 rsoft=1/0 rnone=1/0 rplain=1/0 rsoftp=1/0 rgang=0/0)
+ok: before-all: the six jobs run with all their pods
+ok: before-all: no line of the record (rhard=0/0 rsoft=0/0 rnone=0/0 rplain=0/0 rsoftp=0/0 rgang=0/0)
+ok: on-all: the six jobs run with all their pods
+ok: on-all: one line "Selected hyperNode for job" for every job that is placed by HyperNode, none for rgang; no summary of an unplaced job (lines/summaries) (rhard=1/0 rsoft=1/0 rnone=1/0 rplain=1/0 rsoftp=1/0 rgang=0/0)
+ok: on-random: the six jobs run with all their pods
+ok: on-random: one line "Selected hyperNode for job" for every job that is placed by HyperNode, none for rgang; no summary of an unplaced job (lines/summaries) (rhard=1/0 rsoft=1/0 rnone=1/0 rplain=1/0 rsoftp=1/0 rgang=0/0)
+ok: alone: the six jobs run with all their pods
+ok: alone: no line of the record (rhard=0/0 rsoft=0/0 rnone=0/0 rplain=0/0 rsoftp=0/0 rgang=0/0)
+ok: before-v3: the six jobs run with all their pods
+ok: before-v3: no line of the record (rhard=0/0 rsoft=0/0 rnone=0/0 rplain=0/0 rsoftp=0/0 rgang=0/0)
+ok: on-v3: the six jobs run with all their pods
+ok: on-v3: one line "Selected hyperNode for job" for every job that is placed by HyperNode, none for rgang; no summary of an unplaced job (lines/summaries) (rhard=1/0 rsoft=1/0 rnone=1/0 rplain=1/0 rsoftp=1/0 rgang=0/0)
+ok: off = before: the nodes of every pod and the HyperNode recorded for every job
+ok: on-fit = before: the nodes of every pod and the HyperNode recorded for every job
+ok: before-rank = before: the nodes of every pod and the HyperNode recorded for every job
+ok: on = before: the nodes of every pod and the HyperNode recorded for every job
+ok: before-all = before: the nodes of every pod and the HyperNode recorded for every job
+ok: on-all = before: the nodes of every pod and the HyperNode recorded for every job
+ok: on-random = before: the nodes of every pod and the HyperNode recorded for every job
+ok: before-v3 = before: the nodes of every pod and the HyperNode recorded for every job
+ok: on-v3 = before: the nodes of every pod and the HyperNode recorded for every job
+ok: base-key = base: the nodes of every pod and the HyperNode recorded for every job (rhard s-0=n1,s-1=n1,t-0=n3,t-1=n3 zone-0;rsoft s-0=n1,s-1=n1,t-0=n3,t-1=n3 zone-0;rnone s-0=n1,s-1=n1,t-0=n3,t-1=n3 zone-0;rplain s-0=n1,s-1=n1 rack-0;rsoftp s-0=n1,s-1=n1 rack-0;rgang s-0=n3,s-1=n3 -)
+ok: alone = base: the nodes of every pod and the HyperNode recorded for every job (rhard s-0=n1,s-1=n1,t-0=n3,t-1=n3 zone-0;rsoft s-0=n1,s-1=n1,t-0=n3,t-1=n3 zone-0;rnone s-0=n1,s-1=n1,t-0=n3,t-1=n3 zone-0;rplain s-0=n1,s-1=n1 rack-0;rsoftp s-0=n1,s-1=n1 rack-0;rgang s-0=n3,s-1=n3 -)
+
+## K9: metrics
+ok: base: no series of the record before the first search (schedulers that started without a job: 0) (0)
+ok: base: no series of the record at the end of any scheduler pod (0) (0)
+ok: base-key: no series of the record before the first search (schedulers that started without a job: 0) (0)
+ok: base-key: no series of the record at the end of any scheduler pod (0) (0)
+ok: before: no series of the record before the first search (schedulers that started without a job: 0,0,0,0) (0,0,0,0)
+ok: before: no series of the record at the end of any scheduler pod (0,0,0,0,0) (0,0,0,0,0)
+ok: off: no series of the record before the first search (schedulers that started without a job: 0,0,0,0) (0,0,0,0)
+ok: off: no series of the record at the end of any scheduler pod (0,0,0,0,0) (0,0,0,0,0)
+ok: on-fit: no series of the record before the first search (schedulers that started without a job: 0,0,0,0) (0,0,0,0)
+ok: on-fit: the families of the record, over the scheduler pods of the configuration (the rank of the winner is observed once a job is placed) (volcano_hypernode_search_candidates,volcano_hypernode_search_candidates_left_out,volcano_hypernode_search_decisions_total,volcano_hypernode_search_trials,volcano_hypernode_search_winner_rank)
+ok: on-fit: the labels of their series (le: the buckets of the histograms) (le,result,unit)
+ok: on-fit: decisions with result "placed" of jobs = lines "Selected hyperNode for job", decisions of jobs that are not placed = lines "No hyperNode found for job", in every scheduler pod
+ok: before-rank: no series of the record before the first search (schedulers that started without a job: 0,0,0) (0,0,0)
+ok: before-rank: no series of the record at the end of any scheduler pod (0,0,0) (0,0,0)
+ok: on: no series of the record before the first search (schedulers that started without a job: 0,0,0) (0,0,0)
+ok: on: the families of the record, over the scheduler pods of the configuration (the rank of the winner is observed once a job is placed) (volcano_hypernode_search_candidates,volcano_hypernode_search_candidates_left_out,volcano_hypernode_search_decisions_total,volcano_hypernode_search_trials,volcano_hypernode_search_winner_rank)
+ok: on: the labels of their series (le: the buckets of the histograms) (le,result,unit)
+ok: on: decisions with result "placed" of jobs = lines "Selected hyperNode for job", decisions of jobs that are not placed = lines "No hyperNode found for job", in every scheduler pod
+ok: before-all: no series of the record before the first search (schedulers that started without a job: 0,0,0,0) (0,0,0,0)
+ok: before-all: no series of the record at the end of any scheduler pod (0,0,0,0) (0,0,0,0)
+ok: on-all: no series of the record before the first search (schedulers that started without a job: 0,0,0,0) (0,0,0,0)
+ok: on-all: the families of the record, over the scheduler pods of the configuration (the rank of the winner is observed once a job is placed) (volcano_hypernode_search_candidates,volcano_hypernode_search_candidates_left_out,volcano_hypernode_search_decisions_total,volcano_hypernode_search_trials,volcano_hypernode_search_winner_rank)
+ok: on-all: the labels of their series (le: the buckets of the histograms) (le,result,unit)
+ok: on-all: decisions with result "placed" of jobs = lines "Selected hyperNode for job", decisions of jobs that are not placed = lines "No hyperNode found for job", in every scheduler pod
+ok: on-random: no series of the record before the first search (schedulers that started without a job: 0,0,0) (0,0,0)
+ok: on-random: the families of the record, over the scheduler pods of the configuration (the rank of the winner is observed once a job is placed) (volcano_hypernode_search_candidates,volcano_hypernode_search_candidates_left_out,volcano_hypernode_search_decisions_total,volcano_hypernode_search_trials,volcano_hypernode_search_winner_rank)
+ok: on-random: the labels of their series (le: the buckets of the histograms) (le,result,unit)
+ok: on-random: decisions with result "placed" of jobs = lines "Selected hyperNode for job", decisions of jobs that are not placed = lines "No hyperNode found for job", in every scheduler pod
+ok: before-cache: no series of the record before the first search (schedulers that started without a job: 0,0) (0,0)
+ok: before-cache: no series of the record at the end of any scheduler pod (0,0,0) (0,0,0)
+ok: on-cache: no series of the record before the first search (schedulers that started without a job: 0,0) (0,0)
+ok: on-cache: the families of the record, over the scheduler pods of the configuration (the rank of the winner is observed once a job is placed) (volcano_hypernode_search_candidates,volcano_hypernode_search_candidates_left_out,volcano_hypernode_search_decisions_total,volcano_hypernode_search_trials,volcano_hypernode_search_winner_rank)
+ok: on-cache: the labels of their series (le: the buckets of the histograms) (le,result,unit)
+ok: on-cache: decisions with result "placed" of jobs = lines "Selected hyperNode for job", decisions of jobs that are not placed = lines "No hyperNode found for job", in every scheduler pod
+ok: alone: no series of the record before the first search (schedulers that started without a job: 0) (0)
+ok: alone: no series of the record at the end of any scheduler pod (0) (0)
+ok: before-v3: no series of the record before the first search (schedulers that started without a job: 0) (0)
+ok: before-v3: no series of the record at the end of any scheduler pod (0) (0)
+ok: on-v3: no series of the record before the first search (schedulers that started without a job: 0) (0)
+ok: on-v3: the families of the record, over the scheduler pods of the configuration (the rank of the winner is observed once a job is placed) (volcano_hypernode_search_candidates,volcano_hypernode_search_candidates_left_out,volcano_hypernode_search_decisions_total,volcano_hypernode_search_trials,volcano_hypernode_search_winner_rank)
+ok: on-v3: the labels of their series (le: the buckets of the histograms) (le,result,unit)
+ok: on-v3: decisions with result "placed" of jobs = lines "Selected hyperNode for job", in every scheduler pod
+ok: preempt-before: no series of the record before the first search (schedulers that started without a job: 0,0) (0,0)
+ok: preempt-before: no series of the record at the end of any scheduler pod (0,0) (0,0)
+ok: preempt: no series of the record before the first search (schedulers that started without a job: 0,0) (0,0)
+ok: preempt: the families of the record, over the scheduler pods of the configuration (the rank of the winner is observed once a job is placed) (volcano_hypernode_search_candidates,volcano_hypernode_search_candidates_left_out,volcano_hypernode_search_decisions_total,volcano_hypernode_search_trials,volcano_hypernode_search_winner_rank)
+ok: preempt: the labels of their series (le: the buckets of the histograms) (le,result,unit)
+ok: preempt: decisions with result "placed" of jobs = lines "Selected hyperNode for job", decisions of jobs that are not placed = lines "No hyperNode found for job", in every scheduler pod
+ok: on-fit: decisions of jobs counted in 21 sessions and up to four more with 8 pending jobs (176, expected 168..200)
+ok: on-fit: no series of the record when the jobs were created (none)
+ok: on: decisions of jobs counted in 21 sessions and up to four more with 8 pending jobs (176, expected 168..200)
+ok: on: no series of the record when the jobs were created (none)
+ok: on-all: decisions of jobs counted in 21 sessions and up to four more with 8 pending jobs (176, expected 168..200)
+ok: on-all: no series of the record when the jobs were created (none)
+ok: on-random: decisions of jobs counted in 21 sessions and up to four more with 8 pending jobs (176, expected 168..200)
+ok: on-random: no series of the record when the jobs were created (none)
+note: on-cache: decisions of jobs counted in 21 sessions with 8 pending jobs: 66 (the cache leaves jobs out)
+ok: on-v3: decisions of jobs counted in 21 sessions and up to four more with 8 pending jobs (176, expected 168..200)
+ok: on-v3: no series of the record when the jobs were created (none)
+ok: on-fit: searches of SubGroups are counted apart from those of jobs (unit="subjob" 2086, unit="job" 287, with the 8 pending jobs)
+ok: on: searches of SubGroups are counted apart from those of jobs (unit="subjob" 2086, unit="job" 287, with the 8 pending jobs)
+ok: on-all: searches of SubGroups are counted apart from those of jobs (unit="subjob" 2086, unit="job" 287, with the 8 pending jobs)
+ok: on-random: searches of SubGroups are counted apart from those of jobs (unit="subjob" 2090, unit="job" 288, with the 8 pending jobs)
+ok: on-v3: searches of SubGroups are counted apart from those of jobs (unit="subjob" 2086, unit="job" 287, with the 8 pending jobs)
+ok: alone: metric families of the unmodified scheduler that it does not export (none)
+ok: alone: metric families that neither the unmodified scheduler nor the scheduler before P5 exports (more than the unmodified one: volcano_subjob_order_retry_trials_total counter) (none)
+ok: off = before: the metric families the scheduler exports (15)
+ok: base-key = base: the metric families the scheduler exports (11)
+
+## K10: the log at verbosity 3 and 4
+  in the sessions observed with the 8 pending jobs, per session:
+    base          -v=4 lines 541.4   bytes 155184   selected 0.00  not-found 0.00  job-tables 0.00   subjob-tables 0.00
+    base-key      -v=4 lines 539.6   bytes 154524   selected 0.00  not-found 0.00  job-tables 0.00   subjob-tables 0.00
+    before        -v=4 lines 567.1   bytes 157967   selected 0.00  not-found 0.00  job-tables 0.00   subjob-tables 0.00
+    off           -v=4 lines 567.0   bytes 157806   selected 0.00  not-found 0.00  job-tables 0.00   subjob-tables 0.00
+    on-fit        -v=4 lines 611.2   bytes 178368   selected 0.00  not-found 8.00  job-tables 14.00  subjob-tables 22.00
+    before-rank   -v=4 lines 608.3   bytes 165127   selected 0.00  not-found 0.00  job-tables 0.00   subjob-tables 0.00
+    on            -v=4 lines 651.5   bytes 185212   selected 0.00  not-found 8.00  job-tables 14.00  subjob-tables 22.00
+    before-all    -v=4 lines 627.6   bytes 171852   selected 0.00  not-found 0.00  job-tables 0.00   subjob-tables 0.00
+    on-all        -v=4 lines 673.2   bytes 192918   selected 0.00  not-found 8.00  job-tables 14.00  subjob-tables 22.00
+    on-random     -v=4 lines 644.5   bytes 183566   selected 0.00  not-found 8.00  job-tables 14.00  subjob-tables 22.00
+    before-cache  -v=4 lines 196.1   bytes 81994    selected 0.00  not-found 0.00  job-tables 0.00   subjob-tables 0.00
+    on-cache      -v=4 lines 204.1   bytes 87657    selected 0.00  not-found 3.00  job-tables 5.00   subjob-tables 0.00
+    alone         -v=4 lines 541.2   bytes 155357   selected 0.00  not-found 0.00  job-tables 0.00   subjob-tables 0.00
+    before-v3     -v=3 lines 233.0   bytes 77821    selected 0.00  not-found 0.00  job-tables 0.00   subjob-tables 0.00
+    on-v3         -v=3 lines 233.0   bytes 77821    selected 0.00  not-found 0.00  job-tables 0.00   subjob-tables 0.00
+ok: base: no line of the record in any scheduler log (selected=0 not-found=0 job-tables=0 subjob-tables=0)
+ok: base-key: no line of the record in any scheduler log (selected=0 not-found=0 job-tables=0 subjob-tables=0)
+ok: before: no line of the record in any scheduler log (selected=0 not-found=0 job-tables=0 subjob-tables=0)
+ok: off: no line of the record in any scheduler log (selected=0 not-found=0 job-tables=0 subjob-tables=0)
+ok: on-fit (-v=4): lines "Selected hyperNode for job", summaries of unplaced jobs and tables (selected=73 not-found=963 job-tables=1674 subjob-tables=2934)
+ok: before-rank: no line of the record in any scheduler log (selected=0 not-found=0 job-tables=0 subjob-tables=0)
+ok: on (-v=4): lines "Selected hyperNode for job", summaries of unplaced jobs and tables (selected=75 not-found=819 job-tables=1432 subjob-tables=2323)
+ok: before-all: no line of the record in any scheduler log (selected=0 not-found=0 job-tables=0 subjob-tables=0)
+ok: on-all (-v=4): lines "Selected hyperNode for job", summaries of unplaced jobs and tables (selected=75 not-found=858 job-tables=1517 subjob-tables=2453)
+ok: on-random (-v=4): lines "Selected hyperNode for job", summaries of unplaced jobs and tables (selected=75 not-found=850 job-tables=1498 subjob-tables=2477)
+ok: before-cache: no line of the record in any scheduler log (selected=0 not-found=0 job-tables=0 subjob-tables=0)
+ok: on-cache (-v=4): lines "Selected hyperNode for job", summaries of unplaced jobs and tables (selected=69 not-found=370 job-tables=680 subjob-tables=156)
+ok: alone: no line of the record in any scheduler log (selected=0 not-found=0 job-tables=0 subjob-tables=0)
+ok: before-v3: no line of the record in any scheduler log (selected=0 not-found=0 job-tables=0 subjob-tables=0)
+ok: on-v3 (-v=3): the lines of the record are those of the placed jobs, one each, and nothing else (selected=5 not-found=0 job-tables=0 subjob-tables=0)
+ok: preempt-before: no line of the record in any scheduler log (selected=0 not-found=0 job-tables=0 subjob-tables=0)
+ok: off = before (-v=4): log lines per session with the pending jobs (567.0 against 567.1)
+ok: off = before (-v=4): log bytes per session with the pending jobs (157806 against 157967)
+ok: on-v3 = before-v3: log lines per session with the pending jobs (a job that stays pending logs nothing at -v=3) (233.0 against 233.0)
+ok: on-v3 = before-v3: log bytes per session with the pending jobs (77821 against 77821)
+note: on-fit against before (-v=4), per session with the 8 pending jobs: lines 611.2 against 567.1, bytes 178368 against 157967
+ok: on-fit (-v=4): one summary line for each of the 8 pending jobs in every session (8.00)
+ok: off = before: the kinds of log lines of the allocate action (30 kinds)
+ok: on-fit against before: the kinds of log lines of the allocate action that are new ("No hyperNode found for job"|"Selected hyperNode for job"|"Verdicts of the candidate hyperNodes of job"|"Verdicts of the candidate hyperNodes of subJob")
+
+## K11 (M1 of the code review, R2 of the regression review): a later action of the session pipelines the job
+  k11g
+    preempt-before:                                            variant=gangpreempt running=2/2 messages=6 messages-with-pipelined=4 messages-with-search=0 messages-with-pipelined-and-search=0 messages-with-pipelined-and-exists=0 search-without-pipelined=none log-summaries=none
+    preempt:                                                   variant=gangpreempt running=2/2 messages=6 messages-with-pipelined=4 messages-with-search=0 messages-with-pipelined-and-search=0 messages-with-pipelined-and-exists=0 search-without-pipelined=none log-summaries=1xno placement exists, rack: 4 skipped by resources
+  k11p
+    preempt-before:                                            variant=preempt running=2/2 messages=6 messages-with-pipelined=4 messages-with-search=0 messages-with-pipelined-and-search=0 messages-with-pipelined-and-exists=0 search-without-pipelined=none log-summaries=none
+    preempt:                                                   variant=preempt running=2/2 messages=6 messages-with-pipelined=4 messages-with-search=0 messages-with-pipelined-and-search=0 messages-with-pipelined-and-exists=0 search-without-pipelined=none log-summaries=1xno placement exists, no hyperNode is available
+ok: preempt-before: k11g runs with both pods after the victims were evicted (gangpreempt, 15 s) (2/2)
+ok: preempt-before: k11g runs in rack-0, on the nodes of the victims (which of the two nodes is a tie) (p-0=n1,p-1=n1 rack-0)
+ok: preempt-before: k11g: messages of its PodGroup that count Pipelined tasks (4, expected 1..9)
+ok: preempt-before: k11g: messages with the part "Search:" (0)
+ok: preempt-before: k11p runs with both pods after the victims were evicted (preempt, 15 s) (2/2)
+ok: preempt-before: k11p runs in rack-0, on the nodes of the victims (which of the two nodes is a tie) (a-0=n2,b-0=n2 rack-0)
+ok: preempt-before: k11p: messages of its PodGroup that count Pipelined tasks (4, expected 1..9)
+ok: preempt-before: k11p: messages with the part "Search:" (0)
+ok: preempt: k11g runs with both pods after the victims were evicted (gangpreempt, 13 s) (2/2)
+ok: preempt: k11g runs in rack-0, on the nodes of the victims (which of the two nodes is a tie) (p-0=n1,p-1=n1 rack-0)
+ok: preempt: k11g: messages of its PodGroup that count Pipelined tasks (4, expected 1..9)
+ok: preempt: k11g: no message counts Pipelined tasks and holds the part "Search:" (0)
+ok: preempt: k11g: the allocate action found no HyperNode and logged "no placement exists" in the session in which the later action evicted the victims (1xno placement exists, rack: 4 skipped by resources)
+ok: preempt: k11g: victims evicted (2, expected 1..2)
+ok: preempt: k11p runs with both pods after the victims were evicted (preempt, 15 s) (2/2)
+ok: preempt: k11p runs in rack-0, on the nodes of the victims (which of the two nodes is a tie) (a-0=n1,b-0=n2 rack-0)
+ok: preempt: k11p: messages of its PodGroup that count Pipelined tasks (4, expected 1..9)
+ok: preempt: k11p: no message counts Pipelined tasks and holds the part "Search:" (0)
+ok: preempt: k11p: the allocate action found no HyperNode and logged "no placement exists" in the session in which the later action evicted the victims (1xno placement exists, no hyperNode is available)
+ok: preempt: k11p: victims evicted (2, expected 1..2)
+  preempt-before, k11g: the messages of the Unschedulable condition, in the order they were written
+    2/2 tasks in gang unschedulable: pod group is not ready, 2 Pipelined, 2 minAvailable. HyperNode: 4/8 hyperNodes available: tier-4 0/1 (1 networkTopology); region 0/1 (1 networkTopology); zone 0/2 (2 networkTopology); rack 4/4; subJob default/k11g: 0/8 hyperNodes available (minResource: cpu 0.00, memory 0.00, pods 2.00, vc015.volcano.sh/slot 8000.00): tier-4 0/1 (1 networkTopology); region 0/1 (1 networkTopology); zone 0/2 (2 networkTopology); rack 0/4 (3 networkTopology, 1 minResource)
+    2/2 tasks in gang unschedulable: pod group is not ready, 2 Pipelined, 2 minAvailable. HyperNode: 4/8 hyperNodes available: tier-4 0/1 (1 networkTopology); region 0/1 (1 networkTopology); zone 0/2 (2 networkTopology); rack 4/4
+  preempt, k11g: the messages of the Unschedulable condition, in the order they were written
+    2/2 tasks in gang unschedulable: pod group is not ready, 2 Pipelined, 2 minAvailable. HyperNode: 4/8 hyperNodes available: tier-4 0/1 (1 networkTopology); region 0/1 (1 networkTopology); zone 0/2 (2 networkTopology); rack 4/4; subJob default/k11g: 0/8 hyperNodes available (minResource: cpu 0.00, memory 0.00, pods 2.00, vc015.volcano.sh/slot 8000.00): tier-4 0/1 (1 networkTopology); region 0/1 (1 networkTopology); zone 0/2 (2 networkTopology); rack 0/4 (3 networkTopology, 1 minResource)
+    2/2 tasks in gang unschedulable: pod group is not ready, 2 Pipelined, 2 minAvailable. HyperNode: 4/8 hyperNodes available: tier-4 0/1 (1 networkTopology); region 0/1 (1 networkTopology); zone 0/2 (2 networkTopology); rack 4/4
+  preempt-before, k11p: the messages of the Unschedulable condition, in the order they were written
+    2/2 tasks in gang unschedulable: pod group is not ready, 2 Pipelined, 2 minAvailable. HyperNode: 0/8 hyperNodes available (minResource: cpu 0.00, memory 0.00, vc015.volcano.sh/slot 8000.00): tier-4 0/1 (1 minResource); region 0/1 (1 minResource); zone 0/2 (2 minResource); rack 0/4 (4 minResource)
+    2/2 tasks in gang unschedulable: pod group is not ready, 2 Pipelined, 2 minAvailable. HyperNode: 4/8 hyperNodes available (minResource: cpu 0.00, memory 0.00, vc015.volcano.sh/slot 8000.00): tier-4 1/1; region 1/1; zone 1/2 (1 minResource); rack 1/4 (3 minResource)
+  preempt, k11p: the messages of the Unschedulable condition, in the order they were written
+    2/2 tasks in gang unschedulable: pod group is not ready, 2 Pipelined, 2 minAvailable. HyperNode: 0/8 hyperNodes available (minResource: cpu 0.00, memory 0.00, vc015.volcano.sh/slot 8000.00): tier-4 0/1 (1 minResource); region 0/1 (1 minResource); zone 0/2 (2 minResource); rack 0/4 (4 minResource)
+    2/2 tasks in gang unschedulable: pod group is not ready, 2 Pipelined, 2 minAvailable. HyperNode: 4/8 hyperNodes available (minResource: cpu 0.00, memory 0.00, vc015.volcano.sh/slot 8000.00): tier-4 1/1; region 1/1; zone 1/2 (1 minResource); rack 1/4 (3 minResource)
+
+## Second pass of the code review: a job with a pod without resource requests, which the backfill action gives a node
+  cbf: two pods of 4 slots, as c01 after the extra occupant was deleted, and a launcher without resource requests.
+    before, off, before-rank, before-all:                      running=0/3 search=none log-summaries=none
+    on-fit, on, on-all, on-random:                             running=0/3 search=no placement found, rack: 3 failed verification, 1 skipped by resources log-summaries=11xno placement found, rack: 3 failed verification, 1 skipped by resources
+    before, off, on-fit, before-rank, on, before-all, on-all, on-random: allocated-in-the-message=1 backfill-gave-the-launcher-a-node=11 on=n5 launcher-phase=Pending launcher-node=- podgroup-writes-in-the-window=0 pod-writes-in-the-window=0 launcher-writes-in-the-window=0
+ok: before: sessions observed (11, expected 10..40)
+ok: before: no pod of cbf runs; the launcher is Pending and has no node (0/3 Pending -)
+ok: before: the backfill action gave the launcher a node (n5, the node it selects) in every session observed (11, expected 10..12)
+ok: before: that node (n5)
+ok: before: the message of the PodGroup counts an Allocated task (1)
+note: before: cbf in 11 sessions of an unchanged cluster: PodGroup writes 0, pod writes 0 (of the launcher: 0)
+ok: before: cbf reports no summary (none)
+ok: off: sessions observed (11, expected 10..40)
+ok: off: no pod of cbf runs; the launcher is Pending and has no node (0/3 Pending -)
+ok: off: the backfill action gave the launcher a node (n5, the node it selects) in every session observed (11, expected 10..12)
+ok: off: that node (n5)
+ok: off: the message of the PodGroup counts an Allocated task (1)
+note: off: cbf in 11 sessions of an unchanged cluster: PodGroup writes 0, pod writes 0 (of the launcher: 0)
+ok: off: cbf reports no summary (none)
+ok: on-fit: sessions observed (11, expected 10..40)
+ok: on-fit: no pod of cbf runs; the launcher is Pending and has no node (0/3 Pending -)
+ok: on-fit: the backfill action gave the launcher a node (n5, the node it selects) in every session observed (11, expected 10..12)
+ok: on-fit: that node (n5)
+ok: on-fit: the message of the PodGroup counts an Allocated task (1)
+note: on-fit: cbf in 11 sessions of an unchanged cluster: PodGroup writes 0, pod writes 0 (of the launcher: 0)
+ok: on-fit: the allocate action found no HyperNode for cbf and logged its summary in every session (no placement found, rack: 3 failed verification, 1 skipped by resources)
+ok: on-fit: the PodGroup of cbf reports the summary although the launcher is Allocated (no placement found, rack: 3 failed verification, 1 skipped by resources)
+ok: before-rank: sessions observed (11, expected 10..40)
+ok: before-rank: no pod of cbf runs; the launcher is Pending and has no node (0/3 Pending -)
+ok: before-rank: the backfill action gave the launcher a node (n5, the node it selects) in every session observed (11, expected 10..12)
+ok: before-rank: that node (n5)
+ok: before-rank: the message of the PodGroup counts an Allocated task (1)
+note: before-rank: cbf in 11 sessions of an unchanged cluster: PodGroup writes 0, pod writes 0 (of the launcher: 0)
+ok: before-rank: cbf reports no summary (none)
+ok: on: sessions observed (11, expected 10..40)
+ok: on: no pod of cbf runs; the launcher is Pending and has no node (0/3 Pending -)
+ok: on: the backfill action gave the launcher a node (n5, the node it selects) in every session observed (11, expected 10..12)
+ok: on: that node (n5)
+ok: on: the message of the PodGroup counts an Allocated task (1)
+note: on: cbf in 11 sessions of an unchanged cluster: PodGroup writes 0, pod writes 0 (of the launcher: 0)
+ok: on: the allocate action found no HyperNode for cbf and logged its summary in every session (no placement found, rack: 3 failed verification, 1 skipped by resources)
+ok: on: the PodGroup of cbf reports the summary although the launcher is Allocated (no placement found, rack: 3 failed verification, 1 skipped by resources)
+ok: before-all: sessions observed (11, expected 10..40)
+ok: before-all: no pod of cbf runs; the launcher is Pending and has no node (0/3 Pending -)
+ok: before-all: the backfill action gave the launcher a node (n5, the node it selects) in every session observed (11, expected 10..12)
+ok: before-all: that node (n5)
+ok: before-all: the message of the PodGroup counts an Allocated task (1)
+note: before-all: cbf in 11 sessions of an unchanged cluster: PodGroup writes 0, pod writes 0 (of the launcher: 0)
+ok: before-all: cbf reports no summary (none)
+ok: on-all: sessions observed (11, expected 10..40)
+ok: on-all: no pod of cbf runs; the launcher is Pending and has no node (0/3 Pending -)
+ok: on-all: the backfill action gave the launcher a node (n5, the node it selects) in every session observed (11, expected 10..12)
+ok: on-all: that node (n5)
+ok: on-all: the message of the PodGroup counts an Allocated task (1)
+note: on-all: cbf in 11 sessions of an unchanged cluster: PodGroup writes 0, pod writes 0 (of the launcher: 0)
+ok: on-all: the allocate action found no HyperNode for cbf and logged its summary in every session (no placement found, rack: 3 failed verification, 1 skipped by resources)
+ok: on-all: the PodGroup of cbf reports the summary although the launcher is Allocated (no placement found, rack: 3 failed verification, 1 skipped by resources)
+ok: on-random: sessions observed (11, expected 10..40)
+ok: on-random: no pod of cbf runs; the launcher is Pending and has no node (0/3 Pending -)
+ok: on-random: the backfill action gave the launcher a node (n5, the node it selects) in every session observed (11, expected 10..12)
+ok: on-random: that node (n5)
+ok: on-random: the message of the PodGroup counts an Allocated task (1)
+note: on-random: cbf in 11 sessions of an unchanged cluster: PodGroup writes 0, pod writes 0 (of the launcher: 0)
+ok: on-random: the allocate action found no HyperNode for cbf and logged its summary in every session (no placement found, rack: 3 failed verification, 1 skipped by resources)
+ok: on-random: the PodGroup of cbf reports the summary although the launcher is Allocated (no placement found, rack: 3 failed verification, 1 skipped by resources)
+ok: off = before: writes of the PodGroup and of the pods of cbf in the sessions observed (PodGroup/pods) (0/0)
+ok: on-fit = before: writes of the PodGroup and of the pods of cbf in the sessions observed (PodGroup/pods) (0/0)
+ok: on = before-rank: writes of the PodGroup and of the pods of cbf in the sessions observed (PodGroup/pods) (0/0)
+ok: on-all = before-all: writes of the PodGroup and of the pods of cbf in the sessions observed (PodGroup/pods) (0/0)
+ok: on-random = before-rank: writes of the PodGroup and of the pods of cbf in the sessions observed (PodGroup/pods) (0/0)
+
+## K7, K8, K1: the argument changed through the ConfigMap; the image rolled back with the key left
+    scheduler before: volcano-scheduler-5899678b7b-rwgcd uid=1c755b4d-45ea-4562-9e15-45563a6f8772 restarts=0 image=volcanosh/vc-scheduler:dev-015-p5
+    tsch while it is pending: running=0/2 on=- annotation=- phase=Inqueue search=no_placement_found,_rack:_2_failed_verification,_2_skipped_by_resources
+    tsch runs after 1 s
+    step=1 switch=on how=restart read-after=-s scheduler: volcano-scheduler-5899678b7b-rwgcd uid=1c755b4d-45ea-4562-9e15-45563a6f8772 restarts=0 image=volcanosh/vc-scheduler:dev-015-p5 | tp1: running=0/2 phase=Inqueue search=no_placement_found,_rack:_2_failed_verification,_2_skipped_by_resources podgroup-writes=2 pod-writes=0 | tp2: running=0/3 phase=Inqueue search=no_placement_exists,_rack:_4_skipped_by_resources podgroup-writes=0 pod-writes=0 | tsch: running=2/2 phase=Running search=no_placement_found,_rack:_2_failed_verification,_2_skipped_by_resources podgroup-writes=2 pod-writes=8 | sessions=45 ignored-warnings=0 unparsed-warnings=0 warnings-and-errors-with-the-key=0 lines-of-the-configuration-with-the-key=1 error-lines=0 decisions=job/no_placement=20,job/not_found=31,job/placed=1,subjob/no_placement=141,subjob/not_found=63,subjob/placed=1 decisions-6s-later=job/no_placement=26,job/not_found=37,job/placed=1,subjob/no_placement=177,subjob/not_found=75,subjob/placed=1
+    step=2 switch=off how=configmap read-after=44s scheduler: volcano-scheduler-5899678b7b-rwgcd uid=1c755b4d-45ea-4562-9e15-45563a6f8772 restarts=0 image=volcanosh/vc-scheduler:dev-015-p5 | tp1: running=0/2 phase=Inqueue search=none podgroup-writes=1 pod-writes=0 | tp2: running=0/3 phase=Inqueue search=none podgroup-writes=1 pod-writes=0 | tsch: running=2/2 phase=Running search=no_placement_found,_rack:_2_failed_verification,_2_skipped_by_resources podgroup-writes=0 pod-writes=1 | sessions=14 ignored-warnings=0 unparsed-warnings=0 warnings-and-errors-with-the-key=0 lines-of-the-configuration-with-the-key=0 error-lines=0 decisions=job/no_placement=70,job/not_found=81,job/placed=1,subjob/no_placement=441,subjob/not_found=163,subjob/placed=1 decisions-6s-later=job/no_placement=70,job/not_found=81,job/placed=1,subjob/no_placement=441,subjob/not_found=163,subjob/placed=1
+    step=3 switch=on how=configmap read-after=55s scheduler: volcano-scheduler-5899678b7b-rwgcd uid=1c755b4d-45ea-4562-9e15-45563a6f8772 restarts=0 image=volcanosh/vc-scheduler:dev-015-p5 | tp1: running=0/2 phase=Inqueue search=no_placement_found,_rack:_2_failed_verification,_2_skipped_by_resources podgroup-writes=1 pod-writes=0 | tp2: running=0/3 phase=Inqueue search=no_placement_exists,_rack:_4_skipped_by_resources podgroup-writes=1 pod-writes=0 | tsch: running=2/2 phase=Running search=no_placement_found,_rack:_2_failed_verification,_2_skipped_by_resources podgroup-writes=0 pod-writes=1 | sessions=14 ignored-warnings=0 unparsed-warnings=0 warnings-and-errors-with-the-key=0 lines-of-the-configuration-with-the-key=3 error-lines=0 decisions=job/no_placement=79,job/not_found=90,job/placed=1,subjob/no_placement=495,subjob/not_found=181,subjob/placed=1 decisions-6s-later=job/no_placement=85,job/not_found=96,job/placed=1,subjob/no_placement=531,subjob/not_found=193,subjob/placed=1
+    step=4 switch=notbool how=configmap read-after=62s scheduler: volcano-scheduler-5899678b7b-rwgcd uid=1c755b4d-45ea-4562-9e15-45563a6f8772 restarts=0 image=volcanosh/vc-scheduler:dev-015-p5 | tp1: running=0/2 phase=Inqueue search=none podgroup-writes=1 pod-writes=0 | tp2: running=0/3 phase=Inqueue search=none podgroup-writes=1 pod-writes=0 | tsch: running=2/2 phase=Running search=no_placement_found,_rack:_2_failed_verification,_2_skipped_by_resources podgroup-writes=0 pod-writes=0 | sessions=14 ignored-warnings=0 unparsed-warnings=14 warnings-and-errors-with-the-key=16 lines-of-the-configuration-with-the-key=3 error-lines=0 decisions=job/no_placement=145,job/not_found=156,job/placed=1,subjob/no_placement=891,subjob/not_found=313,subjob/placed=1 decisions-6s-later=job/no_placement=145,job/not_found=156,job/placed=1,subjob/no_placement=891,subjob/not_found=313,subjob/placed=1
+    step=5 switch=on how=configmap read-after=70s scheduler: volcano-scheduler-5899678b7b-rwgcd uid=1c755b4d-45ea-4562-9e15-45563a6f8772 restarts=0 image=volcanosh/vc-scheduler:dev-015-p5 | tp1: running=0/2 phase=Inqueue search=no_placement_found,_rack:_2_failed_verification,_2_skipped_by_resources podgroup-writes=1 pod-writes=0 | tp2: running=0/3 phase=Inqueue search=no_placement_exists,_rack:_4_skipped_by_resources podgroup-writes=1 pod-writes=0 | tsch: running=2/2 phase=Running search=no_placement_found,_rack:_2_failed_verification,_2_skipped_by_resources podgroup-writes=0 pod-writes=0 | sessions=13 ignored-warnings=0 unparsed-warnings=0 warnings-and-errors-with-the-key=68 lines-of-the-configuration-with-the-key=3 error-lines=0 decisions=job/no_placement=154,job/not_found=165,job/placed=1,subjob/no_placement=945,subjob/not_found=331,subjob/placed=1 decisions-6s-later=job/no_placement=160,job/not_found=171,job/placed=1,subjob/no_placement=981,subjob/not_found=343,subjob/placed=1
+    scheduler after step 5: volcano-scheduler-5899678b7b-rwgcd uid=1c755b4d-45ea-4562-9e15-45563a6f8772 restarts=0 image=volcanosh/vc-scheduler:dev-015-p5
+    sessions since the scheduler started: 333; log lines 'Search options of the allocate action changed': 5
+    step=6 switch=on how=image-before read-after=-s scheduler: volcano-scheduler-648bc4559f-nwrsk uid=dc86653d-fce2-4007-a140-1a5696ee609f restarts=0 image=volcanosh/vc-scheduler:dev-015-p5-before | tp1: running=0/2 phase=Inqueue search=none podgroup-writes=1 pod-writes=0 | tp2: running=0/3 phase=Inqueue search=none podgroup-writes=1 pod-writes=0 | tsch: running=2/2 phase=Running search=no_placement_found,_rack:_2_failed_verification,_2_skipped_by_resources podgroup-writes=0 pod-writes=0 | sessions=24 ignored-warnings=0 unparsed-warnings=0 warnings-and-errors-with-the-key=0 lines-of-the-configuration-with-the-key=1 error-lines=0 decisions=none decisions-6s-later=none
+    step=7 switch=on how=image-unmodified read-after=-s scheduler: volcano-scheduler-fb5b5c9dc-gtm9c uid=0a390a8e-b6ed-40d5-8631-41eb9adb0f50 restarts=0 image=volcanosh/vc-scheduler:2006640ed881e632119eedb9d3fac82819402301 | tp1: running=0/2 phase=Inqueue search=none podgroup-writes=0 pod-writes=0 | tp2: running=0/3 phase=Inqueue search=none podgroup-writes=0 pod-writes=0 | tsch: running=2/2 phase=Running search=no_placement_found,_rack:_2_failed_verification,_2_skipped_by_resources podgroup-writes=0 pod-writes=0 | sessions=24 ignored-warnings=0 unparsed-warnings=0 warnings-and-errors-with-the-key=0 lines-of-the-configuration-with-the-key=1 error-lines=0 decisions=none decisions-6s-later=none
+    scheduler after step 7: volcano-scheduler-fb5b5c9dc-gtm9c uid=0a390a8e-b6ed-40d5-8631-41eb9adb0f50 restarts=0 image=volcanosh/vc-scheduler:2006640ed881e632119eedb9d3fac82819402301
+ok: toggle: step 2: the scheduler pod of step 1, not restarted (volcano-scheduler-5899678b7b-rwgcd 1c755b4d-45ea-4562-9e15-45563a6f8772 0)
+ok: toggle: step 3: the scheduler pod of step 1, not restarted (volcano-scheduler-5899678b7b-rwgcd 1c755b4d-45ea-4562-9e15-45563a6f8772 0)
+ok: toggle: step 4: the scheduler pod of step 1, not restarted (volcano-scheduler-5899678b7b-rwgcd 1c755b4d-45ea-4562-9e15-45563a6f8772 0)
+ok: toggle: step 5: the scheduler pod of step 1, not restarted (volcano-scheduler-5899678b7b-rwgcd 1c755b4d-45ea-4562-9e15-45563a6f8772 0)
+ok: toggle: restarts of that pod (0)
+ok: toggle: step 6: another scheduler pod (volcanosh/vc-scheduler:dev-015-p5-before)
+ok: toggle: step 7: another scheduler pod (volcanosh/vc-scheduler:2006640ed881e632119eedb9d3fac82819402301)
+ok: toggle: step 1: tsch runs (2/2 Running)
+ok: toggle: step 1: the PodGroup of tsch keeps the Unschedulable condition with the summary it had while it was pending (no placement found, rack: 2 failed verification, 2 skipped by resources)
+ok: toggle: step 1: the summary of tp1 (no placement found, rack: 2 failed verification, 2 skipped by resources)
+ok: toggle: step 1: the summary of tp2 (no placement exists, rack: 4 skipped by resources)
+ok: toggle: step 1: the counters of the record move
+ok: toggle: step 2: the summary of tp1 (none)
+ok: toggle: step 2: the PodGroup of tp1 is written once, its pods are not (PodGroup/pod writes) (1/0)
+ok: toggle: step 2: the summary of tp2 (none)
+ok: toggle: step 2: the PodGroup of tp2 is written once, its pods are not (PodGroup/pod writes) (1/0)
+ok: toggle: step 2: the PodGroup of tsch, which runs, keeps its Unschedulable condition with the summary and is not written (writes of its running pods, by whomever: 1) (no_placement_found,_rack:_2_failed_verification,_2_skipped_by_resources 0)
+ok: toggle: step 2: seconds until the scheduler had read the ConfigMap (44)
+ok: toggle: step 2: warnings about the argument since then (ignored/not parsed) (0/0)
+ok: toggle: step 2: the series of the record stay, with constant values (job/no_placement=70,job/not_found=81,job/placed=1,subjob/no_placement=441,subjob/not_found=163,subjob/placed=1)
+ok: toggle: step 3: the summary of tp1 (no placement found, rack: 2 failed verification, 2 skipped by resources)
+ok: toggle: step 3: the PodGroup of tp1 is written once, its pods are not (PodGroup/pod writes) (1/0)
+ok: toggle: step 3: the summary of tp2 (no placement exists, rack: 4 skipped by resources)
+ok: toggle: step 3: the PodGroup of tp2 is written once, its pods are not (PodGroup/pod writes) (1/0)
+ok: toggle: step 3: the PodGroup of tsch, which runs, keeps its Unschedulable condition with the summary and is not written (writes of its running pods, by whomever: 1) (no_placement_found,_rack:_2_failed_verification,_2_skipped_by_resources 0)
+ok: toggle: step 3: seconds until the scheduler had read the ConfigMap (55)
+ok: toggle: step 3: warnings about the argument since then (ignored/not parsed) (0/0)
+ok: toggle: step 3: the counters of the record move
+ok: toggle: step 4: the summary of tp1 (none)
+ok: toggle: step 4: the PodGroup of tp1 is written once, its pods are not (PodGroup/pod writes) (1/0)
+ok: toggle: step 4: the summary of tp2 (none)
+ok: toggle: step 4: the PodGroup of tp2 is written once, its pods are not (PodGroup/pod writes) (1/0)
+ok: toggle: step 4: the PodGroup of tsch, which runs, keeps its Unschedulable condition with the summary and is not written (writes of its running pods, by whomever: 0) (no_placement_found,_rack:_2_failed_verification,_2_skipped_by_resources 0)
+ok: toggle: step 4: seconds until the scheduler had read the ConfigMap (62)
+ok: toggle: step 4: "Could not parse argument" in every session since then (14 sessions) (14, expected 13..15)
+ok: toggle: step 4: the series of the record stay, with constant values (job/no_placement=145,job/not_found=156,job/placed=1,subjob/no_placement=891,subjob/not_found=313,subjob/placed=1)
+ok: toggle: step 5: the summary of tp1 (no placement found, rack: 2 failed verification, 2 skipped by resources)
+ok: toggle: step 5: the PodGroup of tp1 is written once, its pods are not (PodGroup/pod writes) (1/0)
+ok: toggle: step 5: the summary of tp2 (no placement exists, rack: 4 skipped by resources)
+ok: toggle: step 5: the PodGroup of tp2 is written once, its pods are not (PodGroup/pod writes) (1/0)
+ok: toggle: step 5: the PodGroup of tsch, which runs, keeps its Unschedulable condition with the summary and is not written (writes of its running pods, by whomever: 0) (no_placement_found,_rack:_2_failed_verification,_2_skipped_by_resources 0)
+ok: toggle: step 5: seconds until the scheduler had read the ConfigMap (70)
+ok: toggle: step 5: warnings about the argument since then (ignored/not parsed) (0/0)
+ok: toggle: step 5: the counters of the record move
+ok: toggle: step 6: the summary of tp1 (none)
+ok: toggle: step 6: the PodGroup of tp1 is written once, its pods are not (PodGroup/pod writes) (1/0)
+ok: toggle: step 6: the summary of tp2 (none)
+ok: toggle: step 6: the PodGroup of tp2 is written once, its pods are not (PodGroup/pod writes) (1/0)
+ok: toggle: step 6: the PodGroup of tsch, which runs, keeps its Unschedulable condition with the summary and is not written (writes of its running pods, by whomever: 0) (no_placement_found,_rack:_2_failed_verification,_2_skipped_by_resources 0)
+ok: toggle: step 6: no warning and no error line names the key, no warning about the argument, no error line (lines with the key/ignored/not parsed/errors); the scheduler prints the key with its configuration (1 line) (0/0/0/0)
+ok: toggle: step 6: no series of the record (none)
+ok: toggle: step 7: the summary of tp1 (none)
+ok: toggle: step 7: the summary of tp2 (none)
+ok: toggle: step 7: the PodGroup of tsch, which runs, keeps its Unschedulable condition with the summary and is not written (writes of its running pods, by whomever: 0) (no_placement_found,_rack:_2_failed_verification,_2_skipped_by_resources 0)
+ok: toggle: step 7: no warning and no error line names the key, no warning about the argument, no error line (lines with the key/ignored/not parsed/errors); the scheduler prints the key with its configuration (1 line) (0/0/0/0)
+ok: toggle: step 7: writes of the PodGroup of tp1 (once if the unmodified scheduler reports another text; pod writes: 0) (0, expected 0..1)
+ok: toggle: step 7: writes of the PodGroup of tp2 (once if the unmodified scheduler reports another text; pod writes: 0) (0, expected 0..1)
+ok: toggle: step 7: no series of the record (none)
+
+RESULT: everything is as expected

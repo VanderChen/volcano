@@ -1,0 +1,11 @@
+== 0f36d2b09 feat(allocate): score the HyperNodes of a job with SubGroups beforehand
+$ go build ./pkg/... ./cmd/... && go vet ./pkg/scheduler/actions/allocate/ ./pkg/scheduler/conf/ && go test -count=1 ./pkg/scheduler/actions/allocate/ ./pkg/scheduler/conf/
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	37.405s
+?   	volcano.sh/volcano/pkg/scheduler/conf	[no test files]
+(exit 0)
+== e66a85dd5 feat(allocate): rank the HyperNodes of a job with SubGroups
+$ go build ./pkg/... ./cmd/... && go vet ./pkg/scheduler/actions/allocate/ ./pkg/scheduler/conf/ && go test -count=1 ./pkg/scheduler/actions/allocate/ ./pkg/scheduler/conf/
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	39.720s
+?   	volcano.sh/volcano/pkg/scheduler/conf	[no test files]
+(exit 0)
+== d8a41c4db docs: describe subGroupJobRankVerifyEnable changes docs only; its tree is tested by the gates

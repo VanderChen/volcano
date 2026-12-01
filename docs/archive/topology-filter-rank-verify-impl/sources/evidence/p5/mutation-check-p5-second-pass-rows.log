@@ -1,0 +1,442 @@
+unmutated: all tests of ./pkg/scheduler/actions/allocate/ matching 'TestAllocateDecisionRecordAcrossSessions' pass
+unmutated: all tests of ./pkg/scheduler/actions/allocate/ matching 'TestParseArgs|TestAllocateForJobFitErrors|TestAllocateRankVerifySubGroupJobFitErrors|TestLayerVerdicts|TestSearchSummary|TestAllocateDecisionRecord' pass
+unmutated: all tests of ./pkg/scheduler/api/ matching 'TestJobInfoFitError|TestTaskSchedulingReason' pass
+
+### D49 the tiers of a job are not sorted (not covered reliably: the candidates are offered narrowest tier first, so a test notices it only when the map of the HyperNodes that were removed is read in another order than by tier; D49b is noticed always)
+  fails: TestAllocateDecisionRecord
+  fails: TestAllocateDecisionRecord/every_rack_is_removed_by_the_check_of_the_total_resources
+  fails: TestAllocateDecisionRecord/a_rack_with_room_for_the_tasks_and_less_free_than_minResources_is_removed
+  fails: TestAllocateDecisionRecord/a_zone_in_which_the_job_can_only_wait_is_not_selected_when_another_one_makes_it_ready
+  fails: TestAllocateDecisionRecord/the_first_zone_in_which_the_job_can_only_wait_is_selected_when_no_zone_makes_it_ready
+  fails: TestAllocateDecisionRecord/the_zones_in_which_the_job_could_only_wait_fail_when_they_are_tried_again
+  fails: TestAllocateDecisionRecord/a_zone_in_which_no_SubGroup_has_a_rack_the_job_can_use_fails_verification
+  fails: TestAllocateDecisionRecord/the_HyperNodes_of_a_SubGroup_that_cannot_be_ranked_are_tried_as_a_whole
+  fails: TestAllocateDecisionRecord/a_SubGroup_fits_none_of_the_HyperNodes_that_are_tried_as_a_whole
+
+### D49b the tiers of a job are sorted widest first
+  fails: TestAllocateDecisionRecord
+  fails: TestAllocateDecisionRecord/the_first_rack_in_rank_order_fails_verification_and_the_second_one_is_selected
+  fails: TestAllocateDecisionRecord/with_the_fit_bound_the_first_rack_in_rank_order_is_skipped_by_resources
+  fails: TestAllocateDecisionRecord/a_HyperNode_that_the_fit_bound_leaves_the_only_SubJob_out_of_is_skipped_for_the_job
+  fails: TestAllocateDecisionRecord/without_the_fit_bound_the_tasks_are_tried_in_every_HyperNode
+  fails: TestAllocateDecisionRecord/every_rack_is_removed_by_the_check_of_the_total_resources
+  fails: TestAllocateDecisionRecord/a_rack_with_room_for_the_tasks_and_less_free_than_minResources_is_removed
+  fails: TestAllocateDecisionRecord/the_cluster_as_a_whole_is_tried_for_a_job_with_soft_network_topology
+  fails: TestAllocateDecisionRecord/a_rack_without_a_node_the_job_can_use_is_removed
+  fails: TestAllocateDecisionRecord/a_rack_without_a_node_the_queue_can_use_is_removed_when_the_racks_are_compared_by_those_nodes
+  fails: TestAllocateDecisionRecord/a_layer_that_cannot_be_ranked_is_tried_as_a_whole
+  fails: TestAllocateDecisionRecord/a_zone_in_which_the_job_can_only_wait_is_not_selected_when_another_one_makes_it_ready
+  fails: TestAllocateDecisionRecord/the_first_zone_in_which_the_job_can_only_wait_is_selected_when_no_zone_makes_it_ready
+  fails: TestAllocateDecisionRecord/the_zones_in_which_the_job_could_only_wait_fail_when_they_are_tried_again
+  fails: TestAllocateDecisionRecord/a_zone_in_which_no_SubGroup_has_a_rack_the_job_can_use_fails_verification
+  fails: TestAllocateDecisionRecord/the_retry_with_another_order_of_the_SubGroups_selects_a_candidate_that_failed_verification
+  fails: TestAllocateDecisionRecord/the_retry_with_other_orders_of_the_SubGroups_selects_no_candidate
+  fails: TestAllocateDecisionRecord/the_HyperNodes_of_the_tiers_after_that_of_the_winner_are_not_evaluated
+  fails: TestAllocateDecisionRecord/a_HyperNode_without_a_usable_score_fails_verification_although_the_tasks_fit_it
+  fails: TestAllocateDecisionRecord/the_HyperNodes_of_a_SubGroup_that_cannot_be_ranked_are_tried_as_a_whole
+  fails: TestAllocateDecisionRecord/a_SubGroup_fits_none_of_the_HyperNodes_that_are_tried_as_a_whole
+  fails: TestAllocateDecisionRecord/a_HyperNode_in_which_a_SubGroup_is_placed_by_its_nomination_is_not_skipped
+  fails: TestAllocateDecisionRecordOfManyCandidates
+  fails: TestAllocateRankVerifySubGroupJobFitErrors
+  fails: TestAllocateRankVerifySubGroupJobFitErrors/the_first_zone_by_name_is_tried_last,_and_the_zones_fail_for_different_tasks/subGroupJobRank=false/fitBound=false/decisionRecord
+  fails: TestAllocateRankVerifySubGroupJobFitErrors/the_first_zone_by_name_is_tried_last,_and_the_zones_fail_for_different_tasks/subGroupJobRank=false/fitBound=true/decisionRecord
+  fails: TestAllocateRankVerifySubGroupJobFitErrors/the_first_zone_by_name_is_tried_last,_and_the_zones_fail_for_different_tasks/subGroupJobRank=true/fitBound=false/decisionRecord
+  fails: TestAllocateRankVerifySubGroupJobFitErrors/the_first_zone_by_name_is_tried_last,_and_the_zones_fail_for_different_tasks/subGroupJobRank=true/fitBound=true/decisionRecord
+  fails: TestAllocateRankVerifySubGroupJobFitErrors/equally_full_zones_fail_for_the_same_task/subGroupJobRank=false/fitBound=false/decisionRecord
+  fails: TestAllocateRankVerifySubGroupJobFitErrors/equally_full_zones_fail_for_the_same_task/subGroupJobRank=false/fitBound=true/decisionRecord
+  fails: TestAllocateRankVerifySubGroupJobFitErrors/equally_full_zones_fail_for_the_same_task/subGroupJobRank=true/fitBound=false/decisionRecord
+  fails: TestAllocateRankVerifySubGroupJobFitErrors/equally_full_zones_fail_for_the_same_task/subGroupJobRank=true/fitBound=true/decisionRecord
+
+### D99 a job without candidates reports no placement found
+  fails: TestSearchSummary
+  fails: TestSearchSummary/every_HyperNode_was_removed_before_the_search
+  fails: TestAllocateDecisionRecord
+  fails: TestAllocateDecisionRecord/every_rack_is_removed_by_the_check_of_the_total_resources
+  fails: TestAllocateDecisionRecord/a_rack_with_room_for_the_tasks_and_less_free_than_minResources_is_removed
+  fails: TestAllocateDecisionRecord/the_cluster_is_removed_when_the_job_can_use_none_of_its_nodes_and_no_plugin_offers_HyperNodes
+
+### D100 no placement exists when no candidate failed verification
+  fails: TestSearchSummary
+  fails: TestSearchSummary/a_candidate_the_job_fits_and_that_was_not_chosen_leaves_the_question_open
+  fails: TestSearchSummary/a_search_that_an_error_ended_did_not_come_to_every_candidate
+
+### D101 no placement exists when a candidate was skipped
+  fails: TestAllocateDecisionRecordFollowsJobThatWaitsAhead
+  fails: TestAllocateDecisionRecordFollowsJobThatWaitsAhead/a_rack_is_tried_or_skipped/ties_at_random
+  fails: TestAllocateDecisionRecordFollowsJobThatWaitsAhead/a_rack_is_tried_or_skipped/ties_by_round
+  fails: TestAllocateDecisionRecordFollowsJobThatWaitsAhead/a_rack_is_tried_or_skipped/ties_by_round,_with_the_cache_of_unschedulable_jobs
+  fails: TestAllocateDecisionRecordFollowsJobThatWaitsAhead/a_rack_is_tried_or_left_without_resources/ties_at_random
+  fails: TestAllocateDecisionRecordFollowsJobThatWaitsAhead/a_rack_is_tried_or_left_without_resources/ties_by_round
+  fails: TestAllocateDecisionRecordFollowsFreedResources
+  fails: TestSearchSummary
+  fails: TestSearchSummary/a_candidate_that_failed_verification_leaves_the_question_open
+  fails: TestSearchSummary/a_candidate_the_job_fits_and_that_was_not_chosen_leaves_the_question_open
+  fails: TestSearchSummary/a_search_that_an_error_ended_did_not_come_to_every_candidate
+  fails: TestSearchSummary/the_verdicts_of_a_tier_come_in_one_order
+  fails: TestAllocateDecisionRecord
+  fails: TestAllocateDecisionRecord/a_HyperNode_that_the_fit_bound_leaves_the_only_SubJob_out_of_is_skipped_for_the_job
+  fails: TestAllocateDecisionRecord/the_cluster_as_a_whole_is_tried_for_a_job_with_soft_network_topology
+  fails: TestAllocateDecisionRecordMatchesSearch
+  fails: TestAllocateDecisionRecordMatchesSearch/jobs_of_equal_SubGroups/ranked
+  fails: TestAllocateDecisionRecordOfEverySession
+  fails: TestAllocateDecisionRecordLogs
+  fails: TestAllocateDecisionRecordLogs/the_summary_of_a_job_that_is_not_placed_at_verbosity_4
+  fails: TestAllocateForJobFitErrors
+  fails: TestAllocateForJobFitErrors/the_first_rack_is_left_out_for_the_SubJob/rankVerify=true/fitBound=false/decisionRecord
+  fails: TestAllocateForJobFitErrors/the_last_rack_is_tried_after_racks_whose_resources_are_short/rankVerify=true/fitBound=true/decisionRecord
+  fails: TestAllocateForJobFitErrors/a_rack_whose_resources_are_short_comes_after_racks_that_are_tried/rankVerify=true/fitBound=true/decisionRecord
+  fails: TestAllocateRankVerifySubGroupJobFitErrors
+  fails: TestAllocateRankVerifySubGroupJobFitErrors/the_first_zone_by_name_is_tried_last,_and_the_zones_fail_for_different_tasks/subGroupJobRank=false/fitBound=true/decisionRecord
+  fails: TestAllocateRankVerifySubGroupJobFitErrors/the_first_zone_by_name_is_tried_last,_and_the_zones_fail_for_different_tasks/subGroupJobRank=true/fitBound=true/decisionRecord
+
+### D102 a tier without candidates is named
+  fails: TestSearchSummary
+  fails: TestSearchSummary/a_tier_without_candidates_is_not_one_of_those_the_summary_names
+
+### D103 the summary names every tier
+  fails: TestSearchSummary
+  fails: TestSearchSummary/of_more_tiers_than_the_summary_names,_the_widest_are_counted
+
+### D104 the summary does not tell of the tiers it does not name
+  fails: TestSearchSummary
+  fails: TestSearchSummary/of_more_tiers_than_the_summary_names,_the_widest_are_counted
+  fails: TestSearchSummary/one_tier_more_than_the_summary_names
+
+### D105 the tiers are separated like the counts
+  fails: TestAllocateDecisionRecordAfterLaterAction
+  fails: TestAllocateDecisionRecordAfterLaterAction/a_job_of_which_backfill_places_a_pod_without_resource_requests_reports_its_summary
+  fails: TestSearchSummary
+  fails: TestSearchSummary/no_candidate_of_any_tier_was_tried
+  fails: TestSearchSummary/of_more_tiers_than_the_summary_names,_the_widest_are_counted
+  fails: TestSearchSummary/one_tier_more_than_the_summary_names
+  fails: TestSearchSummary/a_tier_without_candidates_is_not_one_of_those_the_summary_names
+  fails: TestSearchSummary/a_summary_that_is_too_long_leaves_out_the_widest_tiers
+  fails: TestAllocateDecisionRecord
+  fails: TestAllocateDecisionRecord/a_HyperNode_that_the_fit_bound_leaves_the_only_SubJob_out_of_is_skipped_for_the_job
+  fails: TestAllocateDecisionRecord/without_the_fit_bound_the_tasks_are_tried_in_every_HyperNode
+  fails: TestAllocateDecisionRecord/the_cluster_as_a_whole_is_tried_for_a_job_with_soft_network_topology
+  fails: TestAllocateDecisionRecord/the_retry_with_other_orders_of_the_SubGroups_selects_no_candidate
+  fails: TestAllocateDecisionRecord/a_HyperNode_in_which_a_SubGroup_is_placed_by_its_nomination_is_not_skipped
+  fails: TestAllocateDecisionRecordAcrossSessions
+  fails: TestAllocateDecisionRecordAcrossSessions/a_job_with_SubGroups_that_fits_none_of_three_tied_zones/ties_at_random
+  fails: TestAllocateDecisionRecordAcrossSessions/a_job_with_SubGroups_that_fits_none_of_three_tied_zones/ties_by_round
+  fails: TestAllocateDecisionRecordAcrossSessions/a_job_with_SubGroups_that_fits_none_of_three_tied_zones/ties_by_round,_with_the_fit_bound
+  fails: TestAllocateDecisionRecordAcrossSessions/a_job_with_SubGroups_that_fits_none_of_three_tied_zones/every_argument_but_the_retry
+  fails: TestAllocateDecisionRecordAcrossSessions/a_job_with_SubGroups_that_fits_none_of_three_tied_zones/every_argument
+  fails: TestAllocateDecisionRecordAcrossSessions/a_job_with_SubGroups_that_fits_none_of_three_tied_zones/every_argument,_without_kinds_of_SubGroups
+  fails: TestAllocateDecisionRecordAcrossSessions/a_job_whose_SubGroups_are_tried_again_in_other_orders/ties_at_random
+  fails: TestAllocateDecisionRecordAcrossSessions/a_job_whose_SubGroups_are_tried_again_in_other_orders/ties_by_round
+  fails: TestAllocateDecisionRecordAcrossSessions/a_job_whose_SubGroups_are_tried_again_in_other_orders/ties_by_round,_with_the_fit_bound
+  fails: TestAllocateDecisionRecordAcrossSessions/a_job_whose_SubGroups_are_tried_again_in_other_orders/every_argument_but_the_retry
+  fails: TestAllocateDecisionRecordAcrossSessions/a_job_whose_SubGroups_are_tried_again_in_other_orders/every_argument
+  fails: TestAllocateDecisionRecordAcrossSessions/a_job_whose_SubGroups_are_tried_again_in_other_orders/every_argument,_without_kinds_of_SubGroups
+  fails: TestAllocateDecisionRecordOfManyCandidates
+  fails: TestAllocateDecisionRecordMatchesSearch
+  fails: TestAllocateDecisionRecordMatchesSearch/jobs_of_equal_SubGroups/ranked
+  fails: TestAllocateRankVerifySubGroupJobFitErrors
+  fails: TestAllocateRankVerifySubGroupJobFitErrors/the_first_zone_by_name_is_tried_last,_and_the_zones_fail_for_different_tasks/subGroupJobRank=false/fitBound=false/decisionRecord
+  fails: TestAllocateRankVerifySubGroupJobFitErrors/the_first_zone_by_name_is_tried_last,_and_the_zones_fail_for_different_tasks/subGroupJobRank=false/fitBound=true/decisionRecord
+  fails: TestAllocateRankVerifySubGroupJobFitErrors/the_first_zone_by_name_is_tried_last,_and_the_zones_fail_for_different_tasks/subGroupJobRank=true/fitBound=false/decisionRecord
+  fails: TestAllocateRankVerifySubGroupJobFitErrors/the_first_zone_by_name_is_tried_last,_and_the_zones_fail_for_different_tasks/subGroupJobRank=true/fitBound=true/decisionRecord
+  fails: TestAllocateRankVerifySubGroupJobFitErrors/equally_full_zones_fail_for_the_same_task/subGroupJobRank=false/fitBound=false/decisionRecord
+  fails: TestAllocateRankVerifySubGroupJobFitErrors/equally_full_zones_fail_for_the_same_task/subGroupJobRank=false/fitBound=true/decisionRecord
+  fails: TestAllocateRankVerifySubGroupJobFitErrors/equally_full_zones_fail_for_the_same_task/subGroupJobRank=true/fitBound=false/decisionRecord
+  fails: TestAllocateRankVerifySubGroupJobFitErrors/equally_full_zones_fail_for_the_same_task/subGroupJobRank=true/fitBound=true/decisionRecord
+
+### D106 a summary whose narrowest tier is too long alone is not cut
+  fails: TestSearchSummary
+  fails: TestSearchSummary/the_narrowest_tier_is_cut_when_it_is_too_long_alone
+
+### D107 the summary names the number of the tier
+  fails: TestAllocateDecisionRecordFollowsJobThatWaitsAhead
+  fails: TestAllocateDecisionRecordFollowsJobThatWaitsAhead/a_rack_is_tried_or_skipped/ties_at_random
+  fails: TestAllocateDecisionRecordFollowsJobThatWaitsAhead/a_rack_is_tried_or_skipped/ties_by_round
+  fails: TestAllocateDecisionRecordFollowsJobThatWaitsAhead/a_rack_is_tried_or_skipped/ties_by_round,_with_the_cache_of_unschedulable_jobs
+  fails: TestAllocateDecisionRecordFollowsJobThatWaitsAhead/a_rack_is_tried_or_left_without_resources/ties_at_random
+  fails: TestAllocateDecisionRecordFollowsJobThatWaitsAhead/a_rack_is_tried_or_left_without_resources/ties_by_round
+  fails: TestAllocateDecisionRecordFollowsFreedResources
+  fails: TestAllocateDecisionRecordSwitchedOffAndOn
+  fails: TestSearchSummary
+  fails: TestSearchSummary/a_candidate_that_failed_verification_leaves_the_question_open
+  fails: TestSearchSummary/no_candidate_was_tried
+  fails: TestSearchSummary/no_candidate_of_any_tier_was_tried
+  fails: TestSearchSummary/a_tier_without_candidates_is_not_named
+  fails: TestSearchSummary/a_candidate_the_job_fits_and_that_was_not_chosen_leaves_the_question_open
+  fails: TestSearchSummary/a_search_that_an_error_ended_did_not_come_to_every_candidate
+  fails: TestSearchSummary/the_verdicts_of_a_tier_come_in_one_order
+  fails: TestSearchSummary/of_more_tiers_than_the_summary_names,_the_widest_are_counted
+  fails: TestSearchSummary/one_tier_more_than_the_summary_names
+  fails: TestSearchSummary/a_tier_without_candidates_is_not_one_of_those_the_summary_names
+  fails: TestSearchSummary/a_summary_that_is_too_long_leaves_out_the_widest_tiers
+  fails: TestSearchSummary/the_count_of_the_tiers_that_are_left_out_is_part_of_the_length
+  fails: TestSearchSummary/the_narrowest_tier_is_cut_when_it_is_too_long_alone
+  fails: TestSearchSummary/the_only_tier_is_cut_when_it_is_too_long
+  fails: TestAllocateDecisionRecord
+  fails: TestAllocateDecisionRecord/a_HyperNode_that_the_fit_bound_leaves_the_only_SubJob_out_of_is_skipped_for_the_job
+  fails: TestAllocateDecisionRecord/without_the_fit_bound_the_tasks_are_tried_in_every_HyperNode
+  fails: TestAllocateDecisionRecord/the_cluster_as_a_whole_is_tried_for_a_job_with_soft_network_topology
+  fails: TestAllocateDecisionRecord/a_rack_without_a_node_the_job_can_use_is_removed
+  fails: TestAllocateDecisionRecord/a_rack_without_a_node_the_queue_can_use_is_removed_when_the_racks_are_compared_by_those_nodes
+  fails: TestAllocateDecisionRecord/the_zones_in_which_the_job_could_only_wait_fail_when_they_are_tried_again
+  fails: TestAllocateDecisionRecord/a_zone_in_which_no_SubGroup_has_a_rack_the_job_can_use_fails_verification
+  fails: TestAllocateDecisionRecord/the_retry_with_other_orders_of_the_SubGroups_selects_no_candidate
+  fails: TestAllocateDecisionRecord/a_HyperNode_without_a_usable_score_fails_verification_although_the_tasks_fit_it
+  fails: TestAllocateDecisionRecord/the_HyperNodes_of_a_SubGroup_that_cannot_be_ranked_are_tried_as_a_whole
+  fails: TestAllocateDecisionRecord/a_SubGroup_fits_none_of_the_HyperNodes_that_are_tried_as_a_whole
+  fails: TestAllocateDecisionRecord/a_HyperNode_in_which_a_SubGroup_is_placed_by_its_nomination_is_not_skipped
+  fails: TestAllocateDecisionRecordOfManyCandidates
+  fails: TestAllocateDecisionRecordOfEverySession
+  fails: TestAllocateDecisionRecordOfJobSearchedAgain
+  fails: TestAllocateDecisionRecordLogs
+  fails: TestAllocateDecisionRecordLogs/the_summary_of_a_job_that_is_not_placed_at_verbosity_4
+  fails: TestAllocateDecisionRecordLogs/a_rack_that_was_skipped_without_the_fit_bound_tells_what_was_left_without_a_HyperNode
+  fails: TestAllocateForJobFitErrors
+  fails: TestAllocateForJobFitErrors/no_node_of_any_rack_has_room_for_a_task/rankVerify=true/fitBound=false/decisionRecord
+  fails: TestAllocateForJobFitErrors/no_node_of_any_rack_has_room_for_a_task/rankVerify=true/fitBound=true/decisionRecord
+  fails: TestAllocateForJobFitErrors/every_rack_has_room_for_one_of_the_two_tasks/rankVerify=true/fitBound=false/decisionRecord
+  fails: TestAllocateForJobFitErrors/every_rack_has_room_for_one_of_the_two_tasks/rankVerify=true/fitBound=true/decisionRecord
+  fails: TestAllocateForJobFitErrors/the_last_rack_fails_for_another_reason_than_the_racks_before_it/rankVerify=true/fitBound=false/decisionRecord
+  fails: TestAllocateForJobFitErrors/the_last_rack_fails_for_another_reason_than_the_racks_before_it/rankVerify=true/fitBound=true/decisionRecord
+  fails: TestAllocateForJobFitErrors/the_racks_score_in_the_reverse_order_of_their_names/rankVerify=true/fitBound=false/decisionRecord
+  fails: TestAllocateForJobFitErrors/the_racks_score_in_the_reverse_order_of_their_names/rankVerify=true/fitBound=true/decisionRecord
+  fails: TestAllocateForJobFitErrors/racks_that_fail_the_first_task_score_between_racks_that_place_it/rankVerify=true/fitBound=false/decisionRecord
+  fails: TestAllocateForJobFitErrors/racks_that_fail_the_first_task_score_between_racks_that_place_it/rankVerify=true/fitBound=true/decisionRecord
+  fails: TestAllocateForJobFitErrors/the_first_rack_is_left_out_for_the_SubJob/rankVerify=true/fitBound=false/decisionRecord
+  fails: TestAllocateForJobFitErrors/the_first_rack_is_left_out_for_the_SubJob/rankVerify=true/fitBound=true/decisionRecord
+  fails: TestAllocateForJobFitErrors/the_last_rack_is_tried_after_racks_whose_resources_are_short/rankVerify=true/fitBound=false/decisionRecord
+  fails: TestAllocateForJobFitErrors/the_last_rack_is_tried_after_racks_whose_resources_are_short/rankVerify=true/fitBound=true/decisionRecord
+  fails: TestAllocateForJobFitErrors/a_rack_whose_resources_are_short_comes_after_racks_that_are_tried/rankVerify=true/fitBound=false/decisionRecord
+  fails: TestAllocateForJobFitErrors/a_rack_whose_resources_are_short_comes_after_racks_that_are_tried/rankVerify=true/fitBound=true/decisionRecord
+  fails: TestAllocateRankVerifySubGroupJobFitErrors
+  fails: TestAllocateRankVerifySubGroupJobFitErrors/the_first_zone_by_name_is_tried_last,_and_the_zones_fail_for_different_tasks/subGroupJobRank=false/fitBound=false/decisionRecord
+  fails: TestAllocateRankVerifySubGroupJobFitErrors/the_first_zone_by_name_is_tried_last,_and_the_zones_fail_for_different_tasks/subGroupJobRank=false/fitBound=true/decisionRecord
+  fails: TestAllocateRankVerifySubGroupJobFitErrors/the_first_zone_by_name_is_tried_last,_and_the_zones_fail_for_different_tasks/subGroupJobRank=true/fitBound=false/decisionRecord
+  fails: TestAllocateRankVerifySubGroupJobFitErrors/the_first_zone_by_name_is_tried_last,_and_the_zones_fail_for_different_tasks/subGroupJobRank=true/fitBound=true/decisionRecord
+  fails: TestAllocateRankVerifySubGroupJobFitErrors/equally_full_zones_fail_for_the_same_task/subGroupJobRank=false/fitBound=false/decisionRecord
+  fails: TestAllocateRankVerifySubGroupJobFitErrors/equally_full_zones_fail_for_the_same_task/subGroupJobRank=false/fitBound=true/decisionRecord
+  fails: TestAllocateRankVerifySubGroupJobFitErrors/equally_full_zones_fail_for_the_same_task/subGroupJobRank=true/fitBound=false/decisionRecord
+  fails: TestAllocateRankVerifySubGroupJobFitErrors/equally_full_zones_fail_for_the_same_task/subGroupJobRank=true/fitBound=true/decisionRecord
+
+### J1 a job reports no summary of its search
+  fails: TestJobInfoFitError
+  fails: TestJobInfoFitError/job,_search_and_task_failures
+  fails: TestJobInfoFitError/search_failure_only
+  fails: TestJobInfoFitError/an_allocated_task_without_resource_requests_does_not_keep_the_summary_back
+  fails: TestJobInfoFitError/a_task_without_resource_requests_that_waits_on_a_node_does_not_keep_the_summary_back
+  fails: TestTaskSchedulingReason
+
+### J2 the tasks report the summary of the search
+  fails: TestJobInfoFitError
+  fails: TestJobInfoFitError/job,_search_and_task_failures
+  fails: TestJobInfoFitError/search_failure_only
+  fails: TestJobInfoFitError/a_job_with_a_task_that_waits_on_a_node_reports_no_summary_of_its_search
+  fails: TestJobInfoFitError/a_job_with_an_allocated_task_reports_no_summary_of_its_search
+  fails: TestJobInfoFitError/an_allocated_task_without_resource_requests_does_not_keep_the_summary_back
+  fails: TestJobInfoFitError/a_task_without_resource_requests_that_waits_on_a_node_does_not_keep_the_summary_back
+  fails: TestJobInfoFitError/a_task_with_resource_requests_that_waits_keeps_the_summary_back_beside_one_without_that_is_allocated
+
+### J3 the summary of the search is not joined with what a job reports
+  fails: TestJobInfoFitError
+  fails: TestJobInfoFitError/job,_search_and_task_failures
+  fails: TestJobInfoFitError/search_failure_only
+  fails: TestJobInfoFitError/an_allocated_task_without_resource_requests_does_not_keep_the_summary_back
+  fails: TestJobInfoFitError/a_task_without_resource_requests_that_waits_on_a_node_does_not_keep_the_summary_back
+  fails: TestTaskSchedulingReason
+
+### J4 a copy of a job loses the summary of its search (not covered: a session reads the summary of the job it searched, and no test copies a job after its search)
+  NOT COVERED: no test failed, as recorded: the mutation is marked uncovered
+
+### U1 a task reports the summary of the search of its job
+  fails: TestTaskSchedulingReason
+
+### U2 the summary of the search follows the reasons of the nodes
+  fails: TestJobInfoFitError
+  fails: TestJobInfoFitError/job,_search_and_task_failures
+  fails: TestTaskSchedulingReason
+
+### U3 the summary of the search has another label
+  fails: TestJobInfoFitError
+  fails: TestJobInfoFitError/job,_search_and_task_failures
+  fails: TestJobInfoFitError/search_failure_only
+  fails: TestJobInfoFitError/an_allocated_task_without_resource_requests_does_not_keep_the_summary_back
+  fails: TestJobInfoFitError/a_task_without_resource_requests_that_waits_on_a_node_does_not_keep_the_summary_back
+  fails: TestTaskSchedulingReason
+
+### C1 a task without a message of its own reports the summary of the search
+  fails: TestAllocateDecisionRecordAcrossSessions
+  fails: TestAllocateDecisionRecordAcrossSessions/a_job_with_a_task_that_reports_what_the_job_reports/ties_at_random
+  fails: TestAllocateDecisionRecordAcrossSessions/a_job_with_a_task_that_reports_what_the_job_reports/ties_by_round
+  fails: TestAllocateDecisionRecordAcrossSessions/a_job_with_a_task_that_reports_what_the_job_reports/ties_by_round,_with_the_fit_bound
+  fails: TestAllocateDecisionRecordAcrossSessions/a_job_with_a_task_that_reports_what_the_job_reports/every_argument_but_the_retry
+  fails: TestAllocateDecisionRecordAcrossSessions/a_job_with_a_task_that_reports_what_the_job_reports/every_argument
+  fails: TestAllocateDecisionRecordAcrossSessions/a_job_with_a_task_that_reports_what_the_job_reports/every_argument,_without_kinds_of_SubGroups
+
+### V2 the summary names the tiers narrowest first
+  fails: TestSearchSummary
+  fails: TestSearchSummary/no_candidate_of_any_tier_was_tried
+  fails: TestSearchSummary/of_more_tiers_than_the_summary_names,_the_widest_are_counted
+  fails: TestSearchSummary/one_tier_more_than_the_summary_names
+  fails: TestSearchSummary/a_tier_without_candidates_is_not_one_of_those_the_summary_names
+  fails: TestSearchSummary/a_summary_that_is_too_long_leaves_out_the_widest_tiers
+  fails: TestSearchSummary/the_count_of_the_tiers_that_are_left_out_is_part_of_the_length
+  fails: TestAllocateDecisionRecord
+  fails: TestAllocateDecisionRecord/a_HyperNode_that_the_fit_bound_leaves_the_only_SubJob_out_of_is_skipped_for_the_job
+  fails: TestAllocateDecisionRecord/without_the_fit_bound_the_tasks_are_tried_in_every_HyperNode
+  fails: TestAllocateDecisionRecord/the_cluster_as_a_whole_is_tried_for_a_job_with_soft_network_topology
+  fails: TestAllocateDecisionRecord/the_retry_with_other_orders_of_the_SubGroups_selects_no_candidate
+  fails: TestAllocateDecisionRecord/a_HyperNode_in_which_a_SubGroup_is_placed_by_its_nomination_is_not_skipped
+  fails: TestAllocateDecisionRecordOfManyCandidates
+  fails: TestAllocateRankVerifySubGroupJobFitErrors
+  fails: TestAllocateRankVerifySubGroupJobFitErrors/the_first_zone_by_name_is_tried_last,_and_the_zones_fail_for_different_tasks/subGroupJobRank=false/fitBound=false/decisionRecord
+  fails: TestAllocateRankVerifySubGroupJobFitErrors/the_first_zone_by_name_is_tried_last,_and_the_zones_fail_for_different_tasks/subGroupJobRank=false/fitBound=true/decisionRecord
+  fails: TestAllocateRankVerifySubGroupJobFitErrors/the_first_zone_by_name_is_tried_last,_and_the_zones_fail_for_different_tasks/subGroupJobRank=true/fitBound=false/decisionRecord
+  fails: TestAllocateRankVerifySubGroupJobFitErrors/the_first_zone_by_name_is_tried_last,_and_the_zones_fail_for_different_tasks/subGroupJobRank=true/fitBound=true/decisionRecord
+  fails: TestAllocateRankVerifySubGroupJobFitErrors/equally_full_zones_fail_for_the_same_task/subGroupJobRank=false/fitBound=false/decisionRecord
+  fails: TestAllocateRankVerifySubGroupJobFitErrors/equally_full_zones_fail_for_the_same_task/subGroupJobRank=false/fitBound=true/decisionRecord
+  fails: TestAllocateRankVerifySubGroupJobFitErrors/equally_full_zones_fail_for_the_same_task/subGroupJobRank=true/fitBound=false/decisionRecord
+  fails: TestAllocateRankVerifySubGroupJobFitErrors/equally_full_zones_fail_for_the_same_task/subGroupJobRank=true/fitBound=true/decisionRecord
+
+### V10 a job with a task that waits on a node reports the summary of its search
+  fails: TestJobInfoFitError
+  fails: TestJobInfoFitError/a_job_with_a_task_that_waits_on_a_node_reports_no_summary_of_its_search
+  fails: TestJobInfoFitError/a_task_with_resource_requests_that_waits_keeps_the_summary_back_beside_one_without_that_is_allocated
+
+### V11 a job with an allocated task reports the summary of its search
+  fails: TestJobInfoFitError
+  fails: TestJobInfoFitError/a_job_with_an_allocated_task_reports_no_summary_of_its_search
+
+### V12 a job that preempt lets wait reports the summary of its search
+  fails: TestAllocateDecisionRecordAfterLaterAction
+  fails: TestAllocateDecisionRecordAfterLaterAction/a_job_that_preempt_lets_wait_reports_no_summary
+
+### W1 a tier without candidates counts among the tiers the summary names
+  does not compile:
+    pkg/scheduler/actions/allocate/decision_record.go:980:9: declared and not used: tier
+
+### W2 the widest tier that the summary names is the narrowest one
+  does not compile:
+    pkg/scheduler/actions/allocate/decision_record.go:980:6: declared and not used: i
+
+### W3 a summary that is too long is cut at its narrow end
+  fails: TestSearchSummary
+  fails: TestSearchSummary/a_summary_that_is_too_long_leaves_out_the_widest_tiers
+  fails: TestSearchSummary/the_count_of_the_tiers_that_are_left_out_is_part_of_the_length
+  fails: TestSearchSummary/the_narrowest_tier_is_cut_when_it_is_too_long_alone
+
+### W4 a summary that is too long gives up its narrowest tier as well
+  fails: TestSearchSummary
+  fails: TestSearchSummary/the_narrowest_tier_is_cut_when_it_is_too_long_alone
+
+### W5 the count of the tiers that are left out is not part of the length
+  fails: TestSearchSummary
+  fails: TestSearchSummary/the_count_of_the_tiers_that_are_left_out_is_part_of_the_length
+
+### W6 the tiers that are left out for the length are not counted
+  fails: TestSearchSummary
+  fails: TestSearchSummary/a_summary_that_is_too_long_leaves_out_the_widest_tiers
+  fails: TestSearchSummary/the_count_of_the_tiers_that_are_left_out_is_part_of_the_length
+  fails: TestSearchSummary/the_narrowest_tier_is_cut_when_it_is_too_long_alone
+
+### W7 a tier begins with the mark that separates it from the one before
+  fails: TestSearchSummary
+  fails: TestSearchSummary/a_summary_that_is_too_long_leaves_out_the_widest_tiers
+  fails: TestSearchSummary/the_count_of_the_tiers_that_are_left_out_is_part_of_the_length
+  fails: TestSearchSummary/the_narrowest_tier_is_cut_when_it_is_too_long_alone
+
+### W8 the only tier of a summary is not cut
+  fails: TestSearchSummary
+  fails: TestSearchSummary/the_only_tier_is_cut_when_it_is_too_long
+
+### W9 one wider tier is told like several
+  fails: TestSearchSummary
+  fails: TestSearchSummary/one_tier_more_than_the_summary_names
+
+### W10 a summary that leaves out no tier tells so
+  fails: TestAllocateDecisionRecordFollowsJobThatWaitsAhead
+  fails: TestAllocateDecisionRecordFollowsJobThatWaitsAhead/a_rack_is_tried_or_skipped/ties_at_random
+  fails: TestAllocateDecisionRecordFollowsJobThatWaitsAhead/a_rack_is_tried_or_skipped/ties_by_round
+  fails: TestAllocateDecisionRecordFollowsJobThatWaitsAhead/a_rack_is_tried_or_skipped/ties_by_round,_with_the_cache_of_unschedulable_jobs
+  fails: TestAllocateDecisionRecordFollowsJobThatWaitsAhead/a_rack_is_tried_or_left_without_resources/ties_at_random
+  fails: TestAllocateDecisionRecordFollowsJobThatWaitsAhead/a_rack_is_tried_or_left_without_resources/ties_by_round
+  fails: TestAllocateDecisionRecordFollowsFreedResources
+  fails: TestAllocateDecisionRecordSwitchedOffAndOn
+  fails: TestSearchSummary
+  fails: TestSearchSummary/a_candidate_that_failed_verification_leaves_the_question_open
+  fails: TestSearchSummary/no_candidate_was_tried
+  fails: TestSearchSummary/no_candidate_of_any_tier_was_tried
+  fails: TestSearchSummary/a_tier_without_candidates_is_not_named
+  fails: TestSearchSummary/a_candidate_the_job_fits_and_that_was_not_chosen_leaves_the_question_open
+  fails: TestSearchSummary/a_search_that_an_error_ended_did_not_come_to_every_candidate
+  fails: TestSearchSummary/the_verdicts_of_a_tier_come_in_one_order
+  fails: TestSearchSummary/a_tier_without_candidates_is_not_one_of_those_the_summary_names
+  fails: TestSearchSummary/the_only_tier_is_cut_when_it_is_too_long
+  fails: TestAllocateDecisionRecord
+  fails: TestAllocateDecisionRecord/a_HyperNode_that_the_fit_bound_leaves_the_only_SubJob_out_of_is_skipped_for_the_job
+  fails: TestAllocateDecisionRecord/without_the_fit_bound_the_tasks_are_tried_in_every_HyperNode
+  fails: TestAllocateDecisionRecord/the_cluster_as_a_whole_is_tried_for_a_job_with_soft_network_topology
+  fails: TestAllocateDecisionRecord/a_rack_without_a_node_the_job_can_use_is_removed
+  fails: TestAllocateDecisionRecord/a_rack_without_a_node_the_queue_can_use_is_removed_when_the_racks_are_compared_by_those_nodes
+  fails: TestAllocateDecisionRecord/the_zones_in_which_the_job_could_only_wait_fail_when_they_are_tried_again
+  fails: TestAllocateDecisionRecord/a_zone_in_which_no_SubGroup_has_a_rack_the_job_can_use_fails_verification
+  fails: TestAllocateDecisionRecord/the_retry_with_other_orders_of_the_SubGroups_selects_no_candidate
+  fails: TestAllocateDecisionRecord/a_HyperNode_without_a_usable_score_fails_verification_although_the_tasks_fit_it
+  fails: TestAllocateDecisionRecord/the_HyperNodes_of_a_SubGroup_that_cannot_be_ranked_are_tried_as_a_whole
+  fails: TestAllocateDecisionRecord/a_SubGroup_fits_none_of_the_HyperNodes_that_are_tried_as_a_whole
+  fails: TestAllocateDecisionRecord/a_HyperNode_in_which_a_SubGroup_is_placed_by_its_nomination_is_not_skipped
+  fails: TestAllocateDecisionRecordOfManyCandidates
+  fails: TestAllocateDecisionRecordOfEverySession
+  fails: TestAllocateDecisionRecordOfJobSearchedAgain
+  fails: TestAllocateDecisionRecordLogs
+  fails: TestAllocateDecisionRecordLogs/the_summary_of_a_job_that_is_not_placed_at_verbosity_4
+  fails: TestAllocateDecisionRecordLogs/a_rack_that_was_skipped_without_the_fit_bound_tells_what_was_left_without_a_HyperNode
+  fails: TestAllocateForJobFitErrors
+  fails: TestAllocateForJobFitErrors/no_node_of_any_rack_has_room_for_a_task/rankVerify=true/fitBound=false/decisionRecord
+  fails: TestAllocateForJobFitErrors/no_node_of_any_rack_has_room_for_a_task/rankVerify=true/fitBound=true/decisionRecord
+  fails: TestAllocateForJobFitErrors/every_rack_has_room_for_one_of_the_two_tasks/rankVerify=true/fitBound=false/decisionRecord
+  fails: TestAllocateForJobFitErrors/every_rack_has_room_for_one_of_the_two_tasks/rankVerify=true/fitBound=true/decisionRecord
+  fails: TestAllocateForJobFitErrors/the_last_rack_fails_for_another_reason_than_the_racks_before_it/rankVerify=true/fitBound=false/decisionRecord
+  fails: TestAllocateForJobFitErrors/the_last_rack_fails_for_another_reason_than_the_racks_before_it/rankVerify=true/fitBound=true/decisionRecord
+  fails: TestAllocateForJobFitErrors/the_racks_score_in_the_reverse_order_of_their_names/rankVerify=true/fitBound=false/decisionRecord
+  fails: TestAllocateForJobFitErrors/the_racks_score_in_the_reverse_order_of_their_names/rankVerify=true/fitBound=true/decisionRecord
+  fails: TestAllocateForJobFitErrors/racks_that_fail_the_first_task_score_between_racks_that_place_it/rankVerify=true/fitBound=false/decisionRecord
+  fails: TestAllocateForJobFitErrors/racks_that_fail_the_first_task_score_between_racks_that_place_it/rankVerify=true/fitBound=true/decisionRecord
+  fails: TestAllocateForJobFitErrors/the_first_rack_is_left_out_for_the_SubJob/rankVerify=true/fitBound=false/decisionRecord
+  fails: TestAllocateForJobFitErrors/the_first_rack_is_left_out_for_the_SubJob/rankVerify=true/fitBound=true/decisionRecord
+  fails: TestAllocateForJobFitErrors/the_last_rack_is_tried_after_racks_whose_resources_are_short/rankVerify=true/fitBound=false/decisionRecord
+  fails: TestAllocateForJobFitErrors/the_last_rack_is_tried_after_racks_whose_resources_are_short/rankVerify=true/fitBound=true/decisionRecord
+  fails: TestAllocateForJobFitErrors/a_rack_whose_resources_are_short_comes_after_racks_that_are_tried/rankVerify=true/fitBound=false/decisionRecord
+  fails: TestAllocateForJobFitErrors/a_rack_whose_resources_are_short_comes_after_racks_that_are_tried/rankVerify=true/fitBound=true/decisionRecord
+  fails: TestAllocateRankVerifySubGroupJobFitErrors
+  fails: TestAllocateRankVerifySubGroupJobFitErrors/the_first_zone_by_name_is_tried_last,_and_the_zones_fail_for_different_tasks/subGroupJobRank=false/fitBound=false/decisionRecord
+  fails: TestAllocateRankVerifySubGroupJobFitErrors/the_first_zone_by_name_is_tried_last,_and_the_zones_fail_for_different_tasks/subGroupJobRank=false/fitBound=true/decisionRecord
+  fails: TestAllocateRankVerifySubGroupJobFitErrors/the_first_zone_by_name_is_tried_last,_and_the_zones_fail_for_different_tasks/subGroupJobRank=true/fitBound=false/decisionRecord
+  fails: TestAllocateRankVerifySubGroupJobFitErrors/the_first_zone_by_name_is_tried_last,_and_the_zones_fail_for_different_tasks/subGroupJobRank=true/fitBound=true/decisionRecord
+  fails: TestAllocateRankVerifySubGroupJobFitErrors/equally_full_zones_fail_for_the_same_task/subGroupJobRank=false/fitBound=false/decisionRecord
+  fails: TestAllocateRankVerifySubGroupJobFitErrors/equally_full_zones_fail_for_the_same_task/subGroupJobRank=false/fitBound=true/decisionRecord
+  fails: TestAllocateRankVerifySubGroupJobFitErrors/equally_full_zones_fail_for_the_same_task/subGroupJobRank=true/fitBound=false/decisionRecord
+  fails: TestAllocateRankVerifySubGroupJobFitErrors/equally_full_zones_fail_for_the_same_task/subGroupJobRank=true/fitBound=true/decisionRecord
+
+### W11 a task without resource requests keeps the summary back
+  does not compile:
+    pkg/scheduler/api/job_info.go:938:10: declared and not used: task
+
+### W12 a pod without resource requests that backfill places keeps the summary back
+  does not compile:
+    pkg/scheduler/api/job_info.go:938:10: declared and not used: task
+
+### W13 a job without a summary looks at its tasks (equivalent in what is reported: the summary that is returned in the end is empty; only the work differs)
+  no test failed, as expected: the mutation is marked equivalent
+
+### W14 the text for the tasks of a job is the text of the job
+  fails: TestAllocateDecisionRecordAcrossSessions
+  fails: TestAllocateDecisionRecordAcrossSessions/a_job_with_a_task_that_reports_what_the_job_reports/ties_at_random
+  fails: TestAllocateDecisionRecordAcrossSessions/a_job_with_a_task_that_reports_what_the_job_reports/ties_by_round
+  fails: TestAllocateDecisionRecordAcrossSessions/a_job_with_a_task_that_reports_what_the_job_reports/ties_by_round,_with_the_fit_bound
+  fails: TestAllocateDecisionRecordAcrossSessions/a_job_with_a_task_that_reports_what_the_job_reports/every_argument_but_the_retry
+  fails: TestAllocateDecisionRecordAcrossSessions/a_job_with_a_task_that_reports_what_the_job_reports/every_argument
+  fails: TestAllocateDecisionRecordAcrossSessions/a_job_with_a_task_that_reports_what_the_job_reports/every_argument,_without_kinds_of_SubGroups
+
+### W15 the text for the tasks is built for a job without a summary as well (equivalent in what is reported: without a summary the two texts are the same; only the work differs, which is what N12 is about and no test measures)
+  no test failed, as expected: the mutation is marked equivalent
+
+restored: all tests pass

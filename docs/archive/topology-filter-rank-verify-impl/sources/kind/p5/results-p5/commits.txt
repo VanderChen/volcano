@@ -1,0 +1,8 @@
+p5: a3f12ac8ed7fb8ea988e09fe588984a8eb8bd4e5 docs: describe hyperNodeDecisionRecordEnable
+before: e39182339b674381a24a50ea06e3a5d5f5ae7038 docs: describe the kinds of SubGroups in the retry with other orders
+base: volcanosh/vc-scheduler:2006640ed881e632119eedb9d3fac82819402301
+worktrees clean: p5 yes, before yes
+commits of p5 on before: 5, before is an ancestor of p5: yes
+expectations (expect.env): SEARCH_TIER_ORDER=widest-first SEARCH_WITH_PIPELINED=no SEARCH_OF_READY_JOB=yes SEARCH_WITH_REQUESTLESS_ALLOCATED=yes
+started: 2026-11-30T22:19:06Z
+finished: 2026-12-01T00:05:11Z; configurations that failed: none

@@ -1,0 +1,40 @@
+base off
+    22366  search: jobs bound
+      896  search: jobs bound with pods left
+      435  search: jobs with a SubGroup recorded wider than its tier limit
+       41  search: jobs with a pod left that reports 0/n hyperNodes for such a SubGroup
+      sub s1 scenario 19 [tie] job0 p0-1 (limit tier 2) recorded in <cluster-top-hypernode>, pods on ['zone-1-rack-1-node-1']: e is satisfied; HyperNode: 9/9 hyperNodes available: tier-3 1/1; tier-2 3/3; tier-1 5/5; subJob ns/job0/p0-1: 0/9 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/3 (3 networkTopology); tier-1 0/5 (5 networkTopology)
+      sub s1 scenario 19 [tie+rank+fit] job0 p0-1 (limit tier 2) recorded in <cluster-top-hypernode>, pods on ['zone-1-rack-1-node-1']: e is satisfied; HyperNode: 9/9 hyperNodes available: tier-3 1/1; tier-2 3/3; tier-1 5/5; subJob ns/job0/p0-1: 0/9 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/3 (3 networkTopology); tier-1 0/5 (5 networkTopology)
+p9a on
+      519  retry: jobs bound
+      106  retry: jobs bound with pods left
+       25  retry: jobs with a SubGroup recorded wider than its tier limit
+        4  retry: jobs with a pod left that reports 0/n hyperNodes for such a SubGroup
+    22238  search: jobs bound
+      888  search: jobs bound with pods left
+      437  search: jobs with a SubGroup recorded wider than its tier limit
+       41  search: jobs with a pod left that reports 0/n hyperNodes for such a SubGroup
+      sub s1 scenario 19 [tie] job0 p0-1 (limit tier 2) recorded in <cluster-top-hypernode>, pods on ['zone-1-rack-1-node-1']: e is satisfied; HyperNode: 9/9 hyperNodes available: tier-3 1/1; tier-2 3/3; tier-1 5/5; subJob ns/job0/p0-1: 0/9 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/3 (3 networkTopology); tier-1 0/5 (5 networkTopology)
+      sub s1 scenario 19 [tie+rank+fit] job0 p0-1 (limit tier 2) recorded in <cluster-top-hypernode>, pods on ['zone-1-rack-1-node-1']: e is satisfied; HyperNode: 9/9 hyperNodes available: tier-3 1/1; tier-2 3/3; tier-1 5/5; subJob ns/job0/p0-1: 0/9 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/3 (3 networkTopology); tier-1 0/5 (5 networkTopology)
+p9c on
+      519  retry: jobs bound
+      106  retry: jobs bound with pods left
+       29  retry: jobs with a SubGroup recorded wider than its tier limit
+        4  retry: jobs with a pod left that reports 0/n hyperNodes for such a SubGroup
+    22238  search: jobs bound
+      888  search: jobs bound with pods left
+      437  search: jobs with a SubGroup recorded wider than its tier limit
+       41  search: jobs with a pod left that reports 0/n hyperNodes for such a SubGroup
+      sub s1 scenario 19 [tie] job0 p0-1 (limit tier 2) recorded in <cluster-top-hypernode>, pods on ['zone-1-rack-1-node-1']: e is satisfied; HyperNode: 9/9 hyperNodes available: tier-3 1/1; tier-2 3/3; tier-1 5/5; subJob ns/job0/p0-1: 0/9 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/3 (3 networkTopology); tier-1 0/5 (5 networkTopology)
+      sub s1 scenario 19 [tie+rank+fit] job0 p0-1 (limit tier 2) recorded in <cluster-top-hypernode>, pods on ['zone-1-rack-1-node-1']: e is satisfied; HyperNode: 9/9 hyperNodes available: tier-3 1/1; tier-2 3/3; tier-1 5/5; subJob ns/job0/p0-1: 0/9 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/3 (3 networkTopology); tier-1 0/5 (5 networkTopology)
+p9b on
+      495  retry: jobs bound
+      106  retry: jobs bound with pods left
+       29  retry: jobs with a SubGroup recorded wider than its tier limit
+        4  retry: jobs with a pod left that reports 0/n hyperNodes for such a SubGroup
+    22242  search: jobs bound
+      888  search: jobs bound with pods left
+      437  search: jobs with a SubGroup recorded wider than its tier limit
+       41  search: jobs with a pod left that reports 0/n hyperNodes for such a SubGroup
+      sub s1 scenario 19 [tie] job0 p0-1 (limit tier 2) recorded in <cluster-top-hypernode>, pods on ['zone-1-rack-1-node-1']: e is satisfied; HyperNode: 9/9 hyperNodes available: tier-3 1/1; tier-2 3/3; tier-1 5/5; subJob ns/job0/p0-1: 0/9 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/3 (3 networkTopology); tier-1 0/5 (5 networkTopology)
+      sub s1 scenario 19 [tie+rank+fit] job0 p0-1 (limit tier 2) recorded in <cluster-top-hypernode>, pods on ['zone-1-rack-1-node-1']: e is satisfied; HyperNode: 9/9 hyperNodes available: tier-3 1/1; tier-2 3/3; tier-1 5/5; subJob ns/job0/p0-1: 0/9 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/3 (3 networkTopology); tier-1 0/5 (5 networkTopology)

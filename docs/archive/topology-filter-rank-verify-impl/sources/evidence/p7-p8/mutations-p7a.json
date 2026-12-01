@@ -1,0 +1,114 @@
+[
+ {
+  "name": "a1 no node ranks a HyperNode",
+  "file": "pkg/scheduler/actions/allocate/node_view.go",
+  "old": "\treturn v.allNodes(hyperNode)\n",
+  "new": "\treturn nil\n",
+  "pattern": "TestNodeView|TestAllocateForJobCallbacks"
+ },
+ {
+  "name": "a2 a trial ignores the node filter of the queue",
+  "file": "pkg/scheduler/actions/allocate/node_view.go",
+  "old": "\tnodes = v.ssn.QueueNodeFilterFn(v.queue, nodes)\n",
+  "new": "",
+  "pattern": "TestNodeView|TestAllocateNodeGroupCandidates"
+ },
+ {
+  "name": "a3 what the node filter of the queue leaves is not kept",
+  "file": "pkg/scheduler/actions/allocate/node_view.go",
+  "old": "\tv.alloc.queueNodes[key] = nodes\n",
+  "new": "",
+  "pattern": "TestNodeView|TestAllocateNodeGroupCandidates"
+ },
+ {
+  "name": "a4 no view is created when a job is popped (equivalent: nodeViewFor replaces the view of another job)",
+  "file": "pkg/scheduler/actions/allocate/allocate.go",
+  "old": "\t\talloc.view = alloc.newNodeView(job.UID)\n",
+  "new": "",
+  "equivalent": true,
+  "pattern": "."
+ },
+ {
+  "name": "a5 nodeViewFor keeps the view of another job",
+  "file": "pkg/scheduler/actions/allocate/node_view.go",
+  "old": "\tif alloc.view == nil || alloc.view.job != job || alloc.view.ssn != alloc.session {\n",
+  "new": "\tif alloc.view == nil {\n",
+  "pattern": "TestAllocateResourcesForTasksQueueCandidateCache"
+ },
+ {
+  "name": "a6 a HyperNode without nodes fails the check of the total resources",
+  "file": "pkg/scheduler/actions/allocate/allocate.go",
+  "old": "\tif len(nodes) == 0 {\n\t\treturn true\n\t}\n\tidle := api.EmptyResource()\n",
+  "new": "\tif len(nodes) == 0 {\n\t\treturn false\n\t}\n\tidle := api.EmptyResource()\n",
+  "pattern": "TestFilterGradientsByMinResourceTierStats"
+ },
+ {
+  "name": "a7 a unit that is placed already is checked for the total resources",
+  "file": "pkg/scheduler/actions/allocate/allocate.go",
+  "old": "\tif allocatedHyperNode != \"\" || minResource == nil || len(gradients) == 0 {\n\t\treturn gradients, nil\n\t}\n\n\tstats := &api.HyperNodeMinResourceFilterStats{",
+  "new": "\tif minResource == nil || len(gradients) == 0 {\n\t\treturn gradients, nil\n\t}\n\n\tstats := &api.HyperNodeMinResourceFilterStats{",
+  "pattern": "TestFilterGradientsByMinResourceTierStats"
+ },
+ {
+  "name": "a8 what the nodes have idle does not count for the total resources",
+  "file": "pkg/scheduler/actions/allocate/allocate.go",
+  "old": "\treturn minResource.LessEqual(idle, api.Zero) || minResource.LessEqual(futureIdle, api.Zero)\n",
+  "new": "\treturn minResource.LessEqual(futureIdle, api.Zero)\n",
+  "pattern": "TestFilterGradientsByMinResourceTierStats"
+ },
+ {
+  "name": "a9 what the nodes will have idle does not count for the total resources",
+  "file": "pkg/scheduler/actions/allocate/allocate.go",
+  "old": "\treturn minResource.LessEqual(idle, api.Zero) || minResource.LessEqual(futureIdle, api.Zero)\n",
+  "new": "\treturn minResource.LessEqual(idle, api.Zero)\n",
+  "pattern": "TestFilterGradientsByMinResourceTierStats"
+ },
+ {
+  "name": "a10 the check of the total resources removes nothing",
+  "file": "pkg/scheduler/actions/allocate/allocate.go",
+  "old": "\t\t\tif nodesSatisfyMinResource(nodesOf(hyperNode.Name), minResource) {\n",
+  "new": "\t\t\tif true {\n",
+  "pattern": "TestFilterGradientsByMinResourceTierStats"
+ },
+ {
+  "name": "a12 a HyperNode that is given with all its nodes is scored by the sum over the nodes, not by the kept status (shows only when the session evicted a task of the HyperNode: the kept status gives its resources up at once, the nodes when they are released)",
+  "file": "pkg/scheduler/plugins/network-topology-aware/network_topology_aware.go",
+  "old": "\tif !ok || len(nodes) >= ssn.RealNodesSet[hyperNode].Len() {\n",
+  "new": "\tif !ok {\n",
+  "uncovered": true,
+  "package": "./pkg/scheduler/plugins/network-topology-aware/",
+  "pattern": "."
+ },
+ {
+  "name": "a13 a HyperNode that is given with fewer nodes is scored by the kept status",
+  "file": "pkg/scheduler/plugins/network-topology-aware/network_topology_aware.go",
+  "old": "\tif !ok || len(nodes) >= ssn.RealNodesSet[hyperNode].Len() {\n",
+  "new": "\tif true {\n",
+  "package": "./pkg/scheduler/plugins/network-topology-aware/",
+  "pattern": "TestHyperNodeOrderFn"
+ },
+ {
+  "name": "a14 what waiting tasks were promised on the nodes given does not count as in use",
+  "file": "pkg/scheduler/plugins/network-topology-aware/network_topology_aware.go",
+  "old": "\t\tstatus.used.Add(node.Used).Add(node.Pipelined)\n",
+  "new": "\t\tstatus.used.Add(node.Used)\n",
+  "package": "./pkg/scheduler/plugins/network-topology-aware/",
+  "pattern": "TestHyperNodeOrderFn"
+ },
+ {
+  "name": "a15 what is in use on the nodes given does not count",
+  "file": "pkg/scheduler/plugins/network-topology-aware/network_topology_aware.go",
+  "old": "\t\tstatus.used.Add(node.Used).Add(node.Pipelined)\n",
+  "new": "\t\tstatus.used.Add(node.Pipelined)\n",
+  "package": "./pkg/scheduler/plugins/network-topology-aware/",
+  "pattern": "TestHyperNodeOrderFn"
+ },
+ {
+  "name": "a16 the nodes given count with what they have idle instead of what they have allocatable",
+  "file": "pkg/scheduler/plugins/network-topology-aware/network_topology_aware.go",
+  "old": "\t\tstatus.allocatable.Add(node.Allocatable)\n",
+  "new": "\t\tstatus.allocatable.Add(node.Idle)\n",
+  "package": "./pkg/scheduler/plugins/network-topology-aware/",
+  "pattern": "TestHyperNodeOrderFn"
+ }
+]

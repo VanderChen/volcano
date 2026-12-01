@@ -1,0 +1,25 @@
+# label=p004-base-p5-nm worktree=<workspace>/.015-beh-scratch/base commit=2006640ed881e632119eedb9d3fac82819402301 dirty=0
+# env: <none>
+# overlay dirs: <workspace>/issues/features/004-topology-scheduling-refactor-reexamination-IP/probes/common <workspace>/issues/features/015-topology-filter-rank-verify-impl-IP/subagents/behavior-regression-analysis/scripts/../probes <workspace>/issues/features/015-topology-filter-rank-verify-impl-IP/subagents/behavior-regression-analysis/scripts/../probes-base <workspace>/issues/features/004-topology-scheduling-refactor-reexamination-IP/probes/history <workspace>/issues/features/004-topology-scheduling-refactor-reexamination-IP/probes/nomination <workspace>/issues/features/004-topology-scheduling-refactor-reexamination-IP/probes/baseline-dra
+# overlay extra files: <none>
+# cmd: go test -overlay <json> ./pkg/scheduler/actions/allocate/ -count=1 -run 'TestProbeP5FailureExplanation|TestProbeNMNominatedNodeUnmodified' -v 
+# start: 2026-11-28T07:55:39Z
+=== RUN   TestProbeP5FailureExplanation
+    zz_probe_baseline_test.go:257: JobFitErrors: 2/5 hyperNodes available (minResource: cpu 16000.00, memory 2147483648.00): tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 2/3 (1 minResource)
+    zz_probe_baseline_test.go:258: FitError():   pod group is not ready, 2 Pending, 2 minAvailable; Pending: 2 Unschedulable. HyperNode: 2/5 hyperNodes available (minResource: cpu 16000.00, memory 2147483648.00): tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 2/3 (1 minResource); Node: job-p00: In hyperNode z0-r02: 0/4 nodes are unavailable: 4 Insufficient cpu.
+    zz_probe_baseline_test.go:265: NodesFitErrors[job-p00]: In hyperNode z0-r02: 0/4 nodes are unavailable: 4 Insufficient cpu.
+    zz_probe_baseline_test.go:267: counters: taskAttempts=2 predicate=0 nodeOrder=0 allocate=0 deallocate=0 hyperNodeOrderCalls=0
+--- PASS: TestProbeP5FailureExplanation (0.01s)
+=== RUN   TestProbeNMNominatedNodeUnmodified
+    zz_probe_nomination_test.go:143: | scenario | nominated | sessions that scheduled the Job (of 20) | sessions with a constraint violation | example |
+    zz_probe_nomination_test.go:144: |---|---|---|---|---|
+    zz_probe_nomination_test.go:165: | NM1 hard topology tier 1, two 4-CPU pods, two racks of one 8-CPU node; pod i nominated to rack i | false | 20 | 0 | job-p00=z0-r00-n0 job-p01=z0-r00-n0 |
+    zz_probe_nomination_test.go:165: | NM1 hard topology tier 1, two 4-CPU pods, two racks of one 8-CPU node; pod i nominated to rack i | true | 20 | 0 | job-p00=z0-r00-n0 job-p01=z0-r00-n0 |
+    zz_probe_nomination_test.go:165: | NM2 required PodGroup anti-affinity tier 2, prefill/decode SubGroups, 2 pods; both nominated to the idle node of the excluded domain | false | 20 | 0 | myq-decode-1=z1-r00-n0 myq-prefill-0=z1-r01-n0 |
+    zz_probe_nomination_test.go:165: | NM2 required PodGroup anti-affinity tier 2, prefill/decode SubGroups, 2 pods; both nominated to the idle node of the excluded domain | true | 20 | 0 | myq-decode-1=z2-r01-n0 myq-prefill-0=z2-r00-n0 |
+    zz_probe_nomination_test.go:165: | NM3 required PodGroup anti-affinity tier 2, no SubGroup policy, 2 pods; both nominated to the idle node of the excluded domain | false | 20 | 0 | myq-worker-0=z1-r00-n0 myq-worker-1=z1-r01-n0 |
+    zz_probe_nomination_test.go:165: | NM3 required PodGroup anti-affinity tier 2, no SubGroup policy, 2 pods; both nominated to the idle node of the excluded domain | true | 20 | 0 | myq-worker-0=z1-r01-n0 myq-worker-1=z1-r00-n0 |
+--- PASS: TestProbeNMNominatedNodeUnmodified (0.27s)
+PASS
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	0.315s
+# end: 2026-11-28T07:55:45Z exit=0

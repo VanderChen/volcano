@@ -1,0 +1,53 @@
+# Forced-on suites on a3f12ac8e (P5 on e39182339): tools/go-test-with-options.sh <worktree> '<fields>' -count=1 ./pkg/scheduler/...
+# set 1 = deterministicTieBreak, rankVerify, decisionRecord; set 2 = every option of searchOptions;
+# '-without-record' = the same set without decisionRecord. Counts: packages ok / packages failed / failing tests and subtests.
+set 1: 57 ok / 1 failed (pkg/scheduler/actions/allocate) / 190
+set 1-without-record: 57 ok / 1 failed (pkg/scheduler/actions/allocate) / 87
+set 2: 57 ok / 1 failed (pkg/scheduler/actions/allocate) / 452
+set 2-without-record: 57 ok / 1 failed (pkg/scheduler/actions/allocate) / 375
+
+## set 1: tests and subtests that fail only with decisionRecord forced on, by top-level test (the count includes the top-level test itself when it fails only then)
+     37 TestAllocateDecisionRecordAcrossSessions
+      2 TestAllocateDecisionRecordAfterLaterAction
+      1 TestAllocateDecisionRecordFollowsFreedResources
+      7 TestAllocateDecisionRecordFollowsJobThatWaitsAhead
+      2 TestAllocateDecisionRecordLogs
+      4 TestAllocateDecisionRecordMatchesSearch
+      1 TestAllocateDecisionRecordOfJobSearchedAgain
+      1 TestAllocateDecisionRecordSwitchedOffAndOn
+      5 TestAllocateDecisionRecordWithUnschedulableJobCache
+      2 TestAllocateFitBoundLeavesToTrial
+     32 TestAllocateForJobFitErrors
+      9 TestAllocateRankVerifySubGroupJobFitErrors
+## set 1: tests that fail only without it: 0
+## set 1: tests of P5 that fail with and without decisionRecord forced (they pin a result for arguments that the forcing changes)
+  TestAllocateDecisionRecordOfEverySession
+## set 1: top-level tests that fail without decisionRecord forced
+TestParseArgs TestAllocateTopologyRejectionsRespectHighestAllowedTier TestAllocateDecisionRecordOfEverySession TestAllocateForJobCallbacks TestAllocateForJobFitErrors TestAllocateWithJobNodeFilter TestAllocateSubJobWithJobNodeFilter TestAllocateOrderRetryCallbacks TestAllocateQueueNodeFilterInRanking TestAllocateQueueNodeFilterCallCounts TestAllocateRankVerifyMatchesTryingAllHyperNodes TestAllocateRankVerifyLeftoverTasks TestAllocateRankVerifyTiedRacks TestAllocateRankVerifyLayers TestAllocateRankVerifyNomination TestAllocateRankVerifyUnschedulableJobCache TestAllocateTieBreak TestAllocateTieRoundsLifecycle
+
+## set 2: tests and subtests that fail only with decisionRecord forced on, by top-level test (the count includes the top-level test itself when it fails only then)
+     37 TestAllocateDecisionRecordAcrossSessions
+      2 TestAllocateDecisionRecordAfterLaterAction
+      1 TestAllocateDecisionRecordFollowsFreedResources
+      7 TestAllocateDecisionRecordFollowsJobThatWaitsAhead
+      1 TestAllocateDecisionRecordLogs
+      3 TestAllocateDecisionRecordMatchesSearch
+      1 TestAllocateDecisionRecordSwitchedOffAndOn
+      5 TestAllocateDecisionRecordWithUnschedulableJobCache
+     16 TestAllocateForJobFitErrors
+      4 TestAllocateRankVerifySubGroupJobFitErrors
+## set 2: tests that fail only without it: 0
+## set 2: tests of P5 that fail with and without decisionRecord forced (they pin a result for arguments that the forcing changes)
+  TestAllocateDecisionRecord
+  TestAllocateDecisionRecord/without_the_fit_bound_the_tasks_are_tried_in_every_HyperNode
+  TestAllocateDecisionRecord/a_rack_without_a_node_the_job_can_use_is_removed
+  TestAllocateDecisionRecord/a_rack_without_a_node_the_queue_can_use_is_removed_when_the_racks_are_compared_by_those_nodes
+  TestAllocateDecisionRecord/the_HyperNodes_of_a_SubGroup_that_cannot_be_ranked_are_tried_as_a_whole
+  TestAllocateDecisionRecord/a_SubGroup_fits_none_of_the_HyperNodes_that_are_tried_as_a_whole
+  TestAllocateDecisionRecord/a_HyperNode_in_which_a_SubGroup_is_placed_by_its_nomination_is_not_skipped
+  TestAllocateDecisionRecordOfEverySession
+  TestAllocateDecisionRecordOfJobSearchedAgain
+  TestAllocateDecisionRecordLogs
+  TestAllocateDecisionRecordLogs/the_reason_of_a_candidate_is_that_of_the_first_pod_by_name_of_the_unit
+## set 2: top-level tests that fail without decisionRecord forced
+TestParseArgs TestAllocateTopologyRejectionsRespectHighestAllowedTier TestAllocateDecisionRecord TestAllocateDecisionRecordOfEverySession TestAllocateDecisionRecordOfJobSearchedAgain TestAllocateDecisionRecordLogs TestAllocateFitBoundLeavesToTrial TestAllocateFitBoundNeededTasks TestAllocateFitBoundPlacesTheSame TestAllocateFitBoundUnschedulableJobCache TestAllocateFitBoundPlacedJobCache TestAllocateForJobCallbacks TestAllocateForJobFitErrors TestAllocateForJobSubGroupScores TestAllocateWithJobNodeFilter TestAllocateSubJobWithJobNodeFilter TestAllocateOrderRetryPrechecksUnschedulableJobCache TestAllocateOrderRetry TestAllocateOrderRetryCallbacks TestAllocateOrderRetryUnschedulableJobCache TestAllocateOrderRetryInUsableRegion TestAllocateOrderRetryKeepsWaitingTrial TestAllocateOrderRetryAlone TestAllocateOrderRetryBeforeNextSession TestAllocateOrderRetryWritesTheSame TestAllocateOrderRetryWakesPodLeft TestAllocateOrderRetryBeforeLaterJob TestAllocateQueueNodeFilterInRanking TestAllocateQueueNodeFilterRanksZonesOfSubGroupJob TestAllocateQueueNodeFilterRanksRacksOfSubGroups TestAllocateQueueNodeFilterRecordOfQueueWithoutNodeFilter TestAllocateQueueNodeFilterNomination TestAllocateQueueNodeFilterPlacementRecord TestAllocateQueueNodeFilterWithJobNodeFilter TestAllocateQueueNodeFilterCallCounts TestAllocateRankVerifyMatchesTryingAllHyperNodes TestAllocateRankVerifyLeftoverTasks TestAllocateRankVerifyTiedRacks TestAllocateRankVerifySubGroupJobCallbacks TestAllocateRankVerifySubGroupJobFitErrors TestAllocateRankVerifyPipelinedJob TestAllocateRankVerifyLayers TestAllocateRankVerifyNomination TestAllocateRankVerifyUnschedulableJobCache TestAllocateTieBreak TestAllocateTieBreakAdvancesRounds TestAllocateTieRoundsLifecycle

@@ -1,0 +1,88 @@
+# Mutation P32 ("a nominated subJob that must fit a HyperNode is taken to be placed anywhere") and P31 (the same for a
+# job that must fit a HyperNode): why they are marked equivalent, and the row that was tried and is not committed.
+#
+# retryPrechecks.nominated holds the HyperNodes of the subJobs that are nominated while neither the job nor the subJob
+# must fit a HyperNode (!fitsAHyperNode && !hard). P31 and P32 drop one of the two conditions each. No test notices:
+# a nomination that must lie inside the candidate to be used is cleared by the first trial of the search in a candidate
+# that does not hold it (allocateFromNomination -> invalidateSubJobNomination when
+# nominationSatisfiesHyperNodeConstraints is false). The retry starts from the nominations the search left, and its
+# candidates are candidates the search tried. So when the prechecks run, such a subJob either has no nomination any
+# more, or every candidate holds the nominated HyperNode and with it all its usable nodes: in both cases
+# `skip` finds no node of a nominated HyperNode outside the candidate, with or without the condition.
+#
+# The row below was added to TestAllocateOrderRetry on the P9c tip c3bef561a to try to notice P32 (scratch commit
+# 46c751c41, not kept): the job of nominatedOutsideFixture with the nominated SubGroup n limited to a rack. It passes,
+# with and without the mutation: the search drops the nomination in the first rack, the pods of n are charged to the
+# racks, both racks are left out for capacity, and the job is placed in the zone after one retry.
+#
+#   mutation-check at 46c751c41 (out/mutation-fix-p9c.log):
+#   unmutated: all tests of ./pkg/scheduler/actions/allocate/ matching 'TestAllocateOrderRetry|TestParseArgs|TestSubJobDecisionsOfATrial|TestFreeResources' pass
+#   ### P30 (S2-2) the tasks of a subJob that is nominated to nodes outside the candidate are charged to the candidate
+#     fails: TestAllocateOrderRetry
+#     fails: TestAllocateOrderRetry/a_SubGroup_that_is_nominated_to_another_rack,_in_a_job_without_network_topology/trying_all
+#     fails: TestAllocateOrderRetry/a_SubGroup_that_is_nominated_to_another_rack,_in_a_job_without_network_topology/rankVerify
+#     fails: TestAllocateOrderRetry/a_SubGroup_that_is_nominated_to_another_rack,_in_a_job_without_network_topology/every_other_argument
+#   ### P31 (S2-2) a nominated subJob of a job that must fit a HyperNode is taken to be placed anywhere (shows only for a job with a hard topology of its own and a nominated subJob: trials that are not needed, no loss; n
+#     NOT COVERED: no test failed, as recorded: the mutation is marked uncovered
+#   ### P32 (S2-2) a nominated subJob that must fit a HyperNode is taken to be placed anywhere
+#     SURVIVED: no test failed
+#   restored: all tests pass
+#
+# the row (git diff c3bef561a 46c751c41):
+diff --git a/pkg/scheduler/actions/allocate/order_retry_test.go b/pkg/scheduler/actions/allocate/order_retry_test.go
+index 6806805a0..07cf92a48 100644
+--- a/pkg/scheduler/actions/allocate/order_retry_test.go
++++ b/pkg/scheduler/actions/allocate/order_retry_test.go
+@@ -422,7 +422,11 @@ func nominatedPoolMoveFixture() searchFixture {
+ // SubGroup must fit a HyperNode. In the first rack the search places n in the
+ // second rack and x on the node of pool a, and y has no room. With y first,
+ // y takes that node, n the second rack, and x the other node of the first.
+-func nominatedOutsideFixture() searchFixture {
++//
++// With inARack, n must fit a rack: its nomination is used only in a candidate
++// that holds the second rack, and in the first rack n is placed like the
++// others.
++func nominatedOutsideFixture(inARack bool) searchFixture {
+ 	tree := newRackTree([]int{2}, 2, api.BuildResourceList("4", "64Gi", api.ScalarResource{Name: "pods", Value: "110"}))
+ 	for _, node := range tree.nodes {
+ 		if node.Name == rackTreeNode(0, 0, 0) {
+@@ -441,7 +445,11 @@ func nominatedOutsideFixture() searchFixture {
+ 		pods = append(pods, n)
+ 	}
+ 	pods = append(pods, retryTestPod("x", "x", 1, "1", ""), retryTestPod("y", "y", 2, "1", "a"))
+-	fixture := retryTestFixture(tree, retryTestJob(4, policy("n", 2), policy("x", 1), policy("y", 1)), pods,
++	nominated := policy("n", 2)
++	if inARack {
++		nominated = retryTestPolicy("n", searchTestRackTier, 2, 1)
++	}
++	fixture := retryTestFixture(tree, retryTestJob(4, nominated, policy("x", 1), policy("y", 1)), pods,
+ 		searchTestOccupants(0, 0, []int{3, 3}), searchTestOccupants(0, 1, []int{2, 4}))
+ 	fixture.prepare = func(ssn *framework.Session) {
+ 		for id, subJob := range ssn.Jobs[searchTestJobID()].SubJobs {
+@@ -1100,13 +1108,25 @@ func TestAllocateOrderRetry(t *testing.T) {
+ 			// of which two are placed in the second rack: the free resources
+ 			// of the rack do not tell that the job does not fit.
+ 			name:    "a SubGroup that is nominated to another rack, in a job without network topology",
+-			fixture: nominatedOutsideFixture,
++			fixture: func() searchFixture { return nominatedOutsideFixture(false) },
+ 			wantNodes: map[string]string{
+ 				"n-0": rackTreeNode(0, 1, 0), "n-1": rackTreeNode(0, 1, 0), "x": rackTreeNode(0, 0, 1), "y": rackTreeNode(0, 0, 0),
+ 			},
+ 			wantEnds:  map[string]orderRetryEnd{rack(0): {1, succeeded}},
+ 			wantSteps: 3,
+ 		},
++		{
++			// The nomination is not used in the first rack, where all four
++			// pods must then be placed: both racks are short, and the job is
++			// placed in the zone.
++			name:    "the same job when the nominated SubGroup must fit a rack",
++			fixture: func() searchFixture { return nominatedOutsideFixture(true) },
++			wantNodes: map[string]string{
++				"n-0": rackTreeNode(0, 1, 0), "n-1": rackTreeNode(0, 1, 0), "x": rackTreeNode(0, 0, 1), "y": rackTreeNode(0, 0, 0),
++			},
++			wantEnds:  map[string]orderRetryEnd{rack(0): {0, capacityShort}, rack(1): {0, capacityShort}, zone: {1, succeeded}},
++			wantSteps: 3,
++		},
+ 		{
+ 			// One node with 4 CPUs free. The job needs two pods of each of
+ 			// its two tasks. SubGroup a has four pods, SubGroup b two, and

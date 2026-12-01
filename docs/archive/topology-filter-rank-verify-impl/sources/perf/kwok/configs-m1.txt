@@ -1,0 +1,6 @@
+# Configurations of the end-to-end comparison (run-matrix.sh).
+# <label>|<base or changed>|<allocate arguments>|<group-topology-affinity arguments>
+base|base|{}|{}
+off|changed|{}|{}
+rank|changed|{"deterministicTieBreakEnable": true, "hyperNodeRankVerifyEnable": true, "hyperNodeFitBoundEnable": true, "subGroupJobRankVerifyEnable": true}|{}
+all|changed|{"deterministicTieBreakEnable": true, "hyperNodeRankVerifyEnable": true, "hyperNodeFitBoundEnable": true, "subGroupJobRankVerifyEnable": true, "hyperNodeQueueNodeFilterEnable": true, "subJobOrderRetryEnable": true}|{"antiaffinity.usable-region.enable": true}

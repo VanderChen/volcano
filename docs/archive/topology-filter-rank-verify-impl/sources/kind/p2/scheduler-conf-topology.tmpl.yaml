@@ -1,0 +1,22 @@
+# Scheduler configuration of the HyperNode scenario: as scheduler-conf.tmpl.yaml
+# plus network-topology-aware, which scores HyperNodes. Racks whose nodes have
+# the same requested CPU and memory get the same score.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: volcano-scheduler-configmap
+  namespace: volcano-system
+data:
+  volcano-scheduler.conf: |
+    actions: "enqueue, allocate, backfill"
+    configurations:
+    - name: allocate
+      arguments: __ALLOCATE_ARGUMENTS__
+    tiers:
+    - plugins:
+      - name: priority
+      - name: gang
+        enablePreemptable: false
+    - plugins:
+      - name: predicates
+      - name: network-topology-aware

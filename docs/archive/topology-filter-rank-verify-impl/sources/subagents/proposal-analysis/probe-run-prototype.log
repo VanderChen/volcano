@@ -1,0 +1,19 @@
+# commit: 2006640ed881e632119eedb9d3fac82819402301 + probes/prototype-round8-upstream-master-d423e427c.patch (git apply, clean)
+# cmd: go test ./pkg/scheduler/actions/allocate/ -run TestAnalystProbeFailureTextWithRankedTies -count=1 -v
+# ranked=false: exhaustive path of the prototype tree (switch off); ranked=true: action.rankThenVerify=true; round = prototype package variable tieRound
+=== RUN   TestAnalystProbeFailureTextWithRankedTies
+    zz_analyst_probe_test.go:194: PROBE-D ranked=false round=0 "Node: 3/5 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 3/3; Node: p1: In hyperNode rack-c: 0/3 nodes are unavailable: 3 Insufficient cpu."
+    zz_analyst_probe_test.go:194: PROBE-D ranked=false round=1 "Node: 3/5 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 3/3; Node: p1: In hyperNode rack-c: 0/3 nodes are unavailable: 3 Insufficient cpu."
+    zz_analyst_probe_test.go:194: PROBE-D ranked=false round=2 "Node: 3/5 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 3/3; Node: p1: In hyperNode rack-c: 0/3 nodes are unavailable: 3 Insufficient cpu."
+    zz_analyst_probe_test.go:194: PROBE-D ranked=false round=3 "Node: 3/5 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 3/3; Node: p1: In hyperNode rack-c: 0/3 nodes are unavailable: 3 Insufficient cpu."
+    zz_analyst_probe_test.go:194: PROBE-D ranked=false round=4 "Node: 3/5 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 3/3; Node: p1: In hyperNode rack-c: 0/3 nodes are unavailable: 3 Insufficient cpu."
+    zz_analyst_probe_test.go:194: PROBE-D ranked=false round=5 "Node: 3/5 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 3/3; Node: p1: In hyperNode rack-c: 0/3 nodes are unavailable: 3 Insufficient cpu."
+    zz_analyst_probe_test.go:194: PROBE-D ranked=true round=0 "Node: 3/5 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 3/3; Node: p1: In hyperNode rack-c: 0/3 nodes are unavailable: 3 Insufficient cpu."
+    zz_analyst_probe_test.go:194: PROBE-D ranked=true round=1 "Node: 3/5 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 3/3; Node: p1: In hyperNode rack-a: 0/3 nodes are unavailable: 3 Insufficient cpu."
+    zz_analyst_probe_test.go:194: PROBE-D ranked=true round=2 "Node: 3/5 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 3/3; Node: p1: In hyperNode rack-b: 0/3 nodes are unavailable: 3 Insufficient cpu."
+    zz_analyst_probe_test.go:194: PROBE-D ranked=true round=3 "Node: 3/5 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 3/3; Node: p1: In hyperNode rack-c: 0/3 nodes are unavailable: 3 Insufficient cpu."
+    zz_analyst_probe_test.go:194: PROBE-D ranked=true round=4 "Node: 3/5 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 3/3; Node: p1: In hyperNode rack-b: 0/3 nodes are unavailable: 3 Insufficient cpu."
+    zz_analyst_probe_test.go:194: PROBE-D ranked=true round=5 "Node: 3/5 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 3/3; Node: p1: In hyperNode rack-a: 0/3 nodes are unavailable: 3 Insufficient cpu."
+--- PASS: TestAnalystProbeFailureTextWithRankedTies (0.03s)
+PASS
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	0.057s

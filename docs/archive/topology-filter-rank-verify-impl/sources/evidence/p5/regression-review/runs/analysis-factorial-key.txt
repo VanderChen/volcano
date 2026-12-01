@@ -1,0 +1,32 @@
+tag key, 10 family/seed pairs: sub:11 sub:12 queue:11 queue:12 anti:11 anti:12 kinds:11 kinds:12 tight:11 tight:12
+    9600  a. off path, tie-break sets: sessions compared
+    9600  a. off path: sessions whose log differs in bytes (the key hyperNodeDecisionRecord=false)
+     393  c. ... of which in the PodGroup event: 1
+    9600  c. argument with rankVerify: sessions
+    6361  c. counts compared with the HyperNode summary
+     393  c. placed (ready) jobs with a summary of a second search
+       8  c. ready jobs searched for pods left, nothing placed: summary set
+    6361  c. summaries
+    9600  c. tie-break sets compared
+    5960  c. unplaced jobs with a summary
+    9600  sessions per arm
+--- jobs by class (tie-break, rankVerify, class): base-off / p5-off / p5-on
+    tie=True  rank=True  bound   :    9323    9323    9323
+    tie=True  rank=True  nothing :    6008    6008    6008
+    tie=True  rank=True  waiting :     773     773     773
+--- task attempts (tie-break, rankVerify): base-off / p5-off / p5-on
+    tie=True  rank=True :    293032    293032    293032
+--- log lines the argument adds at verbosity 3 (rankVerify, kind)
+    rank=True  selected    : 12063
+--- summaries by kind and class of the job
+    no hyperNode is available    nothing : 703
+    no placement exists          bound   : 160
+    no placement exists          nothing : 541
+    no placement found           bound   : 233
+    no placement found           nothing : 4724
+--- "no placement exists" against the other argument sets and trees
+    jobs that report it: 1404
+    CONTRADICTED: ('queue', '12', 104, 'job0') set 31 says "no placement exists, no hyperNode is available", placed in base-off set 7 with the other jobs placed the same
+    CONTRADICTED: ('queue', '12', 104, 'job0') set 63 says "no placement exists, no hyperNode is available", placed in base-off set 7 with the other jobs placed the same
+    CONTRADICTED: ('queue', '12', 104, 'job0') set 23 says "no placement exists, no hyperNode is available", placed in base-off set 7 with the other jobs placed the same
+    contradicted by a placement in another set or tree with the other jobs placed the same: 3

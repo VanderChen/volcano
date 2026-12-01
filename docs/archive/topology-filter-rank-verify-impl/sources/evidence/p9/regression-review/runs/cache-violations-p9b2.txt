@@ -1,0 +1,7 @@
+runs of five with the unschedulable job cache, P9b 8a9fab394, deletion after session 2:
+     5400  off: sessions
+        0  off: sessions with a violation
+        0  off: sessions with trials of the retry
+     5400  on: sessions
+        0  on: sessions with a violation
+      767  on: sessions with trials of the retry

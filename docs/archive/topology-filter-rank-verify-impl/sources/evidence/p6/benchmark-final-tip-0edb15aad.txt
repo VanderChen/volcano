@@ -1,0 +1,25 @@
+ 20:11:15 up 2 days, 16:36,  1 user,  load average: 27.59, 18.25, 18.46
+
+tip: 0edb15aad (final, on 6cbb5f4c3). Only the configuration with both switches is measured again here;
+the other columns were measured on the tip rebased onto 86158d72f, see benchmark-measured-on-8e609bd1c-rebased-onto-86158d72f.txt.
+The only production change between the two tips is the call of placedWithLeftOut where a job is placed.
+
+== go-test-with-options.sh <worktree> 'rankVerify: true, subGroupJobRank: true' -run '^$' -bench <pattern> -benchtime=3x -count=2 ./pkg/scheduler/actions/allocate/
+BenchmarkAllocateWithHyperNodeSearch/success/subgroup-jobs/racks=64/nodes=1024/jobs=8/subgroups=4/tasks=4-32         	       3	  51529022 ns/op	       128.0 allocate-events/op	         0 deallocate-events/op	      1928 predicates/op	       128.0 task-attempts/op	20446298 B/op	  236787 allocs/op
+BenchmarkAllocateWithHyperNodeSearch/success/subgroup-jobs/racks=64/nodes=1024/jobs=8/subgroups=4/tasks=4-32         	       3	  48032387 ns/op	       128.0 allocate-events/op	         0 deallocate-events/op	      1928 predicates/op	       128.0 task-attempts/op	20146898 B/op	  236602 allocs/op
+BenchmarkAllocateWithHyperNodeSearch/success/subgroup-jobs/racks=64/nodes=64/jobs=8/subgroups=4/tasks=8-32           	       3	  17329980 ns/op	       256.0 allocate-events/op	         0 deallocate-events/op	       256.0 predicates/op	       256.0 task-attempts/op	11027794 B/op	  119345 allocs/op
+BenchmarkAllocateWithHyperNodeSearch/success/subgroup-jobs/racks=64/nodes=64/jobs=8/subgroups=4/tasks=8-32           	       3	  16245703 ns/op	       256.0 allocate-events/op	         0 deallocate-events/op	       256.0 predicates/op	       256.0 task-attempts/op	11029986 B/op	  119349 allocs/op
+BenchmarkAllocateWithHyperNodeSearch/success/subgroup-jobs/racks=128/nodes=128/jobs=8/subgroups=4/tasks=8-32         	       3	  17474075 ns/op	       256.0 allocate-events/op	         0 deallocate-events/op	       256.0 predicates/op	       256.0 task-attempts/op	11523858 B/op	  126289 allocs/op
+BenchmarkAllocateWithHyperNodeSearch/success/subgroup-jobs/racks=128/nodes=128/jobs=8/subgroups=4/tasks=8-32         	       3	  16684269 ns/op	       256.0 allocate-events/op	         0 deallocate-events/op	       256.0 predicates/op	       256.0 task-attempts/op	11524674 B/op	  126296 allocs/op
+BenchmarkAllocateWithHyperNodeSearch/failure/fragmented/racks=64/nodes=1024/jobs=8/subgroups=4/tasks=4-32         	       3	 129906850 ns/op	         0 allocate-events/op	         0 deallocate-events/op	         0 predicates/op	      2048 task-attempts/op	71708674 B/op	 1026735 allocs/op
+BenchmarkAllocateWithHyperNodeSearch/failure/fragmented/racks=64/nodes=1024/jobs=8/subgroups=4/tasks=4-32         	       3	 132879935 ns/op	         0 allocate-events/op	         0 deallocate-events/op	         0 predicates/op	      2048 task-attempts/op	71624322 B/op	 1026575 allocs/op
+
+ 20:11:26 up 2 days, 16:36,  1 user,  load average: 23.87, 17.77, 18.30
+
+== the same tip with 'rankVerify: true' only, -benchtime=3x -count=1 (for a comparison under the same load)
+ 20:17:41 up 2 days, 16:43,  1 user,  load average: 4.25, 7.77, 13.40
+BenchmarkAllocateWithHyperNodeSearch/success/subgroup-jobs/racks=64/nodes=1024/jobs=8/subgroups=4/tasks=4-32         	       3	2042510604 ns/op	      8320 allocate-events/op	      8192 deallocate-events/op	    130952 predicates/op	      8192 task-attempts/op	614743648 B/op	 7024656 allocs/op
+BenchmarkAllocateWithHyperNodeSearch/success/subgroup-jobs/racks=64/nodes=64/jobs=8/subgroups=4/tasks=8-32           	       3	  39669673 ns/op	       768.0 allocate-events/op	       512.0 deallocate-events/op	       512.0 predicates/op	       512.0 task-attempts/op	24520925 B/op	  257862 allocs/op
+BenchmarkAllocateWithHyperNodeSearch/success/subgroup-jobs/racks=128/nodes=128/jobs=8/subgroups=4/tasks=8-32         	       3	 204759342 ns/op	      4256 allocate-events/op	      4000 deallocate-events/op	      4000 predicates/op	      4000 task-attempts/op	118438464 B/op	 1314496 allocs/op
+BenchmarkAllocateWithHyperNodeSearch/failure/fragmented/racks=64/nodes=1024/jobs=8/subgroups=4/tasks=4-32         	       3	 145129180 ns/op	         0 allocate-events/op	         0 deallocate-events/op	         0 predicates/op	      2048 task-attempts/op	71365253 B/op	 1021620 allocs/op
+ 20:18:00 up 2 days, 16:43,  1 user,  load average: 3.39, 7.34, 13.14

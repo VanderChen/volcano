@@ -1,0 +1,30 @@
+== E1_SESSIONS=400 -run TestE1WaitingJobTriedAgain/^no-argument$ on a3f12ac8e
+    zz_e1_scratch_test.go:122: E1 no-argument: sessions=400 waiting=295 unplaced=105 other=0 byZone=map[zone-0:184 zone-1:111]
+--- PASS: TestE1WaitingJobTriedAgain (0.94s)
+    --- PASS: TestE1WaitingJobTriedAgain/no-argument (0.94s)
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	0.999s
+== E1_SESSIONS=960 -run TestE1WaitingJobTriedAgain/^no-argument$ on a3f12ac8e
+    zz_e1_scratch_test.go:122: E1 no-argument: sessions=960 waiting=742 unplaced=218 other=0 byZone=map[zone-0:451 zone-1:291]
+--- PASS: TestE1WaitingJobTriedAgain (2.17s)
+    --- PASS: TestE1WaitingJobTriedAgain/no-argument (2.17s)
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	2.264s
+== E1_SESSIONS=400 -run TestE1WaitingJobTriedAgain/^rankVerify$ on a3f12ac8e
+    zz_e1_scratch_test.go:122: E1 rankVerify: sessions=400 waiting=307 unplaced=93 other=0 byZone=map[zone-0:194 zone-1:113]
+--- PASS: TestE1WaitingJobTriedAgain (0.88s)
+    --- PASS: TestE1WaitingJobTriedAgain/rankVerify (0.88s)
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	0.932s
+== E1_SESSIONS=960 -run TestE1WaitingJobTriedAgain/^rankVerify$ on a3f12ac8e
+    zz_e1_scratch_test.go:122: E1 rankVerify: sessions=960 waiting=716 unplaced=244 other=0 byZone=map[zone-0:429 zone-1:287]
+--- PASS: TestE1WaitingJobTriedAgain (2.05s)
+    --- PASS: TestE1WaitingJobTriedAgain/rankVerify (2.05s)
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	2.138s
+== E1_SESSIONS=400 -run TestE1WaitingJobTriedAgain/^rankVerify\+subGroupJobRank$ on a3f12ac8e
+    zz_e1_scratch_test.go:122: E1 rankVerify+subGroupJobRank: sessions=400 waiting=241 unplaced=159 other=0 byZone=map[zone-0:114 zone-1:127]
+--- PASS: TestE1WaitingJobTriedAgain (0.88s)
+    --- PASS: TestE1WaitingJobTriedAgain/rankVerify+subGroupJobRank (0.88s)
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	0.935s
+== E1_SESSIONS=960 -run TestE1WaitingJobTriedAgain/^rankVerify\+subGroupJobRank$ on a3f12ac8e
+    zz_e1_scratch_test.go:122: E1 rankVerify+subGroupJobRank: sessions=960 waiting=545 unplaced=415 other=0 byZone=map[zone-0:293 zone-1:252]
+--- PASS: TestE1WaitingJobTriedAgain (2.03s)
+    --- PASS: TestE1WaitingJobTriedAgain/rankVerify+subGroupJobRank (2.03s)
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	2.119s

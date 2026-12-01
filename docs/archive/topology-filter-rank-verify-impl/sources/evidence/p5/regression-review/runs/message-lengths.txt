@@ -1,0 +1,5 @@
+PodGroup Unschedulable condition messages with a summary (single sessions, tags key and fact): 11735
+  without the summary  bytes: median 383, 90% 579, 99% 778, max 847
+  with the summary     bytes: median 484, 90% 706, 99% 914, max 963
+  summary alone        bytes: median 111, 90% 142, 99% 190, max 190
+  added by the part "; Search: <summary>": median 121 max 200

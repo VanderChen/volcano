@@ -1,0 +1,30 @@
+---
+apiVersion: topology.volcano.sh/v1alpha1
+kind: HyperNode
+metadata:
+  name: rack-1
+spec:
+  tier: 1
+  tierName: rack
+  members:
+  - type: Node
+    selector:
+      exactMatch:
+        name: vc-015-p9-worker
+  - type: Node
+    selector:
+      exactMatch:
+        name: vc-015-p9-worker2
+---
+apiVersion: topology.volcano.sh/v1alpha1
+kind: HyperNode
+metadata:
+  name: zone-1
+spec:
+  tier: 2
+  tierName: zone
+  members:
+  - type: HyperNode
+    selector:
+      exactMatch:
+        name: rack-1

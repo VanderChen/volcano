@@ -1,0 +1,6 @@
+  a pod is terminating: bound with off: 1188
+  a pod is terminating: bound with off, only waits with on: 30
+  a pod is terminating: only waits with both: 42
+  a pod is terminating: only waits with off: 42
+  no pod is terminating: bound with off: 5768
+  examples: [1668, 2322, 2581, 3609, 3663, 3821, 4066, 4344, 4632, 4659]

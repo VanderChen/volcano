@@ -1,0 +1,33 @@
+# P9c: cost on the failure path with the prechecks. Same benchmark rows and conditions as benchmark-p9a.txt
+# (-benchtime=1x, one run each, GOFLAGS=-p=4 GOMAXPROCS=8, cap 16G), tree volcano-015-p9 @ 660dd0453 (wip of P9c,
+# before the review fixes of P9a). 2026-11-30 05:07 UTC. Load average of the host during the runs: 3.0-4.3 (not quiet).
+
+## ranked (deterministicTieBreak, rankVerify, fitBound, subGroupJobRank) + orderRetry
+failure/short-of-rack/racks=64/nodes=64/jobs=1/policies=2/subgroups=16/tasks=8/short-of-rack=pool    1294011593 ns/op     15872 allocate-events/op     15872 deallocate-events/op     16105 predicates/op     16105 task-attempts/op   563284144 B/op    7024467 allocs/op
+failure/short-of-rack/racks=66/nodes=66/jobs=1/policies=2/subgroups=16/tasks=8/short-of-rack=room      45249511 ns/op       496 allocate-events/op       496 deallocate-events/op       496 predicates/op       496 task-attempts/op    19263304 B/op     229254 allocs/op
+failure/short-of-rack/racks=256/nodes=256/jobs=1/policies=2/subgroups=64/tasks=8/short-of-rack=pool 42561518210 ns/op    260096 allocate-events/op    260096 deallocate-events/op    261893 predicates/op    261893 task-attempts/op 15646102344 B/op  195626585 allocs/op
+failure/short-of-rack/racks=258/nodes=258/jobs=1/policies=2/subgroups=64/tasks=8/short-of-rack=room   339176001 ns/op      2032 allocate-events/op      2032 deallocate-events/op      2032 predicates/op      2032 task-attempts/op   128682576 B/op    1571812 allocs/op
+
+## search that tries all + orderRetry (32 SubGroups)
+failure/short-of-rack/racks=64/nodes=64/jobs=1/policies=2/subgroups=16/tasks=8/short-of-rack=pool   15075627503 ns/op    269824 allocate-events/op    269824 deallocate-events/op    256000 predicates/op    256000 task-attempts/op  7351589776 B/op   87415027 allocs/op
+failure/short-of-rack/racks=66/nodes=66/jobs=1/policies=2/subgroups=16/tasks=8/short-of-rack=room     447384998 ns/op      8432 allocate-events/op      8432 deallocate-events/op      7936 predicates/op      7936 task-attempts/op   227540320 B/op    2649476 allocs/op
+
+## summary (task attempts, time): argument off -> P9a -> P9c
+# short by room (two racks have room for all tasks of a SubGroup but one): the count leaves the zones out
+#   ranked, 32 SubGroups        496 -> 15,872 -> 496         45 ms -> 1.28 s -> 45 ms
+#   ranked, 128 SubGroups     2,032 -> 260,096 -> 2,032      0.33 s -> 41.7 s -> 0.34 s
+#   tries all, 32 SubGroups   7,936 -> 253,952 -> 7,936      0.48 s -> 14.5 s -> 0.45 s
+# short by pool (a rack is not of the pool the pods select): the free resources do not tell; unchanged
+#   ranked, 32 SubGroups        504 -> 16,105 -> 16,105      46 ms -> 1.32 s -> 1.29 s
+#   ranked, 128 SubGroups     2,049 -> 261,893 -> 261,893    0.37 s -> 43.2 s -> 42.6 s
+#   tries all, 32 SubGroups   8,000 -> 256,000 -> 256,000    0.59 s -> 15.2 s -> 15.1 s
+
+## re-check after the review fixes (P9c tree at b28937b1a, rebased on the P9a tip d942869d7; 2026-11-30 06:43 UTC, load average 2.0-3.2): the callback counts are unchanged
+## ranked, orderRetry: true
+failure/short-of-rack/racks=64/nodes=64/jobs=1/policies=2/subgroups=16/tasks=8/short-of-rack=pool-8         	       1	1322306325 ns/op	     15872 allocate-events/op	     15872 deallocate-events/op	     16105 predicates/op	     16105 task-attempts/op	562941136 B/op	 7021592 allocs/op
+failure/short-of-rack/racks=66/nodes=66/jobs=1/policies=2/subgroups=16/tasks=8/short-of-rack=room-8         	       1	  41477140 ns/op	       496.0 allocate-events/op	       496.0 deallocate-events/op	       496.0 predicates/op	       496.0 task-attempts/op	19225016 B/op	  229239 allocs/op
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	1.419s
+## search that tries all, orderRetry: true
+failure/short-of-rack/racks=64/nodes=64/jobs=1/policies=2/subgroups=16/tasks=8/short-of-rack=pool-8         	       1	15142029240 ns/op	    269824 allocate-events/op	    269824 deallocate-events/op	    256000 predicates/op	    256000 task-attempts/op	7348045552 B/op	87395168 allocs/op
+failure/short-of-rack/racks=66/nodes=66/jobs=1/policies=2/subgroups=16/tasks=8/short-of-rack=room-8         	       1	 468891409 ns/op	      8432 allocate-events/op	      8432 deallocate-events/op	      7936 predicates/op	      7936 task-attempts/op	227641152 B/op	 2649024 allocs/op
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	15.667s

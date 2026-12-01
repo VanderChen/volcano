@@ -1,0 +1,45 @@
+tag fact, 20 family/seed pairs: sub:1 sub:2 sub:3 sub:4 queue:1 queue:2 queue:3 queue:4 anti:1 anti:2 anti:3 anti:4 kinds:1 kinds:2 kinds:3 kinds:4 tight:1 tight:2 tight:3 tight:4
+    9600  a. off path, sets without tie-break: sessions (not comparable)
+    9600  a. off path, tie-break sets: sessions compared
+    9600  a. off path: sessions whose log differs in bytes (the key hyperNodeDecisionRecord=false)
+    9600  b. argument without rankVerify: sessions
+    4800  b. tie-break sets compared
+     148  c. ... of which in the PodGroup event: 1
+    9600  c. argument with rankVerify: sessions
+    6064  c. counts compared with the HyperNode summary
+     148  c. placed (ready) jobs with a summary of a second search
+       8  c. ready jobs searched for pods left, nothing placed: summary set
+    6064  c. summaries
+    4800  c. tie-break sets compared
+    2904  c. unplaced jobs with a summary
+   19200  sessions per arm
+--- jobs by class (tie-break, rankVerify, class): base-off / p5-off / p5-on
+    tie=False rank=False bound   :    4288    4284    4278
+    tie=False rank=False nothing :    2893    2897    2896
+    tie=False rank=False waiting :     435     435     442
+    tie=False rank=True  bound   :    4296    4296    4292
+    tie=False rank=True  nothing :    2901    2907    2910
+    tie=False rank=True  waiting :     419     413     414
+    tie=True  rank=False bound   :    4280    4280    4280
+    tie=True  rank=False nothing :    2944    2944    2944
+    tie=True  rank=False waiting :     392     392     392
+    tie=True  rank=True  bound   :    4300    4300    4300
+    tie=True  rank=True  nothing :    2944    2944    2944
+    tie=True  rank=True  waiting :     372     372     372
+--- task attempts (tie-break, rankVerify): base-off / p5-off / p5-on
+    tie=False rank=False:    183874    184109    183863
+    tie=False rank=True :    145472    145285    145325
+    tie=True  rank=False:    185056    185056    185056
+    tie=True  rank=True :    146398    146398    146398
+--- log lines the argument adds at verbosity 3 (rankVerify, kind)
+    rank=False ignored     : 19200
+    rank=True  selected    : 11363
+--- summaries by kind and class of the job
+    no hyperNode is available    nothing : 669
+    no placement exists          bound   : 36
+    no placement exists          nothing : 755
+    no placement found           bound   : 238
+    no placement found           nothing : 4366
+--- "no placement exists" against the other argument sets and trees
+    jobs that report it: 1460
+    contradicted by a placement in another set or tree with the other jobs placed the same: 0

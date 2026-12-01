@@ -1,0 +1,18 @@
+docs: describe hyperNodeDecisionRecordEnable
+
+The user guide gets the row of the argument and notes on what it records,
+with the message of a PodGroup without and with it, on when the summary
+says that no placement exists and what that is relative to, on what it
+never holds and why, on what its counts are stable against and what they
+follow (the places in which jobs that are searched earlier in the session
+wait, a cluster that changes, with the numbers that were measured, and the
+unschedulable job cache), on who should not set it, on the PodGroupPending
+event of a Volcano Job that shows the summary too, on what stays on a
+PodGroup when the argument is unset or the scheduler rolled back, on
+JobInfo.FitError for authors of plugins, on the log lines and on the
+metrics. The design note on scheduling reasons describes the part "Search:"
+of the message, and the list of metrics the five metrics of the searches,
+when their series appear and that they stay until the scheduler restarts.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+

@@ -1,0 +1,80 @@
+goos: linux
+goarch: amd64
+pkg: volcano.sh/volcano/pkg/scheduler/actions/allocate
+cpu: AMD EPYC 9474F 48-Core Processor               
+                                                                                                 │   base.txt   │               off.txt                │
+                                                                                                 │    sec/op    │     sec/op      vs base              │
+AllocateWithHyperNodeSearch/failure/fragmented/racks=64/nodes=1024/jobs=20/tasks=8-32              93.71m ± 13%   102.46m ±  10%       ~ (p=0.240 n=6)
+AllocateWithHyperNodeSearch/failure/fragmented/racks=320/nodes=5120/jobs=20/tasks=8-32             494.2m ± 12%    517.0m ±  10%       ~ (p=0.485 n=6)
+AllocateWithHyperNodeSearch/failure/fragmented/racks=64/nodes=1024/jobs=8/subgroups=4/tasks=4-32   110.9m ±  9%    117.9m ±  12%       ~ (p=0.093 n=6)
+AllocateWithHyperNodeSearch/failure/unmatched-selector/racks=64/nodes=1024/jobs=20/tasks=8-32      100.1m ± 16%    110.1m ± 144%       ~ (p=0.093 n=6)
+AllocateWithHyperNodeSearch/failure/fragmented/racks=64/nodes=1024/jobs=20/tasks=8/room=7-32                       680.0m ± 140%
+AllocateWithHyperNodeSearch/failure/unmatched-selector/racks=32/nodes=4096/jobs=2/tasks=1000-32                    38.27m ± 106%
+geomean                                                                                            150.6m          161.7m         +7.54%
+
+                                                                                                 │      base.txt      │                  off.txt                   │
+                                                                                                 │ allocate-events/op │ allocate-events/op  vs base                │
+AllocateWithHyperNodeSearch/failure/fragmented/racks=64/nodes=1024/jobs=20/tasks=8-32                    0.000 ± 0%             0.000 ± 0%       ~ (p=1.000 n=6) ¹
+AllocateWithHyperNodeSearch/failure/fragmented/racks=320/nodes=5120/jobs=20/tasks=8-32                   0.000 ± 0%             0.000 ± 0%       ~ (p=1.000 n=6) ¹
+AllocateWithHyperNodeSearch/failure/fragmented/racks=64/nodes=1024/jobs=8/subgroups=4/tasks=4-32         0.000 ± 0%             0.000 ± 0%       ~ (p=1.000 n=6) ¹
+AllocateWithHyperNodeSearch/failure/unmatched-selector/racks=64/nodes=1024/jobs=20/tasks=8-32            0.000 ± 0%             0.000 ± 0%       ~ (p=1.000 n=6) ¹
+AllocateWithHyperNodeSearch/failure/fragmented/racks=64/nodes=1024/jobs=20/tasks=8/room=7-32                                   8.960k ± 0%
+AllocateWithHyperNodeSearch/failure/unmatched-selector/racks=32/nodes=4096/jobs=2/tasks=1000-32                                 0.000 ± 0%
+geomean                                                                                                             ²                       +0.00%               ²
+¹ all samples are equal
+² summaries must be >0 to compute geomean
+
+                                                                                                 │       base.txt       │                   off.txt                    │
+                                                                                                 │ deallocate-events/op │ deallocate-events/op  vs base                │
+AllocateWithHyperNodeSearch/failure/fragmented/racks=64/nodes=1024/jobs=20/tasks=8-32                      0.000 ± 0%               0.000 ± 0%       ~ (p=1.000 n=6) ¹
+AllocateWithHyperNodeSearch/failure/fragmented/racks=320/nodes=5120/jobs=20/tasks=8-32                     0.000 ± 0%               0.000 ± 0%       ~ (p=1.000 n=6) ¹
+AllocateWithHyperNodeSearch/failure/fragmented/racks=64/nodes=1024/jobs=8/subgroups=4/tasks=4-32           0.000 ± 0%               0.000 ± 0%       ~ (p=1.000 n=6) ¹
+AllocateWithHyperNodeSearch/failure/unmatched-selector/racks=64/nodes=1024/jobs=20/tasks=8-32              0.000 ± 0%               0.000 ± 0%       ~ (p=1.000 n=6) ¹
+AllocateWithHyperNodeSearch/failure/fragmented/racks=64/nodes=1024/jobs=20/tasks=8/room=7-32                                       8.960k ± 0%
+AllocateWithHyperNodeSearch/failure/unmatched-selector/racks=32/nodes=4096/jobs=2/tasks=1000-32                                     0.000 ± 0%
+geomean                                                                                                               ²                         +0.00%               ²
+¹ all samples are equal
+² summaries must be >0 to compute geomean
+
+                                                                                                 │   base.txt    │                off.txt                │
+                                                                                                 │ predicates/op │ predicates/op  vs base                │
+AllocateWithHyperNodeSearch/failure/fragmented/racks=64/nodes=1024/jobs=20/tasks=8-32               0.000 ± 0%        0.000 ± 0%       ~ (p=1.000 n=6) ¹
+AllocateWithHyperNodeSearch/failure/fragmented/racks=320/nodes=5120/jobs=20/tasks=8-32              0.000 ± 0%        0.000 ± 0%       ~ (p=1.000 n=6) ¹
+AllocateWithHyperNodeSearch/failure/fragmented/racks=64/nodes=1024/jobs=8/subgroups=4/tasks=4-32    0.000 ± 0%        0.000 ± 0%       ~ (p=1.000 n=6) ¹
+AllocateWithHyperNodeSearch/failure/unmatched-selector/racks=64/nodes=1024/jobs=20/tasks=8-32      20.48k ± 0%       20.48k ± 0%       ~ (p=1.000 n=6) ¹
+AllocateWithHyperNodeSearch/failure/fragmented/racks=64/nodes=1024/jobs=20/tasks=8/room=7-32                         8.960k ± 0%
+AllocateWithHyperNodeSearch/failure/unmatched-selector/racks=32/nodes=4096/jobs=2/tasks=1000-32                      8.192k ± 0%
+geomean                                                                                                        ²                  +0.00%               ²
+¹ all samples are equal
+² summaries must be >0 to compute geomean
+
+                                                                                                 │     base.txt     │                 off.txt                  │
+                                                                                                 │ task-attempts/op │ task-attempts/op  vs base                │
+AllocateWithHyperNodeSearch/failure/fragmented/racks=64/nodes=1024/jobs=20/tasks=8-32                   1.280k ± 0%        1.280k ± 0%       ~ (p=1.000 n=6) ¹
+AllocateWithHyperNodeSearch/failure/fragmented/racks=320/nodes=5120/jobs=20/tasks=8-32                  6.400k ± 0%        6.400k ± 0%       ~ (p=1.000 n=6) ¹
+AllocateWithHyperNodeSearch/failure/fragmented/racks=64/nodes=1024/jobs=8/subgroups=4/tasks=4-32        2.048k ± 0%        2.048k ± 0%       ~ (p=1.000 n=6) ¹
+AllocateWithHyperNodeSearch/failure/unmatched-selector/racks=64/nodes=1024/jobs=20/tasks=8-32           1.280k ± 0%        1.280k ± 0%       ~ (p=1.000 n=6) ¹
+AllocateWithHyperNodeSearch/failure/fragmented/racks=64/nodes=1024/jobs=20/tasks=8/room=7-32                               10.24k ± 0%
+AllocateWithHyperNodeSearch/failure/unmatched-selector/racks=32/nodes=4096/jobs=2/tasks=1000-32                             64.00 ± 0%
+geomean                                                                                                 2.153k             1.554k       +0.00%
+¹ all samples are equal
+
+                                                                                                 │   base.txt   │              off.txt               │
+                                                                                                 │     B/op     │     B/op      vs base              │
+AllocateWithHyperNodeSearch/failure/fragmented/racks=64/nodes=1024/jobs=20/tasks=8-32              47.73Mi ± 0%   47.76Mi ± 0%       ~ (p=0.132 n=6)
+AllocateWithHyperNodeSearch/failure/fragmented/racks=320/nodes=5120/jobs=20/tasks=8-32             237.0Mi ± 0%   237.0Mi ± 0%  +0.03% (p=0.002 n=6)
+AllocateWithHyperNodeSearch/failure/fragmented/racks=64/nodes=1024/jobs=8/subgroups=4/tasks=4-32   65.39Mi ± 0%   65.42Mi ± 0%       ~ (p=0.132 n=6)
+AllocateWithHyperNodeSearch/failure/unmatched-selector/racks=64/nodes=1024/jobs=20/tasks=8-32      52.75Mi ± 0%   52.77Mi ± 0%  +0.03% (p=0.026 n=6)
+AllocateWithHyperNodeSearch/failure/fragmented/racks=64/nodes=1024/jobs=20/tasks=8/room=7-32                      289.8Mi ± 0%
+AllocateWithHyperNodeSearch/failure/unmatched-selector/racks=32/nodes=4096/jobs=2/tasks=1000-32                   19.49Mi ± 0%
+geomean                                                                                            79.03Mi        77.75Mi       +0.05%
+
+                                                                                                 │  base.txt   │              off.txt              │
+                                                                                                 │  allocs/op  │  allocs/op   vs base              │
+AllocateWithHyperNodeSearch/failure/fragmented/racks=64/nodes=1024/jobs=20/tasks=8-32              705.1k ± 0%   705.0k ± 0%       ~ (p=0.485 n=6)
+AllocateWithHyperNodeSearch/failure/fragmented/racks=320/nodes=5120/jobs=20/tasks=8-32             3.506M ± 0%   3.506M ± 0%       ~ (p=0.162 n=6)
+AllocateWithHyperNodeSearch/failure/fragmented/racks=64/nodes=1024/jobs=8/subgroups=4/tasks=4-32   974.4k ± 0%   974.5k ± 0%       ~ (p=0.310 n=6)
+AllocateWithHyperNodeSearch/failure/unmatched-selector/racks=64/nodes=1024/jobs=20/tasks=8-32      829.9k ± 0%   829.9k ± 0%       ~ (p=0.240 n=6)
+AllocateWithHyperNodeSearch/failure/fragmented/racks=64/nodes=1024/jobs=20/tasks=8/room=7-32                     3.527M ± 0%
+AllocateWithHyperNodeSearch/failure/unmatched-selector/racks=32/nodes=4096/jobs=2/tasks=1000-32                  246.8k ± 0%
+geomean                                                                                            1.189M        1.097M       -0.00%

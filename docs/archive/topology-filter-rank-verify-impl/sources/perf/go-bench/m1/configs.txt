@@ -1,0 +1,11 @@
+# M1 / M2: configurations of the Go benchmark matrix (tools/bench-matrix.sh).
+# <label>|<searchOptions fields forced on>; the first line is the changed tree with every option off.
+# The base tree (P1, scheduler code of upstream 2006640ed) is run by the script itself.
+off|
+tie|deterministicTieBreak: true
+rank|deterministicTieBreak: true, rankVerify: true
+rank-fit|deterministicTieBreak: true, rankVerify: true, fitBound: true
+rank-fit-sg|deterministicTieBreak: true, rankVerify: true, fitBound: true, subGroupJobRank: true
+retry|orderRetry: true
+all|deterministicTieBreak: true, rankVerify: true, fitBound: true, subGroupJobRank: true, queueNodeFilter: true, orderRetry: true
+all-record|deterministicTieBreak: true, rankVerify: true, fitBound: true, subGroupJobRank: true, queueNodeFilter: true, orderRetry: true, decisionRecord: true

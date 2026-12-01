@@ -1,0 +1,35 @@
+# A job of three partitions of two pods. The job must fit the zone (tier 2),
+# each partition one rack (tier 1). Each pod needs 2 slots, the job 12: more
+# than any rack has, so the job needs the zone.
+apiVersion: batch.volcano.sh/v1alpha1
+kind: Job
+metadata:
+  name: subgroups
+  namespace: default
+spec:
+  schedulerName: volcano
+  minAvailable: 6
+  queue: default
+  networkTopology:
+    mode: hard
+    highestTierAllowed: 2
+  tasks:
+  - name: worker
+    replicas: 6
+    partitionPolicy:
+      totalPartitions: 3
+      partitionSize: 2
+      networkTopology:
+        mode: hard
+        highestTierAllowed: 1
+    template:
+      spec:
+        terminationGracePeriodSeconds: 0
+        containers:
+        - name: main
+          image: busybox:1.36
+          imagePullPolicy: IfNotPresent
+          command: ["sleep", "3600"]
+          resources:
+            requests: {vc015.volcano.sh/slot: "2"}
+            limits: {vc015.volcano.sh/slot: "2"}

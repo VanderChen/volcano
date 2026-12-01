@@ -1,0 +1,74 @@
+Construction "flip": 64 racks (4 zones x 16 racks x 4 nodes), every rack one freed pod short of holding the job by its resources, the pods select nodes no rack has;
+n pending jobs of 4 pods of 4 CPUs that must share a rack. PodGroup and pod updates of the jobs by session, without / with the argument.
+
+== an occupant pod is deleted after every session; 1 pending job(s); set tie+rank
+   off PodGroup updates by session:   1   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   total 1; pod updates total 4
+   on  PodGroup updates by session:   1   1   0   1   0   0   0   1   0   0   0   1   0   0   0   1   0   0   0   1   total 7; pod updates total 4
+   summary of job0 (on), where it changes: 1: no placement exists, tier-1: 64 skipped by resources | 2: no placement found, tier-1: 1 failed verification, 63 skipped by resources | 4: no placement found, tier-1: 2 failed verification, 62 skipped by resources | 8: no placement found, tier-1: 3 failed verification, 61 skipped by resources | 12: no placement found, tier-1: 4 failed verification, 60 skipped by resources | 16: no placement found, tier-1: 5 failed verification, 59 skipped by resources | 20: no placement found, tier-1: 6 failed verification, 58 skipped by resources
+   part Node: of job0 (off), where it changes: 1: 64/69 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/4 (4 networkTopology)
+
+== an occupant pod is deleted after every session; 1 pending job(s); set tie+rank+fit
+   off PodGroup updates by session:   1   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   total 1; pod updates total 4
+   on  PodGroup updates by session:   1   1   0   1   0   0   0   1   0   0   0   1   0   0   0   1   0   0   0   1   total 7; pod updates total 4
+   summary of job0 (on), where it changes: 1: no placement exists, tier-1: 64 skipped by resources | 2: no placement found, tier-1: 1 failed verification, 63 skipped by resources | 4: no placement found, tier-1: 2 failed verification, 62 skipped by resources | 8: no placement found, tier-1: 3 failed verification, 61 skipped by resources | 12: no placement found, tier-1: 4 failed verification, 60 skipped by resources | 16: no placement found, tier-1: 5 failed verification, 59 skipped by resources | 20: no placement found, tier-1: 6 failed verification, 58 skipped by resources
+   part Node: of job0 (off), where it changes: 1: 64/69 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/4 (4 networkTopology)
+
+== an occupant pod is deleted after every session; 20 pending job(s); set tie+rank
+   off PodGroup updates by session:  20   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   total 20; pod updates total 80
+   on  PodGroup updates by session:  20  20   0  20   0   0   0  20   0   0   0  20   0   0   0  20   0   0   0  20   total 140; pod updates total 80
+   summary of job0 (on), where it changes: 1: no placement exists, tier-1: 64 skipped by resources | 2: no placement found, tier-1: 1 failed verification, 63 skipped by resources | 4: no placement found, tier-1: 2 failed verification, 62 skipped by resources | 8: no placement found, tier-1: 3 failed verification, 61 skipped by resources | 12: no placement found, tier-1: 4 failed verification, 60 skipped by resources | 16: no placement found, tier-1: 5 failed verification, 59 skipped by resources | 20: no placement found, tier-1: 6 failed verification, 58 skipped by resources
+   part Node: of job0 (off), where it changes: 1: 64/69 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/4 (4 networkTopology)
+
+== an occupant pod is deleted after every session; 20 pending job(s); set tie+rank+fit
+   off PodGroup updates by session:  20   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   total 20; pod updates total 80
+   on  PodGroup updates by session:  20  20   0  20   0   0   0  20   0   0   0  20   0   0   0  20   0   0   0  20   total 140; pod updates total 80
+   summary of job0 (on), where it changes: 1: no placement exists, tier-1: 64 skipped by resources | 2: no placement found, tier-1: 1 failed verification, 63 skipped by resources | 4: no placement found, tier-1: 2 failed verification, 62 skipped by resources | 8: no placement found, tier-1: 3 failed verification, 61 skipped by resources | 12: no placement found, tier-1: 4 failed verification, 60 skipped by resources | 16: no placement found, tier-1: 5 failed verification, 59 skipped by resources | 20: no placement found, tier-1: 6 failed verification, 58 skipped by resources
+   part Node: of job0 (off), where it changes: 1: 64/69 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/4 (4 networkTopology)
+
+== an occupant pod is deleted after every session; 100 pending job(s); set tie+rank
+   off PodGroup updates by session: 100   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   total 100; pod updates total 400
+   on  PodGroup updates by session: 100 100   0 100   0   0   0 100   0   0   0 100   0   0   0 100   0   0   0 100   total 700; pod updates total 400
+   summary of job0 (on), where it changes: 1: no placement exists, tier-1: 64 skipped by resources | 2: no placement found, tier-1: 1 failed verification, 63 skipped by resources | 4: no placement found, tier-1: 2 failed verification, 62 skipped by resources | 8: no placement found, tier-1: 3 failed verification, 61 skipped by resources | 12: no placement found, tier-1: 4 failed verification, 60 skipped by resources | 16: no placement found, tier-1: 5 failed verification, 59 skipped by resources | 20: no placement found, tier-1: 6 failed verification, 58 skipped by resources
+   part Node: of job0 (off), where it changes: 1: 64/69 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/4 (4 networkTopology)
+
+== an occupant pod is deleted after every session; 100 pending job(s); set tie+rank+fit
+   off PodGroup updates by session: 100   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   total 100; pod updates total 400
+   on  PodGroup updates by session: 100 100   0 100   0   0   0 100   0   0   0 100   0   0   0 100   0   0   0 100   total 700; pod updates total 400
+   summary of job0 (on), where it changes: 1: no placement exists, tier-1: 64 skipped by resources | 2: no placement found, tier-1: 1 failed verification, 63 skipped by resources | 4: no placement found, tier-1: 2 failed verification, 62 skipped by resources | 8: no placement found, tier-1: 3 failed verification, 61 skipped by resources | 12: no placement found, tier-1: 4 failed verification, 60 skipped by resources | 16: no placement found, tier-1: 5 failed verification, 59 skipped by resources | 20: no placement found, tier-1: 6 failed verification, 58 skipped by resources
+   part Node: of job0 (off), where it changes: 1: 64/69 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/4 (4 networkTopology)
+
+== an occupant pod is deleted after every session and back a session later; 1 pending job(s); set tie+rank
+   off PodGroup updates by session:   1   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   total 1; pod updates total 4
+   on  PodGroup updates by session:   1   1   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   total 2; pod updates total 4
+   summary of job0 (on), where it changes: 1: no placement exists, tier-1: 64 skipped by resources | 2: no placement found, tier-1: 1 failed verification, 63 skipped by resources
+   part Node: of job0 (off), where it changes: 1: 64/69 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/4 (4 networkTopology)
+
+== an occupant pod is deleted after every session and back a session later; 1 pending job(s); set tie+rank+fit
+   off PodGroup updates by session:   1   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   total 1; pod updates total 4
+   on  PodGroup updates by session:   1   1   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   total 2; pod updates total 4
+   summary of job0 (on), where it changes: 1: no placement exists, tier-1: 64 skipped by resources | 2: no placement found, tier-1: 1 failed verification, 63 skipped by resources
+   part Node: of job0 (off), where it changes: 1: 64/69 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/4 (4 networkTopology)
+
+== an occupant pod is deleted after every session and back a session later; 20 pending job(s); set tie+rank
+   off PodGroup updates by session:  20   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   total 20; pod updates total 80
+   on  PodGroup updates by session:  20  20   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   total 40; pod updates total 80
+   summary of job0 (on), where it changes: 1: no placement exists, tier-1: 64 skipped by resources | 2: no placement found, tier-1: 1 failed verification, 63 skipped by resources
+   part Node: of job0 (off), where it changes: 1: 64/69 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/4 (4 networkTopology)
+
+== an occupant pod is deleted after every session and back a session later; 20 pending job(s); set tie+rank+fit
+   off PodGroup updates by session:  20   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   total 20; pod updates total 80
+   on  PodGroup updates by session:  20  20   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   total 40; pod updates total 80
+   summary of job0 (on), where it changes: 1: no placement exists, tier-1: 64 skipped by resources | 2: no placement found, tier-1: 1 failed verification, 63 skipped by resources
+   part Node: of job0 (off), where it changes: 1: 64/69 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/4 (4 networkTopology)
+
+== an occupant pod is deleted after every session and back a session later; 100 pending job(s); set tie+rank
+   off PodGroup updates by session: 100   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   total 100; pod updates total 400
+   on  PodGroup updates by session: 100 100   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   total 200; pod updates total 400
+   summary of job0 (on), where it changes: 1: no placement exists, tier-1: 64 skipped by resources | 2: no placement found, tier-1: 1 failed verification, 63 skipped by resources
+   part Node: of job0 (off), where it changes: 1: 64/69 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/4 (4 networkTopology)
+
+== an occupant pod is deleted after every session and back a session later; 100 pending job(s); set tie+rank+fit
+   off PodGroup updates by session: 100   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   total 100; pod updates total 400
+   on  PodGroup updates by session: 100 100   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   total 200; pod updates total 400
+   summary of job0 (on), where it changes: 1: no placement exists, tier-1: 64 skipped by resources | 2: no placement found, tier-1: 1 failed verification, 63 skipped by resources
+   part Node: of job0 (off), where it changes: 1: 64/69 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/4 (4 networkTopology)

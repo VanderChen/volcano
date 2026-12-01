@@ -1,0 +1,56 @@
+p9b2 off cache=0 delete=0 sub seed=1: 900 sessions
+p9b2 on cache=0 delete=0 sub seed=1: 900 sessions
+p9b2 onoff cache=0 delete=0 sub seed=1: 900 sessions
+p9b2 off cache=0 delete=2 sub seed=1: 900 sessions
+p9b2 on cache=0 delete=2 sub seed=1: 900 sessions
+p9b2 onoff cache=0 delete=2 sub seed=1: 900 sessions
+p9b2 off cache=1 delete=2 sub seed=1: 900 sessions
+p9b2 on cache=1 delete=2 sub seed=1: 900 sessions
+p9b2 off cache=0 delete=0 sub seed=2: 900 sessions
+p9b2 on cache=0 delete=0 sub seed=2: 900 sessions
+p9b2 onoff cache=0 delete=0 sub seed=2: 900 sessions
+p9b2 off cache=0 delete=2 sub seed=2: 900 sessions
+p9b2 on cache=0 delete=2 sub seed=2: 900 sessions
+p9b2 onoff cache=0 delete=2 sub seed=2: 900 sessions
+p9b2 off cache=1 delete=2 sub seed=2: 900 sessions
+p9b2 on cache=1 delete=2 sub seed=2: 900 sessions
+p9b2 off cache=0 delete=0 queue seed=1: 900 sessions
+p9b2 on cache=0 delete=0 queue seed=1: 900 sessions
+p9b2 onoff cache=0 delete=0 queue seed=1: 900 sessions
+p9b2 off cache=0 delete=2 queue seed=1: 900 sessions
+p9b2 on cache=0 delete=2 queue seed=1: 900 sessions
+p9b2 onoff cache=0 delete=2 queue seed=1: 900 sessions
+p9b2 off cache=1 delete=2 queue seed=1: 900 sessions
+p9b2 on cache=1 delete=2 queue seed=1: 900 sessions
+p9b2 off cache=0 delete=0 queue seed=2: 900 sessions
+p9b2 on cache=0 delete=0 queue seed=2: 900 sessions
+p9b2 onoff cache=0 delete=0 queue seed=2: 900 sessions
+p9b2 off cache=0 delete=2 queue seed=2: 900 sessions
+p9b2 on cache=0 delete=2 queue seed=2: 900 sessions
+p9b2 onoff cache=0 delete=2 queue seed=2: 900 sessions
+p9b2 off cache=1 delete=2 queue seed=2: 900 sessions
+p9b2 on cache=1 delete=2 queue seed=2: 900 sessions
+p9b2 off cache=0 delete=0 anti seed=1: 900 sessions
+p9b2 on cache=0 delete=0 anti seed=1: 900 sessions
+p9b2 onoff cache=0 delete=0 anti seed=1: 900 sessions
+p9b2 off cache=0 delete=2 anti seed=1: 900 sessions
+p9b2 on cache=0 delete=2 anti seed=1: 900 sessions
+p9b2 onoff cache=0 delete=2 anti seed=1: 900 sessions
+p9b2 off cache=1 delete=2 anti seed=1: 900 sessions
+p9b2 on cache=1 delete=2 anti seed=1: 900 sessions
+p9b2 off cache=0 delete=0 anti seed=2: 900 sessions
+p9b2 on cache=0 delete=0 anti seed=2: 900 sessions
+p9b2 onoff cache=0 delete=0 anti seed=2: 900 sessions
+p9b2 off cache=0 delete=2 anti seed=2: 900 sessions
+p9b2 on cache=0 delete=2 anti seed=2: 900 sessions
+p9b2 onoff cache=0 delete=2 anti seed=2: 900 sessions
+p9b2 off cache=1 delete=2 anti seed=2: 900 sessions
+p9b2 on cache=1 delete=2 anti seed=2: 900 sessions
+cases and cost p9a2 done
+cases and cost p9c2 done
+cases and cost p9b2 done
+off logs p9b2 done
+
+real	5m27.131s
+user	7m10.125s
+sys	1m9.180s

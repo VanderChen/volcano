@@ -1,0 +1,83 @@
+## fits
+base: run 1: 2 pods in rack-a; run 2: 2 pods in rack-a; run 3: 2 pods in rack-a; 
+off: run 1: 2 pods in rack-a; run 2: 2 pods in rack-a; run 3: 2 pods in rack-a; 
+on: run 1: 2 pods in rack-a; run 2: 2 pods in rack-a; run 3: 2 pods in rack-a; 
+on-rank: run 1: 2 pods in rack-a; run 2: 2 pods in rack-a; run 3: 2 pods in rack-a; 
+## short
+base:
+    {"podgroup":"condition","type":"Unschedulable","status":"True","reason":"NotEnoughResources","message":"1/2 tasks in gang unschedulable: pod group is not ready, 2 Pending, 2 minAvailable; Pending: 1 Schedulable, 1 Unschedulable. HyperNode: 3/5 hyperNodes available: tier-3 0/1 (1 networkTopology); zone 0/1 (1 networkTopology); rack 3/3; Node: short-worker-1: In hyperNode rack-c: 0/2 nodes are unavailable: 2 Insufficient vc015.volcano.sh/slot."}
+    {"pod":"short-worker-0","phase":"Pending","reason":"Schedulable","message":"Pod default/short-worker-0 can possibly be assigned to a node of rack-c, once minAvailable is satisfied; HyperNode: 3/5 hyperNodes available: tier-3 0/1 (1 networkTopology); zone 0/1 (1 networkTopology); rack 3/3"}
+    {"pod":"short-worker-1","phase":"Pending","reason":"Unschedulable","message":"HyperNode: 3/5 hyperNodes available: tier-3 0/1 (1 networkTopology); zone 0/1 (1 networkTopology); rack 3/3; Node: In hyperNode rack-c: 0/2 nodes are unavailable: 2 Insufficient vc015.volcano.sh/slot."}
+    in 10s: 33 trials of a HyperNode, 0 times a HyperNode was left out
+off:
+    {"podgroup":"condition","type":"Unschedulable","status":"True","reason":"NotEnoughResources","message":"1/2 tasks in gang unschedulable: pod group is not ready, 2 Pending, 2 minAvailable; Pending: 1 Schedulable, 1 Unschedulable. HyperNode: 3/5 hyperNodes available: tier-3 0/1 (1 networkTopology); zone 0/1 (1 networkTopology); rack 3/3; Node: short-worker-1: In hyperNode rack-c: 0/2 nodes are unavailable: 2 Insufficient vc015.volcano.sh/slot."}
+    {"pod":"short-worker-0","phase":"Pending","reason":"Schedulable","message":"Pod default/short-worker-0 can possibly be assigned to a node of rack-c, once minAvailable is satisfied; HyperNode: 3/5 hyperNodes available: tier-3 0/1 (1 networkTopology); zone 0/1 (1 networkTopology); rack 3/3"}
+    {"pod":"short-worker-1","phase":"Pending","reason":"Unschedulable","message":"HyperNode: 3/5 hyperNodes available: tier-3 0/1 (1 networkTopology); zone 0/1 (1 networkTopology); rack 3/3; Node: In hyperNode rack-c: 0/2 nodes are unavailable: 2 Insufficient vc015.volcano.sh/slot."}
+    in 10s: 30 trials of a HyperNode, 0 times a HyperNode was left out
+on:
+    {"podgroup":"condition","type":"Unschedulable","status":"True","reason":"NotEnoughResources","message":"2/2 tasks in gang unschedulable: pod group is not ready, 2 Pending, 2 minAvailable; Pending: 2 Unschedulable. HyperNode: 3/5 hyperNodes available: tier-3 0/1 (1 networkTopology); zone 0/1 (1 networkTopology); rack 3/3; Node: short-worker-0: In hyperNode rack-c: resources fit at most 1 of 2 required pods: Insufficient vc015.volcano.sh/slot."}
+    {"pod":"short-worker-0","phase":"Pending","reason":"Unschedulable","message":"HyperNode: 3/5 hyperNodes available: tier-3 0/1 (1 networkTopology); zone 0/1 (1 networkTopology); rack 3/3; Node: In hyperNode rack-c: resources fit at most 1 of 2 required pods: Insufficient vc015.volcano.sh/slot."}
+    {"pod":"short-worker-1","phase":"Pending","reason":"Unschedulable","message":"HyperNode: 3/5 hyperNodes available: tier-3 0/1 (1 networkTopology); zone 0/1 (1 networkTopology); rack 3/3"}
+    in 10s: 0 trials of a HyperNode, 33 times a HyperNode was left out
+on-rank:
+    {"podgroup":"condition","type":"Unschedulable","status":"True","reason":"NotEnoughResources","message":"2/2 tasks in gang unschedulable: pod group is not ready, 2 Pending, 2 minAvailable; Pending: 2 Unschedulable. HyperNode: 3/5 hyperNodes available: tier-3 0/1 (1 networkTopology); zone 0/1 (1 networkTopology); rack 3/3; Node: short-worker-0: In hyperNode rack-c: resources fit at most 1 of 2 required pods: Insufficient vc015.volcano.sh/slot."}
+    {"pod":"short-worker-0","phase":"Pending","reason":"Unschedulable","message":"HyperNode: 3/5 hyperNodes available: tier-3 0/1 (1 networkTopology); zone 0/1 (1 networkTopology); rack 3/3; Node: In hyperNode rack-c: resources fit at most 1 of 2 required pods: Insufficient vc015.volcano.sh/slot."}
+    {"pod":"short-worker-1","phase":"Pending","reason":"Unschedulable","message":"HyperNode: 3/5 hyperNodes available: tier-3 0/1 (1 networkTopology); zone 0/1 (1 networkTopology); rack 3/3"}
+    in 10s: 0 trials of a HyperNode, 33 times a HyperNode was left out
+## short-mixed
+base:
+    {"podgroup":"condition","type":"Unschedulable","status":"True","reason":"NotEnoughResources","message":"1/2 tasks in gang unschedulable: pod group is not ready, 2 Pending, 2 minAvailable; Pending: 1 Schedulable, 1 Unschedulable. HyperNode: 3/5 hyperNodes available: tier-3 0/1 (1 networkTopology); zone 0/1 (1 networkTopology); rack 3/3; Node: mixed-worker-0: In hyperNode rack-c: 0/2 nodes are unavailable: 2 node(s) had untolerated taint(s)."}
+    {"pod":"mixed-worker-0","phase":"Pending","reason":"Schedulable","message":"Pod default/mixed-worker-0 can possibly be assigned to a node of rack-b, once minAvailable is satisfied; HyperNode: 3/5 hyperNodes available: tier-3 0/1 (1 networkTopology); zone 0/1 (1 networkTopology); rack 3/3"}
+    {"pod":"mixed-worker-1","phase":"Pending","reason":"Unschedulable","message":"HyperNode: 3/5 hyperNodes available: tier-3 0/1 (1 networkTopology); zone 0/1 (1 networkTopology); rack 3/3"}
+    in 10s: 30 trials of a HyperNode, 0 times a HyperNode was left out
+off:
+    {"podgroup":"condition","type":"Unschedulable","status":"True","reason":"NotEnoughResources","message":"1/2 tasks in gang unschedulable: pod group is not ready, 2 Pending, 2 minAvailable; Pending: 1 Schedulable, 1 Unschedulable. HyperNode: 3/5 hyperNodes available: tier-3 0/1 (1 networkTopology); zone 0/1 (1 networkTopology); rack 3/3; Node: mixed-worker-0: In hyperNode rack-c: 0/2 nodes are unavailable: 2 node(s) had untolerated taint(s)."}
+    {"pod":"mixed-worker-0","phase":"Pending","reason":"Schedulable","message":"Pod default/mixed-worker-0 can possibly be assigned to a node of rack-b, once minAvailable is satisfied; HyperNode: 3/5 hyperNodes available: tier-3 0/1 (1 networkTopology); zone 0/1 (1 networkTopology); rack 3/3"}
+    {"pod":"mixed-worker-1","phase":"Pending","reason":"Unschedulable","message":"HyperNode: 3/5 hyperNodes available: tier-3 0/1 (1 networkTopology); zone 0/1 (1 networkTopology); rack 3/3"}
+    in 10s: 33 trials of a HyperNode, 0 times a HyperNode was left out
+on:
+    {"podgroup":"condition","type":"Unschedulable","status":"True","reason":"NotEnoughResources","message":"2/2 tasks in gang unschedulable: pod group is not ready, 2 Pending, 2 minAvailable; Pending: 2 Unschedulable. HyperNode: 3/5 hyperNodes available: tier-3 0/1 (1 networkTopology); zone 0/1 (1 networkTopology); rack 3/3; Node: mixed-worker-0: In hyperNode rack-c: 0/2 nodes are unavailable: 2 node(s) had untolerated taint(s)."}
+    {"pod":"mixed-worker-0","phase":"Pending","reason":"Unschedulable","message":"HyperNode: 3/5 hyperNodes available: tier-3 0/1 (1 networkTopology); zone 0/1 (1 networkTopology); rack 3/3; Node: In hyperNode rack-c: 0/2 nodes are unavailable: 2 node(s) had untolerated taint(s)."}
+    {"pod":"mixed-worker-1","phase":"Pending","reason":"Unschedulable","message":"HyperNode: 3/5 hyperNodes available: tier-3 0/1 (1 networkTopology); zone 0/1 (1 networkTopology); rack 3/3"}
+    in 10s: 10 trials of a HyperNode, 20 times a HyperNode was left out
+on-rank:
+    {"podgroup":"condition","type":"Unschedulable","status":"True","reason":"NotEnoughResources","message":"2/2 tasks in gang unschedulable: pod group is not ready, 2 Pending, 2 minAvailable; Pending: 2 Unschedulable. HyperNode: 3/5 hyperNodes available: tier-3 0/1 (1 networkTopology); zone 0/1 (1 networkTopology); rack 3/3; Node: mixed-worker-0: In hyperNode rack-c: 0/2 nodes are unavailable: 2 node(s) had untolerated taint(s)."}
+    {"pod":"mixed-worker-0","phase":"Pending","reason":"Unschedulable","message":"HyperNode: 3/5 hyperNodes available: tier-3 0/1 (1 networkTopology); zone 0/1 (1 networkTopology); rack 3/3; Node: In hyperNode rack-c: 0/2 nodes are unavailable: 2 node(s) had untolerated taint(s)."}
+    {"pod":"mixed-worker-1","phase":"Pending","reason":"Unschedulable","message":"HyperNode: 3/5 hyperNodes available: tier-3 0/1 (1 networkTopology); zone 0/1 (1 networkTopology); rack 3/3"}
+    in 10s: 11 trials of a HyperNode, 22 times a HyperNode was left out
+## no-gang
+base: 1 pod runs; pending pod: Unschedulable: In hyperNode rack-<x>: 0/2 nodes are unavailable: 2 Insufficient vc015.volcano.sh/slot.
+off: 1 pod runs; pending pod: Unschedulable: In hyperNode rack-<x>: 0/2 nodes are unavailable: 2 Insufficient vc015.volcano.sh/slot.
+on: 1 pod runs; pending pod: Unschedulable: In hyperNode rack-<x>: resources fit at most 0 of 1 required pods: Insufficient vc015.volcano.sh/slot.
+on-rank: 1 pod runs; pending pod: Unschedulable: In hyperNode rack-<x>: resources fit at most 0 of 1 required pods: Insufficient vc015.volcano.sh/slot.
+## cache-short
+base: 2s, 2 rack-b
+    event cshort-worker-0 FailedScheduling: Pod default/cshort-worker-0 can possibly be assigned to <node>, once minAvailable is satisfied; HyperNode: 3/5 hyperNodes available: tier-3 0/1 (1 networkTopology); zone 0/1 (1 networkTopology); rack 3/3
+    event cshort-worker-1 FailedScheduling: HyperNode: 3/5 hyperNodes available: tier-3 0/1 (1 networkTopology); zone 0/1 (1 networkTopology); rack 3/3; Node: In hyperNode rack-c: 0/2 nodes are unavailable: 2 Insufficient vc015.volcano.sh/slot.
+off: 1s, 2 rack-b
+    event cshort-worker-0 FailedScheduling: Pod default/cshort-worker-0 can possibly be assigned to <node>, once minAvailable is satisfied; HyperNode: 3/5 hyperNodes available: tier-3 0/1 (1 networkTopology); zone 0/1 (1 networkTopology); rack 3/3
+    event cshort-worker-1 FailedScheduling: HyperNode: 3/5 hyperNodes available: tier-3 0/1 (1 networkTopology); zone 0/1 (1 networkTopology); rack 3/3; Node: In hyperNode rack-c: 0/2 nodes are unavailable: 2 Insufficient vc015.volcano.sh/slot.
+on: 1s, 2 rack-b
+    event cshort-worker-0 FailedScheduling: HyperNode: 3/5 hyperNodes available: tier-3 0/1 (1 networkTopology); zone 0/1 (1 networkTopology); rack 3/3; Node: In hyperNode rack-c: resources fit at most 1 of 2 required pods: Insufficient vc015.volcano.sh/slot.
+    event cshort-worker-1 FailedScheduling: HyperNode: 3/5 hyperNodes available: tier-3 0/1 (1 networkTopology); zone 0/1 (1 networkTopology); rack 3/3
+on-rank: 2s, 2 rack-b
+    event cshort-worker-0 FailedScheduling: HyperNode: 3/5 hyperNodes available: tier-3 0/1 (1 networkTopology); zone 0/1 (1 networkTopology); rack 3/3; Node: In hyperNode rack-c: resources fit at most 1 of 2 required pods: Insufficient vc015.volcano.sh/slot.
+    event cshort-worker-1 FailedScheduling: HyperNode: 3/5 hyperNodes available: tier-3 0/1 (1 networkTopology); zone 0/1 (1 networkTopology); rack 3/3
+## cache-total
+base: 105s, 2 rack-a
+    event ctotal-worker-0 FailedScheduling: HyperNode: 2/5 hyperNodes available (minResource: cpu 0.00, memory 0.00, pods 2.00, vc015.volcano.sh/slot 6000.00): tier-3 0/1 (1 networkTopology); zone 0/1 (1 networkTopology); rack 2/3 (1 minResource); Node: In hyperNode rack-c: 0/2 nodes are unavailable: 2 node(s) didn't match Pod's
+    event ctotal-worker-1 FailedScheduling: HyperNode: 2/5 hyperNodes available (minResource: cpu 0.00, memory 0.00, pods 2.00, vc015.volcano.sh/slot 6000.00): tier-3 0/1 (1 networkTopology); zone 0/1 (1 networkTopology); rack 2/3 (1 minResource)
+off: 102s, 2 rack-a
+    event ctotal-worker-0 FailedScheduling: HyperNode: 2/5 hyperNodes available (minResource: cpu 0.00, memory 0.00, pods 2.00, vc015.volcano.sh/slot 6000.00): tier-3 0/1 (1 networkTopology); zone 0/1 (1 networkTopology); rack 2/3 (1 minResource); Node: In hyperNode rack-c: 0/2 nodes are unavailable: 2 node(s) didn't match Pod's
+    event ctotal-worker-1 FailedScheduling: HyperNode: 2/5 hyperNodes available (minResource: cpu 0.00, memory 0.00, pods 2.00, vc015.volcano.sh/slot 6000.00): tier-3 0/1 (1 networkTopology); zone 0/1 (1 networkTopology); rack 2/3 (1 minResource)
+on: 2s, 2 rack-a
+    event ctotal-worker-0 FailedScheduling: HyperNode: 2/5 hyperNodes available (minResource: cpu 0.00, memory 0.00, pods 2.00, vc015.volcano.sh/slot 6000.00): tier-3 0/1 (1 networkTopology); zone 0/1 (1 networkTopology); rack 2/3 (1 minResource); Node: In hyperNode rack-c: 0/2 nodes are unavailable: 2 node(s) didn't match Pod's
+    event ctotal-worker-1 FailedScheduling: HyperNode: 2/5 hyperNodes available (minResource: cpu 0.00, memory 0.00, pods 2.00, vc015.volcano.sh/slot 6000.00): tier-3 0/1 (1 networkTopology); zone 0/1 (1 networkTopology); rack 2/3 (1 minResource)
+on-rank: 2s, 2 rack-a
+    event ctotal-worker-0 FailedScheduling: HyperNode: 2/5 hyperNodes available (minResource: cpu 0.00, memory 0.00, pods 2.00, vc015.volcano.sh/slot 6000.00): tier-3 0/1 (1 networkTopology); zone 0/1 (1 networkTopology); rack 2/3 (1 minResource); Node: In hyperNode rack-c: 0/2 nodes are unavailable: 2 node(s) didn't match Pod's
+    event ctotal-worker-1 FailedScheduling: HyperNode: 2/5 hyperNodes available (minResource: cpu 0.00, memory 0.00, pods 2.00, vc015.volcano.sh/slot 6000.00): tier-3 0/1 (1 networkTopology); zone 0/1 (1 networkTopology); rack 2/3 (1 minResource)
+## base against off
+same: fits: pods and racks per run
+same: short: what the PodGroup and the pods report
+same: short-mixed: what the PodGroup and the pods report
+same: no-gang: number of pods that run

@@ -1,0 +1,17 @@
+# commit: 2006640ed881e632119eedb9d3fac82819402301
+# go: go version go1.27.3 linux/amd64
+# cmd: go test ./pkg/scheduler/actions/allocate/ -run TestAnalystProbe -count=1 -v
+=== RUN   TestAnalystProbeStickyActionArgument
+    zz_analyst_probe_test.go:36: PROBE-A cycle 0 arguments=map[predicateErrorCacheEnable:false] enablePredicateErrorCache=false (default is true)
+    zz_analyst_probe_test.go:36: PROBE-A cycle 1 arguments=map[] enablePredicateErrorCache=false (default is true)
+--- PASS: TestAnalystProbeStickyActionArgument (0.01s)
+=== RUN   TestAnalystProbeFailureTextFollowsTrialOrder
+    zz_analyst_probe_test.go:113: PROBE-B racks=map[rack-a:3 rack-b:4] FitError="pod group is not ready, 2 Pending, 2 minAvailable; Pending: 2 Unschedulable. HyperNode: 2/4 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 2/2; Node: p1: In hyperNode rack-b: 0/4 nodes are unavailable: 4 Insufficient cpu."
+    zz_analyst_probe_test.go:113: PROBE-B racks=map[rack-a:4 rack-b:3] FitError="pod group is not ready, 2 Pending, 2 minAvailable; Pending: 2 Unschedulable. HyperNode: 2/4 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 2/2; Node: p1: In hyperNode rack-b: 0/3 nodes are unavailable: 3 Insufficient cpu."
+--- PASS: TestAnalystProbeFailureTextFollowsTrialOrder (0.01s)
+=== RUN   TestAnalystProbePartialPlacementWithoutGang
+    zz_analyst_probe_test.go:151: PROBE-C gang=true minAvailable=4 binding=0 allocated=0 pending=4 placed=map[]
+    zz_analyst_probe_test.go:151: PROBE-C gang=false minAvailable=4 binding=2 allocated=0 pending=2 placed=map[rack-a-n0:1 rack-a-n1:1]
+--- PASS: TestAnalystProbePartialPlacementWithoutGang (0.01s)
+PASS
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	0.043s

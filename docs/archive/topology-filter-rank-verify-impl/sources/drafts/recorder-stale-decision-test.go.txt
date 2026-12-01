@@ -1,0 +1,187 @@
+/*
+Copyright 2026 The Volcano Authors.
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+*/
+
+package allocate
+
+import (
+	"fmt"
+	"sort"
+	"testing"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+	v1 "k8s.io/api/core/v1"
+	"k8s.io/apimachinery/pkg/util/sets"
+	"k8s.io/utils/ptr"
+
+	schedulingv1beta1 "volcano.sh/apis/pkg/apis/scheduling/v1beta1"
+	topologyv1alpha1 "volcano.sh/apis/pkg/apis/topology/v1alpha1"
+	"volcano.sh/volcano/pkg/scheduler/api"
+	"volcano.sh/volcano/pkg/scheduler/conf"
+	"volcano.sh/volcano/pkg/scheduler/framework"
+	"volcano.sh/volcano/pkg/scheduler/plugins/gang"
+	networktopologyaware "volcano.sh/volcano/pkg/scheduler/plugins/network-topology-aware"
+	"volcano.sh/volcano/pkg/scheduler/plugins/predicates"
+	"volcano.sh/volcano/pkg/scheduler/uthelper"
+	"volcano.sh/volcano/pkg/scheduler/util"
+)
+
+// A job that is ready while pods of it are left is searched again in the same
+// session. Every search records, for each SubGroup it places, the HyperNode
+// that holds the pods of the SubGroup (SubJobInfo.AllocatedHyperNode). What an
+// earlier search decided in a HyperNode it gave up must not be recorded when a
+// later search of the job is committed in that HyperNode.
+func TestAllocateSubGroupAllocatedHyperNode(t *testing.T) {
+	const (
+		namespace    = "ns"
+		queueName    = "q"
+		jobName      = "job"
+		otherJobName = "other"
+		// Pods with the same value of this label form a SubGroup.
+		groupLabel = "group"
+
+		rackTier = 1
+		zoneTier = 2
+		zone     = "zone"
+		rackA    = "rack-a"
+		rackB    = "rack-b"
+		nodeA    = "node-a"
+		nodeB    = "node-b"
+	)
+	// The zone has two racks of one 8-CPU node. Another job uses 6 CPUs of
+	// rack-a, which leaves room for one 2-CPU pod there and for four in rack-b.
+	//
+	// The job needs two pods. Its SubGroups are ready with one pod: SubGroup 0
+	// has two pods, SubGroups 1 and 2 have one.
+	//
+	//  1. The first search tries the job in rack-a, where a pod of SubGroup 0
+	//     fits and SubGroup 1 does not, and gives that trial up. In rack-b a
+	//     pod of SubGroup 0 and the pod of SubGroup 1 make the job ready.
+	//  2. The second search places SubGroup 2. It fits both racks, and rack-a,
+	//     the fuller one, has the higher score.
+	//  3. The third search places the second pod of SubGroup 0. Only rack-b has
+	//     room for it, and it is where the first pod of the SubGroup is.
+	//
+	// No step depends on a tie between HyperNodes or nodes of equal score.
+	wantNodes := map[string]string{
+		"group-0-pod-0": nodeB,
+		"group-0-pod-1": nodeB,
+		"group-1-pod-0": nodeB,
+		"group-2-pod-0": nodeA,
+	}
+	wantHyperNodes := map[string]string{"0": rackB, "1": rackB, "2": rackA}
+
+	tests := []struct {
+		name string
+		// highestTierAllowed limits the HyperNode of every SubGroup.
+		highestTierAllowed int
+	}{
+		{name: "SubGroups that must fit a rack", highestTierAllowed: rackTier},
+		{name: "SubGroups that must fit a zone", highestTierAllowed: zoneTier},
+	}
+
+	plugins := map[string]framework.PluginBuilder{
+		gang.PluginName:                 gang.New,
+		predicates.PluginName:           predicates.New,
+		networktopologyaware.PluginName: networktopologyaware.New,
+	}
+	tiers := []conf.Tier{{Plugins: []conf.PluginOption{
+		{
+			Name:            gang.PluginName,
+			EnabledJobOrder: ptr.To(true), EnabledJobReady: ptr.To(true), EnabledJobPipelined: ptr.To(true), EnabledJobStarving: ptr.To(true),
+			EnabledSubJobOrder: ptr.To(true), EnabledSubJobReady: ptr.To(true),
+		},
+		{Name: predicates.PluginName, EnabledPredicate: ptr.To(true)},
+		{
+			Name:             networktopologyaware.PluginName,
+			EnabledNodeOrder: ptr.To(true), EnabledHyperNodeOrder: ptr.To(true), EnabledHyperNodeGradient: ptr.To(true),
+		},
+	}}}
+
+	node := func(name string) *v1.Node {
+		return util.BuildNode(name, api.BuildResourceList("8", "8Gi", api.ScalarResource{Name: "pods", Value: "10"}), nil)
+	}
+	pod := func(name, group string) *v1.Pod {
+		return util.BuildPod(namespace, name, "", v1.PodPending, api.BuildResourceList("2", "2Gi"), jobName,
+			map[string]string{groupLabel: group}, nil)
+	}
+	hyperNode := func(name string, tier int, memberType topologyv1alpha1.MemberType, members ...string) *api.HyperNodeInfo {
+		configs := make([]api.MemberConfig, 0, len(members))
+		for _, member := range members {
+			configs = append(configs, api.MemberConfig{Name: member, Type: memberType, Selector: "exact"})
+		}
+		return api.NewHyperNodeInfo(api.BuildHyperNode(name, tier, configs))
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			policy := util.BuildSubGroupPolicy("worker", []string{groupLabel}, "hard", tt.highestTierAllowed)
+			test := uthelper.TestCommonStruct{
+				Name:    tt.name,
+				Plugins: plugins,
+				PodGroups: []*schedulingv1beta1.PodGroup{
+					util.BuildPodGroupWithSubGroupPolicy(jobName, namespace, "", queueName, 2, nil, schedulingv1beta1.PodGroupInqueue, "", 0,
+						[]schedulingv1beta1.SubGroupPolicySpec{policy}),
+					util.BuildPodGroup(otherJobName, namespace, queueName, 0, nil, schedulingv1beta1.PodGroupRunning),
+				},
+				Pods: []*v1.Pod{
+					pod("group-0-pod-0", "0"),
+					pod("group-0-pod-1", "0"),
+					pod("group-1-pod-0", "1"),
+					pod("group-2-pod-0", "2"),
+					util.BuildPod(namespace, "other-pod", nodeA, v1.PodRunning, api.BuildResourceList("6", "6Gi"), otherJobName, nil, nil),
+				},
+				Nodes:               []*v1.Node{node(nodeA), node(nodeB)},
+				HyperNodesSetByTier: map[int]sets.Set[string]{rackTier: sets.New(rackA, rackB), zoneTier: sets.New(zone)},
+				HyperNodesMap: map[string]*api.HyperNodeInfo{
+					rackA: hyperNode(rackA, rackTier, topologyv1alpha1.MemberTypeNode, nodeA),
+					rackB: hyperNode(rackB, rackTier, topologyv1alpha1.MemberTypeNode, nodeB),
+					zone:  hyperNode(zone, zoneTier, topologyv1alpha1.MemberTypeHyperNode, rackA, rackB),
+				},
+				HyperNodes: map[string]sets.Set[string]{
+					rackA: sets.New(nodeA),
+					rackB: sets.New(nodeB),
+					zone:  sets.New(nodeA, nodeB),
+				},
+				Queues: []*schedulingv1beta1.Queue{util.BuildQueue(queueName, 1, nil)},
+			}
+			ssn := test.RegisterSession(tiers, nil)
+			defer test.Close()
+
+			test.Run([]framework.Action{New()})
+
+			job := ssn.Jobs[api.JobID(namespace+"/"+jobName)]
+			require.NotNil(t, job)
+			gotNodes := map[string]string{}
+			gotHyperNodes := map[string]string{}
+			var notPlaced []string
+			for _, task := range job.Tasks {
+				subJob := job.SubJobs[job.TaskToSubJob[task.UID]]
+				require.NotNil(t, subJob, "SubGroup of %s", task.Name)
+				gotHyperNodes[task.Pod.Labels[groupLabel]] = subJob.AllocatedHyperNode
+				if task.Status == api.Allocated || task.Status == api.Binding {
+					gotNodes[task.Name] = task.NodeName
+					continue
+				}
+				reason, message, _ := job.TaskSchedulingReason(task.UID)
+				notPlaced = append(notPlaced, fmt.Sprintf("%s is %s: %s", task.Name, reason, message))
+			}
+			sort.Strings(notPlaced)
+			assert.Equal(t, wantHyperNodes, gotHyperNodes, "HyperNode recorded for each SubGroup; its pods are on %v", gotNodes)
+			assert.Equal(t, wantNodes, gotNodes, "nodes of the placed pods; not placed: %v", notPlaced)
+		})
+	}
+}

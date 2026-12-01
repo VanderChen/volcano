@@ -1,0 +1,25 @@
+== 14:42:28 the retry tests of P9b with the variant (which rows change)
+--- FAIL: TestAllocateOrderRetrySkipsSizesOfAKind (0.07s)
+    --- FAIL: TestAllocateOrderRetrySkipsSizesOfAKind/three_of_four_SubGroups_of_a_kind_are_not_tried_first/trying_all (0.01s)
+    --- FAIL: TestAllocateOrderRetrySkipsSizesOfAKind/three_of_four_SubGroups_of_a_kind_are_not_tried_first/rankVerify (0.02s)
+    --- FAIL: TestAllocateOrderRetrySkipsSizesOfAKind/three_of_four_SubGroups_of_a_kind_are_not_tried_first/every_other_argument (0.01s)
+FAIL
+FAIL	volcano.sh/volcano/pkg/scheduler/actions/allocate	6.625s
+FAIL
+== 14:42:42 builds
+== 14:43:21 the analyst's family kinds: specs, then P9c, P9b and the variant with the argument
+seed 1: 960 / 960 / 960 sessions
+seed 2: 960 / 960 / 960 sessions
+seed 3: 960 / 960 / 960 sessions
+seed 4: 960 / 960 / 960 sessions
+seed 5: 960 / 960 / 960 sessions
+seed 6: 960 / 960 / 960 sessions
+seed 7: 960 / 960 / 960 sessions
+seed 8: 960 / 960 / 960 sessions
+seed 9: 960 / 960 / 960 sessions
+seed 10: 960 / 960 / 960 sessions
+== 14:47:41 done with the analyst's family
+== 14:47:41 the implementer's families: the variant against P9b (retry on in both)
+47
+0
+== 14:54:20 done

@@ -1,0 +1,17 @@
+$ GOTOOLCHAIN=go1.26.11 make lint
+level=info msg="[runner/exclusion_paths] Skipped 0 issues by pattern \"vendor\""
+level=info msg="[runner/exclusion_rules] Skipped 0 issues by rules: [Path: \"test\", Linters: \"gofmt, goimports\"]"
+level=info msg="[runner/exclusion_rules] Skipped 0 issues by rules: [Path: \"example\", Linters: \"gofmt, goimports\"]"
+level=info msg="[runner/exclusion_rules] Skipped 0 issues by rules: [Path: \"third_party\", Linters: \"gofmt, goimports\"]"
+level=info msg="[runner/exclusion_rules] Skipped 0 issues by rules: [Path: \".*_test.go\", Linters: \"all\"]"
+level=info msg="[runner/exclusion_rules] Skipped 0 issues by rules: [Path: \"vendor\", Linters: \"gofmt, goimports\"]"
+level=info msg="[runner] Issues before processing: 404, after processing: 0"
+level=info msg="[runner] Processors filtering stat (in/out): path_absoluter: 404/404, filename_unadjuster: 404/404, invalid_issue: 404/404, exclusion_paths: 404/1, cgo: 404/404, generated_file_filter: 1/0, path_relativity: 404/404"
+level=info msg="[runner] processing took 398.885µs with stages: path_relativity: 215.233µs, exclusion_paths: 74.01µs, exclusion_rules: 36.561µs, generated_file_filter: 32.181µs, cgo: 17.39µs, invalid_issue: 10.74µs, path_absoluter: 6.6µs, filename_unadjuster: 1.76µs, sort_results: 1.39µs, nolint_filter: 560ns, max_same_issues: 520ns, fixer: 450ns, diff: 330ns, path_prettifier: 220ns, max_from_linter: 190ns, uniq_by_line: 180ns, source_code: 160ns, severity-rules: 160ns, max_per_file_from_linter: 150ns, path_shortener: 100ns"
+level=info msg="[runner] linters took 2.517140344s with stages: goanalysis_metalinter: 2.516695528s"
+0 issues.
+level=info msg="File cache stats: 0 entries of total size 0B"
+level=info msg="Memory: 63 samples, avg is 538.9MB, max is 2012.8MB"
+level=info msg="Execution took 6.12060946s"
+SUCCESS: golangci-lint verified.
+(exit 0)

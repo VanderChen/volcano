@@ -1,0 +1,17 @@
+== commit f3d8a5eee feat(metrics): count the HyperNodes that are not tried again with other orders of the SubGroups: go test -count=1 ./pkg/scheduler/metrics/ ./pkg/scheduler/conf/
+ok  	volcano.sh/volcano/pkg/scheduler/metrics	0.037s
+?   	volcano.sh/volcano/pkg/scheduler/conf	[no test files]
+== commit bf6fe65b5 feat(allocate): leave a HyperNode out of the retry when its free resources cannot hold the job: go test -count=1 ./pkg/scheduler/metrics/ ./pkg/scheduler/conf/
+ok  	volcano.sh/volcano/pkg/scheduler/metrics	0.035s
+?   	volcano.sh/volcano/pkg/scheduler/conf	[no test files]
+== commit c3bef561a docs: describe the candidates that subJobOrderRetryEnable does not try again: go test -count=1 ./pkg/scheduler/metrics/ ./pkg/scheduler/conf/
+ok  	volcano.sh/volcano/pkg/scheduler/metrics	0.037s
+?   	volcano.sh/volcano/pkg/scheduler/conf	[no test files]
+== tip c3bef561a: gofmt -l pkg/ cmd/
+(end of gofmt output)
+== tip: go build ./pkg/... ./cmd/...
+exit 0
+== tip: go vet allocate framework conf metrics
+exit 0
+== git status
+== done

@@ -1,0 +1,2 @@
+kind get clusters: No kind clusters found. 
+images of the task: 

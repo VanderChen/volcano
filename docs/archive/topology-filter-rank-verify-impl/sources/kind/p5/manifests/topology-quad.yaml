@@ -1,0 +1,119 @@
+---
+apiVersion: topology.volcano.sh/v1alpha1
+kind: HyperNode
+metadata:
+  name: rack-0
+spec:
+  tier: 1
+  tierName: rack
+  members:
+  - type: Node
+    selector:
+      exactMatch:
+        name: vc-015-p5-worker
+  - type: Node
+    selector:
+      exactMatch:
+        name: vc-015-p5-worker2
+---
+apiVersion: topology.volcano.sh/v1alpha1
+kind: HyperNode
+metadata:
+  name: rack-1
+spec:
+  tier: 1
+  tierName: rack
+  members:
+  - type: Node
+    selector:
+      exactMatch:
+        name: vc-015-p5-worker3
+  - type: Node
+    selector:
+      exactMatch:
+        name: vc-015-p5-worker4
+---
+apiVersion: topology.volcano.sh/v1alpha1
+kind: HyperNode
+metadata:
+  name: rack-2
+spec:
+  tier: 1
+  tierName: rack
+  members:
+  - type: Node
+    selector:
+      exactMatch:
+        name: vc-015-p5-worker5
+  - type: Node
+    selector:
+      exactMatch:
+        name: vc-015-p5-worker6
+---
+apiVersion: topology.volcano.sh/v1alpha1
+kind: HyperNode
+metadata:
+  name: rack-3
+spec:
+  tier: 1
+  tierName: rack
+  members:
+  - type: Node
+    selector:
+      exactMatch:
+        name: vc-015-p5-worker7
+  - type: Node
+    selector:
+      exactMatch:
+        name: vc-015-p5-worker8
+---
+apiVersion: topology.volcano.sh/v1alpha1
+kind: HyperNode
+metadata:
+  name: zone-0
+spec:
+  tier: 2
+  tierName: zone
+  members:
+  - type: HyperNode
+    selector:
+      exactMatch:
+        name: rack-0
+  - type: HyperNode
+    selector:
+      exactMatch:
+        name: rack-1
+---
+apiVersion: topology.volcano.sh/v1alpha1
+kind: HyperNode
+metadata:
+  name: zone-1
+spec:
+  tier: 2
+  tierName: zone
+  members:
+  - type: HyperNode
+    selector:
+      exactMatch:
+        name: rack-2
+  - type: HyperNode
+    selector:
+      exactMatch:
+        name: rack-3
+---
+apiVersion: topology.volcano.sh/v1alpha1
+kind: HyperNode
+metadata:
+  name: region-0
+spec:
+  tier: 3
+  tierName: region
+  members:
+  - type: HyperNode
+    selector:
+      exactMatch:
+        name: zone-0
+  - type: HyperNode
+    selector:
+      exactMatch:
+        name: zone-1

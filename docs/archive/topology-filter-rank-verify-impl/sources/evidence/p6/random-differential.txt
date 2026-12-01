@@ -1,0 +1,45 @@
+# Random scenarios of one job with SubGroup policy (scratch harness, not part of the commits), tip 0edb15aad.
+# Each scenario runs with deterministicTieBreak+rankVerify(+fitBound) and with subGroupJobRank in addition.
+## seed 71, 2000 scenarios
+    zz_scratch2_test.go:191: fitBound=false both-placed               1462
+    zz_scratch2_test.go:191: fitBound=false both-unplaced             538
+    zz_scratch2_test.go:191: fitBound=false placed-count-differs      13
+    zz_scratch2_test.go:191: fitBound=false placement-differs         83
+    zz_scratch2_test.go:191: fitBound=false total                     2000
+    zz_scratch2_test.go:191: fitBound=true both-placed                1462
+    zz_scratch2_test.go:191: fitBound=true both-unplaced              538
+    zz_scratch2_test.go:191: fitBound=true placed-count-differs       13
+    zz_scratch2_test.go:191: fitBound=true placement-differs          83
+    zz_scratch2_test.go:191: fitBound=true total                      2000
+--- PASS: TestScratchRandom (21.86s)
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	22.541s
+## seed 72, 2000 scenarios
+    zz_scratch2_test.go:191: fitBound=false both-placed               1472
+    zz_scratch2_test.go:191: fitBound=false both-unplaced             528
+    zz_scratch2_test.go:191: fitBound=false placed-count-differs      19
+    zz_scratch2_test.go:191: fitBound=false placement-differs         106
+    zz_scratch2_test.go:191: fitBound=false total                     2000
+    zz_scratch2_test.go:191: fitBound=true both-placed                1472
+    zz_scratch2_test.go:191: fitBound=true both-unplaced              528
+    zz_scratch2_test.go:191: fitBound=true placed-count-differs       19
+    zz_scratch2_test.go:191: fitBound=true placement-differs          106
+    zz_scratch2_test.go:191: fitBound=true total                      2000
+--- PASS: TestScratchRandom (21.62s)
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	22.420s
+## unschedulable job cache, seed 73, 1500 scenarios
+    zz_scratch8_test.go:97: fitBound=false both-unplaced                            393
+    zz_scratch8_test.go:97: fitBound=false both-unplaced recorded(off)              83
+    zz_scratch8_test.go:97: fitBound=false placed                                   1107
+    zz_scratch8_test.go:97: fitBound=false placed: RECORDED ONLY WITH THE RANK      4
+    zz_scratch8_test.go:97: fitBound=false placed: recorded by both                 34
+    zz_scratch8_test.go:97: fitBound=false placed: recorded only without the rank   90
+    zz_scratch8_test.go:97: fitBound=false total                                    1500
+    zz_scratch8_test.go:97: fitBound=true both-unplaced                             393
+    zz_scratch8_test.go:97: fitBound=true both-unplaced recorded(off)               83
+    zz_scratch8_test.go:97: fitBound=true placed                                    1107
+    zz_scratch8_test.go:97: fitBound=true placed: RECORDED ONLY WITH THE RANK       1
+    zz_scratch8_test.go:97: fitBound=true placed: recorded by both                  16
+    zz_scratch8_test.go:97: fitBound=true placed: recorded only without the rank    67
+    zz_scratch8_test.go:97: fitBound=true total                                     1500
+--- PASS: TestScratchCache (17.14s)
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	17.802s

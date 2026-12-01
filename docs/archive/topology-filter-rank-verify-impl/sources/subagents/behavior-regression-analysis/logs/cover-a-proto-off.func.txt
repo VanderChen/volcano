@@ -1,0 +1,56 @@
+# label=a-proto-off env: <none>
+# cmd: go test ./pkg/scheduler/... -count=1 -coverpkg=<allocate>,<framework> -coverprofile=...; exit=0
+# failed tests in this instrumented run:
+# coverage of the prototype's new-path functions and of the paths they replace:
+volcano.sh/volcano/pkg/scheduler/actions/allocate/allocate.go:573:		allocateForJob						79.6%
+volcano.sh/volcano/pkg/scheduler/actions/allocate/allocate.go:742:		allocateForSubJob					75.9%
+volcano.sh/volcano/pkg/scheduler/actions/allocate/allocate.go:913:		selectBestHyperNodeForJob				88.9%
+volcano.sh/volcano/pkg/scheduler/actions/allocate/allocate.go:932:		selectBestHyperNodeForSubJob				52.4%
+volcano.sh/volcano/pkg/scheduler/actions/allocate/allocate.go:976:		allocateFromNomination					97.3%
+volcano.sh/volcano/pkg/scheduler/actions/allocate/allocate.go:1129:		allocateResourcesForTasks				75.2%
+volcano.sh/volcano/pkg/scheduler/actions/allocate/allocate.go:1373:		prioritizeNodes						86.8%
+volcano.sh/volcano/pkg/scheduler/actions/allocate/allocate.go:1508:		FilterGradientsByMinResource				100.0%
+volcano.sh/volcano/pkg/scheduler/actions/allocate/rank_verify.go:74:		String							0.0%
+volcano.sh/volcano/pkg/scheduler/actions/allocate/rank_verify.go:88:		Count							0.0%
+volcano.sh/volcano/pkg/scheduler/actions/allocate/rank_verify.go:113:		mustCollectAllRejections				0.0%
+volcano.sh/volcano/pkg/scheduler/actions/allocate/rank_verify.go:134:		probeRepairBudget					100.0%
+volcano.sh/volcano/pkg/scheduler/actions/allocate/rank_verify.go:140:		add							0.0%
+volcano.sh/volcano/pkg/scheduler/actions/allocate/rank_verify.go:146:		deterministic						100.0%
+volcano.sh/volcano/pkg/scheduler/actions/allocate/rank_verify.go:154:		tieKey							0.0%
+volcano.sh/volcano/pkg/scheduler/actions/allocate/rank_verify.go:170:		mix64							0.0%
+volcano.sh/volcano/pkg/scheduler/actions/allocate/rank_verify.go:188:		tieLess							0.0%
+volcano.sh/volcano/pkg/scheduler/actions/allocate/rank_verify.go:197:		sortRanked						0.0%
+volcano.sh/volcano/pkg/scheduler/actions/allocate/rank_verify.go:213:		rankHyperNodes						0.0%
+volcano.sh/volcano/pkg/scheduler/actions/allocate/rank_verify.go:278:		applyRankPolicy						0.0%
+volcano.sh/volcano/pkg/scheduler/actions/allocate/rank_verify.go:310:		nodePreferenceTerm					0.0%
+volcano.sh/volcano/pkg/scheduler/actions/allocate/rank_verify.go:369:		fitUpperBound						0.0%
+volcano.sh/volcano/pkg/scheduler/actions/allocate/rank_verify.go:420:		copiesThatFit						0.0%
+volcano.sh/volcano/pkg/scheduler/actions/allocate/rank_verify.go:444:		verifyFailureReason					0.0%
+volcano.sh/volcano/pkg/scheduler/actions/allocate/rank_verify.go:462:		verifyRankedForSubJob					0.0%
+volcano.sh/volcano/pkg/scheduler/actions/allocate/rank_verify.go:562:		verifyRankedForJob					0.0%
+volcano.sh/volcano/pkg/scheduler/actions/allocate/rank_verify.go:670:		preRankForSubGroupJob					0.0%
+volcano.sh/volcano/pkg/scheduler/actions/allocate/rank_verify.go:706:		selectBestNodeDeterministic				0.0%
+volcano.sh/volcano/pkg/scheduler/actions/allocate/scope_repair.go:48:		setScope						15.8%
+volcano.sh/volcano/pkg/scheduler/actions/allocate/scope_repair.go:80:		nodesInScope						28.6%
+volcano.sh/volcano/pkg/scheduler/actions/allocate/scope_repair.go:114:		String							0.0%
+volcano.sh/volcano/pkg/scheduler/actions/allocate/scope_repair.go:158:		subJobNames						0.0%
+volcano.sh/volcano/pkg/scheduler/actions/allocate/scope_repair.go:168:		blockedFirst						0.0%
+volcano.sh/volcano/pkg/scheduler/actions/allocate/scope_repair.go:183:		placeSubJobsInOrder					0.0%
+volcano.sh/volcano/pkg/scheduler/actions/allocate/scope_repair.go:252:		repairJob						1.7%
+volcano.sh/volcano/pkg/scheduler/actions/allocate/scope_repair.go:432:		repairCharged						0.0%
+volcano.sh/volcano/pkg/scheduler/actions/allocate/scope_repair.go:448:		filterGradientsByUsableResource				8.3%
+volcano.sh/volcano/pkg/scheduler/actions/allocate/scope_repair.go:491:		usableNodeKey						0.0%
+volcano.sh/volcano/pkg/scheduler/actions/allocate/scope_repair.go:505:		containerMayHostJob					0.0%
+volcano.sh/volcano/pkg/scheduler/actions/allocate/scope_repair.go:582:		growthBound						0.0%
+volcano.sh/volcano/pkg/scheduler/actions/allocate/scope_repair.go:611:		worthMoving						0.0%
+volcano.sh/volcano/pkg/scheduler/actions/allocate/scope_repair.go:633:		order							0.0%
+volcano.sh/volcano/pkg/scheduler/actions/allocate/scope_repair.go:644:		signature						0.0%
+volcano.sh/volcano/pkg/scheduler/actions/allocate/scope_repair.go:653:		remember						0.0%
+volcano.sh/volcano/pkg/scheduler/actions/allocate/scope_repair.go:669:		next							0.0%
+volcano.sh/volcano/pkg/scheduler/actions/allocate/scope_repair.go:715:		newRepairLadder						0.0%
+volcano.sh/volcano/pkg/scheduler/actions/allocate/scope_repair.go:808:		selectorLabelKeys					0.0%
+volcano.sh/volcano/pkg/scheduler/actions/allocate/scope_repair.go:879:		taskShape						0.0%
+volcano.sh/volcano/pkg/scheduler/actions/allocate/scope_repair.go:940:		promote							0.0%
+volcano.sh/volcano/pkg/scheduler/actions/allocate/scope_repair.go:1092:		containerPassesCounting					0.0%
+volcano.sh/volcano/pkg/scheduler/framework/probe_scope.go:38:			resolveHyperNodeGradientsWithScope			0.0%
+volcano.sh/volcano/pkg/scheduler/framework/probe_scope.go:105:			expandHyperNodeSubtree					0.0%

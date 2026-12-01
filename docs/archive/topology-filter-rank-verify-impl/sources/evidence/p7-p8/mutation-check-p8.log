@@ -1,0 +1,141 @@
+# tip 1a520955f; mutation-check.py <worktree> mutations-p8.json 'TestAllocateQueueNodeFilter'
+unmutated: all tests of ./pkg/scheduler/actions/allocate/ matching '.' pass
+unmutated: all tests of ./pkg/scheduler/actions/allocate/ matching 'TestAllocateNominationWithJobNodeFilter' pass
+unmutated: all tests of ./pkg/scheduler/actions/allocate/ matching 'TestAllocateQueueNodeFilter' pass
+unmutated: all tests of ./pkg/scheduler/actions/allocate/ matching 'TestAllocateQueueNodeFilterInRanking' pass
+unmutated: all tests of ./pkg/scheduler/actions/allocate/ matching 'TestAllocateQueueNodeFilterNomination' pass
+unmutated: all tests of ./pkg/scheduler/actions/allocate/ matching 'TestAllocateQueueNodeFilterPlacementRecord' pass
+unmutated: all tests of ./pkg/scheduler/actions/allocate/ matching 'TestAllocateQueueNodeFilterRanksRacksOfSubGroups' pass
+unmutated: all tests of ./pkg/scheduler/actions/allocate/ matching 'TestAllocateQueueNodeFilterRanksZonesOfSubGroupJob' pass
+unmutated: all tests of ./pkg/scheduler/actions/allocate/ matching 'TestAllocateQueueNodeFilterRecordOfQueueWithoutNodeFilter' pass
+unmutated: all tests of ./pkg/scheduler/actions/allocate/ matching 'TestAllocateQueueNodeFilterUnschedulableJobCache' pass
+unmutated: all tests of ./pkg/scheduler/actions/allocate/ matching 'TestAllocateQueueNodeFilterWithJobNodeFilter' pass
+unmutated: all tests of ./pkg/scheduler/actions/allocate/ matching 'TestNodeView' pass
+unmutated: all tests of ./pkg/scheduler/actions/allocate/ matching 'TestNodeView|TestAllocateQueueNodeFilterCallCounts' pass
+unmutated: all tests of ./pkg/scheduler/actions/allocate/ matching 'TestParseArgs' pass
+unmutated: all tests of ./pkg/scheduler/plugins/network-topology-aware/ matching 'TestHyperNodeOrderFn' pass
+
+### c1 the argument is not read
+  fails: TestParseArgs
+  fails: TestParseArgs/every_search_option_is_read
+  fails: TestParseArgs/nor_does_a_third_one
+
+### c2 the option does not change the nodes that rank a HyperNode
+  fails: TestNodeView
+  fails: TestNodeView/with_the_option_the_nodes_that_rank_a_rack_are_those_of_a_trial
+  fails: TestNodeView/with_the_option_a_rack_the_queue_cannot_use_has_no_nodes_that_rank_it
+
+### c3 the nodes that rank a HyperNode are narrowed by the queue without the option
+  fails: TestNodeView
+  fails: TestNodeView/the_node_filter_of_the_queue_narrows_the_nodes_of_a_trial_only
+  fails: TestNodeView/a_zone_is_narrowed_to_the_nodes_the_queue_can_use_in_its_racks
+  fails: TestNodeView/a_rack_the_queue_cannot_use_has_no_nodes_for_a_trial
+
+### c4 HyperNodes the queue cannot use are tried with the option
+  fails: TestAllocateQueueNodeFilterInRanking
+  fails: TestAllocateQueueNodeFilterInRanking/the_best-scored_rack_is_one_the_queue_cannot_use/queueNodeFilter=true
+  fails: TestAllocateQueueNodeFilterInRanking/a_rack_that_is_fuller_as_a_whole_and_emptier_where_the_queue_can_use_it/queueNodeFilter=true
+  fails: TestAllocateQueueNodeFilterInRanking/the_rank_of_the_racks_counts_the_nodes_the_queue_can_use/queueNodeFilter=true
+  fails: TestAllocateQueueNodeFilterInRanking/resources_on_nodes_the_queue_cannot_use_do_not_count_for_the_total_of_a_rack/queueNodeFilter=true
+  fails: TestAllocateQueueNodeFilterInRanking/the_fit_bound_counts_the_nodes_the_queue_can_use/queueNodeFilter=true
+
+### c5 the job node filters are not applied to the nodes the queue can use
+  fails: TestAllocateQueueNodeFilterWithJobNodeFilter
+  fails: TestAllocateQueueNodeFilterWithJobNodeFilter/queueNodeFilter=false
+  fails: TestAllocateQueueNodeFilterWithJobNodeFilter/queueNodeFilter=true
+
+### c6 the node filter of the queue is not named with the reasons of the job node filters
+  fails: TestAllocateQueueNodeFilterWithJobNodeFilter
+  fails: TestAllocateQueueNodeFilterWithJobNodeFilter/queueNodeFilter=true
+
+### c7 the job node filters are asked about a HyperNode the queue can use no node of (equivalent: they leave nothing out of no nodes, and the reason of the queue is added either way)
+  no test failed, as expected: the mutation is marked equivalent
+
+### c8 what the node filter of the queue leaves is not kept
+  fails: TestNodeView
+  fails: TestNodeView/the_node_filter_of_the_queue_narrows_the_nodes_of_a_trial_only
+  fails: TestNodeView/a_zone_is_narrowed_to_the_nodes_the_queue_can_use_in_its_racks
+  fails: TestNodeView/a_node_filter_that_keeps_every_node_returns_the_nodes_as_they_are
+  fails: TestNodeView/a_rack_the_queue_cannot_use_has_no_nodes_for_a_trial
+  fails: TestNodeView/with_the_option_the_nodes_that_rank_a_rack_are_those_of_a_trial
+  fails: TestNodeView/with_the_option_a_rack_the_queue_cannot_use_has_no_nodes_that_rank_it
+  fails: TestAllocateQueueNodeFilterCallCounts
+  fails: TestAllocateQueueNodeFilterCallCounts/queueNodeFilter=false
+  fails: TestAllocateQueueNodeFilterCallCounts/queueNodeFilter=true
+
+### c9 the reasons of a HyperNode that both filters narrow are reported in the order they were found
+  fails: TestAllocateQueueNodeFilterWithJobNodeFilter
+  fails: TestAllocateQueueNodeFilterWithJobNodeFilter/queueNodeFilter=true
+
+### c11 a nomination that places some of its tasks is kept although the queue cannot use every HyperNode
+  fails: TestAllocateQueueNodeFilterNomination
+  fails: TestAllocateQueueNodeFilterNomination/a_nomination_that_places_one_of_the_tasks_is_given_up,_and_the_rack_is_searched/queueNodeFilter=true
+
+### c12 the nodes nominated with a HyperNode need not be nodes the queue can use
+  fails: TestAllocateQueueNodeFilterNomination
+  fails: TestAllocateQueueNodeFilterNomination/a_nominated_node_the_queue_cannot_use_is_not_used/queueNodeFilter=true
+
+### c13 the fit bound counts nodes the queue cannot use
+  fails: TestAllocateQueueNodeFilterInRanking
+  fails: TestAllocateQueueNodeFilterInRanking/the_fit_bound_counts_the_nodes_the_queue_can_use/queueNodeFilter=true
+
+### c14 the check of the total resources counts nodes the queue cannot use
+  fails: TestAllocateQueueNodeFilterInRanking
+  fails: TestAllocateQueueNodeFilterInRanking/resources_on_nodes_the_queue_cannot_use_do_not_count_for_the_total_of_a_rack/queueNodeFilter=true
+
+### c15 the score of a HyperNode that was tried counts nodes the queue cannot use
+  fails: TestAllocateQueueNodeFilterInRanking
+  fails: TestAllocateQueueNodeFilterInRanking/a_rack_that_is_fuller_as_a_whole_and_emptier_where_the_queue_can_use_it/queueNodeFilter=true
+
+### c16 the rank of the HyperNodes of a subJob counts nodes the queue cannot use
+  fails: TestAllocateQueueNodeFilterRanksRacksOfSubGroups
+  fails: TestAllocateQueueNodeFilterRanksRacksOfSubGroups/queueNodeFilter=true
+
+### c17 the rank of the HyperNodes of a job counts nodes the queue cannot use
+  fails: TestAllocateQueueNodeFilterInRanking
+  fails: TestAllocateQueueNodeFilterInRanking/the_rank_of_the_racks_counts_the_nodes_the_queue_can_use/queueNodeFilter=true
+
+### c17b the rank of the HyperNodes of a job with SubGroups counts nodes the queue cannot use
+  fails: TestAllocateQueueNodeFilterRanksZonesOfSubGroupJob
+  fails: TestAllocateQueueNodeFilterRanksZonesOfSubGroupJob/queueNodeFilter=true
+
+### c18 a job in a HyperNode of which the queue can use a part is recorded in that HyperNode
+  fails: TestAllocateQueueNodeFilterPlacementRecord
+  fails: TestAllocateQueueNodeFilterPlacementRecord/queueNodeFilter=true
+
+### c19 a HyperNode of which the queue can use no node is reported as partly excluded
+  fails: TestAllocateQueueNodeFilterInRanking
+  fails: TestAllocateQueueNodeFilterInRanking/the_best-scored_rack_is_one_the_queue_cannot_use/queueNodeFilter=true
+
+### c20 the tasks of a unit are not noted when the check of the total resources removes a HyperNode with the option alone
+  fails: TestAllocateQueueNodeFilterUnschedulableJobCache
+  fails: TestAllocateQueueNodeFilterUnschedulableJobCache/with_the_option
+
+### c21 a trial of a queue without node filter uses the nodes without what the queue filter returned (equivalent: a filter that keeps every node returns them in their order)
+  no test failed, as expected: the mutation is marked equivalent
+
+### n1 what waiting tasks were promised on the nodes given does not count as in use
+  fails: TestHyperNodeOrderFn
+  fails: TestHyperNodeOrderFn/score_hypernodes_by_what_is_in_use_and_promised_on_the_nodes_that_are_given
+
+### n2 what is in use on the nodes given does not count
+  fails: TestHyperNodeOrderFn
+  fails: TestHyperNodeOrderFn/score_hypernodes_by_what_is_in_use_and_promised_on_the_nodes_that_are_given
+
+### n3 the nodes given count with what they have idle instead of what they have allocatable
+  fails: TestHyperNodeOrderFn
+  fails: TestHyperNodeOrderFn/score_hypernodes_by_what_is_in_use_and_promised_on_the_nodes_that_are_given
+
+### c22 (N1) the tasks of a unit are noted with the option also for a job whose HyperNodes were not narrowed
+  fails: TestAllocateQueueNodeFilterRecordOfQueueWithoutNodeFilter
+
+### c23 (y3) the statement of a nomination that is given up is not discarded
+  fails: TestAllocateQueueNodeFilterNomination
+  fails: TestAllocateQueueNodeFilterNomination/a_nomination_that_places_one_of_the_tasks_is_given_up,_and_the_rack_is_searched/queueNodeFilter=true
+
+### c24 (x6) a nomination that places some of its tasks is given up also for a job that can use every node
+  fails: TestAllocateNominationWithJobNodeFilter
+  fails: TestAllocateNominationWithJobNodeFilter/without_a_node_the_job_is_kept_off,_such_a_nomination_is_kept_and_the_job_is_not_placed
+
+restored: all tests pass
+exit status 0

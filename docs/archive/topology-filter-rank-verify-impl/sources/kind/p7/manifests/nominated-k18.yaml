@@ -1,0 +1,98 @@
+apiVersion: scheduling.volcano.sh/v1beta1
+kind: PodGroup
+metadata:
+  name: nom
+  namespace: default
+  labels: {vc015/group: "true", app: inference}
+spec:
+  minMember: 4
+  queue: default
+  topologyAffinity:
+    podGroupAntiAffinity:
+      required:
+      - podGroupSelector: {matchLabels: {app: inference}}
+        topologyTier: 2
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: nom-0
+  namespace: default
+  labels: {vc015/job: nom, role: worker, index: "0"}
+  annotations: {scheduling.k8s.io/group-name: nom}
+spec:
+  schedulerName: volcano
+  restartPolicy: Never
+  terminationGracePeriodSeconds: 0
+  schedulingGates: [{name: vc015.volcano.sh/hold}]
+  containers:
+  - name: main
+    image: busybox:1.36
+    imagePullPolicy: IfNotPresent
+    command: ["sleep", "36000"]
+    resources:
+      requests: {vc015.volcano.sh/slot: "6"}
+      limits: {vc015.volcano.sh/slot: "6"}
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: nom-1
+  namespace: default
+  labels: {vc015/job: nom, role: worker, index: "1"}
+  annotations: {scheduling.k8s.io/group-name: nom}
+spec:
+  schedulerName: volcano
+  restartPolicy: Never
+  terminationGracePeriodSeconds: 0
+  schedulingGates: [{name: vc015.volcano.sh/hold}]
+  containers:
+  - name: main
+    image: busybox:1.36
+    imagePullPolicy: IfNotPresent
+    command: ["sleep", "36000"]
+    resources:
+      requests: {vc015.volcano.sh/slot: "6"}
+      limits: {vc015.volcano.sh/slot: "6"}
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: nom-2
+  namespace: default
+  labels: {vc015/job: nom, role: worker, index: "2"}
+  annotations: {scheduling.k8s.io/group-name: nom}
+spec:
+  schedulerName: volcano
+  restartPolicy: Never
+  terminationGracePeriodSeconds: 0
+  schedulingGates: [{name: vc015.volcano.sh/hold}]
+  containers:
+  - name: main
+    image: busybox:1.36
+    imagePullPolicy: IfNotPresent
+    command: ["sleep", "36000"]
+    resources:
+      requests: {vc015.volcano.sh/slot: "6"}
+      limits: {vc015.volcano.sh/slot: "6"}
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: nom-3
+  namespace: default
+  labels: {vc015/job: nom, role: worker, index: "3"}
+  annotations: {scheduling.k8s.io/group-name: nom}
+spec:
+  schedulerName: volcano
+  restartPolicy: Never
+  terminationGracePeriodSeconds: 0
+  schedulingGates: [{name: vc015.volcano.sh/hold}]
+  containers:
+  - name: main
+    image: busybox:1.36
+    imagePullPolicy: IfNotPresent
+    command: ["sleep", "36000"]
+    resources:
+      requests: {vc015.volcano.sh/slot: "6"}
+      limits: {vc015.volcano.sh/slot: "6"}

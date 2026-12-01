@@ -1,0 +1,16 @@
+wip off sub seed=11 masks=3,7,15,31,63,35,11,23 sessions=1 key: 960 sessions, a204ee1111bdf009
+wip on sub seed=11 masks=3,7,15,31,63,35,11,23 sessions=1 key: 960 sessions, a120735ea82f3f4b
+wip off queue seed=11 masks=3,7,15,31,63,35,11,23 sessions=1 key: 960 sessions, 2b5c2d98248157c8
+wip on queue seed=11 masks=3,7,15,31,63,35,11,23 sessions=1 key: 960 sessions, aa9407e6128f0587
+wip off anti seed=11 masks=67,71,79,95,127,99,75,87 sessions=1 key: 960 sessions, 05703e5dd84aa0ac
+wip on anti seed=11 masks=67,71,79,95,127,99,75,87 sessions=1 key: 960 sessions, cf810ea1e0db8482
+wip off kinds seed=11 masks=3,7,15,31,63,35,11,23 sessions=1 key: 960 sessions, 36f2c079e536a899
+wip on kinds seed=11 masks=3,7,15,31,63,35,11,23 sessions=1 key: 960 sessions, 13f0e545e0ecef33
+wip off tight seed=11 masks=3,7,15,31,63,35,11,23 sessions=1 key: 960 sessions, e11f64c33b1166ec
+wip on tight seed=11 masks=3,7,15,31,63,35,11,23 sessions=1 key: 960 sessions, bf7f9769fe9d55f6
+wip off cases seed=1 masks=3,7,2,6,63,62,35,15 sessions=20 c14all: 160 sessions, 0a5563694880a778
+wip off cases seed=1 masks=3,7 sessions=1 casespipe: 32 sessions, c0911466834f3e5c
+wip off cases seed=1 masks=3,7,23,39,63,67,71,127 sessions=1 cases: 128 sessions, 8ad5234142d2f2d5
+wip on cases seed=1 masks=3,7,2,6,63,62,35,15 sessions=20 c14all: 160 sessions, 719e1a7380718b9f
+wip on cases seed=1 masks=3,7 sessions=1 casespipe: 32 sessions, b99c9b7332e277f8
+wip on cases seed=1 masks=3,7,23,39,63,67,71,127 sessions=1 cases: 128 sessions, e2d073d05370fa97

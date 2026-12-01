@@ -1,0 +1,47 @@
+feat(allocate): add the record of what a search decides about HyperNodes
+
+The search for a HyperNode tries candidates and tells of one of them: the
+one it selects, or the last one by name that it could not use. What became
+of the others is not kept.
+
+This adds the types that record it, which the next commit feeds from the
+search. Every candidate of a search gets exactly one verdict:
+
+  selected              the trial in the candidate works and is kept
+  failed verification   the unit was tried in the candidate and does not fit
+  skipped by resources  not tried: the free resources cannot hold the unit
+  not evaluated         the search ended before it came to the candidate
+  not selected          the unit fits, and another candidate was chosen (a
+                        tier that is searched by trying all, or a candidate
+                        in which a job with SubGroups could only wait)
+
+A layer of candidates notes the verdicts by the place of the candidate and
+is counted when it is closed. The verdicts must be those of a search that
+tries the candidates in order and stops at the winner: an untried candidate
+before the winner, or a tried one after it, makes the record inconsistent,
+which is logged as an error for every search it applies to. The check is a
+tripwire for later changes of the search: no search is known to trip it.
+
+What is kept of the search of a job does not grow with its candidates: the
+counts of the verdicts by tier, the HyperNodes that were removed before the
+candidates were ranked by the step that removed them, the winner with its
+rank, and the counts of the searches of its SubGroups and of the retry with
+other orders. While the job is searched, at most 16 candidates that were
+left before the winner are kept with their reasons, for the log; a reason
+is kept as the search has it (the task that found no node and what the
+nodes answered it) and made a text only when a line shows it. The line with
+the verdicts of a layer lists 256 candidates and counts the others.
+
+The summary that a job reports of a search that found nothing holds counts
+only, names the tiers widest first as the summary of the HyperNodes does,
+at most 8 of them, and is at most 512 bytes long. What does not fit are
+the widest tiers, which are counted in front of the others ("3 wider tiers
+not listed; tier-8: ..."): the search begins with the narrowest tiers, and
+they hold the most candidates. It says "no placement exists" only when no
+candidate was tried and none is left that the job fits, and "no placement
+found" otherwise.
+
+Nothing uses the types yet.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+

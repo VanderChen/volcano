@@ -1,0 +1,36 @@
+== E1_SESSIONS=400 -run TestE1WaitingJobTriedAgain/^no-argument$ on aeb09db84
+    zz_e1_scratch_test.go:122: E1 no-argument: sessions=400 waiting=300 unplaced=100 other=0 byZone=map[zone-0:193 zone-1:107]
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	0.889s
+== E1_SESSIONS=960 -run TestE1WaitingJobTriedAgain/^no-argument$ on aeb09db84
+    zz_e1_scratch_test.go:122: E1 no-argument: sessions=960 waiting=734 unplaced=226 other=0 byZone=map[zone-0:478 zone-1:256]
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	2.129s
+== E1_SESSIONS=960 -run TestE1WaitingJobTriedAgain/^no-argument$ on aeb09db84
+    zz_e1_scratch_test.go:122: E1 no-argument: sessions=960 waiting=701 unplaced=259 other=0 byZone=map[zone-0:450 zone-1:251]
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	2.174s
+== E1_SESSIONS=960 -run TestE1WaitingJobTriedAgain/^no-argument$ on aeb09db84
+    zz_e1_scratch_test.go:122: E1 no-argument: sessions=960 waiting=726 unplaced=234 other=0 byZone=map[zone-0:457 zone-1:269]
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	2.138s
+== E1_SESSIONS=400 -run TestE1WaitingJobTriedAgain/^rankVerify$ on aeb09db84
+    zz_e1_scratch_test.go:122: E1 rankVerify: sessions=400 waiting=308 unplaced=92 other=0 byZone=map[zone-0:208 zone-1:100]
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	0.861s
+== E1_SESSIONS=960 -run TestE1WaitingJobTriedAgain/^rankVerify$ on aeb09db84
+    zz_e1_scratch_test.go:122: E1 rankVerify: sessions=960 waiting=735 unplaced=225 other=0 byZone=map[zone-0:434 zone-1:301]
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	1.936s
+== E1_SESSIONS=960 -run TestE1WaitingJobTriedAgain/^rankVerify$ on aeb09db84
+    zz_e1_scratch_test.go:122: E1 rankVerify: sessions=960 waiting=720 unplaced=240 other=0 byZone=map[zone-0:457 zone-1:263]
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	1.955s
+== E1_SESSIONS=960 -run TestE1WaitingJobTriedAgain/^rankVerify$ on aeb09db84
+    zz_e1_scratch_test.go:122: E1 rankVerify: sessions=960 waiting=752 unplaced=208 other=0 byZone=map[zone-0:476 zone-1:276]
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	1.975s
+== E1_SESSIONS=400 -run TestE1WaitingJobTriedAgain/^rankVerify\+subGroupJobRank$ on aeb09db84
+    zz_e1_scratch_test.go:122: E1 rankVerify+subGroupJobRank: sessions=400 waiting=302 unplaced=98 other=0 byZone=map[zone-0:152 zone-1:150]
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	0.886s
+== E1_SESSIONS=960 -run TestE1WaitingJobTriedAgain/^rankVerify\+subGroupJobRank$ on aeb09db84
+    zz_e1_scratch_test.go:122: E1 rankVerify+subGroupJobRank: sessions=960 waiting=741 unplaced=219 other=0 byZone=map[zone-0:379 zone-1:362]
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	2.047s
+== E1_SESSIONS=960 -run TestE1WaitingJobTriedAgain/^rankVerify\+subGroupJobRank$ on aeb09db84
+    zz_e1_scratch_test.go:122: E1 rankVerify+subGroupJobRank: sessions=960 waiting=713 unplaced=247 other=0 byZone=map[zone-0:337 zone-1:376]
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	2.038s
+== E1_SESSIONS=960 -run TestE1WaitingJobTriedAgain/^rankVerify\+subGroupJobRank$ on aeb09db84
+    zz_e1_scratch_test.go:122: E1 rankVerify+subGroupJobRank: sessions=960 waiting=702 unplaced=258 other=0 byZone=map[zone-0:335 zone-1:367]
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	2.023s

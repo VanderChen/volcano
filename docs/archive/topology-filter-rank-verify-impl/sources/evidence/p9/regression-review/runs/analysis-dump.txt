@@ -1,0 +1,266 @@
+====================================================================================================
+1. OFF PATH: sessions without the argument, against 1a520955f (byte comparison of the dump files)
+====================================================================================================
+  sub seed 1: 960 sessions; p9a off identical; p9c off identical; p9b off identical; 1a520955f with the key identical
+  sub seed 2: 960 sessions; p9a off identical; p9c off identical; p9b off identical; 1a520955f with the key identical
+  sub seed 3: 960 sessions; p9a off identical; p9c off identical; p9b off identical; 1a520955f with the key identical
+  sub seed 4: 960 sessions; p9a off identical; p9c off identical; p9b off identical; 1a520955f with the key identical
+  sub seed 5: 960 sessions; p9a off identical; p9c off identical; p9b off identical; 1a520955f with the key identical
+  queue seed 1: 960 sessions; p9a off identical; p9c off identical; p9b off identical; 1a520955f with the key identical
+  queue seed 2: 960 sessions; p9a off identical; p9c off identical; p9b off identical; 1a520955f with the key identical
+  queue seed 3: 960 sessions; p9a off identical; p9c off identical; p9b off identical; 1a520955f with the key identical
+  queue seed 4: 960 sessions; p9a off identical; p9c off identical; p9b off identical; 1a520955f with the key identical
+  queue seed 5: 960 sessions; p9a off identical; p9c off identical; p9b off identical; 1a520955f with the key identical
+  anti seed 1: 960 sessions; p9a off identical; p9c off identical; p9b off identical; 1a520955f with the key identical
+  anti seed 2: 960 sessions; p9a off identical; p9c off identical; p9b off identical; 1a520955f with the key identical
+  anti seed 3: 960 sessions; p9a off identical; p9c off identical; p9b off identical; 1a520955f with the key identical
+  anti seed 4: 960 sessions; p9a off identical; p9c off identical; p9b off identical; 1a520955f with the key identical
+  anti seed 5: 960 sessions; p9a off identical; p9c off identical; p9b off identical; 1a520955f with the key identical
+  totals (sessions): {('p9a', True): 14400, ('p9c', True): 14400, ('p9b', True): 14400, ('base+key', True): 14400}
+
+====================================================================================================
+2. ON AGAINST OFF, tree p9a
+====================================================================================================
+  [sub]
+         28  other job that is placed elsewhere after a job the retry placed
+         48  other job that loses its place to a job the retry placed
+        106  placed by the retry (bound)
+         46  placed by the retry (waiting)
+       4591  placed by the search, identical (bound)
+        407  placed by the search, identical (waiting)
+          1  record: differs after a job the retry placed
+       1466  record: recorded -> not recorded (tried again)
+       4800  sessions
+       1894  sessions with trials of the retry
+       3230  unplaced both ways
+       2088  unplaced both ways, tried again
+         20  unplaced job with another report after a job the retry placed
+  [queue]
+         24  other job that is placed elsewhere after a job the retry placed
+         32  other job that loses its place to a job the retry placed
+        140  placed by the retry (bound)
+         28  placed by the retry (waiting)
+       3906  placed by the search, identical (bound)
+        392  placed by the search, identical (waiting)
+          5  record: differs after a job the retry placed
+       1579  record: recorded -> not recorded (tried again)
+       4800  sessions
+       1996  sessions with trials of the retry
+       3850  unplaced both ways
+       2323  unplaced both ways, tried again
+         19  unplaced job with another report after a job the retry placed
+  [anti]
+         36  other job that is placed elsewhere after a job the retry placed
+         14  other job that loses its place to a job the retry placed
+        109  placed by the retry (bound)
+         24  placed by the retry (waiting)
+          4  placed by the retry after another retry changed the session
+       4427  placed by the search, identical (bound)
+        385  placed by the search, identical (waiting)
+          6  record: differs after a job the retry placed
+       1259  record: recorded -> not recorded (tried again)
+       4800  sessions
+       2044  sessions with trials of the retry
+       3461  unplaced both ways
+       2251  unplaced both ways, tried again
+          8  unplaced job with another report after a job the retry placed
+  [all families]
+         88  other job that is placed elsewhere after a job the retry placed
+         94  other job that loses its place to a job the retry placed
+        355  placed by the retry (bound)
+         98  placed by the retry (waiting)
+          4  placed by the retry after another retry changed the session
+      12924  placed by the search, identical (bound)
+       1184  placed by the search, identical (waiting)
+         12  record: differs after a job the retry placed
+       4304  record: recorded -> not recorded (tried again)
+      14400  sessions
+       5934  sessions with trials of the retry
+      10541  unplaced both ways
+       6662  unplaced both ways, tried again
+         47  unplaced job with another report after a job the retry placed
+  ends of the candidates: {'(without a trial)': 390, 'front_subgroup_unplaced': 13077, 'nothing_blocked': 623, 'promoted_subgroup_blocked_again': 2277, 'step_bound': 13558, 'succeeded': 457}
+  task attempts in the sessions with trials of the retry: 264484 -> 640394 (x 2.42), at most x 11.8 in one session
+  PROBLEMS: 0
+
+====================================================================================================
+2. ON AGAINST OFF, tree p9c
+====================================================================================================
+  [sub]
+         28  other job that is placed elsewhere after a job the retry placed
+         48  other job that loses its place to a job the retry placed
+        106  placed by the retry (bound)
+         46  placed by the retry (waiting)
+       4591  placed by the search, identical (bound)
+        407  placed by the search, identical (waiting)
+        471  record: completed (a candidate was left out for its resources)
+          9  record: differs after a job the retry placed
+        733  record: recorded -> not recorded (tried again)
+       4800  sessions
+       1066  sessions with trials of the retry
+       3230  unplaced both ways
+       1036  unplaced both ways, tried again
+         20  unplaced job with another report after a job the retry placed
+  [queue]
+         24  other job that is placed elsewhere after a job the retry placed
+         32  other job that loses its place to a job the retry placed
+        140  placed by the retry (bound)
+         28  placed by the retry (waiting)
+       3906  placed by the search, identical (bound)
+        392  placed by the search, identical (waiting)
+        647  record: completed (a candidate was left out for its resources)
+         10  record: differs after a job the retry placed
+        620  record: recorded -> not recorded (tried again)
+       4800  sessions
+        937  sessions with trials of the retry
+       3850  unplaced both ways
+        863  unplaced both ways, tried again
+         19  unplaced job with another report after a job the retry placed
+  [anti]
+         36  other job that is placed elsewhere after a job the retry placed
+         14  other job that loses its place to a job the retry placed
+        109  placed by the retry (bound)
+         24  placed by the retry (waiting)
+          4  placed by the retry after another retry changed the session
+       4427  placed by the search, identical (bound)
+        385  placed by the search, identical (waiting)
+        524  record: completed (a candidate was left out for its resources)
+          6  record: differs after a job the retry placed
+        579  record: recorded -> not recorded (tried again)
+       4800  sessions
+       1044  sessions with trials of the retry
+       3461  unplaced both ways
+        995  unplaced both ways, tried again
+          8  unplaced job with another report after a job the retry placed
+  [all families]
+         88  other job that is placed elsewhere after a job the retry placed
+         94  other job that loses its place to a job the retry placed
+        355  placed by the retry (bound)
+         98  placed by the retry (waiting)
+          4  placed by the retry after another retry changed the session
+      12924  placed by the search, identical (bound)
+       1184  placed by the search, identical (waiting)
+       1642  record: completed (a candidate was left out for its resources)
+         25  record: differs after a job the retry placed
+       1932  record: recorded -> not recorded (tried again)
+      14400  sessions
+       3047  sessions with trials of the retry
+      10541  unplaced both ways
+       2894  unplaced both ways, tried again
+         47  unplaced job with another report after a job the retry placed
+  ends of the candidates: {'(without a trial)': 22878, 'capacity_short': 17226, 'count_short': 183, 'front_subgroup_unplaced': 2246, 'nothing_blocked': 611, 'promoted_subgroup_blocked_again': 774, 'same_usable_nodes': 5321, 'step_bound': 3174, 'succeeded': 457}
+  task attempts in the sessions with trials of the retry: 166212 -> 280726 (x 1.69), at most x 11.8 in one session
+  PROBLEMS: 0
+
+====================================================================================================
+2. ON AGAINST OFF, tree p9b
+====================================================================================================
+  [sub]
+         28  other job that is placed elsewhere after a job the retry placed
+         48  other job that loses its place to a job the retry placed
+        106  placed by the retry (bound)
+         46  placed by the retry (waiting)
+       4591  placed by the search, identical (bound)
+        407  placed by the search, identical (waiting)
+        484  record: completed (a candidate was left out for its resources)
+          9  record: differs after a job the retry placed
+        703  record: recorded -> not recorded (tried again)
+       4800  sessions
+       1026  sessions with trials of the retry
+       3230  unplaced both ways
+        988  unplaced both ways, tried again
+         20  unplaced job with another report after a job the retry placed
+  [queue]
+         24  other job that is placed elsewhere after a job the retry placed
+         32  other job that loses its place to a job the retry placed
+        140  placed by the retry (bound)
+         28  placed by the retry (waiting)
+       3906  placed by the search, identical (bound)
+        392  placed by the search, identical (waiting)
+        656  record: completed (a candidate was left out for its resources)
+         10  record: differs after a job the retry placed
+        594  record: recorded -> not recorded (tried again)
+       4800  sessions
+        909  sessions with trials of the retry
+       3850  unplaced both ways
+        827  unplaced both ways, tried again
+         19  unplaced job with another report after a job the retry placed
+  [anti]
+         36  other job that is placed elsewhere after a job the retry placed
+         14  other job that loses its place to a job the retry placed
+        109  placed by the retry (bound)
+         24  placed by the retry (waiting)
+          4  placed by the retry after another retry changed the session
+       4427  placed by the search, identical (bound)
+        385  placed by the search, identical (waiting)
+        539  record: completed (a candidate was left out for its resources)
+          6  record: differs after a job the retry placed
+        542  record: recorded -> not recorded (tried again)
+       4800  sessions
+       1000  sessions with trials of the retry
+       3461  unplaced both ways
+        943  unplaced both ways, tried again
+          8  unplaced job with another report after a job the retry placed
+  [all families]
+         88  other job that is placed elsewhere after a job the retry placed
+         94  other job that loses its place to a job the retry placed
+        355  placed by the retry (bound)
+         98  placed by the retry (waiting)
+          4  placed by the retry after another retry changed the session
+      12924  placed by the search, identical (bound)
+       1184  placed by the search, identical (waiting)
+       1679  record: completed (a candidate was left out for its resources)
+         25  record: differs after a job the retry placed
+       1839  record: recorded -> not recorded (tried again)
+      14400  sessions
+       2935  sessions with trials of the retry
+      10541  unplaced both ways
+       2758  unplaced both ways, tried again
+         47  unplaced job with another report after a job the retry placed
+  ends of the candidates: {'(without a trial)': 23069, 'capacity_short': 17226, 'count_short': 183, 'front_subgroup_unplaced': 2238, 'nothing_blocked': 611, 'promoted_subgroup_blocked_again': 1280, 'same_usable_nodes': 5321, 'step_bound': 2676, 'succeeded': 457}
+  task attempts in the sessions with trials of the retry: 161662 -> 266584 (x 1.65), at most x 11.8 in one session
+  PROBLEMS: 0
+
+====================================================================================================
+3. p9c AGAINST p9a, both with the argument
+====================================================================================================
+      25288  jobs
+       2426  jobs with the same placement and another cache record
+         32  jobs with the same placement and another state (tasks, HyperNodes recorded)
+      14400  sessions
+       5934  sessions with trials of the retry in either tree
+      72348  trials of the retry, p9a
+      16181  trials of the retry, p9c
+  task attempts in the sessions with trials of the retry: 640394 -> 378998 (-40.8 %)
+    state: sub s2 scenario 235 [all] job2
+    state: sub s2 scenario 235 [tie] job2
+    state: sub s2 scenario 235 [tie+rank+fit] job2
+    state: sub s2 scenario 235 [tie+rank+fit+sg] job2
+    state: queue s1 scenario 73 [all] job1
+    state: queue s1 scenario 73 [tie] job1
+    state: queue s1 scenario 73 [tie+rank+fit] job1
+    state: queue s1 scenario 73 [tie+rank+fit+sg] job1
+    state: queue s1 scenario 90 [all] job2
+    state: queue s1 scenario 90 [tie] job2
+    state: queue s1 scenario 90 [tie+rank+fit] job2
+    state: queue s1 scenario 90 [tie+rank+fit+sg] job2
+    state: ... 32 in all
+
+====================================================================================================
+3. p9b AGAINST p9c, both with the argument
+====================================================================================================
+      25288  jobs
+          4  jobs placed by both on other nodes
+         93  jobs with the same placement and another cache record
+      14400  sessions
+          4  sessions that differ in placements
+       3047  sessions with trials of the retry in either tree
+      15081  trials of the retry, p9b
+      16181  trials of the retry, p9c
+  task attempts in the sessions with trials of the retry: 280726 -> 271134 (-3.4 %)
+    moved: sub s5 scenario 222 [all] job0
+    moved: sub s5 scenario 222 [tie] job0
+    moved: sub s5 scenario 222 [tie+rank+fit] job0
+    moved: sub s5 scenario 222 [tie+rank+fit+sg] job0
+
+TOTAL PROBLEMS on against off: 0

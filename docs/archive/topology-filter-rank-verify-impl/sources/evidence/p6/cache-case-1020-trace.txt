@@ -1,0 +1,86 @@
+# Case 1020 of cache-differential-seed73.txt, traced with klog -v=4 (scratch-harness/zz_scratch9_test.go), tip 0edb15aad.
+# A job without topology of its own, 4 SubGroups of 1 pod (4, 4, 1, 1 cpu) limited to a rack each, minSubGroups 1.
+
+== deterministicTieBreak + hyperNodeRankVerify
+allocate.go:476] "Try to allocate resource for job contains hard topology or subjob policy" queue="q" job="ns/job" allocatedHyperNode="" subJobNum=4
+allocate.go:738] "Try to allocate resource for job in hyperNode" job="ns/job" hyperNode="zone-0-rack-0"
+rank_verify.go:362] "Allocate subJob to hyperNode success" subJob="ns/job/worker-worker-0" hyperNode="zone-0-rack-0" score=51.5625 newAllocatedHyperNode="zone-0-rack-0"
+allocate.go:738] "Try to allocate resource for job in hyperNode" job="ns/job" hyperNode="zone-1-rack-0"
+rank_verify.go:362] "Allocate subJob to hyperNode success" subJob="ns/job/worker-worker-0" hyperNode="zone-1-rack-0" score=45.3125 newAllocatedHyperNode="zone-1-rack-0"
+allocate.go:738] "Try to allocate resource for job in hyperNode" job="ns/job" hyperNode="zone-2-rack-0"
+rank_verify.go:362] "Allocate subJob to hyperNode success" subJob="ns/job/worker-worker-0" hyperNode="zone-2-rack-0" score=45.3125 newAllocatedHyperNode="zone-2-rack-0"
+allocate.go:738] "Try to allocate resource for job in hyperNode" job="ns/job" hyperNode="zone-2-rack-1"
+rank_verify.go:362] "Allocate subJob to hyperNode success" subJob="ns/job/worker-worker-2" hyperNode="zone-2-rack-1" score=45.3125 newAllocatedHyperNode="zone-2-rack-1"
+allocate.go:738] "Try to allocate resource for job in hyperNode" job="ns/job" hyperNode="zone-3-rack-0"
+allocate.go:685] "Allocate job to hyperNode success" job="ns/job" hyperNode="zone-0-rack-0"
+allocate.go:476] "Try to allocate resource for job contains hard topology or subjob policy" queue="q" job="ns/job" allocatedHyperNode="zone-0-rack-0" subJobNum=3
+allocate.go:738] "Try to allocate resource for job in hyperNode" job="ns/job" hyperNode="zone-0-rack-0"
+rank_verify.go:362] "Allocate subJob to hyperNode success" subJob="ns/job/worker-worker-2" hyperNode="zone-0-rack-0" score=56.25 newAllocatedHyperNode="zone-0-rack-0"
+allocate.go:738] "Try to allocate resource for job in hyperNode" job="ns/job" hyperNode="zone-1-rack-0"
+rank_verify.go:362] "Allocate subJob to hyperNode success" subJob="ns/job/worker-worker-1" hyperNode="zone-1-rack-0" score=45.3125 newAllocatedHyperNode="zone-1-rack-0"
+allocate.go:738] "Try to allocate resource for job in hyperNode" job="ns/job" hyperNode="zone-2-rack-0"
+rank_verify.go:362] "Allocate subJob to hyperNode success" subJob="ns/job/worker-worker-1" hyperNode="zone-2-rack-0" score=45.3125 newAllocatedHyperNode="zone-2-rack-0"
+allocate.go:738] "Try to allocate resource for job in hyperNode" job="ns/job" hyperNode="zone-2-rack-1"
+rank_verify.go:362] "Allocate subJob to hyperNode success" subJob="ns/job/worker-worker-2" hyperNode="zone-2-rack-1" score=45.3125 newAllocatedHyperNode="zone-2-rack-1"
+allocate.go:738] "Try to allocate resource for job in hyperNode" job="ns/job" hyperNode="zone-3-rack-0"
+allocate.go:685] "Allocate job to hyperNode success" job="ns/job" hyperNode="zone-0-rack-0"
+allocate.go:476] "Try to allocate resource for job contains hard topology or subjob policy" queue="q" job="ns/job" allocatedHyperNode="zone-0-rack-0" subJobNum=1
+allocate.go:738] "Try to allocate resource for job in hyperNode" job="ns/job" hyperNode="zone-0-rack-0"
+allocate.go:738] "Try to allocate resource for job in hyperNode" job="ns/job" hyperNode="zone-1-rack-0"
+rank_verify.go:362] "Allocate subJob to hyperNode success" subJob="ns/job/worker-worker-3" hyperNode="zone-1-rack-0" score=35.9375 newAllocatedHyperNode="zone-1-rack-0"
+allocate.go:738] "Try to allocate resource for job in hyperNode" job="ns/job" hyperNode="zone-2-rack-0"
+rank_verify.go:362] "Allocate subJob to hyperNode success" subJob="ns/job/worker-worker-3" hyperNode="zone-2-rack-0" score=35.9375 newAllocatedHyperNode="zone-2-rack-0"
+allocate.go:738] "Try to allocate resource for job in hyperNode" job="ns/job" hyperNode="zone-2-rack-1"
+rank_verify.go:362] "Allocate subJob to hyperNode success" subJob="ns/job/worker-worker-3" hyperNode="zone-2-rack-1" score=45.3125 newAllocatedHyperNode="zone-2-rack-1"
+allocate.go:738] "Try to allocate resource for job in hyperNode" job="ns/job" hyperNode="zone-3-rack-0"
+allocate.go:685] "Allocate job to hyperNode success" job="ns/job" hyperNode="zone-2-rack-1"
+    zz_scratch9_test.go:34: keys=[deterministicTieBreakEnable hyperNodeRankVerifyEnable]
+        job-group-0-task-0:Binding@zone-0-rack-0-node-0 job-group-1-task-0:Pending@ job-group-2-task-0:Binding@zone-0-rack-0-node-1 job-group-3-task-0:Binding@zone-2-rack-1-node-1
+        counts={taskAttempts:22 predicates:28 allocates:14 deallocates:11 hyperNodeOrders:22}
+        job ns/job: placed job-group-0-task-0=zone-0-rack-0-node-0,job-group-2-task-0=zone-0-rack-0-node-1,job-group-3-task-0=zone-2-rack-1-node-1; pod group is ready, 1 Pending, 1 minAvailable, 3 Binding; Pending: 1 Schedulable. HyperNode: 10/10 hyperNodes available: tier-3 1/1; tier-2 4/4; tier-1 5/5; Node: job-group-3-task-0: In hyperNode zone-3-rack-0: 0/2 nodes are unavailable: 2 node(s) had untolerated taint(s).
+          task job-group-0-task-0: Binding: HyperNode: 10/10 hyperNodes available: tier-3 1/1; tier-2 4/4; tier-1 5/5
+          task job-group-1-task-0: Schedulable: Pod ns/job-group-1-task-0 can possibly be assigned to zone-2-rack-0-node-0, once minAvailable is satisfied; HyperNode: 10/10 hyperNodes available: tier-3 1/1; tier-2 4/4; tier-1 5/5
+          task job-group-2-task-0: Binding: HyperNode: 10/10 hyperNodes available: tier-3 1/1; tier-2 4/4; tier-1 5/5
+          task job-group-3-task-0: Binding: HyperNode: 10/10 hyperNodes available: tier-3 1/1; tier-2 4/4; tier-1 5/5
+        job ns/occupant: placed ; pod group is ready, 0 minAvailable, 1 Releasing, 9 Running
+          task occupant-zone-0-rack-0-node-0: Running: 
+          task occupant-zone-0-rack-0-node-1: Running: 
+          task occupant-zone-1-rack-0-node-0: Running: 
+          task occupant-zone-2-rack-0-node-0: Running: 
+          task occupant-zone-2-rack-0-node-1: Running: 
+          task occupant-zone-2-rack-1-node-0: Running: 
+          task occupant-zone-2-rack-1-node-1: Running: 
+          task occupant-zone-3-rack-0-node-0: Running: 
+          task occupant-zone-3-rack-0-node-1: Running: 
+          task terminating: Releasing: 
+
+== deterministicTieBreak + hyperNodeRankVerify + subGroupJobRankVerify
+allocate.go:476] "Try to allocate resource for job contains hard topology or subjob policy" queue="q" job="ns/job" allocatedHyperNode="" subJobNum=4
+rank_verify.go:309] "Ranked hyperNodes for job" job="ns/job" ranked="zone-2-rack-1=200, zone-0-rack-0=187.5, zone-3-rack-0=175, zone-2-rack-0=162.5, zone-1-rack-0=162.5"
+allocate.go:738] "Try to allocate resource for job in hyperNode" job="ns/job" hyperNode="zone-2-rack-1"
+rank_verify.go:362] "Allocate subJob to hyperNode success" subJob="ns/job/worker-worker-2" hyperNode="zone-2-rack-1" score=45.3125 newAllocatedHyperNode="zone-2-rack-1"
+allocate.go:685] "Allocate job to hyperNode success" job="ns/job" hyperNode="zone-2-rack-1"
+allocate.go:476] "Try to allocate resource for job contains hard topology or subjob policy" queue="q" job="ns/job" allocatedHyperNode="zone-2-rack-1" subJobNum=1
+rank_verify.go:309] "Ranked hyperNodes for job" job="ns/job" ranked="zone-2-rack-1=50, zone-0-rack-0=42.1875, zone-3-rack-0=39.0625, zone-2-rack-0=35.9375, zone-1-rack-0=35.9375"
+allocate.go:738] "Try to allocate resource for job in hyperNode" job="ns/job" hyperNode="zone-2-rack-1"
+rank_verify.go:362] "Allocate subJob to hyperNode success" subJob="ns/job/worker-worker-3" hyperNode="zone-2-rack-1" score=50 newAllocatedHyperNode="zone-2-rack-1"
+allocate.go:685] "Allocate job to hyperNode success" job="ns/job" hyperNode="zone-2-rack-1"
+    zz_scratch9_test.go:34: keys=[deterministicTieBreakEnable hyperNodeRankVerifyEnable subGroupJobRankVerifyEnable]
+        job-group-0-task-0:Pending@ job-group-1-task-0:Pending@ job-group-2-task-0:Binding@zone-2-rack-1-node-1 job-group-3-task-0:Binding@zone-2-rack-1-node-1
+        counts={taskAttempts:4 predicates:4 allocates:2 deallocates:0 hyperNodeOrders:29}
+        job ns/job: placed job-group-2-task-0=zone-2-rack-1-node-1,job-group-3-task-0=zone-2-rack-1-node-1; pod group is ready, 1 minAvailable, 2 Binding, 2 Pending; Pending: 2 Unschedulable. HyperNode: 10/10 hyperNodes available: tier-3 1/1; tier-2 4/4; tier-1 5/5
+          task job-group-0-task-0: Unschedulable: HyperNode: 10/10 hyperNodes available: tier-3 1/1; tier-2 4/4; tier-1 5/5
+          task job-group-1-task-0: Unschedulable: HyperNode: 10/10 hyperNodes available: tier-3 1/1; tier-2 4/4; tier-1 5/5
+          task job-group-2-task-0: Binding: HyperNode: 10/10 hyperNodes available: tier-3 1/1; tier-2 4/4; tier-1 5/5
+          task job-group-3-task-0: Binding: HyperNode: 10/10 hyperNodes available: tier-3 1/1; tier-2 4/4; tier-1 5/5
+        job ns/occupant: placed ; pod group is ready, 0 minAvailable, 1 Releasing, 9 Running
+          task occupant-zone-0-rack-0-node-0: Running: 
+          task occupant-zone-0-rack-0-node-1: Running: 
+          task occupant-zone-1-rack-0-node-0: Running: 
+          task occupant-zone-2-rack-0-node-0: Running: 
+          task occupant-zone-2-rack-0-node-1: Running: 
+          task occupant-zone-2-rack-1-node-0: Running: 
+          task occupant-zone-2-rack-1-node-1: Running: 
+          task occupant-zone-3-rack-0-node-0: Running: 
+          task occupant-zone-3-rack-0-node-1: Running: 
+          task terminating: Releasing: 

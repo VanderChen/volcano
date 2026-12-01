@@ -1,0 +1,27 @@
+== 6632da770 feat(api,framework): let plugins narrow the nodes a job can use
+build ok
+vet ok
+ok  	volcano.sh/volcano/pkg/scheduler/api	0.094s
+ok  	volcano.sh/volcano/pkg/scheduler/framework	0.099s
+== 872a1a593 feat(allocate): place a job on the nodes of a HyperNode it can use
+build ok
+vet ok
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	38.217s
+ok  	volcano.sh/volcano/pkg/scheduler/api	0.100s
+== 27eebaae4 feat(group-topology-affinity): add the usable region of required anti-affinity
+build ok
+vet ok
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/group-topology-affinity	0.078s
+ok  	volcano.sh/volcano/pkg/scheduler/api	0.099s
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	38.368s
+== 93203d74e test(allocate): place jobs with required anti-affinity across free domains
+build ok
+vet ok
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	38.673s
+== 04515f708 feat(allocate): record a job where its tasks are in a HyperNode it uses in part
+build ok
+vet ok
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	38.665s
+== f4a8f57d2 docs: describe the usable region of required PodGroup anti-affinity
+build ok
+done

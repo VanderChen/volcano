@@ -1,0 +1,1083 @@
+# P9 Kind verification: comparison of the configurations
+results: <workspace>/issues/features/015-topology-filter-rank-verify-impl-IP/kind/p9/results-p9
+    p9a: 188a426f92380b95cdf2f04168a7105892aac4f3 docs: describe subJobOrderRetryEnable
+    p9c: c3bef561a68ef4e0d563219619a27a04ec4b7732 docs: describe the candidates that subJobOrderRetryEnable does not try again
+    p9b: e39182339b674381a24a50ea06e3a5d5f5ae7038 docs: describe the kinds of SubGroups in the retry with other orders
+    base: volcanosh/vc-scheduler:2006640ed881e632119eedb9d3fac82819402301
+    worktrees clean: p9a yes, p9c yes, p9b yes
+    started: 2026-11-30T16:29:40Z
+    finished: 2026-11-30T18:01:50Z; configurations that failed: none
+
+## Configurations that ran
+ok: base: every scenario recorded a result (k4 k34 k37 k38 k36 k35 k23 k5 k24 regress pvc kind1 region)
+ok: base-key: every scenario recorded a result (k4 k5 k24 regress)
+ok: off: every scenario recorded a result (k4 k34 k37 k38 k36 k35 k23 k5 k24 regress pvc kind1 skip k32 k33 k33c kind1c k39 region)
+ok: on: every scenario recorded a result (k4 k34 k37 k38 k36 k35 k23 k5 k24 regress pvc redo kind1 skip k32 k33 k33c k39 region)
+ok: on-all: every scenario recorded a result (k4 k34 k37 k38 k36 k35 k23 k5 k24 regress pvc redo k32 region)
+ok: toggle: every scenario recorded a result (toggle)
+ok: p9c-off: every scenario recorded a result (k4 k5 k23 k24 regress)
+ok: p9c-on: every scenario recorded a result (k4 k34 k37 k38 k36 k35 k23 k5 k24 regress pvc redo kind1 skip k32 k33 k33c kind1c k39 region)
+ok: p9c-on-all: every scenario recorded a result (k4 k34 k37 k38 k36 k35 k23 k5 regress pvc skip limit region)
+ok: p9b-off: every scenario recorded a result (k4 k5 k23 k24 regress kind1)
+ok: p9b-on: every scenario recorded a result (k4 k34 k37 k38 k36 k35 k23 k5 k24 regress pvc redo kind1 reader skip k32 fallback k33 k33c kind1c k39)
+ok: p9b-on-all: every scenario recorded a result (k4 k34 k37 k38 k36 k35 k23 k5 regress pvc kind1 skip limit region kind1x)
+
+## Scheduler binaries, arguments and restarts
+ok: base: the 2 scheduler pods ran the binary of their image volcanosh/vc-scheduler:2006640ed881e632119eedb9d3fac82819402301 (sha256 4db23e3cdc01c0bc...)
+ok: base: 2 scheduler pods, each alone, not restarted, its log followed to its end
+ok: base-key: the 1 scheduler pods ran the binary of their image volcanosh/vc-scheduler:2006640ed881e632119eedb9d3fac82819402301 (sha256 4db23e3cdc01c0bc...)
+ok: base-key: 1 scheduler pods, each alone, not restarted, its log followed to its end
+ok: off: the 4 scheduler pods ran the binary of their image volcanosh/vc-scheduler:dev-015-p9 (sha256 d7879b408b84f90e...)
+ok: off: 4 scheduler pods, each alone, not restarted, its log followed to its end
+ok: on: the 4 scheduler pods ran the binary of their image volcanosh/vc-scheduler:dev-015-p9 (sha256 d7879b408b84f90e...)
+ok: on: 4 scheduler pods, each alone, not restarted, its log followed to its end
+ok: on-all: the 3 scheduler pods ran the binary of their image volcanosh/vc-scheduler:dev-015-p9 (sha256 d7879b408b84f90e...)
+ok: on-all: 3 scheduler pods, each alone, not restarted, its log followed to its end
+ok: p9c-off: the 1 scheduler pods ran the binary of their image volcanosh/vc-scheduler:dev-015-p9-p9c (sha256 80a0559cd52e1756...)
+ok: p9c-off: 1 scheduler pods, each alone, not restarted, its log followed to its end
+ok: p9c-on: the 4 scheduler pods ran the binary of their image volcanosh/vc-scheduler:dev-015-p9-p9c (sha256 80a0559cd52e1756...)
+ok: p9c-on: 4 scheduler pods, each alone, not restarted, its log followed to its end
+ok: p9c-on-all: the 4 scheduler pods ran the binary of their image volcanosh/vc-scheduler:dev-015-p9-p9c (sha256 80a0559cd52e1756...)
+ok: p9c-on-all: 4 scheduler pods, each alone, not restarted, its log followed to its end
+ok: p9b-off: the 1 scheduler pods ran the binary of their image volcanosh/vc-scheduler:dev-015-p9-p9b (sha256 9319e1fff50daf8a...)
+ok: p9b-off: 1 scheduler pods, each alone, not restarted, its log followed to its end
+ok: p9b-on: the 4 scheduler pods ran the binary of their image volcanosh/vc-scheduler:dev-015-p9-p9b (sha256 9319e1fff50daf8a...)
+ok: p9b-on: 4 scheduler pods, each alone, not restarted, its log followed to its end
+ok: p9b-on-all: the 5 scheduler pods ran the binary of their image volcanosh/vc-scheduler:dev-015-p9-p9b (sha256 9319e1fff50daf8a...)
+ok: p9b-on-all: 5 scheduler pods, each alone, not restarted, its log followed to its end
+ok: toggle: the 1 scheduler pods ran the binary of their image volcanosh/vc-scheduler:dev-015-p9 (sha256 d7879b408b84f90e...)
+ok: toggle: 1 scheduler pods, each alone, not restarted, its log followed to its end
+ok: base and base-key ran the same binary
+ok: off and on ran the same binary
+ok: off and on-all ran the same binary
+ok: off and toggle ran the same binary
+ok: base and off ran different binaries
+ok: p9c-off and p9c-on ran the same binary
+ok: p9c-off and p9c-on-all ran the same binary
+ok: base and p9c-off ran different binaries
+ok: off and p9c-off ran different binaries
+ok: p9b-off and p9b-on ran the same binary
+ok: p9b-off and p9b-on-all ran the same binary
+ok: base and p9b-off ran different binaries
+ok: off and p9b-off ran different binaries
+ok: p9c-off and p9b-off ran different binaries
+ok: base: the scheduler logged no search option
+ok: base-key: the scheduler logged no search option
+ok: off: the scheduler logged no search option
+ok: p9c-off: the scheduler logged no search option
+ok: p9b-off: the scheduler logged no search option
+ok: on: the scheduler logged subJobOrderRetry=true and every other search option false
+ok: p9c-on: the scheduler logged subJobOrderRetry=true and every other search option false
+ok: p9b-on: the scheduler logged subJobOrderRetry=true and every other search option false
+ok: on-all: the scheduler logged every search option true, and subJobOrderRetry=false in the control of the scenario region
+ok: p9c-on-all: the scheduler logged every search option true, and subJobOrderRetry=false in the control of the scenario region
+ok: p9b-on-all: the scheduler logged every search option true, and subJobOrderRetry=false in the control of the scenario region
+ok: p9b-off: the retry does not report a plugin that does not declare what it reads of a pod in the 1 scheduler pods with the plugins of the scenarios
+ok: p9b-on: the retry does not report a plugin that does not declare what it reads of a pod in the 3 scheduler pods with the plugins of the scenarios, and reports one in the 1 with an extra plugin
+ok: p9b-on-all: the retry does not report a plugin that does not declare what it reads of a pod in the 5 scheduler pods with the plugins of the scenarios
+
+## The retry in the log and in the counters of the retry
+ok: base: no log line of the retry and no count in any scheduler pod
+ok: base-key: no log line of the retry and no count in any scheduler pod
+ok: off: no log line of the retry and no count in any scheduler pod
+ok: on: in every scheduler pod the counter equals the summaries in the log, by end reason (front_subgroup_unplaced=166 succeeded=14 step_bound=477), and the counter of the trials the retries in the log (1939)
+ok: on-all: in every scheduler pod the counter equals the summaries in the log, by end reason (front_subgroup_unplaced=54 succeeded=13 step_bound=241), and the counter of the trials the retries in the log (1133)
+ok: p9c-off: no log line of the retry and no count in any scheduler pod
+ok: p9c-on: in every scheduler pod the counter equals the summaries in the log, by end reason (front_subgroup_unplaced=44 same_usable_nodes=17 succeeded=14 capacity_short=224 step_bound=364), and the counter of the trials the retries in the log (1772)
+ok: p9c-on-all: in every scheduler pod the counter equals the summaries in the log, by end reason (front_subgroup_unplaced=41 same_usable_nodes=11 succeeded=16 capacity_short=62 step_bound=124), and the counter of the trials the retries in the log (294)
+ok: p9b-off: no log line of the retry and no count in any scheduler pod
+ok: p9b-on: in every scheduler pod the counter equals the summaries in the log, by end reason (front_subgroup_unplaced=45 same_usable_nodes=17 succeeded=15 promoted_subgroup_blocked_again=321 capacity_short=174 step_bound=184), and the counter of the trials the retries in the log (1195)
+ok: p9b-on-all: in every scheduler pod the counter equals the summaries in the log, by end reason (front_subgroup_unplaced=42 same_usable_nodes=5 succeeded=11 promoted_subgroup_blocked_again=190 capacity_short=108 step_bound=48), and the counter of the trials the retries in the log (502)
+ok: toggle: in every scheduler pod the counter equals the summaries in the log, by end reason (front_subgroup_unplaced=3 succeeded=3), and the counter of the trials the retries in the log (6)
+
+## Jobs that need another order of their SubGroups (K4, K34, K37, K38, K36, K35, K23)
+record: <runs>x <running>/<pods> on <pod>=<node>,... (<HyperNode of the job>) <HyperNode>:<retries>:<end reason>,...
+  k4
+    base, off, p9c-off, p9b-off:       1x 0/2 on - (-) none
+    base-key:                          2x 0/2 on - (-) none
+    on, on-all:                        2x 2/2 on x-0=n2,y-0=n1 (zone-1) rack-1:1:step_bound,rack-2:1:front_subgroup_unplaced,zone-1:1:succeeded
+    p9c-on, p9c-on-all, p9b-on, p9b-on-all: 2x 2/2 on x-0=n2,y-0=n1 (zone-1) rack-1:0:capacity_short,rack-2:1:front_subgroup_unplaced,zone-1:1:succeeded
+  k34
+    base, off:                         1x 0/3 on - (-) none
+    on, on-all:                        1x 3/3 on f-0=n2,f-1=n2,p-0=n1 (zone-1) rack-1:1:step_bound,rack-2:1:front_subgroup_unplaced,zone-1:1:succeeded
+    p9c-on, p9c-on-all, p9b-on, p9b-on-all: 1x 3/3 on f-0=n2,f-1=n2,p-0=n1 (zone-1) rack-1:0:capacity_short,rack-2:0:capacity_short,zone-1:1:succeeded
+  k37
+    base, off:                         1x 0/3 on - (-) none
+    on, on-all:                        1x 3/3 on w-0=n3,x-0=n2,y-0=n1 (zone-1) rack-1:2:step_bound,rack-2:2:front_subgroup_unplaced,rack-3:1:front_subgroup_unplaced,zone-1:3:succeeded
+    p9c-on, p9c-on-all, p9b-on, p9b-on-all: 1x 3/3 on w-0=n3,x-0=n2,y-0=n1 (zone-1) rack-1:0:capacity_short,rack-2:0:capacity_short,rack-3:0:capacity_short,zone-1:3:succeeded
+  k38
+    base, off:                         1x 0/3 on - (-) none
+    on, on-all:                        1x 3/3 on w-0=n3,x-0=n2,y-0=n1 (zone-1) rack-1:2:step_bound,rack-2:2:front_subgroup_unplaced,rack-3:1:front_subgroup_unplaced,zone-1:3:succeeded
+    p9c-on, p9c-on-all, p9b-on, p9b-on-all: 1x 3/3 on w-0=n3,x-0=n2,y-0=n1 (zone-1) rack-1:0:capacity_short,rack-2:0:capacity_short,rack-3:0:capacity_short,zone-1:3:succeeded
+  k36
+    base, off:                         1x 0/10 on - (-) none
+    on:                                1x 10/10 on a-wide-0=n6,a-wide-1=n5,b-narrow-0=n3,b-narrow-1=n3,b-narrow-2=n1,b-narrow-3=n1,b-narrow-4=n2,b-narrow-5=n2,b-narrow-6=n4,b-narrow-7=n4 (zone-1) zone-1:4:succeeded
+    on-all:                            1x 10/10 on a-wide-0=n6,a-wide-1=n5,b-narrow-0=n2,b-narrow-1=n2,b-narrow-2=n4,b-narrow-3=n4,b-narrow-4=n3,b-narrow-5=n3,b-narrow-6=n1,b-narrow-7=n1 (zone-1) zone-1:4:succeeded
+    p9c-on:                            1x 10/10 on a-wide-0=n6,a-wide-1=n5,b-narrow-0=n4,b-narrow-1=n4,b-narrow-2=n3,b-narrow-3=n3,b-narrow-4=n2,b-narrow-5=n2,b-narrow-6=n1,b-narrow-7=n1 (zone-1) zone-1:4:succeeded
+    p9c-on-all:                        1x 10/10 on a-wide-0=n6,a-wide-1=n5,b-narrow-0=n2,b-narrow-1=n2,b-narrow-2=n3,b-narrow-3=n3,b-narrow-4=n4,b-narrow-5=n4,b-narrow-6=n1,b-narrow-7=n1 (zone-1) zone-1:4:succeeded
+    p9b-on:                            1x 10/10 on a-wide-0=n5,a-wide-1=n6,b-narrow-0=n4,b-narrow-1=n4,b-narrow-2=n1,b-narrow-3=n1,b-narrow-4=n3,b-narrow-5=n3,b-narrow-6=n2,b-narrow-7=n2 (zone-1) zone-1:3:succeeded
+    p9b-on-all:                        1x 10/10 on a-wide-0=n6,a-wide-1=n5,b-narrow-0=n2,b-narrow-1=n2,b-narrow-2=n4,b-narrow-3=n4,b-narrow-4=n3,b-narrow-5=n3,b-narrow-6=n1,b-narrow-7=n1 (zone-1) zone-1:3:succeeded
+  k35
+    base, off:                         1x 0/3 on - (-) none
+    on:                                1x 3/3 on w-0=n3,x-0=n2,y-0=n1 (zone-1) rack-1:2:step_bound,rack-2:2:front_subgroup_unplaced,rack-3:1:front_subgroup_unplaced,rack-7:1:front_subgroup_unplaced,zone-1:3:succeeded
+    on-all:                            1x 3/3 on w-0=n3,x-0=n2,y-0=n1 (zone-1) rack-1:2:step_bound,rack-2:2:front_subgroup_unplaced,rack-3:1:front_subgroup_unplaced,rack-7:1:front_subgroup_unplaced,zone-1:3:succeeded,zone-2:1:front_subgroup_unplaced
+    p9c-on, p9b-on:                    1x 3/3 on w-0=n3,x-0=n2,y-0=n1 (zone-1) rack-1:0:capacity_short,rack-2:0:capacity_short,rack-3:0:capacity_short,rack-7:0:capacity_short,zone-1:3:succeeded
+    p9c-on-all, p9b-on-all:            1x 3/3 on w-0=n3,x-0=n2,y-0=n1 (zone-1) rack-1:0:capacity_short,rack-2:0:capacity_short,rack-3:0:capacity_short,rack-7:0:capacity_short,zone-1:3:succeeded,zone-2:0:capacity_short
+  k23
+    base, off, p9c-off, p9b-off:       1x 0/2 on - (-) none
+    on, on-all:                        1x 2/2 on x-0=n7,y-0=n1 (region-1) rack-1:1:step_bound,rack-7:1:front_subgroup_unplaced,rack-8:1:front_subgroup_unplaced,region-1:1:succeeded,zone-1:1:step_bound,zone-2:1:front_subgroup_unplaced
+    p9c-on, p9c-on-all, p9b-on-all:    1x 2/2 on x-0=n7,y-0=n1 (region-1) rack-1:0:capacity_short,rack-7:1:front_subgroup_unplaced,rack-8:1:front_subgroup_unplaced,region-1:1:succeeded,zone-1:0:capacity_short,zone-2:1:front_subgroup_unplaced
+    p9b-on:                            1x 2/2 on x-0=n8,y-0=n1 (region-1) rack-1:0:capacity_short,rack-7:1:front_subgroup_unplaced,rack-8:1:front_subgroup_unplaced,region-1:1:succeeded,zone-1:0:capacity_short,zone-2:1:front_subgroup_unplaced
+ok: base: k4 is not placed (1 records, running=0/2)
+ok: base: k4: nothing of the retry is logged (1 records, retry-lines=0)
+ok: base-key: k4 is not placed (2 records, running=0/2)
+ok: base-key: k4: nothing of the retry is logged (2 records, retry-lines=0)
+ok: off: k4 is not placed (1 records, running=0/2)
+ok: off: k4: nothing of the retry is logged (1 records, retry-lines=0)
+ok: p9c-off: k4 is not placed (1 records, running=0/2)
+ok: p9c-off: k4: nothing of the retry is logged (1 records, retry-lines=0)
+ok: p9b-off: k4 is not placed (1 records, running=0/2)
+ok: p9b-off: k4: nothing of the retry is logged (1 records, retry-lines=0)
+ok: on: k4 runs (2 records, running=2/2)
+ok: on-all: k4 runs (2 records, running=2/2)
+ok: p9c-on: k4 runs (2 records, running=2/2)
+ok: p9c-on-all: k4 runs (2 records, running=2/2)
+ok: p9b-on: k4 runs (2 records, running=2/2)
+ok: p9b-on-all: k4 runs (2 records, running=2/2)
+ok: base: k34 is not placed (1 records, running=0/3)
+ok: base: k34: nothing of the retry is logged (1 records, retry-lines=0)
+ok: off: k34 is not placed (1 records, running=0/3)
+ok: off: k34: nothing of the retry is logged (1 records, retry-lines=0)
+ok: on: k34 runs (1 records, running=3/3)
+ok: on-all: k34 runs (1 records, running=3/3)
+ok: p9c-on: k34 runs (1 records, running=3/3)
+ok: p9c-on-all: k34 runs (1 records, running=3/3)
+ok: p9b-on: k34 runs (1 records, running=3/3)
+ok: p9b-on-all: k34 runs (1 records, running=3/3)
+ok: base: k37 is not placed (1 records, running=0/3)
+ok: base: k37: nothing of the retry is logged (1 records, retry-lines=0)
+ok: off: k37 is not placed (1 records, running=0/3)
+ok: off: k37: nothing of the retry is logged (1 records, retry-lines=0)
+ok: on: k37 runs (1 records, running=3/3)
+ok: on-all: k37 runs (1 records, running=3/3)
+ok: p9c-on: k37 runs (1 records, running=3/3)
+ok: p9c-on-all: k37 runs (1 records, running=3/3)
+ok: p9b-on: k37 runs (1 records, running=3/3)
+ok: p9b-on-all: k37 runs (1 records, running=3/3)
+ok: base: k38 is not placed (1 records, running=0/3)
+ok: base: k38: nothing of the retry is logged (1 records, retry-lines=0)
+ok: off: k38 is not placed (1 records, running=0/3)
+ok: off: k38: nothing of the retry is logged (1 records, retry-lines=0)
+ok: on: k38 runs (1 records, running=3/3)
+ok: on-all: k38 runs (1 records, running=3/3)
+ok: p9c-on: k38 runs (1 records, running=3/3)
+ok: p9c-on-all: k38 runs (1 records, running=3/3)
+ok: p9b-on: k38 runs (1 records, running=3/3)
+ok: p9b-on-all: k38 runs (1 records, running=3/3)
+ok: base: k36 is not placed (1 records, running=0/10)
+ok: base: k36: nothing of the retry is logged (1 records, retry-lines=0)
+ok: off: k36 is not placed (1 records, running=0/10)
+ok: off: k36: nothing of the retry is logged (1 records, retry-lines=0)
+ok: on: k36 runs (1 records, running=10/10)
+ok: on-all: k36 runs (1 records, running=10/10)
+ok: p9c-on: k36 runs (1 records, running=10/10)
+ok: p9c-on-all: k36 runs (1 records, running=10/10)
+ok: p9b-on: k36 runs (1 records, running=10/10)
+ok: p9b-on-all: k36 runs (1 records, running=10/10)
+ok: base: k35 is not placed (1 records, running=0/3)
+ok: base: k35: nothing of the retry is logged (1 records, retry-lines=0)
+ok: off: k35 is not placed (1 records, running=0/3)
+ok: off: k35: nothing of the retry is logged (1 records, retry-lines=0)
+ok: on: k35 runs (1 records, running=3/3)
+ok: on-all: k35 runs (1 records, running=3/3)
+ok: p9c-on: k35 runs (1 records, running=3/3)
+ok: p9c-on-all: k35 runs (1 records, running=3/3)
+ok: p9b-on: k35 runs (1 records, running=3/3)
+ok: p9b-on-all: k35 runs (1 records, running=3/3)
+ok: base: k23 is not placed (1 records, running=0/2)
+ok: base: k23: nothing of the retry is logged (1 records, retry-lines=0)
+ok: off: k23 is not placed (1 records, running=0/2)
+ok: off: k23: nothing of the retry is logged (1 records, retry-lines=0)
+ok: p9c-off: k23 is not placed (1 records, running=0/2)
+ok: p9c-off: k23: nothing of the retry is logged (1 records, retry-lines=0)
+ok: p9b-off: k23 is not placed (1 records, running=0/2)
+ok: p9b-off: k23: nothing of the retry is logged (1 records, retry-lines=0)
+ok: on: k23 runs (1 records, running=2/2)
+ok: on-all: k23 runs (1 records, running=2/2)
+ok: p9c-on: k23 runs (1 records, running=2/2)
+ok: p9c-on-all: k23 runs (1 records, running=2/2)
+ok: p9b-on: k23 runs (1 records, running=2/2)
+ok: p9b-on-all: k23 runs (1 records, running=2/2)
+ok: on: k4: y on n1, x on n2 (2 records, on=x-0=n2,y-0=n1)
+ok: on: k4: placed in zone-1 (2 records, annotation=zone-1)
+ok: on: k4: one retry in zone-1, which works; one in each rack (2 records, ends=rack-1:1:step_bound,rack-2:1:front_subgroup_unplaced,zone-1:1:succeeded)
+ok: on: k4: the retry handles y first (2 records, orders=1:first=worker-1:placed)
+ok: on: k34: p on n1, both pods of f on n2 (1 records, on=f-0=n2,f-1=n2,p-0=n1)
+ok: on: k34: one retry in zone-1, which works; one in each rack (1 records, ends=rack-1:1:step_bound,rack-2:1:front_subgroup_unplaced,zone-1:1:succeeded)
+ok: on: k34: the retry handles p first, then f (1 records, orders=1:first=worker-1,worker-0:placed)
+ok: on: k37: y on n1, x on n2, w on n3 (1 records, on=w-0=n3,x-0=n2,y-0=n1)
+ok: on: k37: placed in zone-1 (1 records, annotation=zone-1)
+ok: on: k37: three retries in zone-1, of which the third works (1 records, ends=rack-1:2:step_bound,rack-2:2:front_subgroup_unplaced,rack-3:1:front_subgroup_unplaced,zone-1:3:succeeded)
+ok: on: k37: y first, x blocked; x and y first, y blocked again; y moves before x (1 records, orders=1:first=y-2:blocked=x-1;2:first=x-1,y-2:blocked=y-2;3:first=y-2,x-1:placed)
+ok: on: k38: y on n1, x on n2, w on n3 (1 records, on=w-0=n3,x-0=n2,y-0=n1)
+ok: on: k38: placed in zone-1 (1 records, annotation=zone-1)
+ok: on: k38: three retries in zone-1, of which the third works (1 records, ends=rack-1:2:step_bound,rack-2:2:front_subgroup_unplaced,rack-3:1:front_subgroup_unplaced,zone-1:3:succeeded)
+ok: on: k38: y first, x blocked; x and y first, y blocked again; y moves before x (1 records, orders=1:first=y-2:blocked=x-1;2:first=x-1,y-2:blocked=y-2;3:first=y-2,x-1:placed)
+ok: on: k36: a-wide on n5 and n6 (1 records, on=a-wide-0=n6,a-wide-1=n5,b-narrow-0=n3,b-narrow-1=n3,b-narrow-2=n1,b-narrow-3=n1,b-narrow-4=n2,b-narrow-5=n2,b-narrow-6=n4,b-narrow-7=n4)
+ok: on: k36: four retries in zone-1, of which the fourth works (the design: three, with SubGroups of the same kind) (1 records, ends=zone-1:4:succeeded)
+ok: on: k36: every retry handles one more SubGroup of b-narrow first (1 records, orders=1:first=b-narrow-3:blocked=b-narrow-2;2:first=b-narrow-2,b-narrow-3:blocked=b-narrow-1;3:first=b-narrow-1,b-narrow-2,b-narrow-3:blocked=b-narrow-0;4:first=b-nar)
+ok: on: k35: y on n1, x on n2, w on n3 (not on n7) (1 records, on=w-0=n3,x-0=n2,y-0=n1)
+ok: on: k35: placed in zone-1, not in the region (1 records, annotation=zone-1)
+ok: on: k35: the racks and zone-1 are tried again to their end; the region is not (1 records, ends=rack-1:2:step_bound,rack-2:2:front_subgroup_unplaced,rack-3:1:front_subgroup_unplaced,rack-7:1:front_subgroup_unplaced,zone-1:3:succeeded)
+ok: on: k23: y on n1, x on n7 or n8 (1 records, on=x-0=n7,y-0=n1)
+ok: on: k23: placed in the region (1 records, annotation=region-1)
+ok: on: k23: one retry in every narrower candidate; rack-7, rack-8 and zone-2 end with the first SubGroup unplaced (1 records, ends=rack-1:1:step_bound,rack-7:1:front_subgroup_unplaced,rack-8:1:front_subgroup_unplaced,region-1:1:succeeded,zone-1:1:step_bound,zone-2:1:front_subgroup_unplaced)
+ok: on-all = on: k4: same nodes, same candidate, same retries in it (2/2 x-0=n2,y-0=n1 zone-1 zone-1:1 1:first=worker-1:placed)
+ok: p9c-on = on: k4: same nodes, same candidate, same retries in it (2/2 x-0=n2,y-0=n1 zone-1 zone-1:1 1:first=worker-1:placed)
+ok: p9c-on-all = on: k4: same nodes, same candidate, same retries in it (2/2 x-0=n2,y-0=n1 zone-1 zone-1:1 1:first=worker-1:placed)
+ok: p9b-on = on: k4: same nodes, same candidate, same retries in it (2/2 x-0=n2,y-0=n1 zone-1 zone-1:1 1:first=worker-1:placed)
+ok: p9b-on-all = on: k4: same nodes, same candidate, same retries in it (2/2 x-0=n2,y-0=n1 zone-1 zone-1:1 1:first=worker-1:placed)
+ok: on-all = on: k34: same nodes, same candidate, same retries in it (3/3 f-0=n2,f-1=n2,p-0=n1 zone-1 zone-1:1 1:first=worker-1,worker-0:placed)
+ok: p9c-on = on: k34: same nodes, same candidate, same retries in it (3/3 f-0=n2,f-1=n2,p-0=n1 zone-1 zone-1:1 1:first=worker-1,worker-0:placed)
+ok: p9c-on-all = on: k34: same nodes, same candidate, same retries in it (3/3 f-0=n2,f-1=n2,p-0=n1 zone-1 zone-1:1 1:first=worker-1,worker-0:placed)
+ok: p9b-on = on: k34: same nodes, same candidate, same retries in it (3/3 f-0=n2,f-1=n2,p-0=n1 zone-1 zone-1:1 1:first=worker-1,worker-0:placed)
+ok: p9b-on-all = on: k34: same nodes, same candidate, same retries in it (3/3 f-0=n2,f-1=n2,p-0=n1 zone-1 zone-1:1 1:first=worker-1,worker-0:placed)
+ok: on-all = on: k37: same nodes, same candidate, same retries in it (3/3 w-0=n3,x-0=n2,y-0=n1 zone-1 zone-1:3 1:first=y-2:blocked=x-1;2:first=x-1,y-2:blocked=y-2;3:first=y-2,x-1:placed)
+ok: p9c-on = on: k37: same nodes, same candidate, same retries in it (3/3 w-0=n3,x-0=n2,y-0=n1 zone-1 zone-1:3 1:first=y-2:blocked=x-1;2:first=x-1,y-2:blocked=y-2;3:first=y-2,x-1:placed)
+ok: p9c-on-all = on: k37: same nodes, same candidate, same retries in it (3/3 w-0=n3,x-0=n2,y-0=n1 zone-1 zone-1:3 1:first=y-2:blocked=x-1;2:first=x-1,y-2:blocked=y-2;3:first=y-2,x-1:placed)
+ok: p9b-on = on: k37: same nodes, same candidate, same retries in it (3/3 w-0=n3,x-0=n2,y-0=n1 zone-1 zone-1:3 1:first=y-2:blocked=x-1;2:first=x-1,y-2:blocked=y-2;3:first=y-2,x-1:placed)
+ok: p9b-on-all = on: k37: same nodes, same candidate, same retries in it (3/3 w-0=n3,x-0=n2,y-0=n1 zone-1 zone-1:3 1:first=y-2:blocked=x-1;2:first=x-1,y-2:blocked=y-2;3:first=y-2,x-1:placed)
+ok: on-all = on: k38: same nodes, same candidate, same retries in it (3/3 w-0=n3,x-0=n2,y-0=n1 zone-1 zone-1:3 1:first=y-2:blocked=x-1;2:first=x-1,y-2:blocked=y-2;3:first=y-2,x-1:placed)
+ok: p9c-on = on: k38: same nodes, same candidate, same retries in it (3/3 w-0=n3,x-0=n2,y-0=n1 zone-1 zone-1:3 1:first=y-2:blocked=x-1;2:first=x-1,y-2:blocked=y-2;3:first=y-2,x-1:placed)
+ok: p9c-on-all = on: k38: same nodes, same candidate, same retries in it (3/3 w-0=n3,x-0=n2,y-0=n1 zone-1 zone-1:3 1:first=y-2:blocked=x-1;2:first=x-1,y-2:blocked=y-2;3:first=y-2,x-1:placed)
+ok: p9b-on = on: k38: same nodes, same candidate, same retries in it (3/3 w-0=n3,x-0=n2,y-0=n1 zone-1 zone-1:3 1:first=y-2:blocked=x-1;2:first=x-1,y-2:blocked=y-2;3:first=y-2,x-1:placed)
+ok: p9b-on-all = on: k38: same nodes, same candidate, same retries in it (3/3 w-0=n3,x-0=n2,y-0=n1 zone-1 zone-1:3 1:first=y-2:blocked=x-1;2:first=x-1,y-2:blocked=y-2;3:first=y-2,x-1:placed)
+ok: on-all = on: k35: same nodes, same candidate, same retries in it (3/3 w-0=n3,x-0=n2,y-0=n1 zone-1 zone-1:3 1:first=y-2:blocked=x-1;2:first=x-1,y-2:blocked=y-2;3:first=y-2,x-1:placed)
+ok: p9c-on = on: k35: same nodes, same candidate, same retries in it (3/3 w-0=n3,x-0=n2,y-0=n1 zone-1 zone-1:3 1:first=y-2:blocked=x-1;2:first=x-1,y-2:blocked=y-2;3:first=y-2,x-1:placed)
+ok: p9c-on-all = on: k35: same nodes, same candidate, same retries in it (3/3 w-0=n3,x-0=n2,y-0=n1 zone-1 zone-1:3 1:first=y-2:blocked=x-1;2:first=x-1,y-2:blocked=y-2;3:first=y-2,x-1:placed)
+ok: p9b-on = on: k35: same nodes, same candidate, same retries in it (3/3 w-0=n3,x-0=n2,y-0=n1 zone-1 zone-1:3 1:first=y-2:blocked=x-1;2:first=x-1,y-2:blocked=y-2;3:first=y-2,x-1:placed)
+ok: p9b-on-all = on: k35: same nodes, same candidate, same retries in it (3/3 w-0=n3,x-0=n2,y-0=n1 zone-1 zone-1:3 1:first=y-2:blocked=x-1;2:first=x-1,y-2:blocked=y-2;3:first=y-2,x-1:placed)
+ok: on-all: k36: a-wide on n5 and n6 (1 records, on=a-wide-0=n6,a-wide-1=n5,b-narrow-0=n2,b-narrow-1=n2,b-narrow-2=n4,b-narrow-3=n4,b-narrow-4=n3,b-narrow-5=n3,b-narrow-6=n1,b-narrow-7=n1)
+ok: on-all: k36: placed by the retry in zone-1 (1 records, winner=zone-1)
+ok: on-all: k23: y on n1, x on n7 or n8 (1 records, on=x-0=n7,y-0=n1)
+ok: on-all: k23: placed by the retry in the region (1 records, ends=rack-1:1:step_bound,rack-7:1:front_subgroup_unplaced,rack-8:1:front_subgroup_unplaced,region-1:1:succeeded,zone-1:1:step_bound,zone-2:1:front_subgroup_unplaced)
+ok: p9c-on: k36: a-wide on n5 and n6 (1 records, on=a-wide-0=n6,a-wide-1=n5,b-narrow-0=n4,b-narrow-1=n4,b-narrow-2=n3,b-narrow-3=n3,b-narrow-4=n2,b-narrow-5=n2,b-narrow-6=n1,b-narrow-7=n1)
+ok: p9c-on: k36: placed by the retry in zone-1 (1 records, winner=zone-1)
+ok: p9c-on: k23: y on n1, x on n7 or n8 (1 records, on=x-0=n7,y-0=n1)
+ok: p9c-on: k23: placed by the retry in the region (1 records, ends=rack-1:0:capacity_short,rack-7:1:front_subgroup_unplaced,rack-8:1:front_subgroup_unplaced,region-1:1:succeeded,zone-1:0:capacity_short,zone-2:1:front_subgroup_u)
+ok: p9c-on-all: k36: a-wide on n5 and n6 (1 records, on=a-wide-0=n6,a-wide-1=n5,b-narrow-0=n2,b-narrow-1=n2,b-narrow-2=n3,b-narrow-3=n3,b-narrow-4=n4,b-narrow-5=n4,b-narrow-6=n1,b-narrow-7=n1)
+ok: p9c-on-all: k36: placed by the retry in zone-1 (1 records, winner=zone-1)
+ok: p9c-on-all: k23: y on n1, x on n7 or n8 (1 records, on=x-0=n7,y-0=n1)
+ok: p9c-on-all: k23: placed by the retry in the region (1 records, ends=rack-1:0:capacity_short,rack-7:1:front_subgroup_unplaced,rack-8:1:front_subgroup_unplaced,region-1:1:succeeded,zone-1:0:capacity_short,zone-2:1:front_subgroup_u)
+ok: p9b-on: k36: a-wide on n5 and n6 (1 records, on=a-wide-0=n5,a-wide-1=n6,b-narrow-0=n4,b-narrow-1=n4,b-narrow-2=n1,b-narrow-3=n1,b-narrow-4=n3,b-narrow-5=n3,b-narrow-6=n2,b-narrow-7=n2)
+ok: p9b-on: k36: placed by the retry in zone-1 (1 records, winner=zone-1)
+ok: p9b-on: k23: y on n1, x on n7 or n8 (1 records, on=x-0=n8,y-0=n1)
+ok: p9b-on: k23: placed by the retry in the region (1 records, ends=rack-1:0:capacity_short,rack-7:1:front_subgroup_unplaced,rack-8:1:front_subgroup_unplaced,region-1:1:succeeded,zone-1:0:capacity_short,zone-2:1:front_subgroup_u)
+ok: p9b-on-all: k36: a-wide on n5 and n6 (1 records, on=a-wide-0=n6,a-wide-1=n5,b-narrow-0=n2,b-narrow-1=n2,b-narrow-2=n4,b-narrow-3=n4,b-narrow-4=n3,b-narrow-5=n3,b-narrow-6=n1,b-narrow-7=n1)
+ok: p9b-on-all: k36: placed by the retry in zone-1 (1 records, winner=zone-1)
+ok: p9b-on-all: k23: y on n1, x on n7 or n8 (1 records, on=x-0=n7,y-0=n1)
+ok: p9b-on-all: k23: placed by the retry in the region (1 records, ends=rack-1:0:capacity_short,rack-7:1:front_subgroup_unplaced,rack-8:1:front_subgroup_unplaced,region-1:1:succeeded,zone-1:0:capacity_short,zone-2:1:front_subgroup_u)
+ok: on-all: k36: four retries in zone-1, of which the fourth works (1 records, ends=zone-1:4:succeeded)
+ok: p9c-on: k36: four retries in zone-1, of which the fourth works (1 records, ends=zone-1:4:succeeded)
+ok: p9c-on-all: k36: four retries in zone-1, of which the fourth works (1 records, ends=zone-1:4:succeeded)
+ok: p9b-on: k36: three retries in zone-1, of which the third works (the design's number) (1 records, ends=zone-1:3:succeeded)
+ok: p9b-on: k36: one, two and four of the narrow SubGroups are handled first (1 records, orders=1:first=b-narrow-3:blocked=b-narrow-2;2:first=b-narrow-2,b-narrow-3:blocked=b-narrow-1;3:first=b-narrow-1,b-narrow-0,b-narrow-2,b-narrow-3:placed)
+ok: p9b-on: k36: two kinds (1 records, kinds=2)
+ok: p9b-on: k36: the step bound is 4 (1 for a-wide, 1 + 2 for the four narrow SubGroups) (1 records, max-steps=4)
+ok: p9b-on-all: k36: three retries in zone-1, of which the third works (the design's number) (1 records, ends=zone-1:3:succeeded)
+ok: p9b-on-all: k36: one, two and four of the narrow SubGroups are handled first (1 records, orders=1:first=b-narrow-3:blocked=b-narrow-2;2:first=b-narrow-2,b-narrow-3:blocked=b-narrow-1;3:first=b-narrow-1,b-narrow-0,b-narrow-2,b-narrow-3:placed)
+ok: p9b-on-all: k36: two kinds (1 records, kinds=2)
+ok: p9b-on-all: k36: the step bound is 4 (1 for a-wide, 1 + 2 for the four narrow SubGroups) (1 records, max-steps=4)
+ok: p9b-on: k4: every SubGroup is a kind of its own: 2 kinds, step bound 2 (2 records, kinds=2)
+ok: p9b-on: k4: the step bound is the number of SubGroups (2 records, max-steps=2)
+ok: p9b-on: k34: every SubGroup is a kind of its own: 2 kinds, step bound 2 (1 records, kinds=2)
+ok: p9b-on: k34: the step bound is the number of SubGroups (1 records, max-steps=2)
+ok: p9b-on: k37: every SubGroup is a kind of its own: 3 kinds, step bound 3 (1 records, kinds=3)
+ok: p9b-on: k37: the step bound is the number of SubGroups (1 records, max-steps=3)
+ok: p9b-on: k38: every SubGroup is a kind of its own: 3 kinds, step bound 3 (1 records, kinds=3)
+ok: p9b-on: k38: the step bound is the number of SubGroups (1 records, max-steps=3)
+ok: p9b-on: k35: every SubGroup is a kind of its own: 3 kinds, step bound 3 (1 records, kinds=3)
+ok: p9b-on: k35: the step bound is the number of SubGroups (1 records, max-steps=3)
+ok: p9b-on: k23: every SubGroup is a kind of its own: 2 kinds, step bound 2 (1 records, kinds=2)
+ok: p9b-on: k23: the step bound is the number of SubGroups (1 records, max-steps=2)
+ok: p9b-on-all: k4: every SubGroup is a kind of its own: 2 kinds, step bound 2 (2 records, kinds=2)
+ok: p9b-on-all: k4: the step bound is the number of SubGroups (2 records, max-steps=2)
+ok: p9b-on-all: k34: every SubGroup is a kind of its own: 2 kinds, step bound 2 (1 records, kinds=2)
+ok: p9b-on-all: k34: the step bound is the number of SubGroups (1 records, max-steps=2)
+ok: p9b-on-all: k37: every SubGroup is a kind of its own: 3 kinds, step bound 3 (1 records, kinds=3)
+ok: p9b-on-all: k37: the step bound is the number of SubGroups (1 records, max-steps=3)
+ok: p9b-on-all: k38: every SubGroup is a kind of its own: 3 kinds, step bound 3 (1 records, kinds=3)
+ok: p9b-on-all: k38: the step bound is the number of SubGroups (1 records, max-steps=3)
+ok: p9b-on-all: k35: every SubGroup is a kind of its own: 3 kinds, step bound 3 (1 records, kinds=3)
+ok: p9b-on-all: k35: the step bound is the number of SubGroups (1 records, max-steps=3)
+ok: p9b-on-all: k23: every SubGroup is a kind of its own: 2 kinds, step bound 2 (1 records, kinds=2)
+ok: p9b-on-all: k23: the step bound is the number of SubGroups (1 records, max-steps=2)
+ok: on: k23: at most 1 retry in a narrower candidate (front_subgroup_unplaced x3, step_bound x2)
+ok: on-all: k23: at most 1 retry in a narrower candidate (front_subgroup_unplaced x3, step_bound x2)
+ok: p9c-on: k23: at most 1 retry in a narrower candidate (capacity_short x2, front_subgroup_unplaced x3)
+ok: p9c-on-all: k23: at most 1 retry in a narrower candidate (capacity_short x2, front_subgroup_unplaced x3)
+ok: p9b-on: k23: at most 1 retry in a narrower candidate (capacity_short x2, front_subgroup_unplaced x3)
+ok: p9b-on-all: k23: at most 1 retry in a narrower candidate (capacity_short x2, front_subgroup_unplaced x3)
+ok: p9c-on: k4: every narrower candidate is left out by a precheck or ends at the first SubGroup after one retry (rack-1:0:capacity_short rack-2:1:front_subgroup_unplaced)
+ok: p9c-on-all: k4: every narrower candidate is left out by a precheck or ends at the first SubGroup after one retry (rack-1:0:capacity_short rack-2:1:front_subgroup_unplaced)
+ok: p9b-on: k4: every narrower candidate is left out by a precheck or ends at the first SubGroup after one retry (rack-1:0:capacity_short rack-2:1:front_subgroup_unplaced)
+ok: p9b-on-all: k4: every narrower candidate is left out by a precheck or ends at the first SubGroup after one retry (rack-1:0:capacity_short rack-2:1:front_subgroup_unplaced)
+note: on: k4: narrower candidates: rack-1:1:step_bound rack-2:1:front_subgroup_unplaced. The design's K4 has them not tried again or ended at the first SubGroup; rack-1 ends at the step bound after one retry without the capacity precheck of P9c.
+ok: p9c-on: the candidates that a precheck leaves out have no retry (25 such entries in the records)
+ok: p9c-on-all: the candidates that a precheck leaves out have no retry (26 such entries in the records)
+ok: p9b-on: the candidates that a precheck leaves out have no retry (19 such entries in the records)
+ok: p9b-on-all: the candidates that a precheck leaves out have no retry (26 such entries in the records)
+  design and observed number of retries in the candidate that places the job:
+    k4 design 1; k34 design: not named; k37 design 3; k38 design 3; k36 design 3 (promoted set 1, 2, 4), which needs the kinds of P9b; k23 design: at most 1 in a narrower candidate
+    on: k4=zone-1:1 k34=zone-1:1 k37=zone-1:3 k38=zone-1:3 k36=zone-1:4 k35=zone-1:3 k23=region-1:1
+    on-all: k4=zone-1:1 k34=zone-1:1 k37=zone-1:3 k38=zone-1:3 k36=zone-1:4 k35=zone-1:3 k23=region-1:1
+    p9c-on: k4=zone-1:1 k34=zone-1:1 k37=zone-1:3 k38=zone-1:3 k36=zone-1:4 k35=zone-1:3 k23=region-1:1
+    p9c-on-all: k4=zone-1:1 k34=zone-1:1 k37=zone-1:3 k38=zone-1:3 k36=zone-1:4 k35=zone-1:3 k23=region-1:1
+    p9b-on: k4=zone-1:1 k34=zone-1:1 k37=zone-1:3 k38=zone-1:3 k36=zone-1:3 k35=zone-1:3 k23=region-1:1
+    p9b-on-all: k4=zone-1:1 k34=zone-1:1 k37=zone-1:3 k38=zone-1:3 k36=zone-1:3 k35=zone-1:3 k23=region-1:1
+
+## K5: a job that fits nowhere and is tried again, 20 sessions
+  k5
+    base, off:                         1x 0/3 sessions=21 searched=21 with-retries=0 max-retries=0 max-steps=0 kinds= over-bound=0 trials/session=12.0 podgroup-updates=0 pod-updates=0 events=11->28 distinct-samples=1
+    base-key:                          1x 0/3 sessions=21 searched=21 with-retries=0 max-retries=0 max-steps=0 kinds= over-bound=0 trials/session=12.0 podgroup-updates=0 pod-updates=0 events=12->28 distinct-samples=1
+    on, on-all:                        1x 0/3 sessions=21 searched=21 with-retries=21 max-retries=2 max-steps=3 kinds=3 over-bound=0 trials/session=21.0 podgroup-updates=0 pod-updates=0 events=11->28 distinct-samples=1
+    p9c-off, p9b-off:                  1x 0/3 sessions=22 searched=22 with-retries=0 max-retries=0 max-steps=0 kinds= over-bound=0 trials/session=12.0 podgroup-updates=0 pod-updates=0 events=11->28 distinct-samples=1
+    p9c-on, p9c-on-all:                1x 0/3 sessions=21 searched=21 with-retries=21 max-retries=2 max-steps=3 kinds=3 over-bound=0 trials/session=19.0 podgroup-updates=0 pod-updates=0 events=11->28 distinct-samples=1
+    p9b-on:                            1x 0/3 sessions=22 searched=22 with-retries=22 max-retries=1 max-steps=3 kinds=2 over-bound=0 trials/session=16.0 podgroup-updates=0 pod-updates=0 events=11->28 distinct-samples=1
+    p9b-on-all:                        1x 0/3 sessions=21 searched=21 with-retries=21 max-retries=1 max-steps=3 kinds=2 over-bound=0 trials/session=16.0 podgroup-updates=0 pod-updates=0 events=11->28 distinct-samples=1
+  the candidates that were tried again, per session (<sessions>x<HyperNode>:<retries>:<end reason>,...)
+    base, base-key, off, p9c-off, p9b-off: 1x none
+    on, on-all:                        1x 21x<cluster-top-hypernode>:2:step_bound,rack-1:2:step_bound,rack-2:1:front_subgroup_unplaced,region-1:2:step_bound,zone-1:2:step_bound
+    p9c-on, p9c-on-all:                1x 21x<cluster-top-hypernode>:2:step_bound,rack-1:0:capacity_short,rack-2:1:front_subgroup_unplaced,region-1:2:step_bound,zone-1:2:step_bound
+    p9b-on:                            1x 22x<cluster-top-hypernode>:1:promoted_subgroup_blocked_again,rack-1:0:capacity_short,rack-2:1:front_subgroup_unplaced,region-1:1:promoted_subgroup_blocked_again,zone-1:1:promoted_subgroup_blocked_again
+    p9b-on-all:                        1x 21x<cluster-top-hypernode>:1:promoted_subgroup_blocked_again,rack-1:0:capacity_short,rack-2:1:front_subgroup_unplaced,region-1:1:promoted_subgroup_blocked_again,zone-1:1:promoted_subgroup_blocked_again
+ok: base: k5 stays pending (1 records, running=0/3)
+ok: base: k5: the PodGroup is not written in 20 sessions (1 records, podgroup-version-unchanged=yes)
+ok: base: k5: no update of the PodGroup in a watch over the 20 sessions (1 records, podgroup-updates=0)
+ok: base: k5: every sample of what the PodGroup and the pods report is the same (1 records, distinct-samples=1)
+ok: base-key: k5 stays pending (1 records, running=0/3)
+ok: base-key: k5: the PodGroup is not written in 20 sessions (1 records, podgroup-version-unchanged=yes)
+ok: base-key: k5: no update of the PodGroup in a watch over the 20 sessions (1 records, podgroup-updates=0)
+ok: base-key: k5: every sample of what the PodGroup and the pods report is the same (1 records, distinct-samples=1)
+ok: off: k5 stays pending (1 records, running=0/3)
+ok: off: k5: the PodGroup is not written in 20 sessions (1 records, podgroup-version-unchanged=yes)
+ok: off: k5: no update of the PodGroup in a watch over the 20 sessions (1 records, podgroup-updates=0)
+ok: off: k5: every sample of what the PodGroup and the pods report is the same (1 records, distinct-samples=1)
+ok: on: k5 stays pending (1 records, running=0/3)
+ok: on: k5: the PodGroup is not written in 20 sessions (1 records, podgroup-version-unchanged=yes)
+ok: on: k5: no update of the PodGroup in a watch over the 20 sessions (1 records, podgroup-updates=0)
+ok: on: k5: every sample of what the PodGroup and the pods report is the same (1 records, distinct-samples=1)
+ok: on-all: k5 stays pending (1 records, running=0/3)
+ok: on-all: k5: the PodGroup is not written in 20 sessions (1 records, podgroup-version-unchanged=yes)
+ok: on-all: k5: no update of the PodGroup in a watch over the 20 sessions (1 records, podgroup-updates=0)
+ok: on-all: k5: every sample of what the PodGroup and the pods report is the same (1 records, distinct-samples=1)
+ok: p9c-off: k5 stays pending (1 records, running=0/3)
+ok: p9c-off: k5: the PodGroup is not written in 20 sessions (1 records, podgroup-version-unchanged=yes)
+ok: p9c-off: k5: no update of the PodGroup in a watch over the 20 sessions (1 records, podgroup-updates=0)
+ok: p9c-off: k5: every sample of what the PodGroup and the pods report is the same (1 records, distinct-samples=1)
+ok: p9c-on: k5 stays pending (1 records, running=0/3)
+ok: p9c-on: k5: the PodGroup is not written in 20 sessions (1 records, podgroup-version-unchanged=yes)
+ok: p9c-on: k5: no update of the PodGroup in a watch over the 20 sessions (1 records, podgroup-updates=0)
+ok: p9c-on: k5: every sample of what the PodGroup and the pods report is the same (1 records, distinct-samples=1)
+ok: p9c-on-all: k5 stays pending (1 records, running=0/3)
+ok: p9c-on-all: k5: the PodGroup is not written in 20 sessions (1 records, podgroup-version-unchanged=yes)
+ok: p9c-on-all: k5: no update of the PodGroup in a watch over the 20 sessions (1 records, podgroup-updates=0)
+ok: p9c-on-all: k5: every sample of what the PodGroup and the pods report is the same (1 records, distinct-samples=1)
+ok: p9b-off: k5 stays pending (1 records, running=0/3)
+ok: p9b-off: k5: the PodGroup is not written in 20 sessions (1 records, podgroup-version-unchanged=yes)
+ok: p9b-off: k5: no update of the PodGroup in a watch over the 20 sessions (1 records, podgroup-updates=0)
+ok: p9b-off: k5: every sample of what the PodGroup and the pods report is the same (1 records, distinct-samples=1)
+ok: p9b-on: k5 stays pending (1 records, running=0/3)
+ok: p9b-on: k5: the PodGroup is not written in 20 sessions (1 records, podgroup-version-unchanged=yes)
+ok: p9b-on: k5: no update of the PodGroup in a watch over the 20 sessions (1 records, podgroup-updates=0)
+ok: p9b-on: k5: every sample of what the PodGroup and the pods report is the same (1 records, distinct-samples=1)
+ok: p9b-on-all: k5 stays pending (1 records, running=0/3)
+ok: p9b-on-all: k5: the PodGroup is not written in 20 sessions (1 records, podgroup-version-unchanged=yes)
+ok: p9b-on-all: k5: no update of the PodGroup in a watch over the 20 sessions (1 records, podgroup-updates=0)
+ok: p9b-on-all: k5: every sample of what the PodGroup and the pods report is the same (1 records, distinct-samples=1)
+ok: base: k5: no retry (1 records, summaries=0)
+ok: base-key: k5: no retry (1 records, summaries=0)
+ok: off: k5: no retry (1 records, summaries=0)
+ok: p9c-off: k5: no retry (1 records, summaries=0)
+ok: p9b-off: k5: no retry (1 records, summaries=0)
+ok: on: k5: no candidate has more retries than the step bound (1 records, over-bound=0)
+ok: on: k5: the job is tried again in every session that searches for it, 20 or more
+ok: on-all: k5: no candidate has more retries than the step bound (1 records, over-bound=0)
+ok: on-all: k5: the job is tried again in every session that searches for it, 20 or more
+ok: p9c-on: k5: no candidate has more retries than the step bound (1 records, over-bound=0)
+ok: p9c-on: k5: the job is tried again in every session that searches for it, 20 or more
+ok: p9c-on-all: k5: no candidate has more retries than the step bound (1 records, over-bound=0)
+ok: p9c-on-all: k5: the job is tried again in every session that searches for it, 20 or more
+ok: p9b-on: k5: no candidate has more retries than the step bound (1 records, over-bound=0)
+ok: p9b-on: k5: the job is tried again in every session that searches for it, 20 or more
+ok: p9b-on-all: k5: no candidate has more retries than the step bound (1 records, over-bound=0)
+ok: p9b-on-all: k5: the job is tried again in every session that searches for it, 20 or more
+ok: on: k5: three SubGroups are three kinds, and the step bound is 3 (1 records, kinds=3)
+ok: on: k5: the step bound is 3 (1 records, max-steps=3)
+ok: on: k5: at most 2 retries in a candidate (1 records, max-retries=2)
+ok: on: k5: the same candidates, retries and ends in every session (1 records, ends=21x<cluster-top-hypernode>:2:step_bound,rack-1:2:step_bound,rack-2:1:front_subgroup_unplaced,region-1:2:step_bound,zone-1:2:step_bound)
+ok: p9b-on: k5: p and q are one kind, f is another (1 records, kinds=2)
+ok: p9b-on: k5: the step bound is 3 (1 for f, 1 + 1 for p and q) (1 records, max-steps=3)
+ok: p9b-on: k5: at most 1 retry in a candidate (1 records, max-retries=1)
+ok: p9b-on: k5: the same candidates, retries and ends in every session (1 records, ends=22x<cluster-top-hypernode>:1:promoted_subgroup_blocked_again,rack-1:0:capacity_short,rack-2:1:front_subgroup_unplaced,region-1:1:promoted_subgroup_blocked_again)
+ok: p9b-on-all: k5: p and q are one kind, f is another (1 records, kinds=2)
+ok: p9b-on-all: k5: the step bound is 3 (1 for f, 1 + 1 for p and q) (1 records, max-steps=3)
+ok: p9b-on-all: k5: at most 1 retry in a candidate (1 records, max-retries=1)
+ok: p9b-on-all: k5: the same candidates, retries and ends in every session (1 records, ends=21x<cluster-top-hypernode>:1:promoted_subgroup_blocked_again,rack-1:0:capacity_short,rack-2:1:front_subgroup_unplaced,region-1:1:promoted_subgroup_blocked_again)
+ok: base-key = base: k5: the conditions of the PodGroup and the messages of the pods
+ok: base-key = base: k5: the events of the PodGroup and the pods (reason and message)
+ok: off = base: k5: the conditions of the PodGroup and the messages of the pods
+ok: off = base: k5: the events of the PodGroup and the pods (reason and message)
+ok: on = off: k5: the conditions of the PodGroup and the messages of the pods
+ok: on = off: k5: the events of the PodGroup and the pods (reason and message)
+ok: on-all = off: k5: the conditions of the PodGroup and the messages of the pods
+ok: on-all = off: k5: the events of the PodGroup and the pods (reason and message)
+ok: p9c-off = off: k5: the conditions of the PodGroup and the messages of the pods
+ok: p9c-off = off: k5: the events of the PodGroup and the pods (reason and message)
+ok: p9c-on = off: k5: the conditions of the PodGroup and the messages of the pods
+ok: p9c-on = off: k5: the events of the PodGroup and the pods (reason and message)
+ok: p9c-on-all = off: k5: the conditions of the PodGroup and the messages of the pods
+ok: p9c-on-all = off: k5: the events of the PodGroup and the pods (reason and message)
+ok: p9b-off = off: k5: the conditions of the PodGroup and the messages of the pods
+ok: p9b-off = off: k5: the events of the PodGroup and the pods (reason and message)
+ok: p9b-on = off: k5: the conditions of the PodGroup and the messages of the pods
+ok: p9b-on = off: k5: the events of the PodGroup and the pods (reason and message)
+ok: p9b-on-all = off: k5: the conditions of the PodGroup and the messages of the pods
+ok: p9b-on-all = off: k5: the events of the PodGroup and the pods (reason and message)
+  what the job reports without the argument (off):
+    {"pod":"k5-f-0","phase":"Pending","reason":"Schedulable","message":"Pod default/k5-f-0 can possibly be assigned to <n1>, once minAvailable is satisfied; HyperNode: 12/12 hyperNodes available: tier-4 1/1; region 1/1; zone 2/2; rack 8/8"}
+    {"pod":"k5-p-0","phase":"Pending","reason":"Unschedulable","message":"HyperNode: 12/12 hyperNodes available: tier-4 1/1; region 1/1; zone 2/2; rack 8/8; Node: In hyperNode rack-2: 0/1 nodes are unavailable: 1 node(s) didn't match Pod's node affinity/selector."}
+    {"pod":"k5-q-0","phase":"Pending","reason":"Unschedulable","message":"HyperNode: 12/12 hyperNodes available: tier-4 1/1; region 1/1; zone 2/2; rack 8/8; Node: In hyperNode rack-2: 0/1 nodes are unavailable: 1 node(s) didn't match Pod's node affinity/selector."}
+    {"podgroup":"condition","type":"Unschedulable","status":"True","reason":"NotEnoughResources","message":"2/3 tasks in gang unschedulable: pod group is not ready, 3 Pending, 3 minAvailable; Pending: 1 Schedulable, 2 Unschedulable. HyperNode: 12/12 hyperNodes available: tier-4 1/1; region 1/1; zone 2/2; rack 8/8; Node: k5-p-0: In hyperNode rack-2: 0/1 nodes are unavailable: 1 node(s) didn't match Pod's node affinity/sel
+ok: on: k5: 0 updates of the pods in 20 sessions (off: 0)
+ok: on-all: k5: 0 updates of the pods in 20 sessions (off: 0)
+ok: p9c-on: k5: 0 updates of the pods in 20 sessions (off: 0)
+ok: p9c-on-all: k5: 0 updates of the pods in 20 sessions (off: 0)
+ok: p9b-on: k5: 0 updates of the pods in 20 sessions (off: 0)
+ok: p9b-on-all: k5: 0 updates of the pods in 20 sessions (off: 0)
+
+## K24: elastic jobs that the search makes ready
+  k24a
+    base:                              1x 2/3 (zone-1) retry-lines=0 summaries=0 searched-sessions=12 of 12
+    base-key, off, p9c-off, p9c-on, p9b-off, p9b-on: 1x 2/3 (zone-1) retry-lines=0 summaries=0 searched-sessions=11 of 11
+    on, on-all:                        1x 2/3 (zone-1) retry-lines=0 summaries=0 searched-sessions=12 of 13
+  k24b
+    base, p9b-off, p9b-on:             1x 2/4 (zone-1) retry-lines=0 summaries=0 searched-sessions=11 of 11
+    base-key, off, p9c-on:             1x 2/4 (zone-1) retry-lines=0 summaries=0 searched-sessions=12 of 13
+    on, on-all, p9c-off:               1x 2/4 (zone-1) retry-lines=0 summaries=0 searched-sessions=12 of 12
+ok: base: k24a: two of the three pods run (1 records, running=2/3)
+ok: base: k24b: two of the four pods run (1 records, running=2/4)
+ok: base: k24: nothing of the retry is logged (2 records, retry-lines=0)
+ok: base: k24: the scheduler goes on searching for the pods that are left (2 records, searched-sessions=11|12)
+ok: base-key: k24a: two of the three pods run (1 records, running=2/3)
+ok: base-key: k24b: two of the four pods run (1 records, running=2/4)
+ok: base-key: k24: nothing of the retry is logged (2 records, retry-lines=0)
+ok: base-key: k24: the scheduler goes on searching for the pods that are left (2 records, searched-sessions=11|12)
+ok: off: k24a: two of the three pods run (1 records, running=2/3)
+ok: off: k24b: two of the four pods run (1 records, running=2/4)
+ok: off: k24: nothing of the retry is logged (2 records, retry-lines=0)
+ok: off: k24: the scheduler goes on searching for the pods that are left (2 records, searched-sessions=11|12)
+ok: on: k24a: two of the three pods run (1 records, running=2/3)
+ok: on: k24b: two of the four pods run (1 records, running=2/4)
+ok: on: k24: nothing of the retry is logged (2 records, retry-lines=0)
+ok: on: k24: the scheduler goes on searching for the pods that are left (2 records, searched-sessions=12)
+ok: on-all: k24a: two of the three pods run (1 records, running=2/3)
+ok: on-all: k24b: two of the four pods run (1 records, running=2/4)
+ok: on-all: k24: nothing of the retry is logged (2 records, retry-lines=0)
+ok: on-all: k24: the scheduler goes on searching for the pods that are left (2 records, searched-sessions=12)
+ok: p9c-off: k24a: two of the three pods run (1 records, running=2/3)
+ok: p9c-off: k24b: two of the four pods run (1 records, running=2/4)
+ok: p9c-off: k24: nothing of the retry is logged (2 records, retry-lines=0)
+ok: p9c-off: k24: the scheduler goes on searching for the pods that are left (2 records, searched-sessions=11|12)
+ok: p9c-on: k24a: two of the three pods run (1 records, running=2/3)
+ok: p9c-on: k24b: two of the four pods run (1 records, running=2/4)
+ok: p9c-on: k24: nothing of the retry is logged (2 records, retry-lines=0)
+ok: p9c-on: k24: the scheduler goes on searching for the pods that are left (2 records, searched-sessions=11|12)
+ok: p9b-off: k24a: two of the three pods run (1 records, running=2/3)
+ok: p9b-off: k24b: two of the four pods run (1 records, running=2/4)
+ok: p9b-off: k24: nothing of the retry is logged (2 records, retry-lines=0)
+ok: p9b-off: k24: the scheduler goes on searching for the pods that are left (2 records, searched-sessions=11)
+ok: p9b-on: k24a: two of the three pods run (1 records, running=2/3)
+ok: p9b-on: k24b: two of the four pods run (1 records, running=2/4)
+ok: p9b-on: k24: nothing of the retry is logged (2 records, retry-lines=0)
+ok: p9b-on: k24: the scheduler goes on searching for the pods that are left (2 records, searched-sessions=11)
+
+## Jobs that the search places (regression)
+  rhard
+    base, base-key, off, on, on-all, p9c-off, p9c-on, p9c-on-all, p9b-off, p9b-on, p9b-on-all: 1x 4/4 on s-0=n1,s-1=n1,t-0=n2,t-1=n2 (zone-1) none
+  rsoft
+    base, base-key, off, on, on-all, p9c-off, p9c-on, p9c-on-all, p9b-off, p9b-on, p9b-on-all: 1x 4/4 on s-0=n1,s-1=n1,t-0=n2,t-1=n2 (zone-1) none
+  rnone
+    base, base-key, off, on, on-all, p9c-off, p9c-on, p9c-on-all, p9b-off, p9b-on, p9b-on-all: 1x 4/4 on s-0=n1,s-1=n1,t-0=n2,t-1=n2 (zone-1) none
+  rplain
+    base, base-key, off, on, on-all, p9c-off, p9c-on, p9c-on-all, p9b-off, p9b-on, p9b-on-all: 1x 2/2 on s-0=n1,s-1=n1 (rack-1) none
+  rgang
+    base, base-key, off, on, on-all, p9c-off, p9c-on, p9c-on-all, p9b-off, p9b-on, p9b-on-all: 1x 2/2 on s-0=n1,s-1=n1 (-) none
+ok: base: the jobs with SubGroups run on n1 and n2, a SubGroup on each (3 records, on=s-0=n1,s-1=n1,t-0=n2,t-1=n2)
+ok: base: rplain runs on n1 (1 records, on=s-0=n1,s-1=n1)
+ok: base: rgang runs (1 records, running=2/2)
+ok: base: nothing of the retry is logged for a job the search places (5 records, retry-lines=0)
+ok: base-key: the jobs with SubGroups run on n1 and n2, a SubGroup on each (3 records, on=s-0=n1,s-1=n1,t-0=n2,t-1=n2)
+ok: base-key: rplain runs on n1 (1 records, on=s-0=n1,s-1=n1)
+ok: base-key: rgang runs (1 records, running=2/2)
+ok: base-key: nothing of the retry is logged for a job the search places (5 records, retry-lines=0)
+ok: off: the jobs with SubGroups run on n1 and n2, a SubGroup on each (3 records, on=s-0=n1,s-1=n1,t-0=n2,t-1=n2)
+ok: off: rplain runs on n1 (1 records, on=s-0=n1,s-1=n1)
+ok: off: rgang runs (1 records, running=2/2)
+ok: off: nothing of the retry is logged for a job the search places (5 records, retry-lines=0)
+ok: on: the jobs with SubGroups run on n1 and n2, a SubGroup on each (3 records, on=s-0=n1,s-1=n1,t-0=n2,t-1=n2)
+ok: on: rplain runs on n1 (1 records, on=s-0=n1,s-1=n1)
+ok: on: rgang runs (1 records, running=2/2)
+ok: on: nothing of the retry is logged for a job the search places (5 records, retry-lines=0)
+ok: on-all: the jobs with SubGroups run on n1 and n2, a SubGroup on each (3 records, on=s-0=n1,s-1=n1,t-0=n2,t-1=n2)
+ok: on-all: rplain runs on n1 (1 records, on=s-0=n1,s-1=n1)
+ok: on-all: rgang runs (1 records, running=2/2)
+ok: on-all: nothing of the retry is logged for a job the search places (5 records, retry-lines=0)
+ok: p9c-off: the jobs with SubGroups run on n1 and n2, a SubGroup on each (3 records, on=s-0=n1,s-1=n1,t-0=n2,t-1=n2)
+ok: p9c-off: rplain runs on n1 (1 records, on=s-0=n1,s-1=n1)
+ok: p9c-off: rgang runs (1 records, running=2/2)
+ok: p9c-off: nothing of the retry is logged for a job the search places (5 records, retry-lines=0)
+ok: p9c-on: the jobs with SubGroups run on n1 and n2, a SubGroup on each (3 records, on=s-0=n1,s-1=n1,t-0=n2,t-1=n2)
+ok: p9c-on: rplain runs on n1 (1 records, on=s-0=n1,s-1=n1)
+ok: p9c-on: rgang runs (1 records, running=2/2)
+ok: p9c-on: nothing of the retry is logged for a job the search places (5 records, retry-lines=0)
+ok: p9c-on-all: the jobs with SubGroups run on n1 and n2, a SubGroup on each (3 records, on=s-0=n1,s-1=n1,t-0=n2,t-1=n2)
+ok: p9c-on-all: rplain runs on n1 (1 records, on=s-0=n1,s-1=n1)
+ok: p9c-on-all: rgang runs (1 records, running=2/2)
+ok: p9c-on-all: nothing of the retry is logged for a job the search places (5 records, retry-lines=0)
+ok: p9b-off: the jobs with SubGroups run on n1 and n2, a SubGroup on each (3 records, on=s-0=n1,s-1=n1,t-0=n2,t-1=n2)
+ok: p9b-off: rplain runs on n1 (1 records, on=s-0=n1,s-1=n1)
+ok: p9b-off: rgang runs (1 records, running=2/2)
+ok: p9b-off: nothing of the retry is logged for a job the search places (5 records, retry-lines=0)
+ok: p9b-on: the jobs with SubGroups run on n1 and n2, a SubGroup on each (3 records, on=s-0=n1,s-1=n1,t-0=n2,t-1=n2)
+ok: p9b-on: rplain runs on n1 (1 records, on=s-0=n1,s-1=n1)
+ok: p9b-on: rgang runs (1 records, running=2/2)
+ok: p9b-on: nothing of the retry is logged for a job the search places (5 records, retry-lines=0)
+ok: p9b-on-all: the jobs with SubGroups run on n1 and n2, a SubGroup on each (3 records, on=s-0=n1,s-1=n1,t-0=n2,t-1=n2)
+ok: p9b-on-all: rplain runs on n1 (1 records, on=s-0=n1,s-1=n1)
+ok: p9b-on-all: rgang runs (1 records, running=2/2)
+ok: p9b-on-all: nothing of the retry is logged for a job the search places (5 records, retry-lines=0)
+ok: base-key = base: the jobs that the search places: nodes and HyperNode of the job (rgang: pods running)
+ok: off = base: the jobs that the search places: nodes and HyperNode of the job (rgang: pods running)
+ok: on = base: the jobs that the search places: nodes and HyperNode of the job (rgang: pods running)
+ok: on-all = base: the jobs that the search places: nodes and HyperNode of the job (rgang: pods running)
+ok: p9c-off = base: the jobs that the search places: nodes and HyperNode of the job (rgang: pods running)
+ok: p9c-on = base: the jobs that the search places: nodes and HyperNode of the job (rgang: pods running)
+ok: p9c-on-all = base: the jobs that the search places: nodes and HyperNode of the job (rgang: pods running)
+
+## A claim that binds on first use, in a job that the retry places
+    base:        run 1: 0/2 on - (-) none | claim=Pending selected-node=- volume-on=- pod-with-the-claim: phase=Pending node=- volume-on-the-node-of-the-pod=no
+    off:         run 1: 0/2 on - (-) none | claim=Pending selected-node=- volume-on=- pod-with-the-claim: phase=Pending node=- volume-on-the-node-of-the-pod=no
+    on:          run 1: 2/2 on x-0=n2,y-0=n1 (zone-1) rack-1:1:step_bound,rack-2:1:front_subgroup_unplaced,zone-1:1:succeeded | claim=Bound selected-node=n2 volume-on=n2 pod-with-the-claim: phase=Running node=n2 volume-on-the-node-of-the-pod=yes
+    on:          run 2: 2/2 on x-0=n2,y-0=n1 (zone-1) rack-1:1:step_bound,rack-2:1:front_subgroup_unplaced,zone-1:1:succeeded | claim=Bound selected-node=n2 volume-on=n2 pod-with-the-claim: phase=Running node=n2 volume-on-the-node-of-the-pod=yes
+    on-all:      run 1: 2/2 on x-0=n2,y-0=n1 (zone-1) rack-1:1:step_bound,rack-2:1:front_subgroup_unplaced,zone-1:1:succeeded | claim=Bound selected-node=n2 volume-on=n2 pod-with-the-claim: phase=Running node=n2 volume-on-the-node-of-the-pod=yes
+    on-all:      run 2: 2/2 on x-0=n2,y-0=n1 (zone-1) rack-1:1:step_bound,rack-2:1:front_subgroup_unplaced,zone-1:1:succeeded | claim=Bound selected-node=n2 volume-on=n2 pod-with-the-claim: phase=Running node=n2 volume-on-the-node-of-the-pod=yes
+    p9c-on:      run 1: 2/2 on x-0=n2,y-0=n1 (zone-1) rack-1:0:capacity_short,rack-2:1:front_subgroup_unplaced,zone-1:1:succeeded | claim=Bound selected-node=n2 volume-on=n2 pod-with-the-claim: phase=Running node=n2 volume-on-the-node-of-the-pod=yes
+    p9c-on:      run 2: 2/2 on x-0=n2,y-0=n1 (zone-1) rack-1:0:capacity_short,rack-2:1:front_subgroup_unplaced,zone-1:1:succeeded | claim=Bound selected-node=n2 volume-on=n2 pod-with-the-claim: phase=Running node=n2 volume-on-the-node-of-the-pod=yes
+    p9c-on-all:  run 1: 2/2 on x-0=n2,y-0=n1 (zone-1) rack-1:0:capacity_short,rack-2:1:front_subgroup_unplaced,zone-1:1:succeeded | claim=Bound selected-node=n2 volume-on=n2 pod-with-the-claim: phase=Running node=n2 volume-on-the-node-of-the-pod=yes
+    p9c-on-all:  run 2: 2/2 on x-0=n2,y-0=n1 (zone-1) rack-1:0:capacity_short,rack-2:1:front_subgroup_unplaced,zone-1:1:succeeded | claim=Bound selected-node=n2 volume-on=n2 pod-with-the-claim: phase=Running node=n2 volume-on-the-node-of-the-pod=yes
+    p9b-on:      run 1: 2/2 on x-0=n2,y-0=n1 (zone-1) rack-1:0:capacity_short,rack-2:1:front_subgroup_unplaced,zone-1:1:succeeded | claim=Bound selected-node=n2 volume-on=n2 pod-with-the-claim: phase=Running node=n2 volume-on-the-node-of-the-pod=yes
+    p9b-on:      run 2: 2/2 on x-0=n2,y-0=n1 (zone-1) rack-1:0:capacity_short,rack-2:1:front_subgroup_unplaced,zone-1:1:succeeded | claim=Bound selected-node=n2 volume-on=n2 pod-with-the-claim: phase=Running node=n2 volume-on-the-node-of-the-pod=yes
+    p9b-on-all:  run 1: 2/2 on x-0=n2,y-0=n1 (zone-1) rack-1:0:capacity_short,rack-2:1:front_subgroup_unplaced,zone-1:1:succeeded | claim=Bound selected-node=n2 volume-on=n2 pod-with-the-claim: phase=Running node=n2 volume-on-the-node-of-the-pod=yes
+    p9b-on-all:  run 2: 2/2 on x-0=n2,y-0=n1 (zone-1) rack-1:0:capacity_short,rack-2:1:front_subgroup_unplaced,zone-1:1:succeeded | claim=Bound selected-node=n2 volume-on=n2 pod-with-the-claim: phase=Running node=n2 volume-on-the-node-of-the-pod=yes
+ok: base: pvc is not placed (1 records, running=0/2)
+ok: base: pvc: the claim stays pending (1 records, claim=Pending)
+ok: off: pvc is not placed (1 records, running=0/2)
+ok: off: pvc: the claim stays pending (1 records, claim=Pending)
+ok: on: pvc runs (2 records, running=2/2)
+ok: on: pvc: y on n1, x on n2 (2 records, on=x-0=n2,y-0=n1)
+ok: on: pvc: the claim is bound (2 records, claim=Bound)
+ok: on: pvc: the volume is on the node of the pod (2 records, volume-on-the-node-of-the-pod=yes)
+ok: on: pvc: the volume is on n2, where the trial that is kept put the pod (2 records, volume-on=n2)
+ok: on-all: pvc runs (2 records, running=2/2)
+ok: on-all: pvc: y on n1, x on n2 (2 records, on=x-0=n2,y-0=n1)
+ok: on-all: pvc: the claim is bound (2 records, claim=Bound)
+ok: on-all: pvc: the volume is on the node of the pod (2 records, volume-on-the-node-of-the-pod=yes)
+ok: on-all: pvc: the volume is on n2, where the trial that is kept put the pod (2 records, volume-on=n2)
+ok: p9c-on: pvc runs (2 records, running=2/2)
+ok: p9c-on: pvc: y on n1, x on n2 (2 records, on=x-0=n2,y-0=n1)
+ok: p9c-on: pvc: the claim is bound (2 records, claim=Bound)
+ok: p9c-on: pvc: the volume is on the node of the pod (2 records, volume-on-the-node-of-the-pod=yes)
+ok: p9c-on: pvc: the volume is on n2, where the trial that is kept put the pod (2 records, volume-on=n2)
+ok: p9c-on-all: pvc runs (2 records, running=2/2)
+ok: p9c-on-all: pvc: y on n1, x on n2 (2 records, on=x-0=n2,y-0=n1)
+ok: p9c-on-all: pvc: the claim is bound (2 records, claim=Bound)
+ok: p9c-on-all: pvc: the volume is on the node of the pod (2 records, volume-on-the-node-of-the-pod=yes)
+ok: p9c-on-all: pvc: the volume is on n2, where the trial that is kept put the pod (2 records, volume-on=n2)
+ok: p9b-on: pvc runs (2 records, running=2/2)
+ok: p9b-on: pvc: y on n1, x on n2 (2 records, on=x-0=n2,y-0=n1)
+ok: p9b-on: pvc: the claim is bound (2 records, claim=Bound)
+ok: p9b-on: pvc: the volume is on the node of the pod (2 records, volume-on-the-node-of-the-pod=yes)
+ok: p9b-on: pvc: the volume is on n2, where the trial that is kept put the pod (2 records, volume-on=n2)
+ok: p9b-on-all: pvc runs (2 records, running=2/2)
+ok: p9b-on-all: pvc: y on n1, x on n2 (2 records, on=x-0=n2,y-0=n1)
+ok: p9b-on-all: pvc: the claim is bound (2 records, claim=Bound)
+ok: p9b-on-all: pvc: the volume is on the node of the pod (2 records, volume-on-the-node-of-the-pod=yes)
+ok: p9b-on-all: pvc: the volume is on n2, where the trial that is kept put the pod (2 records, volume-on=n2)
+
+## Pods of a job that the retry placed are deleted and created again (Volcano Job)
+  placed
+    on, on-all:                        1x 2/2 on a-x-0=n2,b-y-0=n1 created-again= seconds=3 retry-lines=5 rack-2:1:front_subgroup_unplaced,zone-1:1:succeeded
+    p9c-on, p9b-on:                    1x 2/2 on a-x-0=n2,b-y-0=n1 created-again= seconds=2 retry-lines=5 rack-2:1:front_subgroup_unplaced,zone-1:1:succeeded
+  x-deleted
+    on, p9c-on, p9b-on:                1x 2/2 on a-x-0=n2,b-y-0=n1 created-again=1 seconds=1 retry-lines=0 none
+    on-all:                            1x 2/2 on a-x-0=n2,b-y-0=n1 created-again=1 seconds=2 retry-lines=0 none
+  y-deleted
+    on:                                1x 2/2 on a-x-0=n2,b-y-0=n1 created-again=1 seconds=1 retry-lines=0 none
+    on-all, p9c-on, p9b-on:            1x 2/2 on a-x-0=n2,b-y-0=n1 created-again=1 seconds=2 retry-lines=0 none
+  both-deleted
+    on, p9c-on, p9b-on:                1x 2/2 on a-x-0=n2,b-y-0=n1 created-again=2 seconds=2 retry-lines=5 rack-2:1:front_subgroup_unplaced,zone-1:1:succeeded
+    on-all:                            1x 2/2 on a-x-0=n2,b-y-0=n1 created-again=2 seconds=1 retry-lines=5 rack-2:1:front_subgroup_unplaced,zone-1:1:succeeded
+ok: on: redo: placed by the retry (1 records, running=2/2)
+ok: on: redo: pod x is created again and runs (1 records, running=2/2)
+ok: on: redo: one pod was created again (2 records, pods-created-again=1)
+ok: on: redo: pod y is created again and runs (1 records, running=2/2)
+ok: on: redo: both pods are created again and run (1 records, running=2/2)
+ok: on: redo: both pods were created again (1 records, pods-created-again=2)
+ok: on: redo: the two new pods are placed by the retry again (1 records, ends=rack-2:1:front_subgroup_unplaced,zone-1:1:succeeded)
+ok: on-all: redo: placed by the retry (1 records, running=2/2)
+ok: on-all: redo: pod x is created again and runs (1 records, running=2/2)
+ok: on-all: redo: one pod was created again (2 records, pods-created-again=1)
+ok: on-all: redo: pod y is created again and runs (1 records, running=2/2)
+ok: on-all: redo: both pods are created again and run (1 records, running=2/2)
+ok: on-all: redo: both pods were created again (1 records, pods-created-again=2)
+ok: on-all: redo: the two new pods are placed by the retry again (1 records, ends=rack-2:1:front_subgroup_unplaced,zone-1:1:succeeded)
+ok: p9c-on: redo: placed by the retry (1 records, running=2/2)
+ok: p9c-on: redo: pod x is created again and runs (1 records, running=2/2)
+ok: p9c-on: redo: one pod was created again (2 records, pods-created-again=1)
+ok: p9c-on: redo: pod y is created again and runs (1 records, running=2/2)
+ok: p9c-on: redo: both pods are created again and run (1 records, running=2/2)
+ok: p9c-on: redo: both pods were created again (1 records, pods-created-again=2)
+ok: p9c-on: redo: the two new pods are placed by the retry again (1 records, ends=rack-2:1:front_subgroup_unplaced,zone-1:1:succeeded)
+ok: p9b-on: redo: placed by the retry (1 records, running=2/2)
+ok: p9b-on: redo: pod x is created again and runs (1 records, running=2/2)
+ok: p9b-on: redo: one pod was created again (2 records, pods-created-again=1)
+ok: p9b-on: redo: pod y is created again and runs (1 records, running=2/2)
+ok: p9b-on: redo: both pods are created again and run (1 records, running=2/2)
+ok: p9b-on: redo: both pods were created again (1 records, pods-created-again=2)
+ok: p9b-on: redo: the two new pods are placed by the retry again (1 records, ends=rack-2:1:front_subgroup_unplaced,zone-1:1:succeeded)
+
+## K32: a job of 24 SubGroups that fits nowhere, 20 sessions (trend only)
+  k32
+    off:                               1x 0/24 sessions=21 with-retries=0 max-retries=0 max-steps=0 kinds= over-bound=0 trials/session=3.0 task-attempts/session=165.0 allocate-ms/session=44.204 session-ms=mean:51.28,max:59.82
+    on:                                1x 0/24 sessions=21 with-retries=21 max-retries=8 max-steps=24 kinds=24 over-bound=0 trials/session=27.0 task-attempts/session=1485.0 allocate-ms/session=405.232 session-ms=mean:414.33,max:451.08
+    on-all:                            1x 0/24 sessions=22 with-retries=22 max-retries=8 max-steps=24 kinds=24 over-bound=0 trials/session=27.0 task-attempts/session=696.0 allocate-ms/session=221.241 session-ms=mean:227.88,max:250.43
+    p9c-on:                            1x 0/24 sessions=21 with-retries=21 max-retries=8 max-steps=24 kinds=24 over-bound=0 trials/session=27.0 task-attempts/session=1485.0 allocate-ms/session=413.946 session-ms=mean:419.91,max:453.89
+    p9b-on:                            1x 0/24 sessions=21 with-retries=21 max-retries=1 max-steps=12 kinds=3 over-bound=0 trials/session=6.0 task-attempts/session=330.0 allocate-ms/session=90.935 session-ms=mean:99.27,max:109.02
+  the candidates that were tried again, per session:
+    off:                               1x none
+    on, p9c-on:                        1x 21x<cluster-top-hypernode>:8:step_bound,region-1:8:step_bound,zone-1:8:step_bound
+    on-all:                            1x 22x<cluster-top-hypernode>:8:step_bound,region-1:8:step_bound,zone-1:8:step_bound
+    p9b-on:                            1x 21x<cluster-top-hypernode>:1:promoted_subgroup_blocked_again,region-1:1:promoted_subgroup_blocked_again,zone-1:1:promoted_subgroup_blocked_again
+ok: off: k32 stays pending (1 records, running=0/24)
+ok: on: k32 stays pending (1 records, running=0/24)
+ok: on-all: k32 stays pending (1 records, running=0/24)
+ok: p9c-on: k32 stays pending (1 records, running=0/24)
+ok: p9b-on: k32 stays pending (1 records, running=0/24)
+ok: off: k32: no retry (1 records, summaries=0)
+ok: on: k32: at least one candidate is tried again (the scenario is valid) (1 records, summaries=63)
+ok: on: k32: no candidate has more retries than the step bound (1 records, over-bound=0)
+ok: on-all: k32: at least one candidate is tried again (the scenario is valid) (1 records, summaries=66)
+ok: on-all: k32: no candidate has more retries than the step bound (1 records, over-bound=0)
+ok: p9c-on: k32: at least one candidate is tried again (the scenario is valid) (1 records, summaries=63)
+ok: p9c-on: k32: no candidate has more retries than the step bound (1 records, over-bound=0)
+ok: p9b-on: k32: at least one candidate is tried again (the scenario is valid) (1 records, summaries=63)
+ok: p9b-on: k32: no candidate has more retries than the step bound (1 records, over-bound=0)
+ok: on: k32: 24 SubGroups are 24 kinds (1 records, kinds=24)
+ok: p9c-on: k32: 24 SubGroups are 24 kinds (1 records, kinds=24)
+ok: p9b-on: k32: three kinds of eight SubGroups (1 records, kinds=3)
+ok: p9b-on: k32: the step bound is 12 (1 + 3 for each kind) (1 records, max-steps=12)
+ok: p9b-on: k32: one retry in a candidate (1 records, max-retries=1)
+ok: p9b-on: k32: every candidate ends when the SubGroup that is blocked again cannot move (1 records, ends=21x<cluster-top-hypernode>:1:promoted_subgroup_blocked_again,region-1:1:promoted_subgroup_blocked_again,zone-1:1:promoted_subgroup_blocked_again)
+    on against off: task attempts per session x9.0, time of the allocate action per session x9.2 (44.204 -> 405.232 ms)
+    on-all against off: task attempts per session x4.2, time of the allocate action per session x5.0 (44.204 -> 221.241 ms)
+    p9c-on against off: task attempts per session x9.0, time of the allocate action per session x9.4 (44.204 -> 413.946 ms)
+    p9b-on against off: task attempts per session x2.0, time of the allocate action per session x2.1 (44.204 -> 90.935 ms)
+ok: p9b-on against p9c-on: k32: fewer trials of the job in a session (trials-per-session: 6.0 against 27.0)
+ok: p9b-on against p9c-on: k32: the tasks of a SubGroup are placed less often in a session (task-attempts-per-session: 330.0 against 1485.0)
+
+## K33 and K39: the unschedulable job cache
+  k33 while it does not fit
+    off:                               1x 0/2 sessions=11 searched=11 skipped-by-the-cache=0 with-retries=0 max-retries=0 over-bound=0 none
+    on:                                1x 0/2 sessions=11 searched=11 skipped-by-the-cache=0 with-retries=11 max-retries=1 over-bound=0 11x<cluster-top-hypernode>:1:step_bound,rack-1:1:step_bound,region-1:1:step_bound,zone-1:1:step_bound
+    p9c-on, p9b-on:                    1x 0/2 sessions=11 searched=11 skipped-by-the-cache=0 with-retries=11 max-retries=0 over-bound=0 11x<cluster-top-hypernode>:0:capacity_short,rack-1:0:capacity_short,region-1:0:capacity_short,zone-1:0:capacity_short
+  k33 after the occupant is deleted
+    off:                               1x 0/2 on - seconds=timeout placed-in-session=- skipped-since=14 none
+    on:                                1x 2/2 on x-0=n2,y-0=n1 seconds=1 placed-in-session=2 skipped-since=0 rack-1:1:step_bound,rack-2:1:front_subgroup_unplaced,zone-1:1:succeeded
+    p9c-on, p9b-on:                    1x 2/2 on x-0=n2,y-0=n1 seconds=1 placed-in-session=2 skipped-since=0 rack-1:0:capacity_short,rack-2:1:front_subgroup_unplaced,zone-1:1:succeeded
+  k39 while it does not fit
+    off:                               1x 0/3 sessions=11 searched=0 skipped-by-the-cache=11 with-retries=0 max-retries=0 over-bound=0 none
+    on:                                1x 0/3 sessions=11 searched=11 skipped-by-the-cache=0 with-retries=11 max-retries=3 over-bound=0 2x<cluster-top-hypernode>:2:step_bound,rack-1:2:step_bound,zone-1:3:step_bound|4x<cluster-top-hypernode>:2:step_bound,rack-1:3:step_bound,zone-1:2:step_bound|1x<cluster-top-hypernode>:2:step_bound,rack-1:3:step_bound,zone-1:3:step_bound|2x<cluster-top-hypernode>:3:step_bound,rack-1:2:step_bound,zone-1:2:step_bound|1x<cluster-top-hypernode>:3:step_bound,rack-1:2:step_bound,zone-1:3:step_bound|1x<cluster-top-hypernode>:3:step_bound,rack-1:3:step_bound,zone-1:3:step_bound
+    p9c-on:                            1x 0/3 sessions=11 searched=11 skipped-by-the-cache=0 with-retries=11 max-retries=3 over-bound=0 3x<cluster-top-hypernode>:2:step_bound,rack-1:2:step_bound,zone-1:0:same_usable_nodes|2x<cluster-top-hypernode>:2:step_bound,rack-1:3:step_bound,zone-1:0:same_usable_nodes|2x<cluster-top-hypernode>:3:step_bound,rack-1:2:step_bound,zone-1:0:same_usable_nodes|4x<cluster-top-hypernode>:3:step_bound,rack-1:3:step_bound,zone-1:0:same_usable_nodes
+    p9b-on:                            1x 0/3 sessions=11 searched=11 skipped-by-the-cache=0 with-retries=11 max-retries=3 over-bound=0 2x<cluster-top-hypernode>:2:step_bound,rack-1:2:step_bound,zone-1:0:same_usable_nodes|4x<cluster-top-hypernode>:2:step_bound,rack-1:3:step_bound,zone-1:0:same_usable_nodes|3x<cluster-top-hypernode>:3:step_bound,rack-1:2:step_bound,zone-1:0:same_usable_nodes|2x<cluster-top-hypernode>:3:step_bound,rack-1:3:step_bound,zone-1:0:same_usable_nodes
+  k39 after the occupant is deleted
+    off:                               1x 3/3 on a-0=n1,b-0=n1,c-0=n1 seconds=1 placed-in-session=2 skipped-since=1 none
+    on:                                1x 3/3 on a-0=n2,b-0=n1,c-0=n1 seconds=2 placed-in-session=2 skipped-since=0 <cluster-top-hypernode>:3:step_bound,rack-1:2:step_bound,zone-1:3:step_bound
+    p9c-on, p9b-on:                    1x 3/3 on a-0=n2,b-0=n1,c-0=n1 seconds=1 placed-in-session=2 skipped-since=0 <cluster-top-hypernode>:3:step_bound,rack-1:3:step_bound,zone-1:0:same_usable_nodes
+  k33c while it does not fit
+    off:                               1x 0/3 sessions=11 searched=0 skipped-by-the-cache=11 with-retries=0 max-retries=0 over-bound=0 none | the first session that searched for it: none
+    on:                                1x 0/3 sessions=11 searched=11 skipped-by-the-cache=0 with-retries=11 max-retries=1 over-bound=0 11x<cluster-top-hypernode>:1:front_subgroup_unplaced,rack-3:1:front_subgroup_unplaced,region-1:1:front_subgroup_unplaced,zone-1:1:front_subgroup_unplaced | the first session that searched for it: <cluster-top-hypernode>:1:front_subgroup_unplaced,rack-3:1:front_subgroup_unplaced,region-1:1:front_subgroup_unplaced,zone-1:1:front_subgroup_unplaced
+    p9c-on, p9b-on:                    1x 0/3 sessions=11 searched=0 skipped-by-the-cache=11 with-retries=0 max-retries=0 over-bound=0 none | the first session that searched for it: <cluster-top-hypernode>:0:capacity_short,rack-3:0:capacity_short,region-1:0:capacity_short,zone-1:0:capacity_short
+  k33c after the occupant is deleted
+    off:                               1x 3/3 on x-0=n1,y-0=n1,z-0=n1 seconds=105 placed-in-session=104 skipped-since=103 none
+    on:                                1x 3/3 on x-0=n1,y-0=n1,z-0=n1 seconds=2 placed-in-session=2 skipped-since=0 <cluster-top-hypernode>:1:front_subgroup_unplaced,rack-3:1:front_subgroup_unplaced,region-1:1:front_subgroup_unplaced,zone-1:1:front_subgroup_unplaced
+    p9c-on, p9b-on:                    1x 3/3 on x-0=n1,y-0=n1,z-0=n1 seconds=1 placed-in-session=1 skipped-since=0 none
+ok: off: k33 is not placed while the occupant is there (1 records, running=0/2)
+ok: off: k33 is not placed after the occupant is deleted either: it needs another order (1 records, running=0/2)
+ok: off: k39 is not placed while the occupant is there (1 records, running=0/3)
+ok: off: k39 runs after the occupant is deleted (1 records, running=3/3)
+ok: on: k33 is not placed while the occupant is there (1 records, running=0/2)
+ok: on: k33 runs after the occupant is deleted (1 records, running=2/2)
+ok: on: k33 is placed by the retry (1 records, ends=rack-1:1:step_bound,rack-2:1:front_subgroup_unplaced,zone-1:1:succeeded)
+ok: on: k33 is placed within 3 sessions of the deletion (placed-in-session=2)
+ok: on: k39 is not placed while the occupant is there (1 records, running=0/3)
+ok: on: k39: at least one candidate is tried again (the scenario is valid) (1 records, summaries=33)
+ok: on: k39 is never left out by the cache (1 records, skipped-sessions=0)
+ok: on: k39: no candidate has more retries than the step bound (1 records, over-bound=0)
+ok: on: k39 runs after the occupant is deleted (1 records, running=3/3)
+ok: on: k39 is placed within 3 sessions of the deletion (placed-in-session=2)
+ok: on: k39 is searched in every session (11 of 11)
+ok: p9c-on: k33 is not placed while the occupant is there (1 records, running=0/2)
+ok: p9c-on: k33 runs after the occupant is deleted (1 records, running=2/2)
+ok: p9c-on: k33 is placed by the retry (1 records, ends=rack-1:0:capacity_short,rack-2:1:front_subgroup_unplaced,zone-1:1:succeeded)
+ok: p9c-on: k33 is placed within 3 sessions of the deletion (placed-in-session=2)
+ok: p9c-on: k39 is not placed while the occupant is there (1 records, running=0/3)
+ok: p9c-on: k39: at least one candidate is tried again (the scenario is valid) (1 records, summaries=33)
+ok: p9c-on: k39 is never left out by the cache (1 records, skipped-sessions=0)
+ok: p9c-on: k39: no candidate has more retries than the step bound (1 records, over-bound=0)
+ok: p9c-on: k39 runs after the occupant is deleted (1 records, running=3/3)
+ok: p9c-on: k39 is placed within 3 sessions of the deletion (placed-in-session=2)
+ok: p9c-on: k39 is searched in every session (11 of 11)
+ok: p9b-on: k33 is not placed while the occupant is there (1 records, running=0/2)
+ok: p9b-on: k33 runs after the occupant is deleted (1 records, running=2/2)
+ok: p9b-on: k33 is placed by the retry (1 records, ends=rack-1:0:capacity_short,rack-2:1:front_subgroup_unplaced,zone-1:1:succeeded)
+ok: p9b-on: k33 is placed within 3 sessions of the deletion (placed-in-session=2)
+ok: p9b-on: k39 is not placed while the occupant is there (1 records, running=0/3)
+ok: p9b-on: k39: at least one candidate is tried again (the scenario is valid) (1 records, summaries=33)
+ok: p9b-on: k39 is never left out by the cache (1 records, skipped-sessions=0)
+ok: p9b-on: k39: no candidate has more retries than the step bound (1 records, over-bound=0)
+ok: p9b-on: k39 runs after the occupant is deleted (1 records, running=3/3)
+ok: p9b-on: k39 is placed within 3 sessions of the deletion (placed-in-session=2)
+ok: p9b-on: k39 is searched in every session (11 of 11)
+ok: on: k33 is tried again in the sessions before (1 records, summaries=44)
+ok: on: k33, which was tried again, is never left out by the cache (1 records, skipped-sessions=0)
+ok: on: k33 is searched in every session (11 of 11)
+note: p9c-on: k33 before the deletion: most retries in a candidate 0 (11x<cluster-top-hypernode>:0:capacity_short,rack-1:0:capacity_short,region-1:0:capacity_short,zone-1:0:capacity_short); searched in 11 of 11 sessions, left out by the cache in 0
+note: p9b-on: k33 before the deletion: most retries in a candidate 0 (11x<cluster-top-hypernode>:0:capacity_short,rack-1:0:capacity_short,region-1:0:capacity_short,zone-1:0:capacity_short); searched in 11 of 11 sessions, left out by the cache in 0
+ok: off: k33c is not placed while the occupant is there (1 records, running=0/3)
+ok: off: k33c runs after the occupant is deleted (1 records, running=3/3)
+ok: on: k33c is not placed while the occupant is there (1 records, running=0/3)
+ok: on: k33c runs after the occupant is deleted (1 records, running=3/3)
+ok: p9c-on: k33c is not placed while the occupant is there (1 records, running=0/3)
+ok: p9c-on: k33c runs after the occupant is deleted (1 records, running=3/3)
+ok: p9b-on: k33c is not placed while the occupant is there (1 records, running=0/3)
+ok: p9b-on: k33c runs after the occupant is deleted (1 records, running=3/3)
+ok: on: k33c is tried again in every candidate, and the retry ends at the first SubGroup (1 records, ends=11x<cluster-top-hypernode>:1:front_subgroup_unplaced,rack-3:1:front_subgroup_unplaced,region-1:1:front_subgroup_unplaced,zone-1:1:front_subgroup_unplaced)
+ok: on: k33c, which was tried again, is never left out by the cache (1 records, skipped-sessions=0)
+ok: on: k33c is placed within 3 sessions of the deletion (placed-in-session=2)
+ok: p9c-on: k33c: the prechecks leave every candidate out, without a trial (1 records, first-search-ends=<cluster-top-hypernode>:0:capacity_short,rack-3:0:capacity_short,region-1:0:capacity_short,zone-1:0:capacity_short)
+ok: p9c-on: k33c, of which no candidate was tried again, is cached (1 records, skipped-sessions=11)
+ok: p9c-on: k33c is placed within 3 sessions of the deletion: the resources that are released wake it (placed-in-session=1)
+ok: p9b-on: k33c: the prechecks leave every candidate out, without a trial (1 records, first-search-ends=<cluster-top-hypernode>:0:capacity_short,rack-3:0:capacity_short,region-1:0:capacity_short,zone-1:0:capacity_short)
+ok: p9b-on: k33c, of which no candidate was tried again, is cached (1 records, skipped-sessions=11)
+ok: p9b-on: k33c is placed within 3 sessions of the deletion: the resources that are released wake it (placed-in-session=1)
+note: off: k33c without the argument: left out by the cache in 11 of 11 sessions before the deletion; after it the pods run after 105 s, in session 104 (left out by the cache in 103 sessions since the deletion)
+    on: k33c runs 2 s after the deletion, in session 2
+    p9c-on: k33c runs 1 s after the deletion, in session 1
+    p9b-on: k33c runs 1 s after the deletion, in session 1
+note: off: k33 without the retry: searched in 11 of 11 sessions, left out by the cache in 0
+note: off: k39 without the retry: searched in 0 of 11 sessions, left out by the cache in 11
+
+## The usable region of required PodGroup anti-affinity together with the retry
+  ur
+    base, off:                         1x 0/4 on - (-) none
+    on:                                1x 0/4 on - (-) rack-b1:3:step_bound,rack-b2:3:step_bound,rack-c1:2:front_subgroup_unplaced,rack-c2:2:front_subgroup_unplaced,zone-b:1:step_bound,zone-c:1:front_subgroup_unplaced
+    on-all:                            1x 4/4 on d-0=n4,d-1=n3,p-0=n5,p-1=n6 (region-1) rack-b1:3:step_bound,rack-b2:3:step_bound,rack-c1:2:front_subgroup_unplaced,rack-c2:2:front_subgroup_unplaced,region-1:1:succeeded,zone-b:1:step_bound,zone-c:1:front_subgroup_unplaced
+    p9c-on:                            1x 0/4 on - (-) rack-b1:0:capacity_short,rack-b2:0:capacity_short,rack-c1:0:capacity_short,rack-c2:0:capacity_short,zone-b:0:capacity_short,zone-c:0:capacity_short
+    p9c-on-all, p9b-on-all:            1x 4/4 on d-0=n4,d-1=n3,p-0=n5,p-1=n6 (region-1) rack-b1:0:capacity_short,rack-b2:0:capacity_short,rack-c1:0:capacity_short,rack-c2:0:capacity_short,region-1:1:succeeded,zone-b:0:capacity_short,zone-c:0:capacity_short
+  ur-without-the-retry
+    on-all, p9c-on-all, p9b-on-all:    1x 0/4 on - (-) none
+ok: base: ur is not placed without the usable region (1 records, running=0/4)
+ok: off: ur is not placed without the usable region (1 records, running=0/4)
+ok: on: ur is not placed without the usable region (1 records, running=0/4)
+ok: p9c-on: ur is not placed without the usable region (1 records, running=0/4)
+ok: on-all: ur runs with the usable region and the retry (1 records, running=4/4)
+ok: on-all: ur: decode in zone-b (n3, n4), prefill in zone-c (n5, n6) (1 records, on=d-0=n4,d-1=n3,p-0=n5,p-1=n6)
+ok: on-all: ur is placed by the retry (1 records, ends=rack-b1:3:step_bound,rack-b2:3:step_bound,rack-c1:2:front_subgroup_unplaced,rack-c2:2:front_subgroup_unplaced,region-1:1:succeeded,zone-b:1:step_bound,zone-c:1:)
+ok: on-all: ur is not placed with the usable region and without the retry (1 records, running=0/4)
+ok: on-all: ur without the retry: nothing of the retry is logged (1 records, retry-lines=0)
+ok: p9c-on-all: ur runs with the usable region and the retry (1 records, running=4/4)
+ok: p9c-on-all: ur: decode in zone-b (n3, n4), prefill in zone-c (n5, n6) (1 records, on=d-0=n4,d-1=n3,p-0=n5,p-1=n6)
+ok: p9c-on-all: ur is placed by the retry (1 records, ends=rack-b1:0:capacity_short,rack-b2:0:capacity_short,rack-c1:0:capacity_short,rack-c2:0:capacity_short,region-1:1:succeeded,zone-b:0:capacity_short,zone-c:0:capaci)
+ok: p9c-on-all: ur is not placed with the usable region and without the retry (1 records, running=0/4)
+ok: p9c-on-all: ur without the retry: nothing of the retry is logged (1 records, retry-lines=0)
+ok: p9b-on-all: ur runs with the usable region and the retry (1 records, running=4/4)
+ok: p9b-on-all: ur: decode in zone-b (n3, n4), prefill in zone-c (n5, n6) (1 records, on=d-0=n4,d-1=n3,p-0=n5,p-1=n6)
+ok: p9b-on-all: ur is placed by the retry (1 records, ends=rack-b1:0:capacity_short,rack-b2:0:capacity_short,rack-c1:0:capacity_short,rack-c2:0:capacity_short,region-1:1:succeeded,zone-b:0:capacity_short,zone-c:0:capaci)
+ok: p9b-on-all: ur is not placed with the usable region and without the retry (1 records, running=0/4)
+ok: p9b-on-all: ur without the retry: nothing of the retry is logged (1 records, retry-lines=0)
+
+## kind1: a Volcano Job of six SubGroups of one task that is one rack short
+  kind1 (after the bar: <sessions>x<HyperNode>:<retries>:<end reason>,... of a session)
+    base:                              1x 0/6 sessions=15 with-retries=0 max-retries=0 max-steps=0 kinds= over-bound=0 trials/session=3.0 task-attempts/session=63.0 allocate-ms/session=14.022 trials-counted=0 | none
+    off:                               1x 0/6 sessions=15 with-retries=0 max-retries=0 max-steps=0 kinds= over-bound=0 trials/session=3.0 task-attempts/session=63.0 allocate-ms/session=14.433 trials-counted=0 | none
+    on:                                1x 0/6 sessions=15 with-retries=15 max-retries=5 max-steps=6 kinds=6 over-bound=0 trials/session=18.0 task-attempts/session=378.0 allocate-ms/session=85.081 trials-counted=240 | 15x<cluster-top-hypernode>:5:step_bound,region-1:5:step_bound,zone-1:5:step_bound
+    p9c-on:                            1x 0/6 sessions=15 with-retries=15 max-retries=5 max-steps=6 kinds=6 over-bound=0 trials/session=18.0 task-attempts/session=378.0 allocate-ms/session=89.392 trials-counted=240 | 15x<cluster-top-hypernode>:5:step_bound,region-1:5:step_bound,zone-1:5:step_bound
+    p9b-off:                           1x 0/6 sessions=15 with-retries=0 max-retries=0 max-steps=0 kinds= over-bound=0 trials/session=3.0 task-attempts/session=63.0 allocate-ms/session=15.438 trials-counted=0 | none
+    p9b-on:                            1x 0/6 sessions=15 with-retries=15 max-retries=0 max-steps=4 kinds=1 over-bound=0 trials/session=3.0 task-attempts/session=63.0 allocate-ms/session=15.474 trials-counted=0 | 15x<cluster-top-hypernode>:0:promoted_subgroup_blocked_again,region-1:0:promoted_subgroup_blocked_again,zone-1:0:promoted_subgroup_blocked_again
+    p9b-on-all:                        1x 0/6 sessions=15 with-retries=15 max-retries=0 max-steps=4 kinds=1 over-bound=0 trials/session=3.0 task-attempts/session=18.0 allocate-ms/session=6.032 trials-counted=0 | 15x<cluster-top-hypernode>:0:promoted_subgroup_blocked_again,region-1:0:promoted_subgroup_blocked_again,zone-1:0:promoted_subgroup_blocked_again
+ok: base: kind1 stays pending (1 records, running=0/6)
+ok: base: kind1: no candidate has more retries than the step bound (1 records, over-bound=0)
+ok: off: kind1 stays pending (1 records, running=0/6)
+ok: off: kind1: no candidate has more retries than the step bound (1 records, over-bound=0)
+ok: on: kind1 stays pending (1 records, running=0/6)
+ok: on: kind1: no candidate has more retries than the step bound (1 records, over-bound=0)
+ok: p9c-on: kind1 stays pending (1 records, running=0/6)
+ok: p9c-on: kind1: no candidate has more retries than the step bound (1 records, over-bound=0)
+ok: p9b-off: kind1 stays pending (1 records, running=0/6)
+ok: p9b-off: kind1: no candidate has more retries than the step bound (1 records, over-bound=0)
+ok: p9b-on: kind1 stays pending (1 records, running=0/6)
+ok: p9b-on: kind1: no candidate has more retries than the step bound (1 records, over-bound=0)
+ok: p9b-on-all: kind1 stays pending (1 records, running=0/6)
+ok: p9b-on-all: kind1: no candidate has more retries than the step bound (1 records, over-bound=0)
+ok: base: kind1: no retry (1 records, summaries=0)
+ok: base: kind1: the retry counts no trial (1 records, trials-counted=0)
+ok: off: kind1: no retry (1 records, summaries=0)
+ok: off: kind1: the retry counts no trial (1 records, trials-counted=0)
+ok: p9b-off: kind1: no retry (1 records, summaries=0)
+ok: p9b-off: kind1: the retry counts no trial (1 records, trials-counted=0)
+ok: on: kind1: six SubGroups are six kinds (1 records, kinds=6)
+ok: on: kind1: the step bound is 6 (1 records, max-steps=6)
+ok: on: kind1: five retries in every candidate, in every session (1 records, ends=15x<cluster-top-hypernode>:5:step_bound,region-1:5:step_bound,zone-1:5:step_bound)
+ok: on: kind1: the retry counts its trials (1 records, trials-counted=240)
+ok: p9c-on: kind1: six SubGroups are six kinds (1 records, kinds=6)
+ok: p9c-on: kind1: the step bound is 6 (1 records, max-steps=6)
+ok: p9c-on: kind1: five retries in every candidate, in every session (1 records, ends=15x<cluster-top-hypernode>:5:step_bound,region-1:5:step_bound,zone-1:5:step_bound)
+ok: p9c-on: kind1: the retry counts its trials (1 records, trials-counted=240)
+ok: p9b-on: kind1: the six SubGroups are one kind, although the controller numbers their pods (1 records, kinds=1)
+ok: p9b-on: kind1: the step bound is 4 (1 + 3 for a kind of six) (1 records, max-steps=4)
+ok: p9b-on: kind1: no retry in any candidate (1 records, max-retries=0)
+ok: p9b-on: kind1: every candidate ends without a trial, in every session (1 records, ends=15x<cluster-top-hypernode>:0:promoted_subgroup_blocked_again,region-1:0:promoted_subgroup_blocked_again,zone-1:0:promoted_subgroup_blocked_again)
+ok: p9b-on: kind1: the retry counts no trial (1 records, trials-counted=0)
+ok: p9b-on-all: kind1: the six SubGroups are one kind, although the controller numbers their pods (1 records, kinds=1)
+ok: p9b-on-all: kind1: the step bound is 4 (1 + 3 for a kind of six) (1 records, max-steps=4)
+ok: p9b-on-all: kind1: no retry in any candidate (1 records, max-retries=0)
+ok: p9b-on-all: kind1: every candidate ends without a trial, in every session (1 records, ends=15x<cluster-top-hypernode>:0:promoted_subgroup_blocked_again,region-1:0:promoted_subgroup_blocked_again,zone-1:0:promoted_subgroup_blocked_again)
+ok: p9b-on-all: kind1: the retry counts no trial (1 records, trials-counted=0)
+ok: p9b-on = off: kind1: as many trials of the job in a session as without the argument (trials-per-session=3.0)
+ok: p9b-on = off: kind1: the tasks of a SubGroup are placed as often in a session as without the argument (task-attempts-per-session=63.0)
+ok: p9b-on against p9c-on: kind1: fewer trials of the job in a session (trials-per-session: 3.0 against 18.0)
+ok: p9b-on against p9c-on: kind1: the tasks of a SubGroup are placed less often in a session (task-attempts-per-session: 63.0 against 378.0)
+    on against off: task attempts per session x6.0, time of the allocate action per session x5.9 (14.433 -> 85.081 ms)
+    p9c-on against off: task attempts per session x6.0, time of the allocate action per session x6.2 (14.433 -> 89.392 ms)
+    p9b-on against off: task attempts per session x1.0, time of the allocate action per session x1.1 (14.433 -> 15.474 ms)
+    p9b-on-all against off: task attempts per session x0.3, time of the allocate action per session x0.4 (14.433 -> 6.032 ms)
+ok: p9b-on: kind1: the allocate action takes about what it takes without the argument (off 14.433 ms, p9b-on 15.474 ms, p9c-on 89.392 ms per session)
+ok: off = base: kind1: the conditions of the PodGroup and the messages of the pods
+ok: on = base: kind1: the conditions of the PodGroup and the messages of the pods
+ok: p9c-on = base: kind1: the conditions of the PodGroup and the messages of the pods
+ok: p9b-off = base: kind1: the conditions of the PodGroup and the messages of the pods
+ok: p9b-on = base: kind1: the conditions of the PodGroup and the messages of the pods
+  kind1 with the other arguments of the configuration and without the retry (the control kind1x)
+    p9b-on-all:                        1x 0/6 sessions=10 with-retries=0 max-retries=0 max-steps=0 kinds= over-bound=0 trials/session=3.0 task-attempts/session=18.0 allocate-ms/session=5.541 trials-counted=0 | none
+ok: p9b-on-all: kind1x, the control without the retry, stays pending (1 records, running=0/6)
+ok: p9b-on-all: kind1x: no retry (1 records, summaries=0)
+ok: p9b-on-all: kind1: the job reports what it reports with the same arguments without the retry
+note: p9b-on-all: kind1: with the other arguments the job reports 1 of 7 lines otherwise than with the unmodified scheduler (the pod that the message of the PodGroup names), with the retry and without it
+ok: p9b-on-all: kind1: the tasks of a SubGroup are placed as often in a session as with the same arguments without the retry (18.0)
+  what the job reports with the unmodified scheduler (base):
+    {"pod":"kind1-w-0","phase":"Pending","reason":"Schedulable","message":"Pod default/kind1-w-0 can possibly be assigned to <n1>, once minAvailable is satisfied; HyperNode: 3/12 hyperNodes available (minResource: cpu 0.00, memory 0.00, pods 6.00, vc015.volcano.sh/slot 60000.00): tier-4 1/1; region 1/1; zone 1/2 (1 minResource); rack 0/8 (8 minResource)"}
+    {"pod":"kind1-w-1","phase":"Pending","reason":"Schedulable","message":"Pod default/kind1-w-1 can possibly be assigned to <n2>, once minAvailable is satisfied; HyperNode: 3/12 hyperNodes available (minResource: cpu 0.00, memory 0.00, pods 6.00, vc015.volcano.sh/slot 60000.00): tier-4 1/1; region 1/1; zone 1/2 (1 minResource); rack 0/8 (8 minResource)"}
+    {"pod":"kind1-w-2","phase":"Pending","reason":"Schedulable","message":"Pod default/kind1-w-2 can possibly be assigned to <n3>, once minAvailable is satisfied; HyperNode: 3/12 hyperNodes available (minResource: cpu 0.00, memory 0.00, pods 6.00, vc015.volcano.sh/slot 60000.00): tier-4 1/1; region 1/1; zone 1/2 (1 minResource); rack 0/8 (8 minResource)"}
+    {"pod":"kind1-w-3","phase":"Pending","reason":"Schedulable","message":"Pod default/kind1-w-3 can possibly be assigned to <n4>, once minAvailable is satisfied; HyperNode: 3/12 hyperNodes available (minResource: cpu 0.00, memory 0.00, pods 6.00, vc015.volcano.sh/slot 60000.00): tier-4 1/1; region 1/1; zone 1/2 (1 minResource); rack 0/8 (8 minResource)"}
+    {"pod":"kind1-w-4","phase":"Pending","reason":"Schedulable","message":"Pod default/kind1-w-4 can possibly be assigned to <n5>, once minAvailable is satisfied; HyperNode: 3/12 hyperNodes available (minResource: cpu 0.00, memory 0.00, pods 6.00, vc015.volcano.sh/slot 60000.00): tier-4 1/1; region 1/1; zone 1/2 (1 minResource); rack 0/8 (8 minResource)"}
+    {"pod":"kind1-w-5","phase":"Pending","reason":"Unschedulable","message":"HyperNode: 3/12 hyperNodes available (minResource: cpu 0.00, memory 0.00, pods 6.00, vc015.volcano.sh/slot 60000.00): tier-4 1/1; region 1/1; zone 1/2 (1 minResource); rack 0/8 (8 minResource); Node: In hyperNode rack-6: 0/1 nodes are unavailable: 1 node(s) didn't match Pod's node affinity/selector."}
+    {"podgroup":"condition","type":"Unschedulable","status":"True","reason":"NotEnoughResources","message":"1/6 tasks in gang unschedulable: pod group is not ready, 6 Pending, 6 minAvailable; Pending: 1 Unschedulable, 5 Schedulable. HyperNode: 3/12 hyperNodes available (minResource: cpu 0.00, memory 0.00, pods 6.00, vc015.volcano.sh/slot 60000.00): tier-4 1/1; region 1/1; zone 1/2 (1 minResource); rack 0/8 (8 minResource
+
+## reader: a selector in the cluster reads the label by which the controller numbers the pods
+  kind1 while a pod exists whose pod anti-affinity selects by volcano.sh/task-index
+    p9b-on:                            1x 0/6 sessions=10 with-retries=10 max-retries=5 max-steps=6 kinds=6 over-bound=0 trials/session=18.0 task-attempts/session=378.0 allocate-ms/session=83.695 trials-counted=165 | 10x<cluster-top-hypernode>:5:step_bound,region-1:5:step_bound,zone-1:5:step_bound
+  kind1 after that pod is deleted
+    p9b-on:                            1x 0/6 sessions=10 with-retries=10 max-retries=0 max-steps=4 kinds=1 over-bound=0 trials/session=3.0 task-attempts/session=63.0 allocate-ms/session=15.187 trials-counted=0 | 10x<cluster-top-hypernode>:0:promoted_subgroup_blocked_again,region-1:0:promoted_subgroup_blocked_again,zone-1:0:promoted_subgroup_blocked_again
+ok: p9b-on: kind1 stays pending while the reader exists and after (2 records, running=0/6)
+ok: p9b-on: kind1: no candidate has more retries than the step bound (2 records, over-bound=0)
+ok: p9b-on: reader: the six SubGroups are six kinds while the label is read (1 records, kinds=6)
+ok: p9b-on: reader: the step bound is 6 (1 records, max-steps=6)
+ok: p9b-on: reader: five retries in every candidate, in every session (1 records, ends=10x<cluster-top-hypernode>:5:step_bound,region-1:5:step_bound,zone-1:5:step_bound)
+ok: p9b-on: reader: one kind again after the pod is deleted (1 records, kinds=1)
+ok: p9b-on: reader: no retry after the pod is deleted (1 records, max-retries=0)
+ok: p9b-on: reader: every candidate ends without a trial after the pod is deleted (1 records, ends=10x<cluster-top-hypernode>:0:promoted_subgroup_blocked_again,region-1:0:promoted_subgroup_blocked_again,zone-1:0:promoted_subgroup_blocked_again)
+ok: p9b-on: reader: the retry counts no trial after the pod is deleted (1 records, trials-counted=0)
+ok: p9b-on: reader: the job reports what it reported before the pod existed
+
+## kind1c: the job of kind1 and the unschedulable job cache
+  kind1c while it does not fit
+    off:                               1x 0/6 sessions=11 searched=0 skipped-by-the-cache=11 with-retries=0 max-retries=0 over-bound=0 none | the first session that searched for it: none
+    p9c-on:                            1x 0/6 sessions=11 searched=11 skipped-by-the-cache=0 with-retries=11 max-retries=5 over-bound=0 11x<cluster-top-hypernode>:5:step_bound,region-1:5:step_bound,zone-1:5:step_bound | the first session that searched for it: <cluster-top-hypernode>:5:step_bound,region-1:5:step_bound,zone-1:5:step_bound
+    p9b-on:                            1x 0/6 sessions=11 searched=0 skipped-by-the-cache=11 with-retries=0 max-retries=0 over-bound=0 none | the first session that searched for it: <cluster-top-hypernode>:0:promoted_subgroup_blocked_again,region-1:0:promoted_subgroup_blocked_again,zone-1:0:promoted_subgroup_blocked_again
+ok: off: kind1c stays pending (1 records, running=0/6)
+ok: p9c-on: kind1c stays pending (1 records, running=0/6)
+ok: p9b-on: kind1c stays pending (1 records, running=0/6)
+ok: p9c-on: kind1c is tried again in every candidate (1 records, ends=11x<cluster-top-hypernode>:5:step_bound,region-1:5:step_bound,zone-1:5:step_bound)
+ok: p9c-on: kind1c, which was tried again, is never left out by the cache (1 records, skipped-sessions=0)
+ok: p9b-on: kind1c: no trial of the retry in the first session that searched for the job (1 records, first-search-ends=<cluster-top-hypernode>:0:promoted_subgroup_blocked_again,region-1:0:promoted_subgroup_blocked_again,zone-1:0:promoted_subgroup_blocked_again)
+ok: p9b-on: kind1c: no retry in the sessions after (1 records, max-retries=0)
+ok: p9b-on: kind1c is cached, as without the argument (left out by the cache in 11 of 11 sessions; off: 11 of 11)
+
+## fallback: a plugin that filters and scores and does not declare what it reads of a pod
+  kind1f, the job of kind1
+    p9b-on:                            1x 0/6 sessions=10 with-retries=10 max-retries=5 max-steps=6 kinds=6 over-bound=0 trials/session=18.0 task-attempts/session=378.0 allocate-ms/session=98.930 trials-counted=165 | 10x<cluster-top-hypernode>:5:step_bound,region-1:5:step_bound,zone-1:5:step_bound
+  k36f
+    p9b-on:                            1x 10/10 on a-wide-0=n5,a-wide-1=n6,b-narrow-0=n1,b-narrow-1=n1,b-narrow-2=n4,b-narrow-3=n4,b-narrow-4=n2,b-narrow-5=n2,b-narrow-6=n3,b-narrow-7=n3 (zone-1) zone-1:4:succeeded
+  skipf
+    p9b-on:                            1x 8/8 on p-0=n2,p-1=n2,p-2=n3,w-0=n3,w-1=n3,w-2=n1,w-3=n1,w-4=n2 (zone-1) rack-1:0:capacity_short,rack-2:0:capacity_short,rack-3:0:capacity_short,zone-1:3:succeeded
+ok: p9b-on: kind1f stays pending (1 records, running=0/6)
+ok: p9b-on: kind1f: every SubGroup is a kind of its own: six kinds (1 records, kinds=6)
+ok: p9b-on: kind1f: the step bound is 6 (1 records, max-steps=6)
+ok: p9b-on: kind1f: five retries in every candidate, in every session (1 records, ends=10x<cluster-top-hypernode>:5:step_bound,region-1:5:step_bound,zone-1:5:step_bound)
+ok: p9b-on: k36f runs (1 records, running=10/10)
+ok: p9b-on: k36f: a-wide on n5 and n6 (1 records, on=a-wide-0=n5,a-wide-1=n6,b-narrow-0=n1,b-narrow-1=n1,b-narrow-2=n4,b-narrow-3=n4,b-narrow-4=n2,b-narrow-5=n2,b-narrow-6=n3,b-narrow-7=n3)
+ok: p9b-on: k36f: four retries in zone-1, as where every SubGroup is a kind of its own (1 records, ends=zone-1:4:succeeded)
+ok: p9b-on: k36f: every retry handles one more SubGroup of b-narrow first (1 records, orders=1:first=b-narrow-3:blocked=b-narrow-2;2:first=b-narrow-2,b-narrow-3:blocked=b-narrow-1;3:first=b-narrow-1,b-narrow-2,b-narrow-3:blocked=b-narrow-0;4:first=b-nar)
+ok: p9b-on: k36f: five kinds (1 records, kinds=5)
+ok: p9b-on: k36f: the step bound is 5 (1 records, max-steps=5)
+ok: p9b-on: skipf runs: with every SubGroup a kind of its own the retry places the job of skip (1 records, running=8/8)
+ok: p9b-on: skipf: placed in zone-1 by the third retry (1 records, ends=rack-1:0:capacity_short,rack-2:0:capacity_short,rack-3:0:capacity_short,zone-1:3:succeeded)
+ok: p9b-on: skipf: one, two and three of the SubGroups of w go first (1 records, orders=1:first=w-7:blocked=w-6;2:first=w-6,w-7:blocked=w-5;3:first=w-5,w-6,w-7:placed)
+ok: p9b-on: skipf: eight kinds (1 records, kinds=8)
+ok: p9b-on with the extra plugin = p9c-on: the job of kind1: kinds=6 max-steps=6 max-retries=5 trials-per-session=18.0 task-attempts-per-session=378.0 ends=<cluster-top-hypernode>:5:step_bound,region-1:5:step_bound,zone-1:5:step_bound
+
+## skip: the SubGroups of a kind that go first double, so some orders are not made (the known limit of P9b, second mechanism)
+  skip
+    off:                               1x 0/8 on - (-) none
+    on:                                1x 8/8 on p-0=n2,p-1=n2,p-2=n3,w-0=n3,w-1=n3,w-2=n1,w-3=n1,w-4=n2 (zone-1) rack-1:8:step_bound,rack-2:8:step_bound,rack-3:8:step_bound,zone-1:3:succeeded
+    p9c-on, p9c-on-all:                1x 8/8 on p-0=n2,p-1=n2,p-2=n3,w-0=n3,w-1=n3,w-2=n1,w-3=n1,w-4=n2 (zone-1) rack-1:0:capacity_short,rack-2:0:capacity_short,rack-3:0:capacity_short,zone-1:3:succeeded
+    p9b-on, p9b-on-all:                1x 0/8 on - (-) <cluster-top-hypernode>:7:step_bound,rack-1:0:capacity_short,rack-2:0:capacity_short,rack-3:0:capacity_short,region-1:7:step_bound,zone-1:7:step_bound
+ok: off: skip is not placed (1 records, running=0/8)
+ok: off: skip: nothing of the retry is logged (1 records, retry-lines=0)
+ok: on: skip runs (1 records, running=8/8)
+ok: on: skip: w-2 w-3 on n1; w-4 p-0 p-1 on n2; p-2 w-0 w-1 on n3 (1 records, on=p-0=n2,p-1=n2,p-2=n3,w-0=n3,w-1=n3,w-2=n1,w-3=n1,w-4=n2)
+ok: on: skip: placed in zone-1 by the third retry (1 records, ends=rack-1:8:step_bound,rack-2:8:step_bound,rack-3:8:step_bound,zone-1:3:succeeded)
+ok: on: skip: one, two and three of the SubGroups of w go first (1 records, orders=1:first=w-7:blocked=w-6;2:first=w-6,w-7:blocked=w-5;3:first=w-5,w-6,w-7:placed)
+ok: on: skip: eight kinds, step bound 8 (1 records, kinds=8)
+ok: p9c-on: skip runs (1 records, running=8/8)
+ok: p9c-on: skip: w-2 w-3 on n1; w-4 p-0 p-1 on n2; p-2 w-0 w-1 on n3 (1 records, on=p-0=n2,p-1=n2,p-2=n3,w-0=n3,w-1=n3,w-2=n1,w-3=n1,w-4=n2)
+ok: p9c-on: skip: placed in zone-1 by the third retry (1 records, ends=rack-1:0:capacity_short,rack-2:0:capacity_short,rack-3:0:capacity_short,zone-1:3:succeeded)
+ok: p9c-on: skip: one, two and three of the SubGroups of w go first (1 records, orders=1:first=w-7:blocked=w-6;2:first=w-6,w-7:blocked=w-5;3:first=w-5,w-6,w-7:placed)
+ok: p9c-on: skip: eight kinds, step bound 8 (1 records, kinds=8)
+ok: p9c-on-all: skip runs (1 records, running=8/8)
+ok: p9c-on-all: skip: w-2 w-3 on n1; w-4 p-0 p-1 on n2; p-2 w-0 w-1 on n3 (1 records, on=p-0=n2,p-1=n2,p-2=n3,w-0=n3,w-1=n3,w-2=n1,w-3=n1,w-4=n2)
+ok: p9c-on-all: skip: placed in zone-1 by the third retry (1 records, ends=rack-1:0:capacity_short,rack-2:0:capacity_short,rack-3:0:capacity_short,zone-1:3:succeeded)
+ok: p9c-on-all: skip: one, two and three of the SubGroups of w go first (1 records, orders=1:first=w-7:blocked=w-6;2:first=w-6,w-7:blocked=w-5;3:first=w-5,w-6,w-7:placed)
+ok: p9c-on-all: skip: eight kinds, step bound 8 (1 records, kinds=8)
+ok: p9c-on: skip: the racks are left out by the capacity (1 records, ends=rack-1:0:capacity_short,rack-2:0:capacity_short,rack-3:0:capacity_short,zone-1:3:succeeded)
+ok: p9c-on-all: skip: the racks are left out by the capacity (1 records, ends=rack-1:0:capacity_short,rack-2:0:capacity_short,rack-3:0:capacity_short,zone-1:3:succeeded)
+ok: p9b-on: skip is not placed with kinds (1 records, running=0/8)
+ok: p9b-on: skip: two kinds (1 records, kinds=2)
+ok: p9b-on: skip: the step bound is 7 (1 + 2 for the three of p, 1 + 3 for the five of w) (1 records, max-steps=7)
+ok: p9b-on: skip: seven retries in zone-1, in the region and in the cluster, to the step bound (1 records, ends=<cluster-top-hypernode>:7:step_bound,rack-1:0:capacity_short,rack-2:0:capacity_short,rack-3:0:capacity_short,region-1:7:step_bound,zone-1:7:step_bound)
+ok: p9b-on: skip: the first candidate that is tried again is zone-1 (1 records, tried-first=zone-1)
+ok: p9b-on: skip: after two of the SubGroups of w, four go first; three never do (1 records, its-orders=1:first=w-7:blocked=w-6;2:first=w-6,w-7:blocked=w-5;3:first=w-5,w-4,w-6,w-7:blocked=w-3;4:first=w-3,w-5,w-4,w-6,w-7:blocked=p-2;5:first=p-2,w-3,w-5,w-4,w-6,w-7:)
+ok: p9b-on-all: skip is not placed with kinds (1 records, running=0/8)
+ok: p9b-on-all: skip: two kinds (1 records, kinds=2)
+ok: p9b-on-all: skip: the step bound is 7 (1 + 2 for the three of p, 1 + 3 for the five of w) (1 records, max-steps=7)
+ok: p9b-on-all: skip: seven retries in zone-1, in the region and in the cluster, to the step bound (1 records, ends=<cluster-top-hypernode>:7:step_bound,rack-1:0:capacity_short,rack-2:0:capacity_short,rack-3:0:capacity_short,region-1:7:step_bound,zone-1:7:step_bound)
+ok: p9b-on-all: skip: the first candidate that is tried again is zone-1 (1 records, tried-first=zone-1)
+ok: p9b-on-all: skip: after two of the SubGroups of w, four go first; three never do (1 records, its-orders=1:first=w-7:blocked=w-6;2:first=w-6,w-7:blocked=w-5;3:first=w-5,w-4,w-6,w-7:blocked=w-3;4:first=w-3,w-5,w-4,w-6,w-7:blocked=p-2;5:first=p-2,w-3,w-5,w-4,w-6,w-7:)
+note: p9b-on: skip: 0/8 pods run, where p9c-on has 8/8: a job that the retry places when every SubGroup is a kind of its own and does not place with kinds; 33 trials of the job in a session
+note: p9b-on-all: skip: 0/8 pods run, where p9c-on-all has 8/8: a job that the retry places when every SubGroup is a kind of its own and does not place with kinds; 33 trials of the job in a session
+
+## limit: orders that differ only within a kind are tried once (the known limit of P9b, first mechanism)
+  p9c-on-all
+    attempt 1: 4/4 on a-0=n1,a-1=n2,b-0=n1,b-1=n2 seconds=2 placed-by=search in-searched-session=2 searched=2 skipped-by-the-cache=0 tie-rounds=0,1 retry-trials=2 kinds=2 first-search=<cluster-top-hypernode>:1:step_bound,rack-1:1:step_bound,zone-1:0:same_usable_nodes placing-session=none
+    attempt 2: 4/4 on a-0=n1,a-1=n2,b-0=n1,b-1=n2 seconds=4 placed-by=retry in-searched-session=4 searched=4 skipped-by-the-cache=0 tie-rounds=0,1,2,3 retry-trials=7 kinds=2 first-search=<cluster-top-hypernode>:1:step_bound,rack-1:1:step_bound,zone-1:0:same_usable_nodes placing-session=rack-1:1:succeeded
+    attempt 3: 4/4 on a-0=n1,a-1=n2,b-0=n1,b-1=n2 seconds=8 placed-by=search in-searched-session=6 searched=6 skipped-by-the-cache=0 tie-rounds=0,1,2,3,4,5 retry-trials=10 kinds=2 first-search=<cluster-top-hypernode>:1:step_bound,rack-1:1:step_bound,zone-1:0:same_usable_nodes placing-session=none
+    attempt 4: 4/4 on a-0=n1,a-1=n2,b-0=n1,b-1=n2 seconds=2 placed-by=retry in-searched-session=1 searched=1 skipped-by-the-cache=0 tie-rounds=0 retry-trials=1 kinds=2 first-search=rack-1:1:succeeded placing-session=rack-1:1:succeeded
+    attempt 5: 4/4 on a-0=n1,a-1=n2,b-0=n1,b-1=n2 seconds=3 placed-by=retry in-searched-session=3 searched=3 skipped-by-the-cache=0 tie-rounds=0,1,2 retry-trials=5 kinds=2 first-search=<cluster-top-hypernode>:1:step_bound,rack-1:1:step_bound,zone-1:0:same_usable_nodes placing-session=rack-1:1:succeeded
+    attempt 6: 4/4 on a-0=n1,a-1=n2,b-0=n1,b-1=n2 seconds=1 placed-by=retry in-searched-session=1 searched=1 skipped-by-the-cache=0 tie-rounds=0 retry-trials=1 kinds=2 first-search=rack-1:1:succeeded placing-session=rack-1:1:succeeded
+    p9c-on-all: 6 jobs: 2 placed by the search (0 in the first session that searched for them), 4 placed by another order (2 in the first session), 0 not placed within 20 s (0 of them left out by the cache meanwhile)
+ok: p9c-on-all: limit: the jobs that are placed have a-0 and b-0 on n1 and a-1 and b-1 on n2 (6 of 6)
+  p9b-on-all
+    attempt 1: 0/4 on - seconds=timeout placed-by=- in-searched-session=- searched=1 skipped-by-the-cache=22 tie-rounds=0 retry-trials=0 kinds=1 first-search=<cluster-top-hypernode>:0:promoted_subgroup_blocked_again,rack-1:0:promoted_subgroup_blocked_again,zone-1:0:same_usable_nodes placing-session=-
+    attempt 2: 0/4 on - seconds=timeout placed-by=- in-searched-session=- searched=1 skipped-by-the-cache=22 tie-rounds=0 retry-trials=0 kinds=1 first-search=<cluster-top-hypernode>:0:promoted_subgroup_blocked_again,rack-1:0:promoted_subgroup_blocked_again,zone-1:0:same_usable_nodes placing-session=-
+    attempt 3: 0/4 on - seconds=timeout placed-by=- in-searched-session=- searched=1 skipped-by-the-cache=22 tie-rounds=0 retry-trials=0 kinds=1 first-search=<cluster-top-hypernode>:0:promoted_subgroup_blocked_again,rack-1:0:promoted_subgroup_blocked_again,zone-1:0:same_usable_nodes placing-session=-
+    attempt 4: 4/4 on a-0=n1,a-1=n2,b-0=n1,b-1=n2 seconds=1 placed-by=search in-searched-session=1 searched=1 skipped-by-the-cache=0 tie-rounds=0 retry-trials=0 kinds=- first-search=none placing-session=none
+    attempt 5: 0/4 on - seconds=timeout placed-by=- in-searched-session=- searched=1 skipped-by-the-cache=23 tie-rounds=0 retry-trials=0 kinds=1 first-search=<cluster-top-hypernode>:0:promoted_subgroup_blocked_again,rack-1:0:promoted_subgroup_blocked_again,zone-1:0:same_usable_nodes placing-session=-
+    attempt 6: 0/4 on - seconds=timeout placed-by=- in-searched-session=- searched=1 skipped-by-the-cache=22 tie-rounds=0 retry-trials=0 kinds=1 first-search=<cluster-top-hypernode>:0:promoted_subgroup_blocked_again,rack-1:0:promoted_subgroup_blocked_again,zone-1:0:same_usable_nodes placing-session=-
+    p9b-on-all: 6 jobs: 1 placed by the search (1 in the first session that searched for them), 0 placed by another order (0 in the first session), 5 not placed within 20 s (5 of them left out by the cache meanwhile)
+ok: p9b-on-all: limit: the jobs that are placed have a-0 and b-0 on n1 and a-1 and b-1 on n2 (1 of 6)
+ok: p9c-on-all: limit: the two SubGroups are two kinds (6 records, kinds=2)
+ok: p9c-on-all: limit: every job is placed within 20 s (6 records, running=4/4)
+ok: p9c-on-all: limit: a job that was tried again is not left out by the cache (6 records, skipped-sessions=0)
+note: p9c-on-all: limit: 4 of 6 jobs were placed by the order with the other SubGroup first, in a session in which the order of the search did not place them: the order of two SubGroups with the same pods matters here
+ok: p9b-on-all: limit: the two SubGroups are one kind (6 records, kinds=-|1)
+ok: p9b-on-all: limit: no trial of the retry is made (6 records, retry-trials=0)
+ok: p9b-on-all: limit: no job is placed by another order (6 records, placed-by=-|search)
+note: p9b-on-all: limit: in 5 of 6 jobs the order of the search did not place the job in its first session and the other order was not tried; 5 of them were not placed within 20 s
+
+## Without the argument: the same records as the unmodified scheduler
+NOT AS EXPECTED: base-key differs from base: k4
+    1a2
+    > k4 run=2 0/2 on=- annotation=- phase=Inqueue retry-lines=0 ends=none
+ok: base-key = base: k24 (pods running, HyperNode of the job, no retry)
+ok: off = base: k4
+ok: off = base: k34
+ok: off = base: k37
+ok: off = base: k38
+ok: off = base: k36
+ok: off = base: k35
+ok: off = base: k23
+ok: off = base: pvc
+ok: off = base: region
+ok: off = base: k24 (pods running, HyperNode of the job, no retry)
+ok: off = base: kind1 (pending, no retry, as many trials and task attempts in a session)
+ok: p9c-off = base: k4
+ok: p9c-off = base: k23
+ok: p9c-off = base: k24 (pods running, HyperNode of the job, no retry)
+ok: p9b-off = base: k4
+ok: p9b-off = base: k23
+ok: p9b-off = base: k24 (pods running, HyperNode of the job, no retry)
+ok: p9b-off = base: kind1 (pending, no retry, as many trials and task attempts in a session)
+
+## The argument changed by the ConfigMap only (toggle)
+    scheduler before: volcano-scheduler-7864d75b99-2ftpb uid=b61f9a5f-99fd-4149-a999-ef2b42573238 restarts=0 image=volcanosh/vc-scheduler:dev-015-p9
+    step=1 switch=off how=restart seconds=timeout tpend: running=0/2 on=- annotation=- phase=Inqueue retry-lines=0 ends=none | trun: running=2/2 on=s-0=n7,s-1=n7 annotation=rack-7 phase=Running trun-pods-unchanged=yes | counter=none
+        17:13:10.839457 "Search options of the allocate action changed" deterministicTieBreak=false hyperNodeRankVerify=false hyperNodeFitBound=false subGroupJobRankVerify=false hyperNodeQueueNodeFilter=false subJobOrderRetry=true
+    step=2 switch=on how=configmap read-after=32s all-pods-of-tpend-run-after=32s scheduler: volcano-scheduler-7864d75b99-2ftpb uid=b61f9a5f-99fd-4149-a999-ef2b42573238 restarts=0 image=volcanosh/vc-scheduler:dev-015-p9 tpend: running=2/2 on=a-x-0=n2,b-y-0=n1 annotation=zone-1 phase=Running retry-lines=5 ends=rack-2:1:front_subgroup_unplaced,zone-1:1:succeeded | trun: running=2/2 on=s-0=n7,s-1=n7 annotation=rack-7 ph
+    step=3x switch=on deleted=tpend-a-x-0 seconds=2 pods-created-again=1 tpend: running=2/2 on=a-x-0=n2,b-y-0=n1 annotation=zone-1 phase=Running retry-lines=0 ends=none | trun: running=2/2 on=s-0=n7,s-1=n7 annotation=rack-7 phase=Running trun-pods-unchanged=yes | counter=front_subgroup_unplaced=1,succeeded=1
+    step=3y switch=on deleted=tpend-b-y-0 seconds=1 pods-created-again=1 tpend: running=2/2 on=a-x-0=n2,b-y-0=n1 annotation=zone-1 phase=Running retry-lines=0 ends=none | trun: running=2/2 on=s-0=n7,s-1=n7 annotation=rack-7 phase=Running trun-pods-unchanged=yes | counter=front_subgroup_unplaced=1,succeeded=1
+    step=3b switch=on deleted=tpend-a-x-0,tpend-b-y-0 seconds=1 pods-created-again=2 tpend: running=2/2 on=a-x-0=n2,b-y-0=n1 annotation=zone-1 phase=Running retry-lines=5 ends=rack-2:1:front_subgroup_unplaced,zone-1:1:succeeded | trun: running=2/2 on=s-0=n7,s-1=n7 annotation=rack-7 phase=Running trun-pods-unchanged=yes | counter=front_subgroup_unplaced=2,succeeded=2
+        17:14:21.105536 "Search options of the allocate action changed" deterministicTieBreak=false hyperNodeRankVerify=false hyperNodeFitBound=false subGroupJobRankVerify=false hyperNodeQueueNodeFilter=false subJobOrderRetry=false
+    step=4 switch=off how=configmap read-after=48s all-pods-of-tpend-run-after=-s scheduler: volcano-scheduler-7864d75b99-2ftpb uid=b61f9a5f-99fd-4149-a999-ef2b42573238 restarts=0 image=volcanosh/vc-scheduler:dev-015-p9 tpend: running=2/2 on=a-x-0=n2,b-y-0=n1 annotation=zone-1 phase=Running retry-lines=0 ends=none | trun: running=2/2 on=s-0=n7,s-1=n7 annotation=rack-7 phase=Running trun-pods-unchanged=yes | counter=f
+    step=5x switch=off deleted=tpend-a-x-0 seconds=1 pods-created-again=1 tpend: running=2/2 on=a-x-0=n2,b-y-0=n1 annotation=zone-1 phase=Running retry-lines=0 ends=none | trun: running=2/2 on=s-0=n7,s-1=n7 annotation=rack-7 phase=Running trun-pods-unchanged=yes | counter=front_subgroup_unplaced=2,succeeded=2
+    step=5y switch=off deleted=tpend-b-y-0 seconds=2 pods-created-again=1 tpend: running=2/2 on=a-x-0=n2,b-y-0=n1 annotation=zone-1 phase=Running retry-lines=0 ends=none | trun: running=2/2 on=s-0=n7,s-1=n7 annotation=rack-7 phase=Running trun-pods-unchanged=yes | counter=front_subgroup_unplaced=2,succeeded=2
+    step=5b switch=off deleted=tpend-a-x-0,tpend-b-y-0 seconds=timeout pods-created-again=2 tpend: running=0/2 on=- annotation=- phase=Inqueue retry-lines=0 ends=none | trun: running=2/2 on=s-0=n7,s-1=n7 annotation=rack-7 phase=Running trun-pods-unchanged=yes | counter=front_subgroup_unplaced=2,succeeded=2
+        17:15:43.621246 "Search options of the allocate action changed" deterministicTieBreak=false hyperNodeRankVerify=false hyperNodeFitBound=false subGroupJobRankVerify=false hyperNodeQueueNodeFilter=false subJobOrderRetry=true
+    step=6 switch=on how=configmap read-after=40s all-pods-of-tpend-run-after=41s scheduler: volcano-scheduler-7864d75b99-2ftpb uid=b61f9a5f-99fd-4149-a999-ef2b42573238 restarts=0 image=volcanosh/vc-scheduler:dev-015-p9 tpend: running=2/2 on=a-x-0=n2,b-y-0=n1 annotation=zone-1 phase=Running retry-lines=5 ends=rack-2:1:front_subgroup_unplaced,zone-1:1:succeeded | trun: running=2/2 on=s-0=n7,s-1=n7 annotation=rack-7 ph
+    scheduler after: volcano-scheduler-7864d75b99-2ftpb uid=b61f9a5f-99fd-4149-a999-ef2b42573238 restarts=0 image=volcanosh/vc-scheduler:dev-015-p9
+    sessions since the scheduler started: 234; log lines 'Search options of the allocate action changed': 3
+ok: toggle: the same scheduler pod from the first step to the last, not restarted (volcano-scheduler-7864d75b99-2ftpb uid=b61f9a5f-99fd-4149-a999-ef2b42573238 restarts=0 image=volcanosh/vc-scheduler:dev-015-p9)
+ok: toggle: the pods of the job that runs stay as they are in all 10 steps (same UIDs, no container restart)
+ok: toggle: step 1: without the argument the job is pending (running=0/2)
+ok: toggle: step 1: without the argument nothing of the retry is logged (retry-lines=0)
+ok: toggle: step 1: without the argument nothing is counted (counter=none)
+ok: toggle: step 2: the argument is read from the ConfigMap (read-after=32s)
+ok: toggle: step 2: with the argument the job runs (running=2/2)
+ok: toggle: step 2: the job is placed by the retry in zone-1 (ends=rack-2:1:front_subgroup_unplaced,zone-1:1:succeeded)
+ok: toggle: step 3x: argument on: pod x is created again and runs (running=2/2)
+ok: toggle: step 3y: argument on: pod y is created again and runs (running=2/2)
+ok: toggle: step 3b: argument on: both pods are created again and run (running=2/2)
+ok: toggle: step 3b: argument on: the two new pods are placed by the retry (ends=rack-2:1:front_subgroup_unplaced,zone-1:1:succeeded)
+ok: toggle: step 4: the argument is turned off through the ConfigMap (read-after=48s)
+ok: toggle: step 4: argument off: the pods that run stay (running=2/2)
+ok: toggle: step 5x: argument off: pod x is created again and runs (running=2/2)
+ok: toggle: step 5y: argument off: pod y is created again and runs (running=2/2)
+ok: toggle: step 5b: argument off: both pods are created again and stay pending (running=0/2)
+ok: toggle: step 5b: argument off: nothing of the retry is logged (retry-lines=0)
+ok: toggle: step 6: the argument is turned on again through the ConfigMap (read-after=40s)
+ok: toggle: step 6: argument on again: the job runs (running=2/2)
+ok: toggle: step 6: argument on again: the job is placed by the retry (ends=rack-2:1:front_subgroup_unplaced,zone-1:1:succeeded)
+ok: toggle: the counter does not move while the argument is off (steps 4 to 5b: front_subgroup_unplaced=2,succeeded=2) and moves again after it is turned on (step 6: front_subgroup_unplaced=3,succeeded=3)
+  seconds from the change of the ConfigMap until the scheduler logged the new search options: 32s 48s 40s; until all pods of the job ran: 32s -s 41s
+
+RESULT: 1 deviations

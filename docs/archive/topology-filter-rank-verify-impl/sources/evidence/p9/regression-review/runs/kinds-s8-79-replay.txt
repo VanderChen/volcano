@@ -1,0 +1,274 @@
+Family kinds, seed 8, scenario 79, argument set "tie", with subJobOrderRetryEnable. job1 is placed by P9c (079edaa8e) and not by P9b (2c3ac7a5c).
+Reproduce: REGR_FAMILY=kinds REGR_SEED=8 REGR_SKIP=79 REGR_N=1 REGR_KEYSETS=0 REGR_RETRY=1 REGR_V=4 REGR_KEEP_LINES=1 REGR_OUT=<file> <tree>.test -test.run TestP9RegrOffLogs$
+
+Scenario:
+{
+ "Family": "kinds",
+ "RacksInZone": [
+  4
+ ],
+ "NodesPerRack": 2,
+ "Used": {
+  "zone-0-rack-0-node-0": 0,
+  "zone-0-rack-0-node-1": 0,
+  "zone-0-rack-1-node-0": 1,
+  "zone-0-rack-1-node-1": 5,
+  "zone-0-rack-2-node-0": 2,
+  "zone-0-rack-2-node-1": 7,
+  "zone-0-rack-3-node-0": 5
+ },
+ "Terminating": {},
+ "Pool": {
+  "zone-0-rack-0": true,
+  "zone-0-rack-1": true,
+  "zone-0-rack-2": false,
+  "zone-0-rack-3": true
+ },
+ "Tainted": {},
+ "Other": {},
+ "AnchorZone": -1,
+ "Priority": false,
+ "Jobs": [
+  {
+   "Name": "job0",
+   "Mode": "",
+   "MinMember": 0,
+   "Policies": [
+    {
+     "Tier": 0,
+     "Size": 2,
+     "MinGroups": 5,
+     "Groups": [
+      {
+       "Cpus": [
+        2,
+        2
+       ],
+       "Roles": [
+        "p0",
+        "p0"
+       ],
+       "Pool": false,
+       "Priority": 0
+      },
+      {
+       "Cpus": [
+        2,
+        2
+       ],
+       "Roles": [
+        "p0",
+        "p0"
+       ],
+       "Pool": false,
+       "Priority": 0
+      },
+      {
+       "Cpus": [
+        2,
+        2
+       ],
+       "Roles": [
+        "p0",
+        "p0"
+       ],
+       "Pool": false,
+       "Priority": 0
+      },
+      {
+       "Cpus": [
+        2,
+        2
+       ],
+       "Roles": [
+        "p0",
+        "p0"
+       ],
+       "Pool": false,
+       "Priority": 0
+      },
+      {
+       "Cpus": [
+        2,
+        2
+       ],
+       "Roles": [
+        "p0",
+        "p0"
+       ],
+       "Pool": false,
+       "Priority": 0
+      }
+     ]
+    },
+    {
+     "Tier": 0,
+     "Size": 2,
+     "MinGroups": 3,
+     "Groups": [
+      {
+       "Cpus": [
+        1,
+        2
+       ],
+       "Roles": [
+        "p1",
+        "p1-b"
+       ],
+       "Pool": true,
+       "Priority": 0
+      },
+      {
+       "Cpus": [
+        1,
+        2
+       ],
+       "Roles": [
+        "p1",
+        "p1-b"
+       ],
+       "Pool": true,
+       "Priority": 0
+      },
+      {
+       "Cpus": [
+        1,
+        2
+       ],
+       "Roles": [
+        "p1",
+        "p1-b"
+       ],
+       "Pool": true,
+       "Priority": 0
+      }
+     ]
+    }
+   ],
+   "Loose": 0,
+   "LooseTier": 0,
+   "MinRes": true,
+   "Running": 0,
+   "Anti": false
+  },
+  {
+   "Name": "job1",
+   "Mode": "",
+   "MinMember": 0,
+   "Policies": [
+    {
+     "Tier": 2,
+     "Size": 1,
+     "MinGroups": 4,
+     "Groups": [
+      {
+       "Cpus": [
+        2
+       ],
+       "Roles": [
+        "p0"
+       ],
+       "Pool": true,
+       "Priority": 0
+      },
+      {
+       "Cpus": [
+        2
+       ],
+       "Roles": [
+        "p0"
+       ],
+       "Pool": true,
+       "Priority": 0
+      },
+      {
+       "Cpus": [
+        2
+       ],
+       "Roles": [
+        "p0"
+       ],
+       "Pool": true,
+       "Priority": 0
+      },
+      {
+       "Cpus": [
+        2
+       ],
+       "Roles": [
+        "p0"
+       ],
+       "Pool": true,
+       "Priority": 0
+      }
+     ]
+    },
+    {
+     "Tier": 2,
+     "Size": 1,
+     "MinGroups": 2,
+     "Groups": [
+      {
+       "Cpus": [
+        3
+       ],
+       "Roles": [
+        "p1"
+       ],
+       "Pool": true,
+       "Priority": 0
+      },
+      {
+       "Cpus": [
+        3
+       ],
+       "Roles": [
+        "p1"
+       ],
+       "Pool": true,
+       "Priority": 0
+      }
+     ]
+    }
+   ],
+   "Loose": 0,
+   "LooseTier": 0,
+   "MinRes": false,
+   "Running": 0,
+   "Anti": false
+  }
+ ]
+}
+
+===== p9c: log lines of the retry for job1
+  "Try job in hyperNode again with another order of its subJobs" job="ns/job1" hyperNode="zone-0-rack-0" retry=1 first=["ns/job1/p1-5"]
+  "Job does not fit hyperNode with another order of its subJobs" job="ns/job1" hyperNode="zone-0-rack-0" retry=1 blocked=["ns/job1/p1-4"] frontUnplaced=false
+  "Try job in hyperNode again with another order of its subJobs" job="ns/job1" hyperNode="zone-0-rack-0" retry=2 first=["ns/job1/p1-4","ns/job1/p1-5"]
+  "Job does not fit hyperNode with another order of its subJobs" job="ns/job1" hyperNode="zone-0-rack-0" retry=2 blocked=["ns/job1/p0-3"] frontUnplaced=false
+  "Try job in hyperNode again with another order of its subJobs" job="ns/job1" hyperNode="zone-0-rack-0" retry=3 first=["ns/job1/p0-3","ns/job1/p1-4","ns/job1/p1-5"]
+  "Job does not fit hyperNode with another order of its subJobs" job="ns/job1" hyperNode="zone-0-rack-0" retry=3 blocked=["ns/job1/p0-2"] frontUnplaced=false
+  "Try job in hyperNode again with another order of its subJobs" job="ns/job1" hyperNode="zone-0-rack-0" retry=4 first=["ns/job1/p0-2","ns/job1/p0-3","ns/job1/p1-4","ns/job1/p1-5"]
+  "Job does not fit hyperNode with another order of its subJobs" job="ns/job1" hyperNode="zone-0-rack-0" retry=4 blocked=["ns/job1/p0-1"] frontUnplaced=false
+  "Try job in hyperNode again with another order of its subJobs" job="ns/job1" hyperNode="zone-0-rack-0" retry=5 first=["ns/job1/p0-1","ns/job1/p0-2","ns/job1/p0-3","ns/job1/p1-4","ns/job1/p1-5"]
+  "Retry of job in hyperNode with other orders of its subJobs ended" job="ns/job1" hyperNode="zone-0-rack-0" retries=5 endReason="succeeded" promoted=["ns/job1/p0-1","ns/job1/p0-2","ns/job1/p0-3","ns/job1/p1-4","ns/job1/p1-5"] kinds=6 maxSteps=6
+
+===== p9b: log lines of the retry for job1
+  "Retry of job in hyperNode with other orders of its subJobs ended" job="ns/job1" hyperNode="<cluster-top-hypernode>" retries=0 endReason="same_usable_nodes" promoted=null kinds=2 maxSteps=5
+  "Try job in hyperNode again with another order of its subJobs" job="ns/job1" hyperNode="zone-0" retry=1 first=["ns/job1/p1-5"]
+  "Job does not fit hyperNode with another order of its subJobs" job="ns/job1" hyperNode="zone-0" retry=1 blocked=["ns/job1/p1-4"] frontUnplaced=false
+  "Try job in hyperNode again with another order of its subJobs" job="ns/job1" hyperNode="zone-0" retry=2 first=["ns/job1/p1-4","ns/job1/p1-5"]
+  "Job does not fit hyperNode with another order of its subJobs" job="ns/job1" hyperNode="zone-0" retry=2 blocked=["ns/job1/p0-3"] frontUnplaced=false
+  "Try job in hyperNode again with another order of its subJobs" job="ns/job1" hyperNode="zone-0" retry=3 first=["ns/job1/p0-3","ns/job1/p1-4","ns/job1/p1-5"]
+  "Job does not fit hyperNode with another order of its subJobs" job="ns/job1" hyperNode="zone-0" retry=3 blocked=["ns/job1/p0-2"] frontUnplaced=false
+  "Try job in hyperNode again with another order of its subJobs" job="ns/job1" hyperNode="zone-0" retry=4 first=["ns/job1/p0-2","ns/job1/p0-3","ns/job1/p1-4","ns/job1/p1-5"]
+  "Job does not fit hyperNode with another order of its subJobs" job="ns/job1" hyperNode="zone-0" retry=4 blocked=["ns/job1/p0-1"] frontUnplaced=false
+  "Retry of job in hyperNode with other orders of its subJobs ended" job="ns/job1" hyperNode="zone-0" retries=4 endReason="step_bound" promoted=["ns/job1/p0-1","ns/job1/p0-0","ns/job1/p0-2","ns/job1/p0-3","ns/job1/p1-4","ns/job1/p1-5"] kinds=2 maxSteps=5
+  "Try job in hyperNode again with another order of its subJobs" job="ns/job1" hyperNode="zone-0-rack-0" retry=1 first=["ns/job1/p1-5"]
+  "Job does not fit hyperNode with another order of its subJobs" job="ns/job1" hyperNode="zone-0-rack-0" retry=1 blocked=["ns/job1/p1-4"] frontUnplaced=false
+  "Try job in hyperNode again with another order of its subJobs" job="ns/job1" hyperNode="zone-0-rack-0" retry=2 first=["ns/job1/p1-4","ns/job1/p1-5"]
+  "Job does not fit hyperNode with another order of its subJobs" job="ns/job1" hyperNode="zone-0-rack-0" retry=2 blocked=["ns/job1/p0-3"] frontUnplaced=false
+  "Try job in hyperNode again with another order of its subJobs" job="ns/job1" hyperNode="zone-0-rack-0" retry=3 first=["ns/job1/p0-3","ns/job1/p1-4","ns/job1/p1-5"]
+  "Job does not fit hyperNode with another order of its subJobs" job="ns/job1" hyperNode="zone-0-rack-0" retry=3 blocked=["ns/job1/p0-2"] frontUnplaced=false
+  "Try job in hyperNode again with another order of its subJobs" job="ns/job1" hyperNode="zone-0-rack-0" retry=4 first=["ns/job1/p0-2","ns/job1/p0-3","ns/job1/p1-4","ns/job1/p1-5"]
+  "Job does not fit hyperNode with another order of its subJobs" job="ns/job1" hyperNode="zone-0-rack-0" retry=4 blocked=["ns/job1/p0-1"] frontUnplaced=false
+  "Retry of job in hyperNode with other orders of its subJobs ended" job="ns/job1" hyperNode="zone-0-rack-0" retries=4 endReason="step_bound" promoted=["ns/job1/p0-1","ns/job1/p0-0","ns/job1/p0-2","ns/job1/p0-3","ns/job1/p1-4","ns/job1/p1-5"] kinds=2 maxSteps=5

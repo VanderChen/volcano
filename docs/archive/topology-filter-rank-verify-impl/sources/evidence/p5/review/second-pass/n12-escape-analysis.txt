@@ -1,0 +1,73 @@
+# N12: what RecordJobStatusEvent moves to the heap, go build -gcflags=-m ./pkg/scheduler/cache/ (lines 'does not escape', 'inlining call' and 'can inline' left out)
+## base e39182339: RecordJobStatusEvent is cache.go:1793-1844
+cache.go:1793:7: leaking param: sc
+cache.go:1793:48: leaking param: job
+cache.go:1812:2: moved to heap: baseErrorMessage
+cache.go:1803:7: len(job.TaskStatusIndex[api.TaskStatus(1)]) escapes to heap
+cache.go:1804:7: len(job.Tasks) escapes to heap
+cache.go:1805:4: fitErrStr escapes to heap
+cache.go:1819:20: make([]*api.TaskInfo, 0, len(statusTasks)) escapes to heap
+cache.go:1821:22: append escapes to heap
+cache.go:1824:42: context.todoCtx{} escapes to heap
+cache.go:1824:97: func literal escapes to heap
+cache.go:1839:16: ... argument escapes to heap
+cache.go:1839:68: "task" escapes to heap
+cache.go:1839:85: ~r0 escapes to heap
+cache.go:1840:6: "reason" escapes to heap
+cache.go:1840:16: reason escapes to heap
+cache.go:1840:24: "message" escapes to heap
+cache.go:1840:35: msg escapes to heap
+## reviewed 8f3f6bd99: RecordJobStatusEvent is cache.go:1793-1851
+cache.go:1793:7: leaking param: sc
+cache.go:1793:48: leaking param: job
+cache.go:1812:2: moved to heap: baseErrorMessage
+cache.go:1819:6: moved to heap: withoutSearchSummary
+cache.go:1803:7: len(job.TaskStatusIndex[api.TaskStatus(1)]) escapes to heap
+cache.go:1804:7: len(job.Tasks) escapes to heap
+cache.go:1805:4: fitErrStr escapes to heap
+cache.go:1823:20: make([]*api.TaskInfo, 0, len(statusTasks)) escapes to heap
+cache.go:1825:22: append escapes to heap
+cache.go:1828:42: context.todoCtx{} escapes to heap
+cache.go:1828:97: func literal escapes to heap
+cache.go:1846:16: ... argument escapes to heap
+cache.go:1846:68: "task" escapes to heap
+cache.go:1846:85: ~r0 escapes to heap
+cache.go:1847:6: "reason" escapes to heap
+cache.go:1847:16: reason escapes to heap
+cache.go:1847:24: "message" escapes to heap
+cache.go:1847:35: msg escapes to heap
+## second pass (wip 3231c2278): RecordJobStatusEvent is cache.go:1793-1851
+cache.go:1793:7: leaking param: sc
+cache.go:1793:48: leaking param: job
+cache.go:1812:2: moved to heap: baseErrorMessage
+cache.go:1819:42: moved to heap: sync.d
+cache.go:1803:7: len(job.TaskStatusIndex[api.TaskStatus(1)]) escapes to heap
+cache.go:1804:7: len(job.Tasks) escapes to heap
+cache.go:1805:4: fitErrStr escapes to heap
+cache.go:1819:42: job.FitErrorForTasks escapes to heap
+cache.go:1819:42: func literal escapes to heap
+cache.go:1823:20: make([]*api.TaskInfo, 0, len(statusTasks)) escapes to heap
+cache.go:1825:22: append escapes to heap
+cache.go:1828:42: context.todoCtx{} escapes to heap
+cache.go:1828:97: func literal escapes to heap
+cache.go:1846:16: ... argument escapes to heap
+cache.go:1846:68: "task" escapes to heap
+cache.go:1846:85: ~r0 escapes to heap
+cache.go:1847:6: "reason" escapes to heap
+cache.go:1847:16: reason escapes to heap
+cache.go:1847:24: "message" escapes to heap
+cache.go:1847:35: msg escapes to heap
+1819:	fitErrorForTasks := lazyFitErrorForTasks(job)
+1853:// lazyFitErrorForTasks returns a function that builds, when the first task
+1857:func lazyFitErrorForTasks(job *schedulingapi.JobInfo) func() string {
+
+# N12, measured: testing.AllocsPerRun(1000) of RecordJobStatusEvent (scratch test evidence/p5/harness/zz_p5_allocs_test.go, package cache)
+## base e39182339
+allocations of one RecordJobStatusEvent, job without tasks and without a summary: 9
+ok  	volcano.sh/volcano/pkg/scheduler/cache	0.026s
+## reviewed 8f3f6bd99
+allocations of one RecordJobStatusEvent, job without tasks and without a summary: 10
+ok  	volcano.sh/volcano/pkg/scheduler/cache	0.026s
+## second pass (wip 3231c2278)
+allocations of one RecordJobStatusEvent, job without tasks and without a summary: 9
+ok  	volcano.sh/volcano/pkg/scheduler/cache	0.026s

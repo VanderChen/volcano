@@ -1,0 +1,32 @@
+base off: 24000 sessions; 22366 jobs bound; 0 jobs bound by the retry; 435 jobs bound with a SubGroup recorded wider than its tier limit; 0 of them bound by the retry
+     sub s1 scenario 5 [tie] job1: [('p0-0', 'limit tier 2', '<cluster-top-hypernode>', ['zone-1-rack-0-node-0'], 'pods within the limit')]
+     sub s1 scenario 5 [tie+rank+fit] job1: [('p0-0', 'limit tier 2', '<cluster-top-hypernode>', ['zone-1-rack-0-node-0'], 'pods within the limit')]
+     sub s1 scenario 19 [tie] job0: [('p0-0', 'limit tier 2', '<cluster-top-hypernode>', ['zone-1-rack-1-node-0'], 'pods within the limit'), ('p0-1', 'limit tier 2', '<cluster-top-hypernode>', ['zone-1-rack-1-node-1'], 'pods within the limit')]
+base on: 14400 sessions; 13102 jobs bound; 0 jobs bound by the retry; 337 jobs bound with a SubGroup recorded wider than its tier limit; 0 of them bound by the retry
+     sub s1 scenario 5 [tie] job1: [('p0-0', 'limit tier 2', '<cluster-top-hypernode>', ['zone-1-rack-0-node-0'], 'pods within the limit')]
+     sub s1 scenario 5 [tie+rank+fit] job1: [('p0-0', 'limit tier 2', '<cluster-top-hypernode>', ['zone-1-rack-0-node-0'], 'pods within the limit')]
+     sub s1 scenario 19 [tie] job0: [('p0-0', 'limit tier 2', '<cluster-top-hypernode>', ['zone-1-rack-1-node-0'], 'pods within the limit'), ('p0-1', 'limit tier 2', '<cluster-top-hypernode>', ['zone-1-rack-1-node-1'], 'pods within the limit')]
+p9a off: 24000 sessions; 22366 jobs bound; 0 jobs bound by the retry; 435 jobs bound with a SubGroup recorded wider than its tier limit; 0 of them bound by the retry
+     sub s1 scenario 5 [tie] job1: [('p0-0', 'limit tier 2', '<cluster-top-hypernode>', ['zone-1-rack-0-node-0'], 'pods within the limit')]
+     sub s1 scenario 5 [tie+rank+fit] job1: [('p0-0', 'limit tier 2', '<cluster-top-hypernode>', ['zone-1-rack-0-node-0'], 'pods within the limit')]
+     sub s1 scenario 19 [tie] job0: [('p0-0', 'limit tier 2', '<cluster-top-hypernode>', ['zone-1-rack-1-node-0'], 'pods within the limit'), ('p0-1', 'limit tier 2', '<cluster-top-hypernode>', ['zone-1-rack-1-node-1'], 'pods within the limit')]
+p9a on: 24000 sessions; 22757 jobs bound; 519 jobs bound by the retry; 462 jobs bound with a SubGroup recorded wider than its tier limit; 25 of them bound by the retry
+     sub s1 scenario 5 [tie] job1: [('p0-0', 'limit tier 2', '<cluster-top-hypernode>', ['zone-1-rack-0-node-0'], 'pods within the limit')]
+     sub s1 scenario 5 [tie+rank+fit] job1: [('p0-0', 'limit tier 2', '<cluster-top-hypernode>', ['zone-1-rack-0-node-0'], 'pods within the limit')]
+     sub s1 scenario 19 [tie] job0: [('p0-0', 'limit tier 2', '<cluster-top-hypernode>', ['zone-1-rack-1-node-0'], 'pods within the limit'), ('p0-1', 'limit tier 2', '<cluster-top-hypernode>', ['zone-1-rack-1-node-1'], 'pods within the limit')]
+p9c off: 24000 sessions; 22366 jobs bound; 0 jobs bound by the retry; 435 jobs bound with a SubGroup recorded wider than its tier limit; 0 of them bound by the retry
+     sub s1 scenario 5 [tie] job1: [('p0-0', 'limit tier 2', '<cluster-top-hypernode>', ['zone-1-rack-0-node-0'], 'pods within the limit')]
+     sub s1 scenario 5 [tie+rank+fit] job1: [('p0-0', 'limit tier 2', '<cluster-top-hypernode>', ['zone-1-rack-0-node-0'], 'pods within the limit')]
+     sub s1 scenario 19 [tie] job0: [('p0-0', 'limit tier 2', '<cluster-top-hypernode>', ['zone-1-rack-1-node-0'], 'pods within the limit'), ('p0-1', 'limit tier 2', '<cluster-top-hypernode>', ['zone-1-rack-1-node-1'], 'pods within the limit')]
+p9c on: 24000 sessions; 22757 jobs bound; 519 jobs bound by the retry; 466 jobs bound with a SubGroup recorded wider than its tier limit; 29 of them bound by the retry
+     sub s1 scenario 5 [tie] job1: [('p0-0', 'limit tier 2', '<cluster-top-hypernode>', ['zone-1-rack-0-node-0'], 'pods within the limit')]
+     sub s1 scenario 5 [tie+rank+fit] job1: [('p0-0', 'limit tier 2', '<cluster-top-hypernode>', ['zone-1-rack-0-node-0'], 'pods within the limit')]
+     sub s1 scenario 19 [tie] job0: [('p0-0', 'limit tier 2', '<cluster-top-hypernode>', ['zone-1-rack-1-node-0'], 'pods within the limit'), ('p0-1', 'limit tier 2', '<cluster-top-hypernode>', ['zone-1-rack-1-node-1'], 'pods within the limit')]
+p9b off: 24000 sessions; 22366 jobs bound; 0 jobs bound by the retry; 435 jobs bound with a SubGroup recorded wider than its tier limit; 0 of them bound by the retry
+     sub s1 scenario 5 [tie] job1: [('p0-0', 'limit tier 2', '<cluster-top-hypernode>', ['zone-1-rack-0-node-0'], 'pods within the limit')]
+     sub s1 scenario 5 [tie+rank+fit] job1: [('p0-0', 'limit tier 2', '<cluster-top-hypernode>', ['zone-1-rack-0-node-0'], 'pods within the limit')]
+     sub s1 scenario 19 [tie] job0: [('p0-0', 'limit tier 2', '<cluster-top-hypernode>', ['zone-1-rack-1-node-0'], 'pods within the limit'), ('p0-1', 'limit tier 2', '<cluster-top-hypernode>', ['zone-1-rack-1-node-1'], 'pods within the limit')]
+p9b on: 24000 sessions; 22737 jobs bound; 495 jobs bound by the retry; 466 jobs bound with a SubGroup recorded wider than its tier limit; 29 of them bound by the retry
+     sub s1 scenario 5 [tie] job1: [('p0-0', 'limit tier 2', '<cluster-top-hypernode>', ['zone-1-rack-0-node-0'], 'pods within the limit')]
+     sub s1 scenario 5 [tie+rank+fit] job1: [('p0-0', 'limit tier 2', '<cluster-top-hypernode>', ['zone-1-rack-0-node-0'], 'pods within the limit')]
+     sub s1 scenario 19 [tie] job0: [('p0-0', 'limit tier 2', '<cluster-top-hypernode>', ['zone-1-rack-1-node-0'], 'pods within the limit'), ('p0-1', 'limit tier 2', '<cluster-top-hypernode>', ['zone-1-rack-1-node-1'], 'pods within the limit')]

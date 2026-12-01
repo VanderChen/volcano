@@ -1,0 +1,42 @@
+p9a
+      641 sessions in which the retry places a job
+      515   the job placed by the retry is bound
+     4289 pods bound by the retry
+     1180 pods held waiting by the retry
+       80 other jobs that lose their place (retry job bound)
+      512   pods they had bound without the argument
+      126   the job placed by the retry is waiting
+       18 other jobs bound without the argument and waiting with it
+       30 other jobs that lose their place (retry job waiting)
+       59 other jobs placed on other nodes or with other pods (retry job bound)
+      227   pods bound: without the argument
+      219   pods bound: with it
+       15 other jobs placed on other nodes or with other pods (retry job waiting)
+p9c
+      641 sessions in which the retry places a job
+      515   the job placed by the retry is bound
+     4289 pods bound by the retry
+     1180 pods held waiting by the retry
+       80 other jobs that lose their place (retry job bound)
+      512   pods they had bound without the argument
+      126   the job placed by the retry is waiting
+       18 other jobs bound without the argument and waiting with it
+       30 other jobs that lose their place (retry job waiting)
+       59 other jobs placed on other nodes or with other pods (retry job bound)
+      227   pods bound: without the argument
+      219   pods bound: with it
+       15 other jobs placed on other nodes or with other pods (retry job waiting)
+p9b
+      605 sessions in which the retry places a job
+      491   the job placed by the retry is bound
+     4073 pods bound by the retry
+     1072 pods held waiting by the retry
+       80 other jobs that lose their place (retry job bound)
+      488   pods they had bound without the argument
+      114   the job placed by the retry is waiting
+       18 other jobs bound without the argument and waiting with it
+       26 other jobs that lose their place (retry job waiting)
+       55 other jobs placed on other nodes or with other pods (retry job bound)
+      219   pods bound: without the argument
+      211   pods bound: with it
+       15 other jobs placed on other nodes or with other pods (retry job waiting)

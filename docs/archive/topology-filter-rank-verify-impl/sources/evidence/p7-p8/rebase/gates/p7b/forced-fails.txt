@@ -1,0 +1,132 @@
+--- FAIL: TestAllocateFitBoundLeavesToTrial
+    --- FAIL: TestAllocateFitBoundLeavesToTrial/a_job_with_SubGroup_policy_and_without_network_topology
+--- FAIL: TestAllocateFitBoundNeededTasks
+    --- FAIL: TestAllocateFitBoundNeededTasks/a_job_that_needs_both_tasks_in_a_rack_with_room_for_one
+    --- FAIL: TestAllocateFitBoundNeededTasks/a_job_that_needs_more_tasks_than_it_has_to_place,_in_a_rack_with_room_for_one
+    --- FAIL: TestAllocateFitBoundNeededTasks/a_job_that_needs_two_of_its_four_tasks_in_a_rack_with_room_for_one
+    --- FAIL: TestAllocateFitBoundNeededTasks/a_job_that_needs_two_of_its_four_tasks_in_a_rack_with_room_for_two
+    --- FAIL: TestAllocateFitBoundNeededTasks/a_job_that_runs_and_gets_more_tasks_in_a_rack_without_room
+    --- FAIL: TestAllocateFitBoundNeededTasks/a_job_that_runs_and_gets_more_tasks_in_a_rack_with_room_for_one
+    --- FAIL: TestAllocateFitBoundNeededTasks/a_job_whose_first_task_is_placed_and_whose_other_tasks_are_larger
+    --- FAIL: TestAllocateFitBoundNeededTasks/a_SubGroup_whose_first_rack_is_tried_and_whose_second_rack_is_left_out
+    --- FAIL: TestAllocateFitBoundNeededTasks/SubGroups_of_two_tasks_in_racks_with_room_for_one
+--- FAIL: TestAllocateFitBoundPlacedJobCache
+    --- FAIL: TestAllocateFitBoundPlacedJobCache/a_SubGroup_remains_that_no_rack_holds/rankVerify=false/fitBound=false
+    --- FAIL: TestAllocateFitBoundPlacedJobCache/a_SubGroup_remains_that_no_rack_holds/rankVerify=true/fitBound=false
+    --- FAIL: TestAllocateFitBoundPlacedJobCache/a_SubGroup_remains_that_no_rack_holds/rankVerify=true/fitBound=false/subGroupJobRank
+    --- FAIL: TestAllocateFitBoundPlacedJobCache/a_task_remains_that_no_rack_holds/rankVerify=false/fitBound=false
+    --- FAIL: TestAllocateFitBoundPlacedJobCache/a_task_remains_that_no_rack_holds/rankVerify=true/fitBound=false
+    --- FAIL: TestAllocateFitBoundPlacedJobCache/tasks_remain_that_the_rack_that_was_left_out_holds_one_by_one/rankVerify=false/fitBound=false
+    --- FAIL: TestAllocateFitBoundPlacedJobCache/tasks_remain_that_the_rack_that_was_left_out_holds_one_by_one/rankVerify=true/fitBound=false
+--- FAIL: TestAllocateFitBoundPlacesTheSame
+    --- FAIL: TestAllocateFitBoundPlacesTheSame/fragmented_nodes_fail_every_rack/rankVerify=false
+    --- FAIL: TestAllocateFitBoundPlacesTheSame/fragmented_nodes_fail_every_rack/rankVerify=true
+    --- FAIL: TestAllocateFitBoundPlacesTheSame/fragmented_nodes_fail_every_SubGroup_in_every_rack_of_every_zone/rankVerify=false
+    --- FAIL: TestAllocateFitBoundPlacesTheSame/fragmented_nodes_fail_every_SubGroup_in_every_rack_of_every_zone/rankVerify=true
+    --- FAIL: TestAllocateFitBoundPlacesTheSame/racks_with_room_for_all_tasks_but_one_fail/rankVerify=false
+    --- FAIL: TestAllocateFitBoundPlacesTheSame/racks_with_room_for_all_tasks_but_one_fail/rankVerify=true
+--- FAIL: TestAllocateFitBoundUnschedulableJobCache
+    --- FAIL: TestAllocateFitBoundUnschedulableJobCache/a_rack_that_is_left_out_for_a_SubGroup_after_a_trial_of_another_SubGroup_failed_and_was_dropped/rankVerify=false/fitBound=false
+    --- FAIL: TestAllocateFitBoundUnschedulableJobCache/a_rack_that_is_tried_and_a_rack_that_is_left_out/rankVerify=false/fitBound=false
+    --- FAIL: TestAllocateFitBoundUnschedulableJobCache/a_rack_that_is_tried_and_a_rack_that_is_left_out/rankVerify=true/fitBound=false
+    --- FAIL: TestAllocateFitBoundUnschedulableJobCache/a_rack_that_is_tried_and_a_rack_that_the_total_resources_remove_for_the_job/rankVerify=false/fitBound=false
+    --- FAIL: TestAllocateFitBoundUnschedulableJobCache/a_rack_that_is_tried_and_a_rack_that_the_total_resources_remove_for_the_job/rankVerify=true/fitBound=false
+    --- FAIL: TestAllocateFitBoundUnschedulableJobCache/a_rack_that_is_tried_and_a_rack_that_the_total_resources_remove/rankVerify=false/fitBound=false
+    --- FAIL: TestAllocateFitBoundUnschedulableJobCache/a_rack_that_is_tried_and_a_rack_that_the_total_resources_remove/rankVerify=true/fitBound=false
+    --- FAIL: TestAllocateFitBoundUnschedulableJobCache/a_rack_that_is_tried,_a_rack_that_is_left_out_and_a_rack_without_nodes/rankVerify=false/fitBound=false
+    --- FAIL: TestAllocateFitBoundUnschedulableJobCache/a_rack_that_is_tried,_a_rack_that_is_left_out_and_a_rack_without_nodes/rankVerify=true/fitBound=false
+    --- FAIL: TestAllocateFitBoundUnschedulableJobCache/a_zone_that_the_total_resources_remove_for_the_job_and_a_rack_that_is_left_out_for_a_SubGroup/rankVerify=false/fitBound=false
+    --- FAIL: TestAllocateFitBoundUnschedulableJobCache/a_zone_that_the_total_resources_remove_for_the_job_and_a_rack_that_is_left_out_for_a_SubGroup/rankVerify=true/fitBound=false
+    --- FAIL: TestAllocateFitBoundUnschedulableJobCache/both_racks_have_room_for_one_of_the_two_tasks/rankVerify=false/fitBound=false
+    --- FAIL: TestAllocateFitBoundUnschedulableJobCache/both_racks_have_room_for_one_of_the_two_tasks/rankVerify=true/fitBound=false
+--- FAIL: TestAllocateForJobCallbacks
+    --- FAIL: TestAllocateForJobCallbacks/every_rack_that_fits_is_tried
+    --- FAIL: TestAllocateForJobCallbacks/fit_bound:_racks_that_fit_are_tried_as_without_it
+    --- FAIL: TestAllocateForJobCallbacks/fit_bound:_racks_whose_nodes_reject_the_tasks_are_tried
+    --- FAIL: TestAllocateForJobCallbacks/fit_bound:_racks_with_room_for_two_of_the_four_tasks_are_not_tried
+    --- FAIL: TestAllocateForJobCallbacks/racks_that_fit_no_task_are_not_scored
+    --- FAIL: TestAllocateForJobCallbacks/racks_with_room_for_two_of_the_four_tasks_are_tried_in_vain
+    --- FAIL: TestAllocateForJobCallbacks/the_only_rack_is_tried_once
+    --- FAIL: TestAllocateForJobCallbacks/the_trials_grow_with_the_number_of_racks
+--- FAIL: TestAllocateForJobFitErrors
+    --- FAIL: TestAllocateForJobFitErrors/a_rack_whose_resources_are_short_comes_after_racks_that_are_tried/rankVerify=false/fitBound=false
+    --- FAIL: TestAllocateForJobFitErrors/a_rack_whose_resources_are_short_comes_after_racks_that_are_tried/rankVerify=true/fitBound=false
+    --- FAIL: TestAllocateForJobFitErrors/every_rack_has_room_for_one_of_the_two_tasks/rankVerify=false/fitBound=false
+    --- FAIL: TestAllocateForJobFitErrors/every_rack_has_room_for_one_of_the_two_tasks/rankVerify=true/fitBound=false
+    --- FAIL: TestAllocateForJobFitErrors/no_node_of_any_rack_has_room_for_a_task/rankVerify=false/fitBound=false
+    --- FAIL: TestAllocateForJobFitErrors/no_node_of_any_rack_has_room_for_a_task/rankVerify=true/fitBound=false
+    --- FAIL: TestAllocateForJobFitErrors/racks_that_fail_the_first_task_score_between_racks_that_place_it/rankVerify=false/fitBound=false
+    --- FAIL: TestAllocateForJobFitErrors/racks_that_fail_the_first_task_score_between_racks_that_place_it/rankVerify=true/fitBound=false
+    --- FAIL: TestAllocateForJobFitErrors/the_first_rack_is_left_out_for_the_SubJob/rankVerify=false/fitBound=false
+    --- FAIL: TestAllocateForJobFitErrors/the_first_rack_is_left_out_for_the_SubJob/rankVerify=true/fitBound=false
+    --- FAIL: TestAllocateForJobFitErrors/the_last_rack_fails_for_another_reason_than_the_racks_before_it/rankVerify=false/fitBound=false
+    --- FAIL: TestAllocateForJobFitErrors/the_last_rack_fails_for_another_reason_than_the_racks_before_it/rankVerify=true/fitBound=false
+    --- FAIL: TestAllocateForJobFitErrors/the_last_rack_is_tried_after_racks_whose_resources_are_short/rankVerify=false/fitBound=false
+    --- FAIL: TestAllocateForJobFitErrors/the_last_rack_is_tried_after_racks_whose_resources_are_short/rankVerify=true/fitBound=false
+    --- FAIL: TestAllocateForJobFitErrors/the_racks_score_in_the_reverse_order_of_their_names/rankVerify=false/fitBound=false
+    --- FAIL: TestAllocateForJobFitErrors/the_racks_score_in_the_reverse_order_of_their_names/rankVerify=true/fitBound=false
+--- FAIL: TestAllocateForJobSubGroupScores
+    --- FAIL: TestAllocateForJobSubGroupScores/the_loose_zone_is_listed_first/ranking_for_the_SubGroups
+    --- FAIL: TestAllocateForJobSubGroupScores/the_loose_zone_is_listed_first/trying_all
+    --- FAIL: TestAllocateForJobSubGroupScores/the_loose_zone_is_listed_last/ranking_for_the_SubGroups
+    --- FAIL: TestAllocateForJobSubGroupScores/the_loose_zone_is_listed_last/trying_all
+--- FAIL: TestAllocateRankVerifyLayers
+    --- FAIL: TestAllocateRankVerifyLayers/zones_whose_racks_are_too_small_are_ranked
+    --- FAIL: TestAllocateRankVerifyLayers/zones_whose_racks_failed_are_ranked
+    --- FAIL: TestAllocateRankVerifyLayers/zones_with_racks_that_were_not_tried_are_tried_all
+--- FAIL: TestAllocateRankVerifyLeftoverTasks
+    --- FAIL: TestAllocateRankVerifyLeftoverTasks/a_job_with_SubGroups_is_placed_without_the_SubGroup_of_the_task
+    --- FAIL: TestAllocateRankVerifyLeftoverTasks/the_SubGroup_of_the_task_fits_no_rack,_and_the_racks_fail_for_different_tasks
+    --- FAIL: TestAllocateRankVerifyLeftoverTasks/the_task_fits_no_rack,_and_the_chosen_rack_is_not_the_last_one_by_name
+    --- FAIL: TestAllocateRankVerifyLeftoverTasks/the_task_is_tried_after_the_job_is_placed,_in_a_search_that_places_nothing
+    --- FAIL: TestAllocateRankVerifyLeftoverTasks/the_task_was_placed_by_the_trial_of_a_better-scored_rack_that_failed
+--- FAIL: TestAllocateRankVerifyMatchesTryingAllHyperNodes
+    --- FAIL: TestAllocateRankVerifyMatchesTryingAllHyperNodes/jobs_limited_to_one_rack_are_placed
+    --- FAIL: TestAllocateRankVerifyMatchesTryingAllHyperNodes/jobs_that_stay_out_of_an_occupied_zone_are_placed_in_a_rack_of_the_other_zone
+    --- FAIL: TestAllocateRankVerifyMatchesTryingAllHyperNodes/with_the_usable_region_as_well
+--- FAIL: TestAllocateRankVerifyNomination
+    --- FAIL: TestAllocateRankVerifyNomination/nominated_to_the_best-scored_rack,_which_is_the_first_one_by_name/a_job_with_a_SubGroup/rankVerify
+    --- FAIL: TestAllocateRankVerifyNomination/nominated_to_the_best-scored_rack,_which_is_the_first_one_by_name/a_job_with_a_SubGroup/trying_all
+    --- FAIL: TestAllocateRankVerifyNomination/nominated_to_the_best-scored_rack,_which_is_the_first_one_by_name/a_job_without_SubGroups/trying_all
+--- FAIL: TestAllocateRankVerifySubGroupJobCallbacks
+    --- FAIL: TestAllocateRankVerifySubGroupJobCallbacks/the_only_zone_is_tried_and_replayed
+    --- FAIL: TestAllocateRankVerifySubGroupJobCallbacks/the_trials_grow_with_the_number_of_zones
+    --- FAIL: TestAllocateRankVerifySubGroupJobCallbacks/zones_that_fit_no_task_are_tried
+--- FAIL: TestAllocateRankVerifySubGroupJobFitErrors
+    --- FAIL: TestAllocateRankVerifySubGroupJobFitErrors/equally_full_zones_fail_for_the_same_task/subGroupJobRank=false/fitBound=false
+    --- FAIL: TestAllocateRankVerifySubGroupJobFitErrors/equally_full_zones_fail_for_the_same_task/subGroupJobRank=true/fitBound=false
+    --- FAIL: TestAllocateRankVerifySubGroupJobFitErrors/the_first_zone_by_name_is_tried_last,_and_the_zones_fail_for_different_tasks/subGroupJobRank=false/fitBound=false
+    --- FAIL: TestAllocateRankVerifySubGroupJobFitErrors/the_first_zone_by_name_is_tried_last,_and_the_zones_fail_for_different_tasks/subGroupJobRank=true/fitBound=false
+--- FAIL: TestAllocateRankVerifyTiedRacks
+    --- FAIL: TestAllocateRankVerifyTiedRacks/a_job_with_SubGroups_whose_tasks_are_placed_in_several_searches
+    --- FAIL: TestAllocateRankVerifyTiedRacks/a_SubGroup_that_does_not_fit_its_best-scored_rack
+--- FAIL: TestAllocateRankVerifyUnschedulableJobCache
+    --- FAIL: TestAllocateRankVerifyUnschedulableJobCache/a_job_with_SubGroups_that_may_use_the_racks_of_its_zone/rankVerify
+    --- FAIL: TestAllocateRankVerifyUnschedulableJobCache/a_job_with_SubGroups_that_may_use_the_racks_of_its_zone/trying_all
+    --- FAIL: TestAllocateRankVerifyUnschedulableJobCache/a_SubGroup_that_may_use_the_racks_of_its_zone/trying_all
+--- FAIL: TestAllocateTieBreak
+    --- FAIL: TestAllocateTieBreak/nodes_tie_for_a_task/deterministic=false
+    --- FAIL: TestAllocateTieBreak/nodes_tie_for_a_task/deterministic=false/rankVerify=true
+    --- FAIL: TestAllocateTieBreak/racks_tie_as_the_HyperNode_of_a_job/deterministic=false
+    --- FAIL: TestAllocateTieBreak/racks_tie_as_the_HyperNode_of_a_job/deterministic=false/rankVerify=true
+    --- FAIL: TestAllocateTieBreak/racks_tie_as_the_HyperNode_of_a_SubGroup/deterministic=false
+    --- FAIL: TestAllocateTieBreak/racks_tie_as_the_HyperNode_of_a_SubGroup/deterministic=false/rankVerify=true
+--- FAIL: TestAllocateTieRoundsLifecycle
+    --- FAIL: TestAllocateTieRoundsLifecycle/turning_the_option_off_drops_the_rounds
+--- FAIL: TestAllocateTopologyRejectionsRespectHighestAllowedTier
+    --- FAIL: TestAllocateTopologyRejectionsRespectHighestAllowedTier/sibling_HyperNodes_remain_eligible_within_the_allowed_tier
+--- FAIL: TestAllocateWithJobNodeFilter
+    --- FAIL: TestAllocateWithJobNodeFilter/the_score_of_a_rack_counts_the_nodes_the_job_can_use/rule=true
+--- FAIL: TestParseArgs
+    --- FAIL: TestParseArgs/and_is_reported_again_when_it_is_ignored_again
+    --- FAIL: TestParseArgs/and_is_reported_once_while_the_arguments_stay
+    --- FAIL: TestParseArgs/a_search_option_whose_key_is_removed_returns_to_its_default
+    --- FAIL: TestParseArgs/a_search_option_whose_value_is_not_a_boolean_returns_to_its_default
+    --- FAIL: TestParseArgs/it_takes_effect_with_the_rank_of_HyperNodes
+    --- FAIL: TestParseArgs/nor_does_another_one
+    --- FAIL: TestParseArgs/one_search_option_does_not_turn_on_another
+    --- FAIL: TestParseArgs/search_options_are_off_unless_they_are_set
+    --- FAIL: TestParseArgs/set_a_search_option_again
+    --- FAIL: TestParseArgs/set_a_search_option_once_more
+    --- FAIL: TestParseArgs/set_cache_false
+    --- FAIL: TestParseArgs/the_rank_for_jobs_with_SubGroups_is_ignored_without_the_rank_of_HyperNodes

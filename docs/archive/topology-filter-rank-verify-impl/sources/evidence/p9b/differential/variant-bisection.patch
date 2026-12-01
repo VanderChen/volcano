@@ -1,0 +1,184 @@
+--- a/pkg/scheduler/actions/allocate/order_retry.go	2026-11-30 12:27:52.487594012 +0000
++++ b/pkg/scheduler/actions/allocate/order_retry.go	2026-11-30 12:28:47.930334678 +0000
+@@ -19,6 +19,7 @@
+ import (
+ 	"maps"
+ 	"math"
++	"slices"
+ 	"sort"
+ 	"strconv"
+ 	"strings"
+@@ -330,6 +331,29 @@
+ 	// first, and the kinds add up.
+ 	steps    int
+ 	maxSteps int
++	// VARIANT (scratch, never committed): doubling is the last step when it
++	// doubled the promoted subJobs of a kind, while that step can still end
++	// the retry, and bisections counts the orders made by bisection.
++	doubling   *doubling
++	bisections int
++}
++
++// doubling is the state of the retry before a step that doubled the promoted
++// subJobs of a kind, and the sizes between which the promoted subJobs of that
++// kind are tried by bisection when the doubled set ends the retry: lo had
++// another subJob of the kind blocked, hi is the doubled size.
++type doubling struct {
++	promoted  sets.Set[api.SubJobID]
++	blockedAt map[api.SubJobID][2]int
++	moved     sets.Set[api.SubJobID]
++	steps     int
++	blocked   []api.SubJobID
++	move      bool
++	kind      int
++	lo, hi    int
++	mid       int
++	bisecting bool
++	end       string
+ }
+ 
+ // newPromotedSubJobs returns the state of the retry in the candidate for the
+@@ -432,23 +456,40 @@
+ // and the next one follows from the subJobs in the places of those that were
+ // blocked in that trial.
+ func (p *promotedSubJobs) next(blocked []api.SubJobID) (first []api.SubJobID, end string) {
++	if d := p.doubling; d != nil && d.bisecting {
++		p.direct(blocked)
++		return p.bisect()
++	}
+ 	for {
+-		if len(blocked) == 0 {
+-			return nil, orderRetryNothingBlocked
+-		}
+ 		again := false
+ 		for _, id := range blocked {
+ 			again = again || p.promoted.Has(id)
+ 		}
+ 		move := again && p.canMoveForward(blocked)
+-		if again && !move {
+-			return nil, orderRetryPromotedBlocked
+-		}
+-		if p.steps >= p.maxSteps {
+-			return nil, orderRetryStepBound
++		end := ""
++		switch {
++		case len(blocked) == 0:
++			end = orderRetryNothingBlocked
++		case again && !move:
++			end = orderRetryPromotedBlocked
++		case p.steps >= p.maxSteps:
++			end = orderRetryStepBound
++		}
++		if end != "" {
++			if p.doubling != nil {
++				p.doubling.end = end
++				return p.bisect()
++			}
++			return nil, end
+ 		}
++		before := &doubling{promoted: p.promoted.Clone(), blockedAt: maps.Clone(p.blockedAt), moved: p.moved.Clone(), steps: p.steps,
++			blocked: slices.Clone(blocked), move: move}
+ 		p.steps++
+-		p.promote(blocked, move)
++		before.kind, before.lo, before.hi = p.promote(blocked, move, nil)
++		p.doubling = nil
++		if before.hi-before.lo >= 2 {
++			p.doubling = before
++		}
+ 		order := p.orderOf(p.order)
+ 		places, tried := p.tried[p.orderKey(order)]
+ 		if !tried {
+@@ -461,6 +502,46 @@
+ 	}
+ }
+ 
++// direct narrows the sizes of the bisection by what the trial at the size
++// between found: another subJob of the kind blocked asks for more of the kind
++// first, anything else for fewer.
++func (p *promotedSubJobs) direct(blocked []api.SubJobID) {
++	d := p.doubling
++	for _, id := range blocked {
++		if p.kind[id] == d.kind && !p.promoted.Has(id) {
++			d.lo = d.mid
++			return
++		}
++	}
++	d.hi = d.mid
++}
++
++// bisect makes the step of the doubling anew with a size between the last
++// size and the doubled one, until none is left.
++func (p *promotedSubJobs) bisect() (first []api.SubJobID, end string) {
++	d := p.doubling
++	for d.hi-d.lo >= 2 {
++		d.mid = (d.lo + d.hi) / 2
++		d.bisecting = true
++		p.promoted, p.blockedAt, p.moved = d.promoted.Clone(), maps.Clone(d.blockedAt), d.moved.Clone()
++		p.steps = d.steps + 1
++		p.bisections++
++		p.promote(d.blocked, d.move, map[int]int{d.kind: d.mid})
++		order := p.orderOf(p.order)
++		places, tried := p.tried[p.orderKey(order)]
++		if !tried {
++			return p.order, ""
++		}
++		blocked := make([]api.SubJobID, 0, len(places))
++		for _, place := range places {
++			blocked = append(blocked, order[place])
++		}
++		p.direct(blocked)
++	}
++	p.doubling = nil
++	return nil, d.end
++}
++
+ // canMoveForward tells whether one of the promoted subJobs that were blocked
+ // again has a promoted subJob of another kind before it. Moving it before
+ // subJobs of its own kind changes nothing for any subJob.
+@@ -485,7 +566,7 @@
+ // anew. With move, the promoted subJobs among them move to the front. A kind
+ // that had promoted members and has another member blocked has its promoted
+ // members doubled, with members from the back of the queue.
+-func (p *promotedSubJobs) promote(blocked []api.SubJobID, move bool) {
++func (p *promotedSubJobs) promote(blocked []api.SubJobID, move bool, target map[int]int) (doubledKind, lo, hi int) {
+ 	had := map[int]int{}
+ 	for id := range p.promoted {
+ 		had[p.kind[id]]++
+@@ -510,12 +591,21 @@
+ 		joined := sets.New[api.SubJobID]()
+ 		for i := len(p.queue) - 1; i >= 0; i-- {
+ 			id := p.queue[i]
+-			if kind := p.kind[id]; doubled.Has(kind) && !p.promoted.Has(id) && have[kind] < 2*had[kind] {
++			kind := p.kind[id]
++			size := 2 * had[kind]
++			if wanted, found := target[kind]; found {
++				size = wanted
++			}
++			if doubled.Has(kind) && !p.promoted.Has(id) && have[kind] < size {
+ 				p.promoted.Insert(id)
+ 				joined.Insert(id)
+ 				have[kind]++
+ 			}
+ 		}
++		if doubled.Len() == 1 {
++			doubledKind = doubled.UnsortedList()[0]
++			lo, hi = had[doubledKind], have[doubledKind]
++		}
+ 		// They follow the subJobs that were blocked, in the order of the
+ 		// queue.
+ 		place := len(blocked)
+@@ -553,6 +643,7 @@
+ 		}
+ 		return p.blockedAt[l][1] < p.blockedAt[r][1]
+ 	})
++	return doubledKind, lo, hi
+ }
+ 
+ // needsEverySubJob tells whether the job cannot become ready unless tasks of
+@@ -795,5 +886,5 @@
+ 		verbosity = 3
+ 	}
+ 	klog.V(verbosity).InfoS("Retry of job in hyperNode with other orders of its subJobs ended", "job", job.UID, "hyperNode", hyperNode.Name,
+-		"retries", retries, "endReason", end, "promoted", promoted.order, "kinds", promoted.kinds(), "maxSteps", promoted.maxSteps)
++		"retries", retries, "endReason", end, "promoted", promoted.order, "kinds", promoted.kinds(), "maxSteps", promoted.maxSteps, "bisections", promoted.bisections)
+ }

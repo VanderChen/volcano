@@ -1,0 +1,29 @@
+# label=cycles-proto-p3p4-rank-fit worktree=<workspace>/.015-beh-scratch/proto commit=2006640ed881e632119eedb9d3fac82819402301 dirty=9
+# env: VC_PROBE_RANK_THEN_VERIFY=1 VC_PROBE_FIT_BOUND=1
+# overlay dirs: <workspace>/issues/features/004-topology-scheduling-refactor-reexamination-IP/probes/common <workspace>/issues/features/015-topology-filter-rank-verify-impl-IP/subagents/behavior-regression-analysis/scripts/../probes <workspace>/issues/features/015-topology-filter-rank-verify-impl-IP/subagents/behavior-regression-analysis/scripts/../probes-proto
+# cmd: go test -overlay <json> ./pkg/scheduler/actions/allocate/ -count=1 -run 'TestBeh015MessageAcrossCycles' -v 
+# start: 2026-11-28T07:54:29Z
+=== RUN   TestBeh015MessageAcrossCycles
+    zz_beh015_texts_test.go:349: switches: VC_PROBE_FIT_BOUND=1 VC_PROBE_RANK_THEN_VERIFY=1
+=== RUN   TestBeh015MessageAcrossCycles/i-every-rack-fragmented
+    zz_beh015_texts_test.go:369: distinct PodGroup condition messages in 8 cycles: 1
+    zz_beh015_texts_test.go:376:   cycles [0 1 2 3 4 5 6 7]: message="2/2 tasks in gang unschedulable: pod group is not ready, 2 Pending, 2 minAvailable; Pending: 2 Unschedulable. HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: job-p00: resources fit at most 0 of 2 required pods"
+    zz_beh015_texts_test.go:384: distinct PodScheduled messages of job-p00 in 8 cycles: 1
+    zz_beh015_texts_test.go:384: distinct PodScheduled messages of job-p01 in 8 cycles: 1
+=== RUN   TestBeh015MessageAcrossCycles/iii-one-of-two-fits-in-every-rack
+    zz_beh015_texts_test.go:369: distinct PodGroup condition messages in 8 cycles: 1
+    zz_beh015_texts_test.go:376:   cycles [0 1 2 3 4 5 6 7]: message="2/2 tasks in gang unschedulable: pod group is not ready, 2 Pending, 2 minAvailable; Pending: 2 Unschedulable. HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: job-p00: resources fit at most 1 of 2 required pods"
+    zz_beh015_texts_test.go:384: distinct PodScheduled messages of job-p00 in 8 cycles: 1
+    zz_beh015_texts_test.go:384: distinct PodScheduled messages of job-p01 in 8 cycles: 1
+=== RUN   TestBeh015MessageAcrossCycles/ii-b-top-ranked-rack-tainted-others-fragmented
+    zz_beh015_texts_test.go:369: distinct PodGroup condition messages in 8 cycles: 1
+    zz_beh015_texts_test.go:376:   cycles [0 1 2 3 4 5 6 7]: message="2/2 tasks in gang unschedulable: pod group is not ready, 2 Pending, 2 minAvailable; Pending: 2 Unschedulable. HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: job-p00: resources fit at most 1 of 2 required pods"
+    zz_beh015_texts_test.go:384: distinct PodScheduled messages of job-p00 in 8 cycles: 1
+    zz_beh015_texts_test.go:384: distinct PodScheduled messages of job-p01 in 8 cycles: 1
+--- PASS: TestBeh015MessageAcrossCycles (0.07s)
+    --- PASS: TestBeh015MessageAcrossCycles/i-every-rack-fragmented (0.03s)
+    --- PASS: TestBeh015MessageAcrossCycles/iii-one-of-two-fits-in-every-rack (0.02s)
+    --- PASS: TestBeh015MessageAcrossCycles/ii-b-top-ranked-rack-tainted-others-fragmented (0.02s)
+PASS
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	0.097s
+# end: 2026-11-28T07:54:35Z exit=0

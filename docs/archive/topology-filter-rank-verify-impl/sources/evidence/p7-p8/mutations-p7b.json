@@ -1,0 +1,309 @@
+[
+ {
+  "name": "f1 an answer that is not the input with nodes left out is ignored, and the job may use every node",
+  "file": "pkg/scheduler/framework/session_plugins.go",
+  "old": "\tfor _, node := range nodes {\n\t\tif names.Has(node.Name) {\n\t\t\tkept = append(kept, node)\n\t\t}\n\t}\n\treturn kept, false\n",
+  "new": "\treturn nodes, false\n",
+  "package": "./pkg/scheduler/framework/",
+  "pattern": "TestJobNodeFilterFn"
+ },
+ {
+  "name": "f2 a breach of a job node filter is not logged",
+  "file": "pkg/scheduler/framework/session_plugins.go",
+  "old": "\t\t\tif !asAgreed {\n",
+  "new": "\t\t\tif !asAgreed && false {\n",
+  "package": "./pkg/scheduler/framework/",
+  "pattern": "TestJobNodeFilterFn"
+ },
+ {
+  "name": "f3 a filter that returns its nodes in another order is taken at its word",
+  "file": "pkg/scheduler/framework/session_plugins.go",
+  "old": "\t\tasAgreed = next < len(nodes)\n",
+  "new": "\t\tasAgreed = true\n",
+  "package": "./pkg/scheduler/framework/",
+  "pattern": "TestJobNodeFilterFn"
+ },
+ {
+  "name": "f4 the nodes a filter leaves out are not reported",
+  "file": "pkg/scheduler/framework/session_plugins.go",
+  "old": "\t\t\t\tleftOut[node.Name] = reason\n",
+  "new": "",
+  "package": "./pkg/scheduler/framework/",
+  "pattern": "TestJobNodeFilterFn"
+ },
+ {
+  "name": "f5 a later filter is asked about all nodes again",
+  "file": "pkg/scheduler/framework/session_plugins.go",
+  "old": "\t\t\tnodes = kept\n\t\t}\n\t}\n\treturn nodes, leftOut\n",
+  "new": "\t\t}\n\t}\n\treturn nodes, leftOut\n",
+  "package": "./pkg/scheduler/framework/",
+  "pattern": "TestJobNodeFilterFn"
+ },
+ {
+  "name": "f6 the filter of a plugin whose HyperNode gradient is disabled is asked",
+  "file": "pkg/scheduler/framework/session_plugins.go",
+  "old": "\t\t\tif !isEnabled(plugin.EnabledHyperNodeGradient) {\n\t\t\t\tcontinue\n\t\t\t}\n\t\t\tfn, found := ssn.jobNodeFilterFns[plugin.Name]\n",
+  "new": "\t\t\tfn, found := ssn.jobNodeFilterFns[plugin.Name]\n",
+  "package": "./pkg/scheduler/framework/",
+  "pattern": "TestJobNodeFilterFn"
+ },
+ {
+  "name": "f7 a filter without reason is not named",
+  "file": "pkg/scheduler/framework/session_plugins.go",
+  "old": "\t\t\tif reason == \"\" {\n\t\t\t\treason = plugin.Name\n\t\t\t}\n\t\t\tif leftOut == nil {\n",
+  "new": "\t\t\tif leftOut == nil {\n",
+  "package": "./pkg/scheduler/framework/",
+  "pattern": "TestJobNodeFilterFn"
+ },
+ {
+  "name": "b1 the job node filters are not applied to the nodes that rank a HyperNode",
+  "file": "pkg/scheduler/actions/allocate/node_view.go",
+  "old": "\tif !v.filtered || len(nodes) == 0 {\n\t\treturn usableNodes{nodes: nodes}\n\t}\n",
+  "new": "\tif true {\n\t\treturn usableNodes{nodes: nodes}\n\t}\n",
+  "pattern": "JobNodeFilter"
+ },
+ {
+  "name": "b9 the job node filters are asked again for every HyperNode",
+  "file": "pkg/scheduler/actions/allocate/node_view.go",
+  "old": "\t\tv.asked = true\n",
+  "new": "",
+  "pattern": "JobNodeFilter|TestNodeViewJobNodeFilters"
+ },
+ {
+  "name": "b10 a job that is kept off nodes can be recorded in the unschedulable job cache",
+  "file": "pkg/scheduler/actions/allocate/node_view.go",
+  "old": "\tv.ssn.MarkJobUncacheable(v.job)\n",
+  "new": "",
+  "pattern": "JobNodeFilter"
+ },
+ {
+  "name": "b11 the job node filters are not applied to the nodes the queue can use",
+  "file": "pkg/scheduler/actions/allocate/node_view.go",
+  "old": "\tkept := v.withoutLeftOut(inQueue).nodes\n",
+  "new": "\tkept := inQueue\n",
+  "pattern": "JobNodeFilter"
+ },
+ {
+  "name": "b12 the node filter of the queue is dropped once a plugin narrows the nodes of jobs",
+  "file": "pkg/scheduler/actions/allocate/node_view.go",
+  "old": "\tif len(inQueue) == len(nodes) {\n",
+  "new": "\tif true {\n",
+  "pattern": "JobNodeFilter"
+ },
+ {
+  "name": "b13 a HyperNode of which the job can use no node stays a candidate",
+  "file": "pkg/scheduler/actions/allocate/node_view.go",
+  "old": "\t\t\tif _, excluded := nodeFilter.ExcludedByReason[hyperNode.Name]; excluded {\n\t\t\t\tcontinue\n\t\t\t}\n",
+  "new": "",
+  "pattern": "JobNodeFilter"
+ },
+ {
+  "name": "b14 a HyperNode of which the job can use a part is reported as excluded",
+  "file": "pkg/scheduler/actions/allocate/node_view.go",
+  "old": "\t\t\tif excluded {\n\t\t\t\tnodeFilter.Exclude(hyperNode.Name, hyperNode.Tier(), reason)\n",
+  "new": "\t\t\tif excluded || true {\n\t\t\t\tnodeFilter.Exclude(hyperNode.Name, hyperNode.Tier(), reason)\n",
+  "pattern": "JobNodeFilter"
+ },
+ {
+  "name": "b15 the HyperNodes of a unit are not counted when no plugin offered gradients (shows only in a session whose HyperNodes are not listed by tier: the summary then takes the totals of the tiers from this count; in other sessions the summary of such a unit, which TestAllocateJobNodeFilterWithoutGradients pins, does not read it)",
+  "file": "pkg/scheduler/actions/allocate/node_view.go",
+  "old": "\t\t\t\tstats.IntersectedByTier[hyperNode.Tier()]++\n",
+  "new": "\t\t\t\t_ = hyperNode\n",
+  "pattern": ".",
+  "uncovered": true
+ },
+ {
+  "name": "b16 the reasons of a HyperNode are reported in the order of its nodes",
+  "file": "pkg/scheduler/actions/allocate/node_view.go",
+  "old": "\tslices.Sort(reasons)\n",
+  "new": "",
+  "pattern": "TestNodeViewJobNodeFilters"
+ },
+ {
+  "name": "b17 a nominated node that is not used is logged for the node filter of the queue whatever keeps the job off it",
+  "file": "pkg/scheduler/actions/allocate/node_view.go",
+  "old": "\tif v.filtered {\n\t\tif reason, out := v.jobLeftOut()[node]; out {\n\t\t\treturn reason\n\t\t}\n\t}\n",
+  "new": "",
+  "pattern": "TestAllocateNominationWithJobNodeFilter"
+ },
+ {
+  "name": "b19 the HyperNodes a job can use no node of are tried for the job",
+  "file": "pkg/scheduler/actions/allocate/allocate.go",
+  "old": "\tview := alloc.nodeViewFor(job.UID)\n\thyperNodeGradients, gradientStats = view.withoutExcludedHyperNodes(hyperNodeGradients, gradientStats)\n\thyperNodeGradients, resourceStats := view.filterGradientsByMinResource(\n",
+  "new": "\tview := alloc.nodeViewFor(job.UID)\n\thyperNodeGradients, resourceStats := view.filterGradientsByMinResource(\n",
+  "pattern": "JobNodeFilter"
+ },
+ {
+  "name": "b20 the HyperNodes a job can use no node of are tried for its subJobs",
+  "file": "pkg/scheduler/actions/allocate/allocate.go",
+  "old": "\tview := alloc.nodeViewFor(job.UID)\n\thyperNodeGradients, gradientStats = view.withoutExcludedHyperNodes(hyperNodeGradients, gradientStats)\n\tminResource := subJob.GetMinResources()\n",
+  "new": "\tview := alloc.nodeViewFor(job.UID)\n\tminResource := subJob.GetMinResources()\n",
+  "pattern": "JobNodeFilter"
+ },
+ {
+  "name": "b21 the HyperNodes a job can use no node of count when the subJob is checked for HyperNodes it was not tried in (equivalent: such a HyperNode is offered inside no candidate that is ranked, because a candidate without usable nodes has no usable HyperNode inside)",
+  "file": "pkg/scheduler/actions/allocate/rank_verify.go",
+  "old": "\t\tgradients, _ = view.withoutExcludedHyperNodes(gradients, nil)\n",
+  "new": "",
+  "equivalent": true,
+  "pattern": "."
+ },
+ {
+  "name": "b22 a job in a HyperNode it uses in part is recorded in that HyperNode",
+  "file": "pkg/scheduler/actions/allocate/allocate.go",
+  "old": "\tif alloc.nodeViewFor(job.UID).partlyUsable(bestHyperNode) {\n\t\t// The job is on the nodes of the HyperNode it can use. It is recorded\n",
+  "new": "\tif false {\n\t\t// The job is on the nodes of the HyperNode it can use. It is recorded\n",
+  "pattern": "UsableRegion|TestAllocateWithRequiredPodGroupAntiAffinity|TestAllocateAfterPlacementAcrossZones"
+ },
+ {
+  "name": "b23 a nomination that places some of its tasks is kept although the nodes of the job were narrowed",
+  "file": "pkg/scheduler/actions/allocate/allocate.go",
+  "old": "placed < len(plan) && alloc.nodeViewFor(job.UID).narrowed {\n",
+  "new": "placed < len(plan) && false {\n",
+  "pattern": "TestAllocateNominationWithJobNodeFilter"
+ },
+ {
+  "name": "b24 what was noted for an earlier decision narrows a later one",
+  "file": "pkg/scheduler/actions/allocate/recorder.go",
+  "old": "\td.jobDecisions[job] = hyperNodeForJob\n\tdelete(d.jobPlacements, job)\n",
+  "new": "\td.jobDecisions[job] = hyperNodeForJob\n",
+  "pattern": "TestUpdateDecisionToJob"
+ },
+ {
+  "name": "b25 a nominated node the job is kept off is tried first",
+  "file": "pkg/scheduler/actions/allocate/allocate.go",
+  "old": "\t\t\tif _, inLeafSet := nodeNameSet[nominated]; inLeafSet {\n",
+  "new": "\t\t\tif true {\n",
+  "pattern": "TestAllocateNominationWithJobNodeFilter|TestAllocateUsableRegionNomination"
+ },
+ {
+  "name": "b26 a nominated node that is not used is not logged",
+  "file": "pkg/scheduler/actions/allocate/allocate.go",
+  "old": "\t\t\t} else if _, known := ssn.Nodes[nominated]; known && ssn.RealNodesSet[hyperNode].Has(nominated) {\n",
+  "new": "\t\t\t} else if false {\n",
+  "pattern": "TestAllocateNominationWithJobNodeFilter"
+ },
+ {
+  "name": "b28 the summary counts the HyperNodes before the job node filters as available",
+  "file": "pkg/scheduler/api/unschedule_info.go",
+  "old": "\tif stats.NodeFilter != nil {\n\t\tfinalByTier = stats.NodeFilter.FinalByTier\n\t}\n",
+  "new": "",
+  "pattern": "JobNodeFilter"
+ },
+ {
+  "name": "b29 HyperNodes of which a job can use a part are not reported",
+  "file": "pkg/scheduler/api/unschedule_info.go",
+  "old": "\t\tfor _, reason := range slices.Sorted(maps.Keys(partlyExcludedByReason)) {\n",
+  "new": "\t\tfor _, reason := range []string{} {\n",
+  "pattern": "JobNodeFilter"
+ },
+ {
+  "name": "b30 the reasons of a tier are reported in the order of a map",
+  "file": "pkg/scheduler/api/unschedule_info.go",
+  "old": "\t\tfor _, reason := range slices.Sorted(maps.Keys(excludedByReason)) {\n",
+  "new": "\t\tfor reason := range excludedByReason {\n",
+  "pattern": "TestAllocateJobNodeFilterReasons"
+ },
+ {
+  "name": "g1 the gradient excludes HyperNodes by name although the usable region applies",
+  "file": "pkg/scheduler/plugins/group-topology-affinity/group_topology_affinity.go",
+  "old": "\tif len(hardTerms) > 0 && purpose == api.PurposeAllocate && gta.usableRegionSession == ssn {\n",
+  "new": "\tif false {\n",
+  "package": "./pkg/scheduler/plugins/group-topology-affinity/",
+  "pattern": "."
+ },
+ {
+  "name": "g2 victims are searched in every HyperNode with the usable region",
+  "file": "pkg/scheduler/plugins/group-topology-affinity/group_topology_affinity.go",
+  "old": "len(hardTerms) > 0 && purpose == api.PurposeAllocate && gta.usableRegionSession == ssn {\n",
+  "new": "len(hardTerms) > 0 && gta.usableRegionSession == ssn {\n",
+  "package": "./pkg/scheduler/plugins/group-topology-affinity/",
+  "pattern": "."
+ },
+ {
+  "name": "g3 the usable region is applied to a topology in which a node is in HyperNodes that are not ancestors of one another",
+  "file": "pkg/scheduler/plugins/group-topology-affinity/group_topology_affinity.go",
+  "old": "\tif index.HasOverlappingNodes() {\n",
+  "new": "\tif false {\n",
+  "package": "./pkg/scheduler/plugins/group-topology-affinity/",
+  "pattern": "."
+ },
+ {
+  "name": "g5 the usable region is applied when a HyperNode is not below the tier of its parent (equivalent according to the code review, which found the check implied, for every HyperNode that holds nodes, by the check for nodes in HyperNodes that are not ancestors of one another; the implementer did not verify this beyond the test topology)",
+  "file": "pkg/scheduler/plugins/group-topology-affinity/group_topology_affinity.go",
+  "old": "parent != nil && parent.Tier() <= hyperNode.Tier() {\n",
+  "new": "parent != nil && parent.Tier() <= hyperNode.Tier() && false {\n",
+  "package": "./pkg/scheduler/plugins/group-topology-affinity/",
+  "pattern": ".",
+  "equivalent": true
+ },
+ {
+  "name": "g7 a node without a domain at the tier of a term is usable",
+  "file": "pkg/scheduler/plugins/group-topology-affinity/group_topology_affinity.go",
+  "old": "\t\t\tkeep = hyperNode != nil && satisfiesAntiAffinity(index, hyperNode, constraints)\n",
+  "new": "\t\t\tkeep = hyperNode == nil || satisfiesAntiAffinity(index, hyperNode, constraints)\n",
+  "package": "./pkg/scheduler/plugins/group-topology-affinity/",
+  "pattern": "."
+ },
+ {
+  "name": "g8 terms that cannot be read exclude no node",
+  "file": "pkg/scheduler/plugins/group-topology-affinity/group_topology_affinity.go",
+  "old": "\t\treturn nil, antiAffinityReason\n",
+  "new": "\t\treturn nodes, \"\"\n",
+  "package": "./pkg/scheduler/plugins/group-topology-affinity/",
+  "pattern": "."
+ },
+ {
+  "name": "g9 the node filter is registered in a session without a job that has a required term",
+  "file": "pkg/scheduler/plugins/group-topology-affinity/group_topology_affinity.go",
+  "old": "\tif !required {\n\t\treturn\n\t}\n",
+  "new": "\tif !required && false {\n\t\treturn\n\t}\n",
+  "package": "./pkg/scheduler/plugins/group-topology-affinity/",
+  "pattern": "."
+ },
+ {
+  "name": "g12 the fallback for a topology that is not regular is logged in every session",
+  "file": "pkg/scheduler/plugins/group-topology-affinity/group_topology_affinity.go",
+  "old": "\t\tif !irregularTopologyReported.Swap(true) {\n",
+  "new": "\t\tif true {\n",
+  "package": "./pkg/scheduler/plugins/group-topology-affinity/",
+  "pattern": "."
+ },
+ {
+  "name": "g13 the fallback is not logged again after the topology was regular",
+  "file": "pkg/scheduler/plugins/group-topology-affinity/group_topology_affinity.go",
+  "old": "\tirregularTopologyReported.Store(false)\n\tgta.usableRegionSession = ssn\n",
+  "new": "\tgta.usableRegionSession = ssn\n",
+  "package": "./pkg/scheduler/plugins/group-topology-affinity/",
+  "pattern": "."
+ },
+ {
+  "name": "g14 the fallback is not logged again after the argument was off",
+  "file": "pkg/scheduler/plugins/group-topology-affinity/group_topology_affinity.go",
+  "old": "\tif !gta.usableRegion {\n\t\tirregularTopologyReported.Store(false)\n\t\treturn\n\t}\n",
+  "new": "\tif !gta.usableRegion {\n\t\treturn\n\t}\n",
+  "package": "./pkg/scheduler/plugins/group-topology-affinity/",
+  "pattern": "."
+ },
+ {
+  "name": "b30p the reasons of the partly excluded HyperNodes of a tier are reported in the order of a map",
+  "file": "pkg/scheduler/api/unschedule_info.go",
+  "old": "\t\tfor _, reason := range slices.Sorted(maps.Keys(partlyExcludedByReason)) {\n",
+  "new": "\t\tfor reason := range partlyExcludedByReason {\n",
+  "pattern": "TestAllocateJobNodeFilterReasons"
+ },
+ {
+  "name": "b31 (x3) the statement of a nomination that is given up is not discarded",
+  "file": "pkg/scheduler/actions/allocate/allocate.go",
+  "old": "\"placed\", placed)\n\t\tstmt.Discard()\n\t\treturn nil, 0, false\n",
+  "new": "\"placed\", placed)\n\t\treturn nil, 0, false\n",
+  "pattern": "TestAllocateNominationWithJobNodeFilter"
+ },
+ {
+  "name": "b32 (x6) a nomination that places some of its tasks is given up also for a job that can use every node",
+  "file": "pkg/scheduler/actions/allocate/allocate.go",
+  "old": "placed < len(plan) && alloc.nodeViewFor(job.UID).narrowed {\n",
+  "new": "placed < len(plan) {\n",
+  "pattern": "TestAllocateNominationWithJobNodeFilter"
+ }
+]

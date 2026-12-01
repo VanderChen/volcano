@@ -1,0 +1,112 @@
+least of sessions 2-5; heap kept = median of what a session leaves (bytes); set 3 = tie+rank, 7 = tie+rank+fit
+kind    jobs v set |        task attempts |           heap objects allocated |                     bytes allocated |               log lines |                     log bytes | lines added (on)
+place      1 0   3 |      0      0      0 |        41        41        43 x1.049 |      1856      1856      1928 x1.039 |       0       0       0 |         0         0         0 | {}
+place      1 0   7 |      0      0      0 |        41        41        43 x1.049 |      1856      1856      1928 x1.039 |       0       0       0 |         0         0         0 | {}
+place      1 3   3 |      0      0      0 |        50        50        52 x1.040 |      4616      4616      4688 x1.016 |       1       1       1 |       130       130       130 | {}
+place      1 3   7 |      0      0      0 |        50        50        52 x1.040 |      4616      4616      4688 x1.016 |       1       1       1 |       130       130       130 | {}
+place      1 4   3 |      0      0      0 |        84        84        89 x1.060 |      6400      6400      7016 x1.096 |       4       4       4 |       537       537       537 | {}
+place      1 4   7 |      0      0      0 |        84        84        89 x1.060 |      6400      6400      7016 x1.096 |       4       4       4 |       537       537       537 | {}
+place     20 0   3 |   1134   1134   1134 |    373005    373024    374353 x1.004 |  23242664  23239776  23273088 x1.001 |       0       0       0 |         0         0         0 | {}
+place     20 0   7 |   1134   1134   1134 |    381021    381030    382432 x1.004 |  23984864  23984176  24021912 x1.002 |       0       0       0 |         0         0         0 | {}
+place     20 3   3 |   1134   1134   1134 |    423919    423892    428324 x1.010 |  27476624  27472592  27699408 x1.008 |    6878    6878    6878 |    906205    906205    906205 | {}
+place     20 3   7 |   1134   1134   1134 |    431930    431971    436355 x1.010 |  28214896  28215112  28437328 x1.008 |    6878    6878    6878 |    906205    906205    906205 | {}
+place     20 4   3 |   1134   1134   1134 |    562036    562011    623740 x1.110 |  32976384  32965776  41832168 x1.269 |   12776   12777   13946 |   2122194   2122308   2727153 | {'jobTable': 18, 'notFound': 18, 'subJobTable': 1134}
+place     20 4   7 |   1134   1134   1134 |    570045    570023    631758 x1.108 |  33704152  33703288  42563464 x1.263 |   12776   12777   13945 |   2122197   2122305   2727041 | {'jobTable': 18, 'notFound': 18, 'subJobTable': 1134}
+place    200 0   3 |  12474  12474  12474 |   4108137   4108075   4123262 x1.004 | 255538320 255533696 255926456 x1.002 |       0       0       0 |         0         0         0 | {}
+place    200 0   7 |  12474  12474  12474 |   4197030   4196966   4212092 x1.004 | 263781800 263780072 264169520 x1.001 |       0       0       0 |         0         0         0 | {}
+place    200 3   3 |  12474  12474  12474 |   4667200   4667221   4715434 x1.010 | 303593496 303610136 306036512 x1.008 |   75638   75638   75638 |  10035245  10035245  10035245 | {}
+place    200 3   7 |  12474  12474  12474 |   4755884   4755835   4804216 x1.010 | 311804648 311805984 314232656 x1.008 |   75638   75638   75638 |  10035245  10035245  10035245 | {}
+place    200 4   3 |  12474  12474  12474 |   6190356   6190153   6868065 x1.110 | 364219096 364200272 464128776 x1.274 |  141869  141859  154738 |  23615952  23614748  30316284 | {'jobTable': 198, 'notFound': 198, 'subJobTable': 12474}
+place    200 4   7 |  12474  12474  12474 |   6278868   6278871   6956522 x1.108 | 372403152 372405736 472293928 x1.268 |  141864  141863  154709 |  23615442  23615274  30312897 | {'jobTable': 198, 'notFound': 198, 'subJobTable': 12474}
+skip       1 0   3 |      0      0      0 |     11566     11568     11597 x1.003 |    722464    722560    724712 x1.003 |       0       0       0 |         0         0         0 | {}
+skip       1 0   7 |      0      0      0 |     11581     11609     11574 x0.997 |    723096    724152    723888 x1.000 |       0       0       0 |         0         0         0 | {}
+skip       1 3   3 |      0      0      0 |     14031     14045     14188 x1.010 |   1082872   1083576   1092496 x1.008 |     195     195     195 |     48499     48499     48499 | {}
+skip       1 3   7 |      0      0      0 |     14045     14047     14193 x1.010 |   1082976   1082608   1093832 x1.010 |     195     195     195 |     48499     48499     48499 | {}
+skip       1 4   3 |      0      0      0 |     15295     15274     15514 x1.016 |   1183104   1184592   1295192 x1.093 |     331     331     333 |     70908     70908     79414 | {'jobTable': 1, 'notFound': 1}
+skip       1 4   7 |      0      0      0 |     15308     15286     15508 x1.015 |   1185928   1184504   1295488 x1.094 |     331     331     333 |     70908     70908     79414 | {'jobTable': 1, 'notFound': 1}
+skip      20 0   3 |      0      0      0 |    231331    231292    231415 x1.001 |  14406312  14405104  14428376 x1.002 |       0       0       0 |         0         0         0 | {}
+skip      20 0   7 |      0      0      0 |    231361    231622    231729 x1.000 |  14407104  14416960  14440056 x1.002 |       0       0       0 |         0         0         0 | {}
+skip      20 3   3 |      0      0      0 |    280876    280892    283767 x1.010 |  22185384  22182192  22384088 x1.009 |    3862    3862    3862 |    969441    969441    969441 | {}
+skip      20 3   7 |      0      0      0 |    281016    281024    283976 x1.011 |  22186088  22189272  22390248 x1.009 |    3862    3862    3862 |    969441    969441    969441 | {}
+skip      20 4   3 |      0      0      0 |    305589    305779    309785 x1.013 |  24139056  24142744  26556888 x1.100 |    6640    6643    6680 |   1424185   1424529   1594980 | {'jobTable': 20, 'notFound': 20}
+skip      20 4   7 |      0      0      0 |    305671    305854    309939 x1.013 |  24135720  24145704  26562040 x1.100 |    6634    6637    6673 |   1423506   1423842   1594173 | {'jobTable': 20, 'notFound': 20}
+skip     200 0   3 |      0      0      0 |   2319614   2319994   2322250 x1.001 | 144241272 144255344 144532480 x1.002 |       0       0       0 |         0         0         0 | {}
+skip     200 0   7 |      0      0      0 |   2321276   2321211   2323751 x1.001 | 144309440 144308712 144596464 x1.002 |       0       0       0 |         0         0         0 | {}
+skip     200 3   3 |      0      0      0 |   2813960   2813901   2843226 x1.010 | 222757704 222760160 224771224 x1.009 |   38602   38602   38602 |   9765481   9765481   9765481 | {}
+skip     200 3   7 |      0      0      0 |   2815325   2815772   2844782 x1.010 | 222806648 222819640 224817088 x1.009 |   38602   38602   38602 |   9765481   9765481   9765481 | {}
+skip     200 4   3 |      0      0      0 |   3066814   3066512   3107939 x1.014 | 243876464 243867096 267144312 x1.095 |   67711   67683   68096 |  14481676  14478325  16200183 | {'jobTable': 200, 'notFound': 200}
+skip     200 4   7 |      0      0      0 |   3068290   3068190   3109728 x1.014 | 243930152 243935608 267184504 x1.095 |   67704   67700   68096 |  14480809  14480390  16200218 | {'jobTable': 200, 'notFound': 200}
+verify     1 0   3 |     64     64     64 |     20899     20900     20971 x1.003 |   1317856   1320336   1319568 x0.999 |       0       0       0 |         0         0         0 | {}
+verify     1 0   7 |     64     64     64 |     21357     21354     21433 x1.004 |   1360528   1360056   1363184 x1.002 |       0       0       0 |         0         0         0 | {}
+verify     1 3   3 |     64     64     64 |     23775     23781     24029 x1.010 |   1550632   1549416   1563152 x1.009 |     387     387     387 |     50379     50379     50379 | {}
+verify     1 3   7 |     64     64     64 |     24233     24229     24482 x1.010 |   1592216   1590440   1604216 x1.009 |     387     387     387 |     50379     50379     50379 | {}
+verify     1 4   3 |     64     64     64 |     31607     31607     35049 x1.109 |   1861048   1856056   2349848 x1.266 |     715     715     781 |    118232    118232    152073 | {'jobTable': 1, 'notFound': 1, 'subJobTable': 64}
+verify     1 4   7 |     64     64     64 |     32053     32046     35508 x1.108 |   1895760   1894576   2393608 x1.263 |     715     715     781 |    118232    118232    152073 | {'jobTable': 1, 'notFound': 1, 'subJobTable': 64}
+verify    20 0   3 |   1280   1280   1280 |    417293    417313    418784 x1.004 |  25995792  25994040  26029912 x1.001 |       0       0       0 |         0         0         0 | {}
+verify    20 0   7 |   1280   1280   1280 |    426386    426416    427920 x1.004 |  26836088  26838264  26877352 x1.001 |       0       0       0 |         0         0         0 | {}
+verify    20 3   3 |   1280   1280   1280 |    473966    473957    478855 x1.010 |  30581928  30584064  30832032 x1.008 |    7702    7702    7702 |   1007041   1007041   1007041 | {}
+verify    20 3   7 |   1280   1280   1280 |    483052    483079    487890 x1.010 |  31423928  31423608  31666128 x1.008 |    7702    7702    7702 |   1007041   1007041   1007041 | {}
+verify    20 4   3 |   1280   1280   1280 |    629492    629458    699048 x1.111 |  36716528  36709480  46942528 x1.279 |   14319   14315   15640 |   2372548   2372099   3052062 | {'jobTable': 20, 'notFound': 20, 'subJobTable': 1280}
+verify    20 4   7 |   1280   1280   1280 |    638539    638572    708004 x1.109 |  37542152  37547344  47753920 x1.272 |   14320   14318   15634 |   2372671   2372433   3051388 | {'jobTable': 20, 'notFound': 20, 'subJobTable': 1280}
+verify   200 0   3 |  12800  12800  12800 |   4178701   4178726   4193648 x1.004 | 259918528 259918592 260295264 x1.001 |       0       0       0 |         0         0         0 | {}
+verify   200 0   7 |  12800  12800  12800 |   4269786   4269737   4284708 x1.004 | 268375104 268373880 268749520 x1.001 |       0       0       0 |         0         0         0 | {}
+verify   200 3   3 |  12800  12800  12800 |   4744574   4744617   4792780 x1.010 | 307871104 307859424 310282200 x1.008 |   77002   77002   77002 |  10141481  10141481  10141481 | {}
+verify   200 3   7 |  12800  12800  12800 |   4835476   4835473   4883753 x1.010 | 316277608 316283104 318720808 x1.008 |   77002   77002   77002 |  10141481  10141481  10141481 | {}
+verify   200 4   3 |  12800  12800  12800 |   6303448   6303047   6997666 x1.110 | 369628968 369615856 471544296 x1.276 |  144528  144477  157714 |  24004874  23999004  30846221 | {'jobTable': 200, 'notFound': 200, 'subJobTable': 12800}
+verify   200 4   7 |  12800  12800  12800 |   6394157   6394101   7088634 x1.109 | 378031760 378021504 479943280 x1.270 |  144505  144496  157717 |  24002267  24001144  30846671 | {'jobTable': 200, 'notFound': 200, 'subJobTable': 12800}
+
+heap a session leaves behind after it is closed and collected (median of sessions 2-5, bytes): base-off / p5-off / p5-on; summary of the pending jobs
+place      1 v0 set 3:     44240     43904     43280   ['bound'] []
+place      1 v0 set 7:     44240     43872     43872   ['bound'] []
+place      1 v3 set 3:     44336     43584     43920   ['bound'] []
+place      1 v3 set 7:     43504     43488     43552   ['bound'] []
+place      1 v4 set 3:     49960     45024     43904   ['bound'] []
+place      1 v4 set 7:     44864     43792     44272   ['bound'] []
+place     20 v0 set 3:    101624     99896     85464   ['bound', 'nothing'] ['no placement found, tier-1: 63 failed verification, 1 skipped by resources']
+place     20 v0 set 7:     88056     82296     84424   ['bound', 'nothing'] ['no placement found, tier-1: 63 failed verification, 1 skipped by resources']
+place     20 v3 set 3:   1207800   1192024   1193720   ['bound', 'nothing'] ['no placement found, tier-1: 63 failed verification, 1 skipped by resources']
+place     20 v3 set 7:   1182072   1192616   1184328   ['bound', 'nothing'] ['no placement found, tier-1: 63 failed verification, 1 skipped by resources']
+place     20 v4 set 3:   2527624   2522464   3147000   ['bound', 'nothing'] ['no placement found, tier-1: 63 failed verification, 1 skipped by resources']
+place     20 v4 set 7:   2516424   2514200   3150744   ['bound', 'nothing'] ['no placement found, tier-1: 63 failed verification, 1 skipped by resources']
+place    200 v0 set 3:    465432    469384    475144   ['bound', 'nothing'] ['no placement found, tier-1: 63 failed verification, 1 skipped by resources']
+place    200 v0 set 7:    452456    449688    482072   ['bound', 'nothing'] ['no placement found, tier-1: 63 failed verification, 1 skipped by resources']
+place    200 v3 set 3:  12523784  12524728  12550232   ['bound', 'nothing'] ['no placement found, tier-1: 63 failed verification, 1 skipped by resources']
+place    200 v3 set 7:  12527944  12525208  12551912   ['bound', 'nothing'] ['no placement found, tier-1: 63 failed verification, 1 skipped by resources']
+place    200 v4 set 3:  27380856  27362808  34881464   ['bound', 'nothing'] ['no placement found, tier-1: 63 failed verification, 1 skipped by resources']
+place    200 v4 set 7:  27365960  27358856  34889432   ['bound', 'nothing'] ['no placement found, tier-1: 63 failed verification, 1 skipped by resources']
+skip       1 v0 set 3:     55696     55520     56320   ['nothing'] ['no placement exists, tier-1: 64 skipped by resources']
+skip       1 v0 set 7:     55408     55200     54240   ['nothing'] ['no placement exists, tier-1: 64 skipped by resources']
+skip       1 v3 set 3:    109824    109232    115144   ['nothing'] ['no placement exists, tier-1: 64 skipped by resources']
+skip       1 v3 set 7:    110272    107632    108160   ['nothing'] ['no placement exists, tier-1: 64 skipped by resources']
+skip       1 v4 set 3:    139680    137536    152648   ['nothing'] ['no placement exists, tier-1: 64 skipped by resources']
+skip       1 v4 set 7:    137488    139568    149040   ['nothing'] ['no placement exists, tier-1: 64 skipped by resources']
+skip      20 v0 set 3:    120968    127272    124488   ['nothing'] ['no placement exists, tier-1: 64 skipped by resources']
+skip      20 v0 set 7:    112120    115528    123960   ['nothing'] ['no placement exists, tier-1: 64 skipped by resources']
+skip      20 v3 set 3:   1218168   1213144   1217240   ['nothing'] ['no placement exists, tier-1: 64 skipped by resources']
+skip      20 v3 set 7:   1213816   1209272   1209800   ['nothing'] ['no placement exists, tier-1: 64 skipped by resources']
+skip      20 v4 set 3:   1717320   1722456   1949096   ['nothing'] ['no placement exists, tier-1: 64 skipped by resources']
+skip      20 v4 set 7:   1718600   1719752   1957112   ['nothing'] ['no placement exists, tier-1: 64 skipped by resources']
+skip     200 v0 set 3:    672904    682472    689160   ['nothing'] ['no placement exists, tier-1: 64 skipped by resources']
+skip     200 v0 set 7:    631496    632584    661336   ['nothing'] ['no placement exists, tier-1: 64 skipped by resources']
+skip     200 v3 set 3:  11695144  11684584  11701032   ['nothing'] ['no placement exists, tier-1: 64 skipped by resources']
+skip     200 v3 set 7:  11651432  11661272  11670792   ['nothing'] ['no placement exists, tier-1: 64 skipped by resources']
+skip     200 v4 set 3:  17131960  17142968  19086040   ['nothing'] ['no placement exists, tier-1: 64 skipped by resources']
+skip     200 v4 set 7:  17084040  17092120  19076936   ['nothing'] ['no placement exists, tier-1: 64 skipped by resources']
+verify     1 v0 set 3:     58952     55304     44608   ['nothing'] ['no placement found, tier-1: 64 failed verification']
+verify     1 v0 set 7:     45904     50592     55248   ['nothing'] ['no placement found, tier-1: 64 failed verification']
+verify     1 v3 set 3:    114440    115472    117984   ['nothing'] ['no placement found, tier-1: 64 failed verification']
+verify     1 v3 set 7:    110688    115552    111184   ['nothing'] ['no placement found, tier-1: 64 failed verification']
+verify     1 v4 set 3:    196800    196768    224912   ['nothing'] ['no placement found, tier-1: 64 failed verification']
+verify     1 v4 set 7:    186048    191520    234096   ['nothing'] ['no placement found, tier-1: 64 failed verification']
+verify    20 v0 set 3:     96856     98616    101544   ['nothing'] ['no placement found, tier-1: 64 failed verification']
+verify    20 v0 set 7:     92728     93912     84488   ['nothing'] ['no placement found, tier-1: 64 failed verification']
+verify    20 v3 set 3:   1302680   1294208   1304936   ['nothing'] ['no placement found, tier-1: 64 failed verification']
+verify    20 v3 set 7:   1296584   1292440   1298040   ['nothing'] ['no placement found, tier-1: 64 failed verification']
+verify    20 v4 set 3:   2783912   2797816   3546072   ['nothing'] ['no placement found, tier-1: 64 failed verification']
+verify    20 v4 set 7:   2775288   2775464   3554440   ['nothing'] ['no placement found, tier-1: 64 failed verification']
+verify   200 v0 set 3:    482408    462552    477992   ['nothing'] ['no placement found, tier-1: 64 failed verification']
+verify   200 v0 set 7:    465496    455336    472520   ['nothing'] ['no placement found, tier-1: 64 failed verification']
+verify   200 v3 set 3:  12671448  12641544  12673016   ['nothing'] ['no placement found, tier-1: 64 failed verification']
+verify   200 v3 set 7:  12637816  12648776  12656296   ['nothing'] ['no placement found, tier-1: 64 failed verification']
+verify   200 v4 set 3:  27788536  27784360  35406664   ['nothing'] ['no placement found, tier-1: 64 failed verification']
+verify   200 v4 set 7:  27764680  27765336  35417160   ['nothing'] ['no placement found, tier-1: 64 failed verification']

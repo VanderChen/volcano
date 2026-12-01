@@ -1,0 +1,111 @@
+goos: linux
+goarch: amd64
+pkg: volcano.sh/volcano/pkg/scheduler/actions/allocate
+cpu: AMD EPYC 9474F 48-Core Processor               
+                                                                                                    │    b0.txt    │
+                                                                                                    │    sec/op    │
+success/rack-jobs/racks=64/nodes=1024/jobs=20/tasks=8  2.724 ± 10%
+success/rack-jobs/racks=320/nodes=5120/jobs=20/tasks=8  31.56 ±  2%
+success/rack-jobs/racks=8/nodes=1024/jobs=20/tasks=8  1.024 ±  8%
+success/rack-jobs/racks=2000/nodes=4000/jobs=5/tasks=2  11.05 ±  1%
+success/rack-jobs/racks=10000/nodes=10000/jobs=2/tasks=2  86.46 ±  1%
+success/subgroup-jobs/racks=64/nodes=1024/jobs=8/subgroups=4/tasks=4  2.153 ±  7%
+success/subgroup-jobs/racks=64/nodes=64/jobs=8/subgroups=4/tasks=8  396.8m ±  7%
+failure/fragmented/racks=64/nodes=1024/jobs=20/tasks=8  74.23m ± 20%
+failure/fragmented/racks=320/nodes=5120/jobs=20/tasks=8  459.0m ± 24%
+failure/fragmented/racks=64/nodes=1024/jobs=8/subgroups=4/tasks=4  99.41m ±  7%
+failure/unmatched-selector/racks=64/nodes=1024/jobs=20/tasks=8  87.01m ±  7%
+geomean                                                                                                1.320
+
+                                                                                                    │       b0.txt       │
+                                                                                                    │ allocate-events/op │
+success/rack-jobs/racks=64/nodes=1024/jobs=20/tasks=8  20.58k ± 0%
+success/rack-jobs/racks=320/nodes=5120/jobs=20/tasks=8  102.5k ± 0%
+success/rack-jobs/racks=8/nodes=1024/jobs=20/tasks=8  2.720k ± 0%
+success/rack-jobs/racks=2000/nodes=4000/jobs=5/tasks=2  40.01k ± 0%
+success/rack-jobs/racks=10000/nodes=10000/jobs=2/tasks=2  80.00k ± 0%
+success/subgroup-jobs/racks=64/nodes=1024/jobs=8/subgroups=4/tasks=4  16.51k ± 0%
+success/subgroup-jobs/racks=64/nodes=64/jobs=8/subgroups=4/tasks=8  12.80k ± 0%
+failure/fragmented/racks=64/nodes=1024/jobs=20/tasks=8  0.000 ± 0%
+failure/fragmented/racks=320/nodes=5120/jobs=20/tasks=8  0.000 ± 0%
+failure/fragmented/racks=64/nodes=1024/jobs=8/subgroups=4/tasks=4  0.000 ± 0%
+failure/unmatched-selector/racks=64/nodes=1024/jobs=20/tasks=8  0.000 ± 0%
+geomean                                                                                                                ¹
+¹ summaries must be >0 to compute geomean
+
+                                                                                                    │        b0.txt        │
+                                                                                                    │ deallocate-events/op │
+success/rack-jobs/racks=64/nodes=1024/jobs=20/tasks=8  20.42k ± 0%
+success/rack-jobs/racks=320/nodes=5120/jobs=20/tasks=8  102.3k ± 0%
+success/rack-jobs/racks=8/nodes=1024/jobs=20/tasks=8  2.560k ± 0%
+success/rack-jobs/racks=2000/nodes=4000/jobs=5/tasks=2  40.00k ± 0%
+success/rack-jobs/racks=10000/nodes=10000/jobs=2/tasks=2  80.00k ± 0%
+success/subgroup-jobs/racks=64/nodes=1024/jobs=8/subgroups=4/tasks=4  16.38k ± 0%
+success/subgroup-jobs/racks=64/nodes=64/jobs=8/subgroups=4/tasks=8  12.54k ± 0%
+failure/fragmented/racks=64/nodes=1024/jobs=20/tasks=8  0.000 ± 0%
+failure/fragmented/racks=320/nodes=5120/jobs=20/tasks=8  0.000 ± 0%
+failure/fragmented/racks=64/nodes=1024/jobs=8/subgroups=4/tasks=4  0.000 ± 0%
+failure/unmatched-selector/racks=64/nodes=1024/jobs=20/tasks=8  0.000 ± 0%
+geomean                                                                                                                  ¹
+¹ summaries must be >0 to compute geomean
+
+                                                                                                    │    b0.txt     │
+                                                                                                    │ predicates/op │
+success/rack-jobs/racks=64/nodes=1024/jobs=20/tasks=8  163.2k ± 0%
+success/rack-jobs/racks=320/nodes=5120/jobs=20/tasks=8  818.6k ± 0%
+success/rack-jobs/racks=8/nodes=1024/jobs=20/tasks=8  133.1k ± 0%
+success/rack-jobs/racks=2000/nodes=4000/jobs=5/tasks=2  40.00k ± 0%
+success/rack-jobs/racks=10000/nodes=10000/jobs=2/tasks=2  40.00k ± 0%
+success/subgroup-jobs/racks=64/nodes=1024/jobs=8/subgroups=4/tasks=4  131.0k ± 0%
+success/subgroup-jobs/racks=64/nodes=64/jobs=8/subgroups=4/tasks=8  12.03k ± 0%
+failure/fragmented/racks=64/nodes=1024/jobs=20/tasks=8  0.000 ± 0%
+failure/fragmented/racks=320/nodes=5120/jobs=20/tasks=8  0.000 ± 0%
+failure/fragmented/racks=64/nodes=1024/jobs=8/subgroups=4/tasks=4  0.000 ± 0%
+failure/unmatched-selector/racks=64/nodes=1024/jobs=20/tasks=8  20.48k ± 0%
+geomean                                                                                                           ¹
+¹ summaries must be >0 to compute geomean
+
+                                                                                                    │      b0.txt      │
+                                                                                                    │ task-attempts/op │
+success/rack-jobs/racks=64/nodes=1024/jobs=20/tasks=8  10.21k ± 0%
+success/rack-jobs/racks=320/nodes=5120/jobs=20/tasks=8  51.17k ± 0%
+success/rack-jobs/racks=8/nodes=1024/jobs=20/tasks=8  1.280k ± 0%
+success/rack-jobs/racks=2000/nodes=4000/jobs=5/tasks=2  20.00k ± 0%
+success/rack-jobs/racks=10000/nodes=10000/jobs=2/tasks=2  40.00k ± 0%
+success/subgroup-jobs/racks=64/nodes=1024/jobs=8/subgroups=4/tasks=4  8.192k ± 0%
+success/subgroup-jobs/racks=64/nodes=64/jobs=8/subgroups=4/tasks=8  12.03k ± 0%
+failure/fragmented/racks=64/nodes=1024/jobs=20/tasks=8  1.280k ± 0%
+failure/fragmented/racks=320/nodes=5120/jobs=20/tasks=8  6.400k ± 0%
+failure/fragmented/racks=64/nodes=1024/jobs=8/subgroups=4/tasks=4  2.048k ± 0%
+failure/unmatched-selector/racks=64/nodes=1024/jobs=20/tasks=8  1.280k ± 0%
+geomean                                                                                                    6.654k
+
+                                                                                                    │    b0.txt    │
+                                                                                                    │     B/op     │
+success/rack-jobs/racks=64/nodes=1024/jobs=20/tasks=8  883.9Mi ± 1%
+success/rack-jobs/racks=320/nodes=5120/jobs=20/tasks=8  4.255Gi ± 0%
+success/rack-jobs/racks=8/nodes=1024/jobs=20/tasks=8  271.4Mi ± 0%
+success/rack-jobs/racks=2000/nodes=4000/jobs=5/tasks=2  1.233Gi ± 0%
+success/rack-jobs/racks=10000/nodes=10000/jobs=2/tasks=2  1.738Gi ± 0%
+success/subgroup-jobs/racks=64/nodes=1024/jobs=8/subgroups=4/tasks=4  712.1Mi ± 0%
+success/subgroup-jobs/racks=64/nodes=64/jobs=8/subgroups=4/tasks=8  307.0Mi ± 0%
+failure/fragmented/racks=64/nodes=1024/jobs=20/tasks=8  47.52Mi ± 0%
+failure/fragmented/racks=320/nodes=5120/jobs=20/tasks=8  236.8Mi ± 0%
+failure/fragmented/racks=64/nodes=1024/jobs=8/subgroups=4/tasks=4  65.34Mi ± 0%
+failure/unmatched-selector/racks=64/nodes=1024/jobs=20/tasks=8  52.74Mi ± 0%
+geomean                                                                                               373.8Mi
+
+                                                                                                    │   b0.txt    │
+                                                                                                    │  allocs/op  │
+success/rack-jobs/racks=64/nodes=1024/jobs=20/tasks=8  9.588M ± 0%
+success/rack-jobs/racks=320/nodes=5120/jobs=20/tasks=8  47.97M ± 0%
+success/rack-jobs/racks=8/nodes=1024/jobs=20/tasks=8  3.553M ± 0%
+success/rack-jobs/racks=2000/nodes=4000/jobs=5/tasks=2  12.17M ± 0%
+success/rack-jobs/racks=10000/nodes=10000/jobs=2/tasks=2  17.24M ± 0%
+success/subgroup-jobs/racks=64/nodes=1024/jobs=8/subgroups=4/tasks=4  8.220M ± 0%
+success/subgroup-jobs/racks=64/nodes=64/jobs=8/subgroups=4/tasks=8  3.477M ± 0%
+failure/fragmented/racks=64/nodes=1024/jobs=20/tasks=8  704.5k ± 0%
+failure/fragmented/racks=320/nodes=5120/jobs=20/tasks=8  3.506M ± 0%
+failure/fragmented/racks=64/nodes=1024/jobs=8/subgroups=4/tasks=4  974.3k ± 0%
+failure/unmatched-selector/racks=64/nodes=1024/jobs=20/tasks=8  829.9k ± 0%
+geomean                                                                                               4.601M

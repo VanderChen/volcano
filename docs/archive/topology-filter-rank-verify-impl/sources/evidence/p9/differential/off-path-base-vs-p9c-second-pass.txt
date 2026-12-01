@@ -1,0 +1,28 @@
+# The argument off, after the second pass of the code review: base 1a520955f against the tree of the final P9c tip (4dd951947), 6 sets of the other arguments per scenario.
+# command: P9_WITH_KINDS=1 scripts/off-dump.sh s2-off-prechecks base prechecks   (dumps of placements, task states, messages, callback counts, cache records; compared byte by byte)
+off-base-single-seed101: exit 0 3 chunks passed
+off-prechecks-single-seed101: exit 0 3 chunks passed
+single seed 101 scenarios 0..159: identical, 3166213 bytes, sha256 f778e8256b4edc82 / f778e8256b4edc82, 960 sessions
+single seed 101 scenarios 160..319: identical, 3225881 bytes, sha256 a6f59d37bd3d344c / a6f59d37bd3d344c, 960 sessions
+single seed 101 scenarios 320..479: identical, 3160685 bytes, sha256 e3aa271712c3170f / e3aa271712c3170f, 960 sessions
+off-base-multi-seed102: exit 0 3 chunks passed
+off-prechecks-multi-seed102: exit 0 3 chunks passed
+multi seed 102 scenarios 0..159: identical, 4885675 bytes, sha256 d12c407155b1cc5a / d12c407155b1cc5a, 960 sessions
+multi seed 102 scenarios 160..319: identical, 5272647 bytes, sha256 46ea77b24877fd12 / 46ea77b24877fd12, 960 sessions
+multi seed 102 scenarios 320..479: identical, 5346632 bytes, sha256 55b1163e0333efda / 55b1163e0333efda, 960 sessions
+off-base-noterminating-seed103: exit 0 2 chunks passed
+off-prechecks-noterminating-seed103: exit 0 2 chunks passed
+noterminating seed 103 scenarios 0..159: identical, 4386623 bytes, sha256 4fdc0ef54c440063 / 4fdc0ef54c440063, 960 sessions
+noterminating seed 103 scenarios 160..319: identical, 4111416 bytes, sha256 60629a2aa02cc502 / 60629a2aa02cc502, 960 sessions
+off-base-priority-seed104: exit 0 2 chunks passed
+off-prechecks-priority-seed104: exit 0 2 chunks passed
+priority seed 104 scenarios 0..159: identical, 4918326 bytes, sha256 2373a5eb456ef7b7 / 2373a5eb456ef7b7, 960 sessions
+priority seed 104 scenarios 160..319: identical, 4982256 bytes, sha256 bc9130d47a46be5f / bc9130d47a46be5f, 960 sessions
+off-base-kinds-seed105: exit 0 2 chunks passed
+off-prechecks-kinds-seed105: exit 0 2 chunks passed
+kinds seed 105 scenarios 0..159: identical, 5153228 bytes, sha256 47b6c59341682a3e / 47b6c59341682a3e, 960 sessions
+kinds seed 105 scenarios 160..319: identical, 5447739 bytes, sha256 d5ca79d8b9fbfa38 / d5ca79d8b9fbfa38, 960 sessions
+off-base-mixed-seed106: exit 0 2 chunks passed
+off-prechecks-mixed-seed106: exit 0 2 chunks passed
+mixed seed 106 scenarios 0..159: identical, 6073306 bytes, sha256 286ab434dc7f3955 / 286ab434dc7f3955, 960 sessions
+mixed seed 106 scenarios 160..319: identical, 6434968 bytes, sha256 550b9451b9ed4f1f / 550b9451b9ed4f1f, 960 sessions

@@ -1,0 +1,11 @@
+== eb80bcd7b test(allocate): place jobs with required anti-affinity across free domains
+build ok
+vet ok
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	40.715s
+== 129001e8d feat(allocate): record a job where its tasks are in a HyperNode it uses in part
+build ok
+vet ok
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	37.622s
+== ca0e75496 docs: describe the usable region of required PodGroup anti-affinity
+build ok
+done

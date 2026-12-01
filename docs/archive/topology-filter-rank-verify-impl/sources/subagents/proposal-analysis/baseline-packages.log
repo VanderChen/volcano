@@ -1,0 +1,9 @@
+# commit: 2006640ed881e632119eedb9d3fac82819402301 (unmodified, probe file removed)
+# cmd: go test ./pkg/scheduler/actions/allocate/ ./pkg/scheduler/framework/ ./pkg/scheduler/plugins/group-topology-affinity/ ./pkg/scheduler/plugins/network-topology-aware/ ./pkg/scheduler/util/ -count=1
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	33.318s
+ok  	volcano.sh/volcano/pkg/scheduler/framework	0.062s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/group-topology-affinity	0.050s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/network-topology-aware	0.121s
+ok  	volcano.sh/volcano/pkg/scheduler/util	0.027s
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:39.64
+	Maximum resident set size (kbytes): 1827328

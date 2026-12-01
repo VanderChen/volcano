@@ -1,0 +1,50 @@
+# Unschedulable job cache with and without subGroupJobRankVerifyEnable (scratch harness zz_scratch8_test.go), tip d8a41c4db.
+# One random job with SubGroup policy per scenario; base keys: deterministicTieBreak + hyperNodeRankVerify (+ hyperNodeFitBound).
+# 'recorded' = the fake cache got a Record call for the job at CloseSession. A record of an unplaced job that differs fails the test.
+## terminating pods: default, seed 73, 1500 scenarios
+  fitBound=false both-unplaced                                                                                        393
+  fitBound=false both-unplaced recorded(off)                                                                          83
+  fitBound=false placed                                                                                               1107
+  fitBound=false placed: RECORDED ONLY WITH THE RANK                                                                  4
+  fitBound=false placed: no task is left pending and the job is recorded, with the rank                               26
+  fitBound=false placed: no task is left pending and the job is recorded, without the rank                            108
+  fitBound=false placed: recorded by both                                                                             35
+  fitBound=false placed: recorded only without the rank                                                               89
+  fitBound=false placed: tasks are left pending, the job has no topology of its own and is recorded, with the rank    3
+  fitBound=false placed: tasks are left pending, the job has no topology of its own and is recorded, without the rank 2
+  fitBound=false total                                                                                                1500
+  fitBound=true both-unplaced                                                                                         393
+  fitBound=true both-unplaced recorded(off)                                                                           83
+  fitBound=true placed                                                                                                1107
+  fitBound=true placed: RECORDED ONLY WITH THE RANK                                                                   1
+  fitBound=true placed: no task is left pending and the job is recorded, with the rank                                11
+  fitBound=true placed: no task is left pending and the job is recorded, without the rank                             72
+  fitBound=true placed: recorded by both                                                                              17
+  fitBound=true placed: recorded only without the rank                                                                66
+  fitBound=true placed: tasks are left pending, the job has no topology of its own and is recorded, with the rank     1
+  fitBound=true placed: tasks are left pending, the job has no topology of its own and is recorded, without the rank  1
+  fitBound=true total                                                                                                 1500
+--- PASS: TestScratchCache (16.52s)
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	17.131s
+## terminating pods: sixth, seed 74, 1500 scenarios
+  fitBound=false both-unplaced                                                                                        396
+  fitBound=false both-unplaced recorded(off)                                                                          101
+  fitBound=false placed                                                                                               1104
+  fitBound=false placed: RECORDED ONLY WITH THE RANK                                                                  6
+  fitBound=false placed: no task is left pending and the job is recorded, with the rank                               23
+  fitBound=false placed: no task is left pending and the job is recorded, without the rank                            81
+  fitBound=false placed: recorded by both                                                                             21
+  fitBound=false placed: recorded only without the rank                                                               70
+  fitBound=false placed: tasks are left pending, the job has no topology of its own and is recorded, with the rank    1
+  fitBound=false placed: tasks are left pending, the job has no topology of its own and is recorded, without the rank 1
+  fitBound=false total                                                                                                1500
+  fitBound=true both-unplaced                                                                                         396
+  fitBound=true both-unplaced recorded(off)                                                                           101
+  fitBound=true placed                                                                                                1104
+  fitBound=true placed: no task is left pending and the job is recorded, with the rank                                9
+  fitBound=true placed: no task is left pending and the job is recorded, without the rank                             54
+  fitBound=true placed: recorded by both                                                                              10
+  fitBound=true placed: recorded only without the rank                                                                51
+  fitBound=true total                                                                                                 1500
+--- PASS: TestScratchCache (16.96s)
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	17.505s

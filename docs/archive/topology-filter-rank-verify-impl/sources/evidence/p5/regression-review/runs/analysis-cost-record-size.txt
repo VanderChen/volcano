@@ -1,0 +1,25 @@
+heap in use after the FIRST session is closed and collected, less the heap before it (bytes): the record of the session is in it with the argument
+(sessions 2-5 replace the record of the session before, so they show no difference). 4 zones x 16 racks x 4 nodes, 200 pending jobs.
+  verify  v0 set 3: base    3108392 off    3089424 on    3313640  on-off    224216 =     1121 bytes per job
+  verify  v0 set 7: base    2500448 off    2496368 on    2699360  on-off    202992 =     1015 bytes per job
+  verify  v3 set 3: base   15282352 off   15293928 on   16062704  on-off    768776 =     3844 bytes per job
+  verify  v3 set 7: base   14679968 off   14683904 on   15436864  on-off    752960 =     3765 bytes per job
+  verify  v4 set 3: base   30429920 off   30420160 on   38798696  on-off   8378536 =    41893 bytes per job
+  verify  v4 set 7: base   29803280 off   29807584 on   38183328  on-off   8375744 =    41879 bytes per job
+  skip    v0 set 3: base    4703944 off    4707512 on    4931120  on-off    223608 =     1118 bytes per job
+  skip    v0 set 7: base    4133952 off    4133632 on    4363600  on-off    229968 =     1150 bytes per job
+  skip    v3 set 3: base   15707448 off   15706912 on   16347024  on-off    640112 =     3201 bytes per job
+  skip    v3 set 7: base   15145216 off   15147200 on   15767584  on-off    620384 =     3102 bytes per job
+  skip    v4 set 3: base   21142016 off   21141936 on   23742264  on-off   2600328 =    13002 bytes per job
+  skip    v4 set 7: base   20579872 off   20580448 on   23159952  on-off   2579504 =    12898 bytes per job
+  place   v0 set 3: base    3225136 off    3225456 on    3450360  on-off    224904 =     1125 bytes per job
+  place   v0 set 7: base    2610760 off    2608024 on    2849768  on-off    241744 =     1209 bytes per job
+  place   v3 set 3: base   15316768 off   15309112 on   16110096  on-off    800984 =     4005 bytes per job
+  place   v3 set 7: base   14706152 off   14715688 on   15481976  on-off    766288 =     3831 bytes per job
+  place   v4 set 3: base   30203968 off   30218384 on   38508600  on-off   8290216 =    41451 bytes per job
+  place   v4 set 7: base   29585448 off   29586984 on   37867400  on-off   8280416 =    41402 bytes per job
+
+log of the FIRST session at -v=3, construction place (the job is placed in the last of 64 racks after 63 that fail): lines and bytes off / on
+    1 jobs: lines 105 / 106, bytes 14017 / 16338, kinds {'selected': 1}, bound jobs 1
+   20 jobs: lines 7011 / 7013, bytes 924119 / 926792, kinds {'selected': 2}, bound jobs 2
+  200 jobs: lines 75771 / 75773, bytes 10053159 / 10055832, kinds {'selected': 2}, bound jobs 2

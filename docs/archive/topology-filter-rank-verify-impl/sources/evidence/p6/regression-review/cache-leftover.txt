@@ -1,0 +1,118 @@
+######## wt-p6 (0edb15aad)
+=== RUN   TestP6CacheLeftover
+=== RUN   TestP6CacheLeftover/no_argument
+one session: job-group-0-task-0=bound@zone-0-rack-0-node-1 job-group-2-task-0=bound@zone-0-rack-0-node-1
+  record: predicates-resource-fit/predicate keys=node-growth/zone-0-rack-0-node-0/cpu,node-growth/zone-0-rack-0-node-0/memory,node-growth/zone-0-rack-0-node-1/cpu,node-growth/zone-0-rack-0-node-1/memory,pod-release/zone-0-rack-0-node-0/cpu,pod-release/zone-0-rack-0-node-0/memory,pod-release/zone-0-rack-0-node-1/cpu,pod-release/zone-0-rack-0-node-1/memory,rejected-task/ns-job-group-1-task-0 tasks=ns-job-group-1-task-0
+session 1: skipped by the cache at the start: [] (whole job: false); after the action: job-group-0-task-0=bound@zone-0-rack-0-node-0 job-group-2-task-0=bound@zone-0-rack-0-node-0
+session 2: skipped by the cache at the start: [job-group-1-task-0] (whole job: false); after the action: job-group-0-task-0=bound@zone-0-rack-0-node-0 job-group-2-task-0=bound@zone-0-rack-0-node-0
+session 3: skipped by the cache at the start: [job-group-1-task-0] (whole job: false); after the action: job-group-0-task-0=bound@zone-0-rack-0-node-0 job-group-2-task-0=bound@zone-0-rack-0-node-0
+session 4: skipped by the cache at the start: [job-group-1-task-0] (whole job: false); after the action: job-group-0-task-0=bound@zone-0-rack-0-node-0 job-group-2-task-0=bound@zone-0-rack-0-node-0
+=== RUN   TestP6CacheLeftover/tie
+one session: job-group-0-task-0=bound@zone-0-rack-0-node-0 job-group-2-task-0=bound@zone-0-rack-0-node-1
+  record: predicates-resource-fit/predicate keys=node-growth/zone-0-rack-0-node-0/cpu,node-growth/zone-0-rack-0-node-0/memory,node-growth/zone-0-rack-0-node-1/cpu,node-growth/zone-0-rack-0-node-1/memory,pod-release/zone-0-rack-0-node-0/cpu,pod-release/zone-0-rack-0-node-0/memory,pod-release/zone-0-rack-0-node-1/cpu,pod-release/zone-0-rack-0-node-1/memory,rejected-task/ns-job-group-1-task-0 tasks=ns-job-group-1-task-0
+session 1: skipped by the cache at the start: [] (whole job: false); after the action: job-group-0-task-0=bound@zone-0-rack-0-node-0 job-group-2-task-0=bound@zone-0-rack-0-node-1
+session 2: skipped by the cache at the start: [job-group-1-task-0] (whole job: false); after the action: job-group-0-task-0=bound@zone-0-rack-0-node-0 job-group-2-task-0=bound@zone-0-rack-0-node-1
+session 3: skipped by the cache at the start: [job-group-1-task-0] (whole job: false); after the action: job-group-0-task-0=bound@zone-0-rack-0-node-0 job-group-2-task-0=bound@zone-0-rack-0-node-1
+session 4: skipped by the cache at the start: [job-group-1-task-0] (whole job: false); after the action: job-group-0-task-0=bound@zone-0-rack-0-node-0 job-group-2-task-0=bound@zone-0-rack-0-node-1
+=== RUN   TestP6CacheLeftover/tie+rank
+one session: job-group-0-task-0=bound@zone-0-rack-0-node-0 job-group-2-task-0=bound@zone-0-rack-0-node-1
+  record: predicates-resource-fit/predicate keys=node-growth/zone-0-rack-0-node-0/cpu,node-growth/zone-0-rack-0-node-0/memory,node-growth/zone-0-rack-0-node-1/cpu,node-growth/zone-0-rack-0-node-1/memory,pod-release/zone-0-rack-0-node-0/cpu,pod-release/zone-0-rack-0-node-0/memory,pod-release/zone-0-rack-0-node-1/cpu,pod-release/zone-0-rack-0-node-1/memory,rejected-task/ns-job-group-1-task-0 tasks=ns-job-group-1-task-0
+session 1: skipped by the cache at the start: [] (whole job: false); after the action: job-group-0-task-0=bound@zone-0-rack-0-node-0 job-group-2-task-0=bound@zone-0-rack-0-node-1
+session 2: skipped by the cache at the start: [job-group-1-task-0] (whole job: false); after the action: job-group-0-task-0=bound@zone-0-rack-0-node-0 job-group-2-task-0=bound@zone-0-rack-0-node-1
+session 3: skipped by the cache at the start: [job-group-1-task-0] (whole job: false); after the action: job-group-0-task-0=bound@zone-0-rack-0-node-0 job-group-2-task-0=bound@zone-0-rack-0-node-1
+session 4: skipped by the cache at the start: [job-group-1-task-0] (whole job: false); after the action: job-group-0-task-0=bound@zone-0-rack-0-node-0 job-group-2-task-0=bound@zone-0-rack-0-node-1
+=== RUN   TestP6CacheLeftover/tie+rank+fit
+one session: job-group-0-task-0=bound@zone-0-rack-0-node-0 job-group-2-task-0=bound@zone-0-rack-0-node-1
+  record: not recorded
+session 1: skipped by the cache at the start: [] (whole job: false); after the action: job-group-0-task-0=bound@zone-0-rack-0-node-0 job-group-2-task-0=bound@zone-0-rack-0-node-1
+session 2: skipped by the cache at the start: [] (whole job: false); after the action: job-group-0-task-0=bound@zone-0-rack-0-node-0 job-group-1-task-0=bound@zone-0-rack-1-node-1 job-group-2-task-0=bound@zone-0-rack-0-node-1
+session 3: skipped by the cache at the start: [] (whole job: false); after the action: job-group-0-task-0=bound@zone-0-rack-0-node-0 job-group-1-task-0=bound@zone-0-rack-1-node-1 job-group-2-task-0=bound@zone-0-rack-0-node-1
+session 4: skipped by the cache at the start: [] (whole job: false); after the action: job-group-0-task-0=bound@zone-0-rack-0-node-0 job-group-1-task-0=bound@zone-0-rack-1-node-1 job-group-2-task-0=bound@zone-0-rack-0-node-1
+=== RUN   TestP6CacheLeftover/tie+rank+sg
+one session: job-group-0-task-0=bound@zone-0-rack-0-node-0 job-group-2-task-0=bound@zone-0-rack-0-node-1
+  record: predicates-resource-fit/predicate keys=node-growth/zone-0-rack-0-node-0/cpu,node-growth/zone-0-rack-0-node-0/memory,node-growth/zone-0-rack-0-node-1/cpu,node-growth/zone-0-rack-0-node-1/memory,pod-release/zone-0-rack-0-node-0/cpu,pod-release/zone-0-rack-0-node-0/memory,pod-release/zone-0-rack-0-node-1/cpu,pod-release/zone-0-rack-0-node-1/memory,rejected-task/ns-job-group-1-task-0 tasks=ns-job-group-1-task-0
+session 1: skipped by the cache at the start: [] (whole job: false); after the action: job-group-0-task-0=bound@zone-0-rack-0-node-0 job-group-2-task-0=bound@zone-0-rack-0-node-1
+session 2: skipped by the cache at the start: [job-group-1-task-0] (whole job: false); after the action: job-group-0-task-0=bound@zone-0-rack-0-node-0 job-group-2-task-0=bound@zone-0-rack-0-node-1
+session 3: skipped by the cache at the start: [job-group-1-task-0] (whole job: false); after the action: job-group-0-task-0=bound@zone-0-rack-0-node-0 job-group-2-task-0=bound@zone-0-rack-0-node-1
+session 4: skipped by the cache at the start: [job-group-1-task-0] (whole job: false); after the action: job-group-0-task-0=bound@zone-0-rack-0-node-0 job-group-2-task-0=bound@zone-0-rack-0-node-1
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	0.061s
+######## wt-p4 (6cbb5f4c3)
+=== RUN   TestP6CacheLeftover
+=== RUN   TestP6CacheLeftover/no_argument
+one session: job-group-0-task-0=bound@zone-0-rack-0-node-0 job-group-2-task-0=bound@zone-0-rack-0-node-1
+  record: predicates-resource-fit/predicate keys=node-growth/zone-0-rack-0-node-0/cpu,node-growth/zone-0-rack-0-node-0/memory,node-growth/zone-0-rack-0-node-1/cpu,node-growth/zone-0-rack-0-node-1/memory,pod-release/zone-0-rack-0-node-0/cpu,pod-release/zone-0-rack-0-node-0/memory,pod-release/zone-0-rack-0-node-1/cpu,pod-release/zone-0-rack-0-node-1/memory,rejected-task/ns-job-group-1-task-0 tasks=ns-job-group-1-task-0
+session 1: skipped by the cache at the start: [] (whole job: false); after the action: job-group-0-task-0=bound@zone-0-rack-0-node-0 job-group-2-task-0=bound@zone-0-rack-0-node-1
+session 2: skipped by the cache at the start: [job-group-1-task-0] (whole job: false); after the action: job-group-0-task-0=bound@zone-0-rack-0-node-0 job-group-2-task-0=bound@zone-0-rack-0-node-1
+session 3: skipped by the cache at the start: [job-group-1-task-0] (whole job: false); after the action: job-group-0-task-0=bound@zone-0-rack-0-node-0 job-group-2-task-0=bound@zone-0-rack-0-node-1
+session 4: skipped by the cache at the start: [job-group-1-task-0] (whole job: false); after the action: job-group-0-task-0=bound@zone-0-rack-0-node-0 job-group-2-task-0=bound@zone-0-rack-0-node-1
+=== RUN   TestP6CacheLeftover/tie
+one session: job-group-0-task-0=bound@zone-0-rack-0-node-0 job-group-2-task-0=bound@zone-0-rack-0-node-1
+  record: predicates-resource-fit/predicate keys=node-growth/zone-0-rack-0-node-0/cpu,node-growth/zone-0-rack-0-node-0/memory,node-growth/zone-0-rack-0-node-1/cpu,node-growth/zone-0-rack-0-node-1/memory,pod-release/zone-0-rack-0-node-0/cpu,pod-release/zone-0-rack-0-node-0/memory,pod-release/zone-0-rack-0-node-1/cpu,pod-release/zone-0-rack-0-node-1/memory,rejected-task/ns-job-group-1-task-0 tasks=ns-job-group-1-task-0
+session 1: skipped by the cache at the start: [] (whole job: false); after the action: job-group-0-task-0=bound@zone-0-rack-0-node-0 job-group-2-task-0=bound@zone-0-rack-0-node-1
+session 2: skipped by the cache at the start: [job-group-1-task-0] (whole job: false); after the action: job-group-0-task-0=bound@zone-0-rack-0-node-0 job-group-2-task-0=bound@zone-0-rack-0-node-1
+session 3: skipped by the cache at the start: [job-group-1-task-0] (whole job: false); after the action: job-group-0-task-0=bound@zone-0-rack-0-node-0 job-group-2-task-0=bound@zone-0-rack-0-node-1
+session 4: skipped by the cache at the start: [job-group-1-task-0] (whole job: false); after the action: job-group-0-task-0=bound@zone-0-rack-0-node-0 job-group-2-task-0=bound@zone-0-rack-0-node-1
+=== RUN   TestP6CacheLeftover/tie+rank
+one session: job-group-0-task-0=bound@zone-0-rack-0-node-0 job-group-2-task-0=bound@zone-0-rack-0-node-1
+  record: predicates-resource-fit/predicate keys=node-growth/zone-0-rack-0-node-0/cpu,node-growth/zone-0-rack-0-node-0/memory,node-growth/zone-0-rack-0-node-1/cpu,node-growth/zone-0-rack-0-node-1/memory,pod-release/zone-0-rack-0-node-0/cpu,pod-release/zone-0-rack-0-node-0/memory,pod-release/zone-0-rack-0-node-1/cpu,pod-release/zone-0-rack-0-node-1/memory,rejected-task/ns-job-group-1-task-0 tasks=ns-job-group-1-task-0
+session 1: skipped by the cache at the start: [] (whole job: false); after the action: job-group-0-task-0=bound@zone-0-rack-0-node-0 job-group-2-task-0=bound@zone-0-rack-0-node-1
+session 2: skipped by the cache at the start: [job-group-1-task-0] (whole job: false); after the action: job-group-0-task-0=bound@zone-0-rack-0-node-0 job-group-2-task-0=bound@zone-0-rack-0-node-1
+session 3: skipped by the cache at the start: [job-group-1-task-0] (whole job: false); after the action: job-group-0-task-0=bound@zone-0-rack-0-node-0 job-group-2-task-0=bound@zone-0-rack-0-node-1
+session 4: skipped by the cache at the start: [job-group-1-task-0] (whole job: false); after the action: job-group-0-task-0=bound@zone-0-rack-0-node-0 job-group-2-task-0=bound@zone-0-rack-0-node-1
+=== RUN   TestP6CacheLeftover/tie+rank+fit
+one session: job-group-0-task-0=bound@zone-0-rack-0-node-0 job-group-2-task-0=bound@zone-0-rack-0-node-1
+  record: not recorded
+session 1: skipped by the cache at the start: [] (whole job: false); after the action: job-group-0-task-0=bound@zone-0-rack-0-node-0 job-group-2-task-0=bound@zone-0-rack-0-node-1
+session 2: skipped by the cache at the start: [] (whole job: false); after the action: job-group-0-task-0=bound@zone-0-rack-0-node-0 job-group-1-task-0=bound@zone-0-rack-1-node-1 job-group-2-task-0=bound@zone-0-rack-0-node-1
+session 3: skipped by the cache at the start: [] (whole job: false); after the action: job-group-0-task-0=bound@zone-0-rack-0-node-0 job-group-1-task-0=bound@zone-0-rack-1-node-1 job-group-2-task-0=bound@zone-0-rack-0-node-1
+session 4: skipped by the cache at the start: [] (whole job: false); after the action: job-group-0-task-0=bound@zone-0-rack-0-node-0 job-group-1-task-0=bound@zone-0-rack-1-node-1 job-group-2-task-0=bound@zone-0-rack-0-node-1
+=== RUN   TestP6CacheLeftover/tie+rank+sg
+one session: job-group-0-task-0=bound@zone-0-rack-0-node-0 job-group-2-task-0=bound@zone-0-rack-0-node-1
+  record: predicates-resource-fit/predicate keys=node-growth/zone-0-rack-0-node-0/cpu,node-growth/zone-0-rack-0-node-0/memory,node-growth/zone-0-rack-0-node-1/cpu,node-growth/zone-0-rack-0-node-1/memory,pod-release/zone-0-rack-0-node-0/cpu,pod-release/zone-0-rack-0-node-0/memory,pod-release/zone-0-rack-0-node-1/cpu,pod-release/zone-0-rack-0-node-1/memory,rejected-task/ns-job-group-1-task-0 tasks=ns-job-group-1-task-0
+session 1: skipped by the cache at the start: [] (whole job: false); after the action: job-group-0-task-0=bound@zone-0-rack-0-node-0 job-group-2-task-0=bound@zone-0-rack-0-node-1
+session 2: skipped by the cache at the start: [job-group-1-task-0] (whole job: false); after the action: job-group-0-task-0=bound@zone-0-rack-0-node-0 job-group-2-task-0=bound@zone-0-rack-0-node-1
+session 3: skipped by the cache at the start: [job-group-1-task-0] (whole job: false); after the action: job-group-0-task-0=bound@zone-0-rack-0-node-0 job-group-2-task-0=bound@zone-0-rack-0-node-1
+session 4: skipped by the cache at the start: [job-group-1-task-0] (whole job: false); after the action: job-group-0-task-0=bound@zone-0-rack-0-node-0 job-group-2-task-0=bound@zone-0-rack-0-node-1
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	0.068s
+######## wt-base (2006640ed)
+pkg/scheduler/actions/allocate/zz_p6_cache_test.go:92:16: undefined: p6Variant
+FAIL	volcano.sh/volcano/pkg/scheduler/actions/allocate [build failed]
+FAIL
+######## wt-base (2006640ed)
+=== RUN   TestP6CacheLeftover
+=== RUN   TestP6CacheLeftover/no_argument
+one session: job-group-0-task-0=bound@zone-0-rack-0-node-1 job-group-2-task-0=bound@zone-0-rack-0-node-1
+  record: predicates-resource-fit/predicate keys=node-growth/zone-0-rack-0-node-0/cpu,node-growth/zone-0-rack-0-node-0/memory,node-growth/zone-0-rack-0-node-1/cpu,node-growth/zone-0-rack-0-node-1/memory,pod-release/zone-0-rack-0-node-0/cpu,pod-release/zone-0-rack-0-node-0/memory,pod-release/zone-0-rack-0-node-1/cpu,pod-release/zone-0-rack-0-node-1/memory,rejected-task/ns-job-group-1-task-0 tasks=ns-job-group-1-task-0
+session 1: skipped by the cache at the start: [] (whole job: false); after the action: job-group-0-task-0=bound@zone-0-rack-0-node-1 job-group-2-task-0=bound@zone-0-rack-0-node-0
+session 2: skipped by the cache at the start: [job-group-1-task-0] (whole job: false); after the action: job-group-0-task-0=bound@zone-0-rack-0-node-1 job-group-2-task-0=bound@zone-0-rack-0-node-0
+session 3: skipped by the cache at the start: [job-group-1-task-0] (whole job: false); after the action: job-group-0-task-0=bound@zone-0-rack-0-node-1 job-group-2-task-0=bound@zone-0-rack-0-node-0
+session 4: skipped by the cache at the start: [job-group-1-task-0] (whole job: false); after the action: job-group-0-task-0=bound@zone-0-rack-0-node-1 job-group-2-task-0=bound@zone-0-rack-0-node-0
+=== RUN   TestP6CacheLeftover/tie
+one session: job-group-0-task-0=bound@zone-0-rack-0-node-0 job-group-2-task-0=bound@zone-0-rack-0-node-1
+  record: predicates-resource-fit/predicate keys=node-growth/zone-0-rack-0-node-0/cpu,node-growth/zone-0-rack-0-node-0/memory,node-growth/zone-0-rack-0-node-1/cpu,node-growth/zone-0-rack-0-node-1/memory,pod-release/zone-0-rack-0-node-0/cpu,pod-release/zone-0-rack-0-node-0/memory,pod-release/zone-0-rack-0-node-1/cpu,pod-release/zone-0-rack-0-node-1/memory,rejected-task/ns-job-group-1-task-0 tasks=ns-job-group-1-task-0
+session 1: skipped by the cache at the start: [] (whole job: false); after the action: job-group-0-task-0=bound@zone-0-rack-0-node-0 job-group-2-task-0=bound@zone-0-rack-0-node-0
+session 2: skipped by the cache at the start: [job-group-1-task-0] (whole job: false); after the action: job-group-0-task-0=bound@zone-0-rack-0-node-0 job-group-2-task-0=bound@zone-0-rack-0-node-0
+session 3: skipped by the cache at the start: [job-group-1-task-0] (whole job: false); after the action: job-group-0-task-0=bound@zone-0-rack-0-node-0 job-group-2-task-0=bound@zone-0-rack-0-node-0
+session 4: skipped by the cache at the start: [job-group-1-task-0] (whole job: false); after the action: job-group-0-task-0=bound@zone-0-rack-0-node-0 job-group-2-task-0=bound@zone-0-rack-0-node-0
+=== RUN   TestP6CacheLeftover/tie+rank
+one session: job-group-0-task-0=bound@zone-0-rack-0-node-0 job-group-2-task-0=bound@zone-0-rack-0-node-0
+  record: predicates-resource-fit/predicate keys=node-growth/zone-0-rack-0-node-0/cpu,node-growth/zone-0-rack-0-node-0/memory,node-growth/zone-0-rack-0-node-1/cpu,node-growth/zone-0-rack-0-node-1/memory,pod-release/zone-0-rack-0-node-0/cpu,pod-release/zone-0-rack-0-node-0/memory,pod-release/zone-0-rack-0-node-1/cpu,pod-release/zone-0-rack-0-node-1/memory,rejected-task/ns-job-group-1-task-0 tasks=ns-job-group-1-task-0
+session 1: skipped by the cache at the start: [] (whole job: false); after the action: job-group-0-task-0=bound@zone-0-rack-0-node-0 job-group-2-task-0=bound@zone-0-rack-0-node-0
+session 2: skipped by the cache at the start: [job-group-1-task-0] (whole job: false); after the action: job-group-0-task-0=bound@zone-0-rack-0-node-0 job-group-2-task-0=bound@zone-0-rack-0-node-0
+session 3: skipped by the cache at the start: [job-group-1-task-0] (whole job: false); after the action: job-group-0-task-0=bound@zone-0-rack-0-node-0 job-group-2-task-0=bound@zone-0-rack-0-node-0
+session 4: skipped by the cache at the start: [job-group-1-task-0] (whole job: false); after the action: job-group-0-task-0=bound@zone-0-rack-0-node-0 job-group-2-task-0=bound@zone-0-rack-0-node-0
+=== RUN   TestP6CacheLeftover/tie+rank+fit
+one session: job-group-0-task-0=bound@zone-0-rack-0-node-0 job-group-2-task-0=bound@zone-0-rack-0-node-1
+  record: predicates-resource-fit/predicate keys=node-growth/zone-0-rack-0-node-0/cpu,node-growth/zone-0-rack-0-node-0/memory,node-growth/zone-0-rack-0-node-1/cpu,node-growth/zone-0-rack-0-node-1/memory,pod-release/zone-0-rack-0-node-0/cpu,pod-release/zone-0-rack-0-node-0/memory,pod-release/zone-0-rack-0-node-1/cpu,pod-release/zone-0-rack-0-node-1/memory,rejected-task/ns-job-group-1-task-0 tasks=ns-job-group-1-task-0
+session 1: skipped by the cache at the start: [] (whole job: false); after the action: job-group-0-task-0=bound@zone-0-rack-0-node-1 job-group-2-task-0=bound@zone-0-rack-0-node-1
+session 2: skipped by the cache at the start: [job-group-1-task-0] (whole job: false); after the action: job-group-0-task-0=bound@zone-0-rack-0-node-1 job-group-2-task-0=bound@zone-0-rack-0-node-1
+session 3: skipped by the cache at the start: [job-group-1-task-0] (whole job: false); after the action: job-group-0-task-0=bound@zone-0-rack-0-node-1 job-group-2-task-0=bound@zone-0-rack-0-node-1
+session 4: skipped by the cache at the start: [job-group-1-task-0] (whole job: false); after the action: job-group-0-task-0=bound@zone-0-rack-0-node-1 job-group-2-task-0=bound@zone-0-rack-0-node-1
+=== RUN   TestP6CacheLeftover/tie+rank+sg
+one session: job-group-0-task-0=bound@zone-0-rack-0-node-0 job-group-2-task-0=bound@zone-0-rack-0-node-1
+  record: predicates-resource-fit/predicate keys=node-growth/zone-0-rack-0-node-0/cpu,node-growth/zone-0-rack-0-node-0/memory,node-growth/zone-0-rack-0-node-1/cpu,node-growth/zone-0-rack-0-node-1/memory,pod-release/zone-0-rack-0-node-0/cpu,pod-release/zone-0-rack-0-node-0/memory,pod-release/zone-0-rack-0-node-1/cpu,pod-release/zone-0-rack-0-node-1/memory,rejected-task/ns-job-group-1-task-0 tasks=ns-job-group-1-task-0
+session 1: skipped by the cache at the start: [] (whole job: false); after the action: job-group-0-task-0=bound@zone-0-rack-0-node-1 job-group-2-task-0=bound@zone-0-rack-0-node-0
+session 2: skipped by the cache at the start: [job-group-1-task-0] (whole job: false); after the action: job-group-0-task-0=bound@zone-0-rack-0-node-1 job-group-2-task-0=bound@zone-0-rack-0-node-0
+session 3: skipped by the cache at the start: [job-group-1-task-0] (whole job: false); after the action: job-group-0-task-0=bound@zone-0-rack-0-node-1 job-group-2-task-0=bound@zone-0-rack-0-node-0
+session 4: skipped by the cache at the start: [job-group-1-task-0] (whole job: false); after the action: job-group-0-task-0=bound@zone-0-rack-0-node-1 job-group-2-task-0=bound@zone-0-rack-0-node-0
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	0.064s

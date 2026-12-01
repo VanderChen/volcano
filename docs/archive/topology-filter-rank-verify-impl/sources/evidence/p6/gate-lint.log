@@ -1,0 +1,10 @@
+$ GOTOOLCHAIN=go1.26.11 make lint
+hack/verify-golangci-lint.sh
+Checking golangci-lint installation ...
+golangci-lint not found.
+Installing golangci-lint v2.12.2 ...
+golangci-lint v2.12.2 installed successfully.
+Running golangci-lint ...
+0 issues.
+SUCCESS: golangci-lint verified.
+(exit 0)

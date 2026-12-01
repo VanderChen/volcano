@@ -1,0 +1,342 @@
+sess-p5-off (A) against sess-p5-on (B), tags trforget-G1-c1-k*: 15 file pairs
+
+=== set rank (2): 72 runs of consecutive sessions; ties at random: counts only
+                                                                                     A         B
+    PodGroup status writes                                                         398       399
+    pod status writes                                                             2664      2625
+    PodGroup events                                                               1238      1232
+    pod events                                                                    2664      2625
+    sessions                                                                      1440      1440
+    PodGroup status writes (stable)                                                187       187
+    pod status writes (stable)                                                    2102      2055
+    PodGroup events (stable)                                                      1003      1003
+    pod events (stable)                                                           2102      2055
+    sessions (stable)                                                             1299      1299
+    jobs seen in the stable sessions                                               126       126
+    jobs with a summary in the stable sessions                                       0        48
+    jobs whose message without the summary changes in the stable sessions           29        29
+    jobs whose summary changes in the stable sessions                                0        24
+    SUMMARY-ONLY PodGroup writes                                                     0         0
+    SUMMARY-ONLY PodGroup writes in the stable sessions                              0         0
+
+=== set tie+rank (3): 72 runs of consecutive sessions; compared exactly: 1440 sessions, 0 differ
+                                                                                     A         B
+    PodGroup status writes                                                         410       410
+    pod status writes                                                             2740      2740
+    PodGroup events                                                               1224      1224
+    pod events                                                                    2740      2740
+    sessions                                                                      1440      1440
+    PodGroup status writes (stable)                                                203       203
+    pod status writes (stable)                                                    2202      2202
+    PodGroup events (stable)                                                      1005      1005
+    pod events (stable)                                                           2202      2202
+    sessions (stable)                                                             1318      1318
+    jobs seen in the stable sessions                                               126       126
+    jobs with a summary in the stable sessions                                       0        48
+    jobs whose message without the summary changes in the stable sessions           29        29
+    jobs whose summary changes in the stable sessions                                0        25
+    SUMMARY-ONLY PodGroup writes                                                     0         0
+    SUMMARY-ONLY PodGroup writes in the stable sessions                              0         0
+
+=== set rank+fit (6): 72 runs of consecutive sessions; ties at random: counts only
+                                                                                     A         B
+    PodGroup status writes                                                         389       394
+    pod status writes                                                             2670      2723
+    PodGroup events                                                               1233      1232
+    pod events                                                                    2670      2723
+    sessions                                                                      1440      1440
+    PodGroup status writes (stable)                                                180       186
+    pod status writes (stable)                                                    2099      2125
+    PodGroup events (stable)                                                       995       995
+    pod events (stable)                                                           2099      2125
+    sessions (stable)                                                             1304      1304
+    jobs seen in the stable sessions                                               126       126
+    jobs with a summary in the stable sessions                                       0        48
+    jobs whose message without the summary changes in the stable sessions           29        29
+    jobs whose summary changes in the stable sessions                                0        26
+    SUMMARY-ONLY PodGroup writes                                                     0         0
+    SUMMARY-ONLY PodGroup writes in the stable sessions                              0         0
+
+=== set tie+rank+fit (7): 72 runs of consecutive sessions; compared exactly: 1440 sessions, 0 differ
+                                                                                     A         B
+    PodGroup status writes                                                         402       402
+    pod status writes                                                             2731      2731
+    PodGroup events                                                               1224      1224
+    pod events                                                                    2731      2731
+    sessions                                                                      1440      1440
+    PodGroup status writes (stable)                                                195       195
+    pod status writes (stable)                                                    2192      2192
+    PodGroup events (stable)                                                      1005      1005
+    pod events (stable)                                                           2192      2192
+    sessions (stable)                                                             1318      1318
+    jobs seen in the stable sessions                                               126       126
+    jobs with a summary in the stable sessions                                       0        48
+    jobs whose message without the summary changes in the stable sessions           29        29
+    jobs whose summary changes in the stable sessions                                0        26
+    SUMMARY-ONLY PodGroup writes                                                     0         0
+    SUMMARY-ONLY PodGroup writes in the stable sessions                              0         0
+
+=== set tie+rank+fit+sg (15): 72 runs of consecutive sessions; compared exactly: 1440 sessions, 0 differ
+                                                                                     A         B
+    PodGroup status writes                                                         398       398
+    pod status writes                                                             2550      2550
+    PodGroup events                                                               1170      1170
+    pod events                                                                    2550      2550
+    sessions                                                                      1440      1440
+    PodGroup status writes (stable)                                                186       186
+    pod status writes (stable)                                                    2011      2011
+    PodGroup events (stable)                                                       945       945
+    pod events (stable)                                                           2011      2011
+    sessions (stable)                                                             1316      1316
+    jobs seen in the stable sessions                                               126       126
+    jobs with a summary in the stable sessions                                       0        47
+    jobs whose message without the summary changes in the stable sessions           28        28
+    jobs whose summary changes in the stable sessions                                0        25
+    SUMMARY-ONLY PodGroup writes                                                     0         0
+    SUMMARY-ONLY PodGroup writes in the stable sessions                              0         0
+
+=== set tie+rank+fit+sg+queue (31): 72 runs of consecutive sessions; compared exactly: 1440 sessions, 0 differ
+                                                                                     A         B
+    PodGroup status writes                                                         403       403
+    pod status writes                                                             2531      2531
+    PodGroup events                                                               1170      1170
+    pod events                                                                    2531      2531
+    sessions                                                                      1440      1440
+    PodGroup status writes (stable)                                                191       191
+    pod status writes (stable)                                                    1994      1994
+    PodGroup events (stable)                                                       945       945
+    pod events (stable)                                                           1994      1994
+    sessions (stable)                                                             1316      1316
+    jobs seen in the stable sessions                                               126       126
+    jobs with a summary in the stable sessions                                       0        47
+    jobs whose message without the summary changes in the stable sessions           29        29
+    jobs whose summary changes in the stable sessions                                0        26
+    SUMMARY-ONLY PodGroup writes                                                     0         0
+    SUMMARY-ONLY PodGroup writes in the stable sessions                              0         0
+
+=== set rank+fit+sg+queue+retry (62): 72 runs of consecutive sessions; ties at random: counts only
+                                                                                     A         B
+    PodGroup status writes                                                         377       377
+    pod status writes                                                             2420      2418
+    PodGroup events                                                               1170      1169
+    pod events                                                                    2420      2418
+    sessions                                                                      1440      1440
+    PodGroup status writes (stable)                                                165       167
+    pod status writes (stable)                                                    1903      1908
+    PodGroup events (stable)                                                       945       945
+    pod events (stable)                                                           1903      1908
+    sessions (stable)                                                             1315      1315
+    jobs seen in the stable sessions                                               126       126
+    jobs with a summary in the stable sessions                                       0        47
+    jobs whose message without the summary changes in the stable sessions           26        26
+    jobs whose summary changes in the stable sessions                                0        22
+    SUMMARY-ONLY PodGroup writes                                                     0         0
+    SUMMARY-ONLY PodGroup writes in the stable sessions                              0         0
+
+=== set tie+rank+fit+sg+queue+retry (63): 72 runs of consecutive sessions; compared exactly: 1440 sessions, 0 differ
+                                                                                     A         B
+    PodGroup status writes                                                         387       387
+    pod status writes                                                             2450      2450
+    PodGroup events                                                               1170      1170
+    pod events                                                                    2450      2450
+    sessions                                                                      1440      1440
+    PodGroup status writes (stable)                                                175       175
+    pod status writes (stable)                                                    1913      1913
+    PodGroup events (stable)                                                       945       945
+    pod events (stable)                                                           1913      1913
+    sessions (stable)                                                             1316      1316
+    jobs seen in the stable sessions                                               126       126
+    jobs with a summary in the stable sessions                                       0        47
+    jobs whose message without the summary changes in the stable sessions           27        27
+    jobs whose summary changes in the stable sessions                                0        23
+    SUMMARY-ONLY PodGroup writes                                                     0         0
+    SUMMARY-ONLY PodGroup writes in the stable sessions                              0         0
+
+=== set rank+region (66): 18 runs of consecutive sessions; ties at random: counts only
+                                                                                     A         B
+    PodGroup status writes                                                         100       106
+    pod status writes                                                              686       727
+    PodGroup events                                                                310       310
+    pod events                                                                     686       727
+    sessions                                                                       360       360
+    PodGroup status writes (stable)                                                 52        59
+    pod status writes (stable)                                                     528       573
+    PodGroup events (stable)                                                       260       260
+    pod events (stable)                                                            528       573
+    sessions (stable)                                                              330       330
+    jobs seen in the stable sessions                                                29        29
+    jobs with a summary in the stable sessions                                       0        13
+    jobs whose message without the summary changes in the stable sessions            6         6
+    jobs whose summary changes in the stable sessions                                0         4
+    SUMMARY-ONLY PodGroup writes                                                     0         0
+    SUMMARY-ONLY PodGroup writes in the stable sessions                              0         0
+
+=== set tie+rank+region (67): 18 runs of consecutive sessions; compared exactly: 360 sessions, 0 differ
+                                                                                     A         B
+    PodGroup status writes                                                          94        94
+    pod status writes                                                              689       689
+    PodGroup events                                                                310       310
+    pod events                                                                     689       689
+    sessions                                                                       360       360
+    PodGroup status writes (stable)                                                 46        46
+    pod status writes (stable)                                                     532       532
+    PodGroup events (stable)                                                       260       260
+    pod events (stable)                                                            532       532
+    sessions (stable)                                                              330       330
+    jobs seen in the stable sessions                                                29        29
+    jobs with a summary in the stable sessions                                       0        12
+    jobs whose message without the summary changes in the stable sessions            6         6
+    jobs whose summary changes in the stable sessions                                0         4
+    SUMMARY-ONLY PodGroup writes                                                     0         0
+    SUMMARY-ONLY PodGroup writes in the stable sessions                              0         0
+
+=== set rank+fit+region (70): 18 runs of consecutive sessions; ties at random: counts only
+                                                                                     A         B
+    PodGroup status writes                                                          95        98
+    pod status writes                                                              688       719
+    PodGroup events                                                                310       310
+    pod events                                                                     688       719
+    sessions                                                                       360       360
+    PodGroup status writes (stable)                                                 48        51
+    pod status writes (stable)                                                     540       571
+    PodGroup events (stable)                                                       260       260
+    pod events (stable)                                                            540       571
+    sessions (stable)                                                              330       330
+    jobs seen in the stable sessions                                                29        29
+    jobs with a summary in the stable sessions                                       0        12
+    jobs whose message without the summary changes in the stable sessions            6         6
+    jobs whose summary changes in the stable sessions                                0         4
+    SUMMARY-ONLY PodGroup writes                                                     0         0
+    SUMMARY-ONLY PodGroup writes in the stable sessions                              0         0
+
+=== set tie+rank+fit+region (71): 18 runs of consecutive sessions; compared exactly: 360 sessions, 0 differ
+                                                                                     A         B
+    PodGroup status writes                                                          94        94
+    pod status writes                                                              700       700
+    PodGroup events                                                                310       310
+    pod events                                                                     700       700
+    sessions                                                                       360       360
+    PodGroup status writes (stable)                                                 46        46
+    pod status writes (stable)                                                     542       542
+    PodGroup events (stable)                                                       260       260
+    pod events (stable)                                                            542       542
+    sessions (stable)                                                              330       330
+    jobs seen in the stable sessions                                                29        29
+    jobs with a summary in the stable sessions                                       0        12
+    jobs whose message without the summary changes in the stable sessions            6         6
+    jobs whose summary changes in the stable sessions                                0         4
+    SUMMARY-ONLY PodGroup writes                                                     0         0
+    SUMMARY-ONLY PodGroup writes in the stable sessions                              0         0
+
+=== set tie+rank+fit+sg+region (79): 18 runs of consecutive sessions; compared exactly: 360 sessions, 0 differ
+                                                                                     A         B
+    PodGroup status writes                                                          95        95
+    pod status writes                                                              572       572
+    PodGroup events                                                                292       292
+    pod events                                                                     572       572
+    sessions                                                                       360       360
+    PodGroup status writes (stable)                                                 46        46
+    pod status writes (stable)                                                     434       434
+    PodGroup events (stable)                                                       242       242
+    pod events (stable)                                                            434       434
+    sessions (stable)                                                              330       330
+    jobs seen in the stable sessions                                                29        29
+    jobs with a summary in the stable sessions                                       0        12
+    jobs whose message without the summary changes in the stable sessions            6         6
+    jobs whose summary changes in the stable sessions                                0         4
+    SUMMARY-ONLY PodGroup writes                                                     0         0
+    SUMMARY-ONLY PodGroup writes in the stable sessions                              0         0
+
+=== set tie+rank+fit+sg+queue+region (95): 18 runs of consecutive sessions; compared exactly: 360 sessions, 0 differ
+                                                                                     A         B
+    PodGroup status writes                                                          95        95
+    pod status writes                                                              572       572
+    PodGroup events                                                                292       292
+    pod events                                                                     572       572
+    sessions                                                                       360       360
+    PodGroup status writes (stable)                                                 46        46
+    pod status writes (stable)                                                     434       434
+    PodGroup events (stable)                                                       242       242
+    pod events (stable)                                                            434       434
+    sessions (stable)                                                              330       330
+    jobs seen in the stable sessions                                                29        29
+    jobs with a summary in the stable sessions                                       0        12
+    jobs whose message without the summary changes in the stable sessions            6         6
+    jobs whose summary changes in the stable sessions                                0         4
+    SUMMARY-ONLY PodGroup writes                                                     0         0
+    SUMMARY-ONLY PodGroup writes in the stable sessions                              0         0
+
+=== set rank+fit+sg+queue+retry+region (126): 18 runs of consecutive sessions; ties at random: counts only
+                                                                                     A         B
+    PodGroup status writes                                                          82        89
+    pod status writes                                                              521       480
+    PodGroup events                                                                274       274
+    pod events                                                                     521       480
+    sessions                                                                       360       360
+    PodGroup status writes (stable)                                                 33        39
+    pod status writes (stable)                                                     389       351
+    PodGroup events (stable)                                                       223       223
+    pod events (stable)                                                            389       351
+    sessions (stable)                                                              329       329
+    jobs seen in the stable sessions                                                29        29
+    jobs with a summary in the stable sessions                                       0        11
+    jobs whose message without the summary changes in the stable sessions            4         4
+    jobs whose summary changes in the stable sessions                                0         1
+    SUMMARY-ONLY PodGroup writes                                                     0         0
+    SUMMARY-ONLY PodGroup writes in the stable sessions                              0         0
+
+=== set tie+rank+fit+sg+queue+retry+region (127): 18 runs of consecutive sessions; compared exactly: 360 sessions, 0 differ
+                                                                                     A         B
+    PodGroup status writes                                                          80        80
+    pod status writes                                                              490       490
+    PodGroup events                                                                274       274
+    pod events                                                                     490       490
+    sessions                                                                       360       360
+    PodGroup status writes (stable)                                                 30        30
+    pod status writes (stable)                                                     355       355
+    PodGroup events (stable)                                                       223       223
+    pod events (stable)                                                            355       355
+    sessions (stable)                                                              329       329
+    jobs seen in the stable sessions                                                29        29
+    jobs with a summary in the stable sessions                                       0        11
+    jobs whose message without the summary changes in the stable sessions            4         4
+    jobs whose summary changes in the stable sessions                                0         1
+    SUMMARY-ONLY PodGroup writes                                                     0         0
+    SUMMARY-ONLY PodGroup writes in the stable sessions                              0         0
+
+=== all sets: 720 runs; compared exactly 9000 sessions, 0 differ beyond the summary
+                                                                                     A         B
+    PodGroup status writes                                                        3899      3921
+    pod status writes                                                            25674     25717
+    PodGroup events                                                              11971     11963
+    pod events                                                                   25674     25717
+    sessions                                                                     14400     14400
+    PodGroup status writes (stable)                                               1829      1853
+    pod status writes (stable)                                                   20170     20192
+    PodGroup events (stable)                                                      9758      9758
+    pod events (stable)                                                          20170     20192
+    sessions (stable)                                                            13140     13140
+    jobs seen in the stable sessions                                              1240      1240
+    jobs with a summary in the stable sessions                                       0       475
+    jobs whose message without the summary changes in the stable sessions          270       270
+    jobs whose summary changes in the stable sessions                                0       223
+    JOBS WHOSE SUMMARY CHANGES WHILE THE REST OF THE MESSAGE DOES NOT                0         0
+    SUMMARY-ONLY PodGroup writes                                                     0         0
+    SUMMARY-ONLY PodGroup writes in the stable sessions                              0         0
+    SUMMARY IN A POD STATUS                                                          0         0
+    SUMMARY IN A POD EVENT                                                           0         0
+    SUMMARY OUTSIDE THE GRAMMAR                                                      0         0
+
+=== the sets with deterministicTieBreakEnable only (the two arms see the same ties)
+    PodGroup status writes                                                        2458      2458
+    pod status writes                                                            16025     16025
+    PodGroup events                                                               7436      7436
+    pod events                                                                   16025     16025
+    sessions                                                                      9000      9000
+
+=== summary-only PodGroup writes by session: {}
+--- summary changes with the message (B)
+    anti-s25-trforget-G1-c1-k0 scenario 4 set rank+region (66) job0: 2:[nothing/allocate=true tasks=0] - | 3:[nothing/allocate=true tasks=0] - | 4:[nothing/allocate=true tasks=0] - | 5:[nothing/allocate=true tasks=0] - | 6:[nothing] no placement found, tier-1: 6 failed verification; tier-2: 3 failed verification; tier-3: 1 failed verification; tier-4: 1 failed verification | 7:[nothing/allocate=true tasks=0] - | 8:[nothing/allocate=true tasks=0] - | 9:[nothing/allocate=true tasks=0] -
+    anti-s25-trforget-G1-c1-k0 scenario 4 set tie+rank+region (67) job0: 2:[nothing/allocate=true tasks=0] - | 3:[nothing/allocate=true tasks=0] - | 4:[nothing/allocate=true tasks=0] - | 5:[nothing/allocate=true tasks=0] - | 6:[nothing] no placement found, tier-1: 6 failed verification; tier-2: 3 failed verification; tier-3: 1 failed verification; tier-4: 1 failed verification | 7:[nothing/allocate=true tasks=0] - | 8:[nothing/allocate=true tasks=0] - | 9:[nothing/allocate=true tasks=0] -
+    anti-s25-trforget-G1-c1-k0 scenario 4 set rank+fit+region (70) job0: 2:[nothing/allocate=true tasks=0] - | 3:[nothing/allocate=true tasks=0] - | 4:[nothing/allocate=true tasks=0] - | 5:[nothing/allocate=true tasks=0] - | 6:[nothing] no placement found, tier-1: 5 failed verification, 1 skipped by resources; tier-2: 3 failed verification; tier-3: 1 failed verification; tier-4: 1 failed verification | 7:[nothing/allocate=true tasks=0] - | 8:[nothing/allocate=true tasks=0] - | 9:[nothing/allocate=true tasks=0] -
+    anti-s25-trforget-G1-c1-k0 scenario 4 set tie+rank+fit+region (71) job0: 2:[nothing/allocate=true tasks=0] - | 3:[nothing/allocate=true tasks=0] - | 4:[nothing/allocate=true tasks=0] - | 5:[nothing/allocate=true tasks=0] - | 6:[nothing] no placement found, tier-1: 5 failed verification, 1 skipped by resources; tier-2: 3 failed verification; tier-3: 1 failed verification; tier-4: 1 failed verification | 7:[nothing/allocate=true tasks=0] - | 8:[nothing/allocate=true tasks=0] - | 9:[nothing/allocate=true tasks=0] -

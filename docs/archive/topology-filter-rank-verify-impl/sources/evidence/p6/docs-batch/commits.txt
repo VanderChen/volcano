@@ -1,0 +1,9 @@
+tip: c9478ca04d5de934d793b84e4e57071915d110cc
+c9478ca04 docs: describe subGroupJobRankVerifyEnable
+87fac723b feat(allocate): rank the HyperNodes of a job with SubGroups
+0f36d2b09 feat(allocate): score the HyperNodes of a job with SubGroups beforehand
+
+$ git diff --stat d8a41c4db HEAD
+ docs/user-guide/how_to_configure_scheduler.md | 59 ++++++++++++++++++---------
+ 1 file changed, 40 insertions(+), 19 deletions(-)
+$ git diff --stat e66a85dd5 87fac723b   (the feature commit: message only)

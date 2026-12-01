@@ -1,0 +1,14 @@
+same: fits-best: racks used per run
+same: fits-best: racks per pod
+same: fits-best: PodGroup annotations and phase
+same: best-fails: racks used per run
+same: best-fails: racks per pod
+same: best-fails: PodGroup annotations and phase
+same: subgroups: racks used per run
+same: subgroups: racks per pod
+same: subgroups: PodGroup annotations and phase
+same: no-fit: messages on the PodGroup and the pods, pod phases, PodGroup updates
+same: fits-best: HyperNodes tried and chosen (30 log lines)
+same: best-fails: HyperNodes tried and chosen (27 log lines)
+same: subgroups: HyperNodes tried and chosen (33 log lines)
+same: no-fit: HyperNodes tried and chosen (24 log lines)

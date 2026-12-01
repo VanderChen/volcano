@@ -1,0 +1,21 @@
+      4    gained by p9b, pods of one size
+     32    lost by p9b, pods of a SubGroup differ in size
+      4    lost by p9b, pods of one size
+     72    with SubGroups whose pods are of one size
+    116    with SubGroups whose pods differ in size
+      4  job-sessions gained by p9b
+     36  job-sessions lost by p9b
+    188  job-sessions placed by the retry of p9c
+      1  scenarios with a job gained by p9b
+      9  scenarios with a job lost by p9b
+   9600  sessions
+  s1 scenario 75 job0 [all] lost by p9b: nodes/rack 2, racks [2, 3], jobs 1; 5 x [1, 3] tier 2 size 2 min 5; minMember 10; p9c bound [('zone-1', 2, 'succeeded', 5)] | p9b [('zone-1', 0, 'promoted_subgroup_blocked_again', 1)]
+  s4 scenario 161 job1 [all] lost by p9b: nodes/rack 3, racks [2], jobs 2; 5 x [1, 3] tier 1 size 2 min 3; minMember 0; p9c waiting [('zone-0-rack-1', 2, 'succeeded', 5)] | p9b [('zone-0-rack-1', 0, 'promoted_subgroup_blocked_again', 1), ('zone-0', 0, 'promoted_subgroup_blocked_again', 1)]
+  s5 scenario 154 job0 [all] lost by p9b: nodes/rack 3, racks [4], jobs 2; 4 x [3, 5] pool tier 2 size 2 min 0; minMember 7; p9c bound [('zone-0-rack-1', 3, 'step_bound', 4), ('zone-0-rack-0', 1, 'step_bound', 4), ('zone-0', 1, 'succeeded', 4)] | p9b [('zone-0-rack-1', 0, 'promoted_subgroup_blocked_again', 1), ('zone-0-rack-0', 0, 'promoted_subgroup_blocked_again', 1), ('zone-0', 0, 'promoted_subgroup_blocked_again', 1), ('<cluster-top-hypernode>', 0, 'promoted_subgroup_blocked_again', 1)]
+  s5 scenario 213 job0 [all] lost by p9b: nodes/rack 3, racks [2], jobs 2; 3 x [3, 5] tier 0 size 2 min 2; minMember 0; p9c waiting [('zone-0', 1, 'succeeded', 3)] | p9b [('zone-0', 0, 'promoted_subgroup_blocked_again', 1)]
+  s5 scenario 213 job1 [all] gained by p9b: nodes/rack 3, racks [2], jobs 2; 5 x [1] tier 0 size 1 min 5; 1 x [2] pool tier 1 size 1 min 1; minMember 0; p9c nothing [] | p9b []
+  s6 scenario 152 job0 [all] lost by p9b: nodes/rack 2, racks [3], jobs 1; 4 x [1, 3] pool tier 2 size 2 min 4; minMember 0; p9c bound [('zone-0', 2, 'succeeded', 4)] | p9b [('zone-0', 0, 'promoted_subgroup_blocked_again', 1)]
+  s8 scenario 79 job1 [all] lost by p9b: nodes/rack 2, racks [4], jobs 2; 4 x [2] pool tier 2 size 1 min 4; 2 x [3] pool tier 2 size 1 min 2; minMember 0; p9c bound [('zone-0-rack-0', 5, 'succeeded', 6)] | p9b [('zone-0-rack-0', 4, 'step_bound', 2), ('zone-0', 4, 'step_bound', 2)]
+  s8 scenario 209 job0 [all] lost by p9b: nodes/rack 3, racks [3, 2], jobs 1; 4 x [3, 5] pool tier 2 size 2 min 4; 3 x [1] tier 1 size 1 min 3; minMember 0; p9c bound [('zone-0', 1, 'succeeded', 7)] | p9b [('zone-0', 0, 'promoted_subgroup_blocked_again', 2), ('<cluster-top-hypernode>', 0, 'promoted_subgroup_blocked_again', 2)]
+  s9 scenario 158 job0 [all] lost by p9b: nodes/rack 2, racks [2], jobs 1; 5 x [2, 3] tier 1 size 2 min 5; minMember 0; p9c waiting [('zone-0', 1, 'succeeded', 5)] | p9b [('zone-0', 0, 'promoted_subgroup_blocked_again', 1)]
+  s10 scenario 97 job0 [all] lost by p9b: nodes/rack 3, racks [2, 2], jobs 1; 5 x [3, 4] tier 0 size 2 min 5; 2 x [1] tier 0 size 1 min 2; minMember 0; p9c bound [('zone-1', 3, 'succeeded', 7)] | p9b [('zone-1', 0, 'promoted_subgroup_blocked_again', 2)]

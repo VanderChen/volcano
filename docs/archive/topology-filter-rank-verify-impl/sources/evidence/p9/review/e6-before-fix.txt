@@ -1,0 +1,44 @@
+# E6 (second pass of the code review, finding S2-2): a SubGroup that is nominated to a HyperNode outside the candidate, in a job without
+# network topology. Scratch test .015-p9-scratch/harness/zz_e6_test.go (kept as evidence/p9/review/zz_e6_test.go), run at d942869d7 (P9a)
+# and 079edaa8e (P9c), before the fix. Zone with rack 0 (two nodes with 1 CPU free each, the first of pool a) and rack 1 (one node with
+# 2 CPUs free). SubGroups: N (two pods, nominated to rack 1), X (any node), Y (pool a); the job needs all four pods.
+#
+# The reviewer's scenario has N with ONE pod. With one pod the finding does not show: the nomination of a SubGroup of one pod is gone
+# after the first trial that allocates the pod (api.SubJobInfo clears NominatedHyperNode when its tasks go to zero, which happens while
+# the status of its only task is updated: pkg/scheduler/api/sub_job_info.go, 'Clear NominatedHyperNode if the subJob scaled down to 0').
+# The retry then sees N without a nomination, N is placed inside the candidate, and rack 0 is short in fact: P9a ends rack 0
+# {3, step_bound}. That loss of the nomination is in 1a520955f and is not touched here. With N of TWO pods the nomination stays:
+#
+# d942869d7 (P9a): rack 0 {1, succeeded}: Y -> a0, N -> rack 1 by its nomination, X -> b0.
+# 079edaa8e (P9c): rack 0 {0, capacity_short}, rack 1 {0, capacity_short}, zone {1, succeeded}.
+# Result: CONFIRMED - P9c leaves out a candidate in which the retry of P9a places the job.
+
+## at 079edaa8e (pool node 0 = the node X prefers is the one of pool a)
+pool node 0, trying all, retry false: placed map[]; ends map[]
+pool node 0, trying all, retry true: placed map[job-n-0:zone-0-rack-1-node-0 job-n-1:zone-0-rack-1-node-0 job-x:zone-0-rack-0-node-1 job-y:zone-0-rack-0-node-0]; ends map[zone-0:{1 succeeded} zone-0-rack-0:{0 capacity_short} zone-0-rack-1:{0 capacity_short}]
+pool node 0, rankVerify, retry false: placed map[]; ends map[]
+pool node 0, rankVerify, retry true: placed map[job-n-0:zone-0-rack-1-node-0 job-n-1:zone-0-rack-1-node-0 job-x:zone-0-rack-0-node-1 job-y:zone-0-rack-0-node-0]; ends map[zone-0:{1 succeeded} zone-0-rack-0:{0 capacity_short} zone-0-rack-1:{0 capacity_short}]
+pool node 0, every other argument, retry false: placed map[]; ends map[]
+pool node 0, every other argument, retry true: placed map[job-n-0:zone-0-rack-1-node-0 job-n-1:zone-0-rack-1-node-0 job-x:zone-0-rack-0-node-1 job-y:zone-0-rack-0-node-0]; ends map[zone-0:{1 succeeded} zone-0-rack-0:{0 capacity_short} zone-0-rack-1:{0 capacity_short}]
+pool node 1, trying all, retry false: placed map[job-n-0:zone-0-rack-1-node-0 job-n-1:zone-0-rack-1-node-0 job-x:zone-0-rack-0-node-0 job-y:zone-0-rack-0-node-1]; ends map[]
+pool node 1, trying all, retry true: placed map[job-n-0:zone-0-rack-1-node-0 job-n-1:zone-0-rack-1-node-0 job-x:zone-0-rack-0-node-0 job-y:zone-0-rack-0-node-1]; ends map[]
+pool node 1, rankVerify, retry false: placed map[job-n-0:zone-0-rack-1-node-0 job-n-1:zone-0-rack-1-node-0 job-x:zone-0-rack-0-node-0 job-y:zone-0-rack-0-node-1]; ends map[]
+pool node 1, rankVerify, retry true: placed map[job-n-0:zone-0-rack-1-node-0 job-n-1:zone-0-rack-1-node-0 job-x:zone-0-rack-0-node-0 job-y:zone-0-rack-0-node-1]; ends map[]
+pool node 1, every other argument, retry false: placed map[job-n-0:zone-0-rack-1-node-0 job-n-1:zone-0-rack-1-node-0 job-x:zone-0-rack-0-node-0 job-y:zone-0-rack-0-node-1]; ends map[]
+pool node 1, every other argument, retry true: placed map[job-n-0:zone-0-rack-1-node-0 job-n-1:zone-0-rack-1-node-0 job-x:zone-0-rack-0-node-0 job-y:zone-0-rack-0-node-1]; ends map[]
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	0.091s
+
+## at d942869d7
+pool node 0, trying all, retry false: placed map[]; ends map[]
+pool node 0, trying all, retry true: placed map[job-n-0:zone-0-rack-1-node-0 job-n-1:zone-0-rack-1-node-0 job-x:zone-0-rack-0-node-1 job-y:zone-0-rack-0-node-0]; ends map[zone-0-rack-0:{1 succeeded}]
+pool node 0, rankVerify, retry false: placed map[]; ends map[]
+pool node 0, rankVerify, retry true: placed map[job-n-0:zone-0-rack-1-node-0 job-n-1:zone-0-rack-1-node-0 job-x:zone-0-rack-0-node-1 job-y:zone-0-rack-0-node-0]; ends map[zone-0-rack-0:{1 succeeded}]
+pool node 0, every other argument, retry false: placed map[]; ends map[]
+pool node 0, every other argument, retry true: placed map[job-n-0:zone-0-rack-1-node-0 job-n-1:zone-0-rack-1-node-0 job-x:zone-0-rack-0-node-1 job-y:zone-0-rack-0-node-0]; ends map[zone-0-rack-0:{1 succeeded}]
+pool node 1, trying all, retry false: placed map[job-n-0:zone-0-rack-1-node-0 job-n-1:zone-0-rack-1-node-0 job-x:zone-0-rack-0-node-0 job-y:zone-0-rack-0-node-1]; ends map[]
+pool node 1, trying all, retry true: placed map[job-n-0:zone-0-rack-1-node-0 job-n-1:zone-0-rack-1-node-0 job-x:zone-0-rack-0-node-0 job-y:zone-0-rack-0-node-1]; ends map[]
+pool node 1, rankVerify, retry false: placed map[job-n-0:zone-0-rack-1-node-0 job-n-1:zone-0-rack-1-node-0 job-x:zone-0-rack-0-node-0 job-y:zone-0-rack-0-node-1]; ends map[]
+pool node 1, rankVerify, retry true: placed map[job-n-0:zone-0-rack-1-node-0 job-n-1:zone-0-rack-1-node-0 job-x:zone-0-rack-0-node-0 job-y:zone-0-rack-0-node-1]; ends map[]
+pool node 1, every other argument, retry false: placed map[job-n-0:zone-0-rack-1-node-0 job-n-1:zone-0-rack-1-node-0 job-x:zone-0-rack-0-node-0 job-y:zone-0-rack-0-node-1]; ends map[]
+pool node 1, every other argument, retry true: placed map[job-n-0:zone-0-rack-1-node-0 job-n-1:zone-0-rack-1-node-0 job-x:zone-0-rack-0-node-0 job-y:zone-0-rack-0-node-1]; ends map[]
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	0.094s

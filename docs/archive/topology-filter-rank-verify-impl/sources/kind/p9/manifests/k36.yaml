@@ -1,0 +1,53 @@
+apiVersion: batch.volcano.sh/v1alpha1
+kind: Job
+metadata:
+  name: k36
+  namespace: default
+  labels: {vc015/vcjob: "true"}
+spec:
+  schedulerName: volcano
+  queue: default
+  minAvailable: 10
+  tasks:
+  - name: a-wide
+    replicas: 2
+    partitionPolicy:
+      totalPartitions: 1
+      partitionSize: 2
+      minPartitions: 1
+      networkTopology: {mode: hard, highestTierAllowed: 2}
+    template:
+      metadata:
+        labels: {vc015/job: k36}
+      spec:
+        restartPolicy: Never
+        terminationGracePeriodSeconds: 0
+        containers:
+        - name: main
+          image: busybox:1.36
+          imagePullPolicy: IfNotPresent
+          command: ["sleep", "36000"]
+          resources:
+            requests: {vc015.volcano.sh/slot: "4"}
+            limits: {vc015.volcano.sh/slot: "4"}
+  - name: b-narrow
+    replicas: 8
+    partitionPolicy:
+      totalPartitions: 4
+      partitionSize: 2
+      minPartitions: 4
+      networkTopology: {mode: hard, highestTierAllowed: 1}
+    template:
+      metadata:
+        labels: {vc015/job: k36}
+      spec:
+        restartPolicy: Never
+        terminationGracePeriodSeconds: 0
+        containers:
+        - name: main
+          image: busybox:1.36
+          imagePullPolicy: IfNotPresent
+          command: ["sleep", "36000"]
+          resources:
+            requests: {vc015.volcano.sh/slot: "4"}
+            limits: {vc015.volcano.sh/slot: "4"}

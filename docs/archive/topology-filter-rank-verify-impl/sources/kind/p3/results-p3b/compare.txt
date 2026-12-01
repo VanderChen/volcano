@@ -1,0 +1,88 @@
+##### base vs base-key (the unmodified scheduler ignores the key)
+same: fits-best: racks used per run
+same: fits-best: racks per pod
+same: fits-best: PodGroup annotations and phase
+same: best-fails: racks used per run
+same: best-fails: racks per pod
+same: best-fails: PodGroup annotations and phase
+same: subgroups: racks used per run
+same: subgroups: racks per pod
+same: subgroups: PodGroup annotations and phase
+same: no-fit: messages on the PodGroup and the pods, pod phases, PodGroup updates
+same: pvc: rack, claim phase, volume on the node of the pod
+same: releasing: what is reported while waiting, and the rack the job runs in afterwards
+same: leftover: rack of the small pod, and what the large pod reports
+same: fits-best: HyperNodes tried and chosen (30 log lines)
+same: best-fails: HyperNodes tried and chosen (27 log lines)
+same: subgroups: HyperNodes tried and chosen (33 log lines)
+same: no-fit: HyperNodes tried and chosen (24 log lines)
+exit 0
+##### base vs off
+same: fits-best: racks used per run
+same: fits-best: racks per pod
+same: fits-best: PodGroup annotations and phase
+same: best-fails: racks used per run
+same: best-fails: racks per pod
+same: best-fails: PodGroup annotations and phase
+same: subgroups: racks used per run
+same: subgroups: racks per pod
+same: subgroups: PodGroup annotations and phase
+same: no-fit: messages on the PodGroup and the pods, pod phases, PodGroup updates
+same: pvc: rack, claim phase, volume on the node of the pod
+same: releasing: what is reported while waiting, and the rack the job runs in afterwards
+same: leftover: rack of the small pod, and what the large pod reports
+same: fits-best: HyperNodes tried and chosen (30 log lines)
+same: best-fails: HyperNodes tried and chosen (27 log lines)
+same: subgroups: HyperNodes tried and chosen (33 log lines)
+same: no-fit: HyperNodes tried and chosen (24 log lines)
+exit 0
+##### off vs on (the ranked search tries fewer HyperNodes)
+same: fits-best: racks used per run
+same: fits-best: racks per pod
+same: fits-best: PodGroup annotations and phase
+same: best-fails: racks used per run
+same: best-fails: racks per pod
+same: best-fails: PodGroup annotations and phase
+same: subgroups: racks used per run
+same: subgroups: racks per pod
+same: subgroups: PodGroup annotations and phase
+same: no-fit: messages on the PodGroup and the pods, pod phases, PodGroup updates
+DIFFERENT: pvc: rack, claim phase, volume on the node of the pod
+DIFFERENT: releasing: what is reported while waiting, and the rack the job runs in afterwards
+DIFFERENT: leftover: rack of the small pod, and what the large pod reports
+3c3
+<     event FailedScheduling: HyperNode: 3/5 hyperNodes available: tier-3 0/1 (1 networkTopology); zone 0/1 (1 networkTopology); rack 3/3; Node: In hyperNode rack-c: 0/2 nodes are unavailable: 2 Insufficient vc015.volcano.sh/slot.
+---
+>     event FailedScheduling: HyperNode: 3/5 hyperNodes available: tier-3 0/1 (1 networkTopology); zone 0/1 (1 networkTopology); rack 3/3; Node: In hyperNode rack-b: 0/2 nodes are unavailable: 2 Insufficient vc015.volcano.sh/slot.
+6c6
+<     event FailedScheduling: HyperNode: 3/5 hyperNodes available: tier-3 0/1 (1 networkTopology); zone 0/1 (1 networkTopology); rack 3/3; Node: In hyperNode rack-c: 0/2 nodes are unavailable: 2 Insufficient vc015.volcano.sh/slot.
+---
+>     event FailedScheduling: HyperNode: 3/5 hyperNodes available: tier-3 0/1 (1 networkTopology); zone 0/1 (1 networkTopology); rack 3/3; Node: In hyperNode rack-b: 0/2 nodes are unavailable: 2 Insufficient vc015.volcano.sh/slot.
+9c9
+<     event FailedScheduling: HyperNode: 3/5 hyperNodes available: tier-3 0/1 (1 networkTopology); zone 0/1 (1 networkTopology); rack 3/3; Node: In hyperNode rack-c: 0/2 nodes are unavailable: 2 Insufficient vc015.volcano.sh/slot.
+---
+>     event FailedScheduling: HyperNode: 3/5 hyperNodes available: tier-3 0/1 (1 networkTopology); zone 0/1 (1 networkTopology); rack 3/3; Node: In hyperNode rack-b: 0/2 nodes are unavailable: 2 Insufficient vc015.volcano.sh/slot.
+same: fits-best: HyperNodes chosen (30 log lines of trials in off, 12 in on)
+same: best-fails: HyperNodes chosen (27 log lines of trials in off, 18 in on)
+same: subgroups: HyperNodes chosen (33 log lines of trials in off, 24 in on)
+same: no-fit: HyperNodes chosen (24 log lines of trials in off, 24 in on)
+exit 1
+##### on vs on-tie
+same: fits-best: racks used per run
+same: fits-best: racks per pod
+same: fits-best: PodGroup annotations and phase
+same: best-fails: racks used per run
+same: best-fails: racks per pod
+same: best-fails: PodGroup annotations and phase
+same: subgroups: racks used per run
+same: subgroups: racks per pod
+same: subgroups: PodGroup annotations and phase
+same: no-fit: messages on the PodGroup and the pods, pod phases, PodGroup updates
+same: pvc: rack, claim phase, volume on the node of the pod
+same: releasing: what is reported while waiting, and the rack the job runs in afterwards
+same: leftover: rack of the small pod, and what the large pod reports
+same: fits-best: HyperNodes tried and chosen (12 log lines)
+same: best-fails: HyperNodes tried and chosen (18 log lines)
+same: subgroups: HyperNodes tried and chosen (24 log lines)
+same: no-fit: HyperNodes tried and chosen (24 log lines)
+exit 0

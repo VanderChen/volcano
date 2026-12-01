@@ -1,0 +1,348 @@
+# Random scenarios of one job with SubGroup policy (scratch harness scratch-harness/zz_scratch_test.go, zz_scratch2_test.go; not part of the commits).
+# Each scenario runs with deterministicTieBreak + hyperNodeRankVerify (+ hyperNodeFitBound) (off) and with subGroupJobRankVerify in addition (on).
+# Classes: bound = the job is ready and has a bound task; waiting = it is not ready and holds tasks that are allocated or pipelined; unplaced.
+# SCRATCH_TERM=sixth: about one node in six hosts a pod that is terminating. Default: one such pod in about one scenario in six.
+# 'before the fix' = the same tree with 'preferReady := false' in verifyRankedForJob (go test -overlay), which is the search of 0edb15aad.
+ 21:59:40 up 2 days, 18:25,  1 user,  load average: 11.37, 10.40, 8.47
+## SCRATCH_TERM=sixth seed 201, 1000 scenarios, after the fix
+  fitBound=false both bound: fewer tasks bound with the rank             4
+  fitBound=false both bound: more tasks bound with the rank              3
+  fitBound=false class off -> on: bound -> bound                         696
+  fitBound=false class off -> on: unplaced -> unplaced                   254
+  fitBound=false class off -> on: waiting -> bound                       17
+  fitBound=false class off -> on: waiting -> waiting                     33
+  fitBound=false scenarios with a terminating pod                        724
+  fitBound=false total                                                   1000
+  fitBound=true both bound: fewer tasks bound with the rank              4
+  fitBound=true both bound: more tasks bound with the rank               3
+  fitBound=true class off -> on: bound -> bound                          696
+  fitBound=true class off -> on: unplaced -> unplaced                    254
+  fitBound=true class off -> on: waiting -> bound                        17
+  fitBound=true class off -> on: waiting -> waiting                      33
+  fitBound=true scenarios with a terminating pod                         724
+  fitBound=true total                                                    1000
+--- PASS: TestScratchRandom (16.08s)
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	16.533s
+## SCRATCH_TERM=sixth seed 201, 1000 scenarios, before the fix
+  fitBound=false both bound: fewer tasks bound with the rank             4
+  fitBound=false both bound: more tasks bound with the rank              3
+  fitBound=false class off -> on: bound -> bound                         624
+  fitBound=false class off -> on: bound -> waiting                       72
+  fitBound=false class off -> on: unplaced -> unplaced                   254
+  fitBound=false class off -> on: waiting -> waiting                     50
+  fitBound=false scenarios with a terminating pod                        724
+  fitBound=false total                                                   1000
+  fitBound=true both bound: fewer tasks bound with the rank              4
+  fitBound=true both bound: more tasks bound with the rank               3
+  fitBound=true class off -> on: bound -> bound                          624
+  fitBound=true class off -> on: bound -> waiting                        72
+  fitBound=true class off -> on: unplaced -> unplaced                    254
+  fitBound=true class off -> on: waiting -> waiting                      50
+  fitBound=true scenarios with a terminating pod                         724
+  fitBound=true total                                                    1000
+--- PASS: TestScratchRandom (10.44s)
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	10.816s
+## SCRATCH_TERM=sixth seed 202, 1000 scenarios, after the fix
+  fitBound=false both bound: fewer tasks bound with the rank             4
+  fitBound=false both bound: more tasks bound with the rank              7
+  fitBound=false class off -> on: bound -> bound                         673
+  fitBound=false class off -> on: unplaced -> unplaced                   271
+  fitBound=false class off -> on: waiting -> bound                       17
+  fitBound=false class off -> on: waiting -> waiting                     39
+  fitBound=false scenarios with a terminating pod                        693
+  fitBound=false total                                                   1000
+  fitBound=true both bound: fewer tasks bound with the rank              4
+  fitBound=true both bound: more tasks bound with the rank               7
+  fitBound=true class off -> on: bound -> bound                          673
+  fitBound=true class off -> on: unplaced -> unplaced                    271
+  fitBound=true class off -> on: waiting -> bound                        17
+  fitBound=true class off -> on: waiting -> waiting                      39
+  fitBound=true scenarios with a terminating pod                         693
+  fitBound=true total                                                    1000
+--- PASS: TestScratchRandom (12.07s)
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	12.480s
+## SCRATCH_TERM=sixth seed 202, 1000 scenarios, before the fix
+  fitBound=false both bound: fewer tasks bound with the rank             3
+  fitBound=false both bound: more tasks bound with the rank              7
+  fitBound=false class off -> on: bound -> bound                         597
+  fitBound=false class off -> on: bound -> waiting                       76
+  fitBound=false class off -> on: unplaced -> unplaced                   271
+  fitBound=false class off -> on: waiting -> bound                       1
+  fitBound=false class off -> on: waiting -> waiting                     55
+  fitBound=false scenarios with a terminating pod                        693
+  fitBound=false total                                                   1000
+  fitBound=true both bound: fewer tasks bound with the rank              3
+  fitBound=true both bound: more tasks bound with the rank               7
+  fitBound=true class off -> on: bound -> bound                          597
+  fitBound=true class off -> on: bound -> waiting                        76
+  fitBound=true class off -> on: unplaced -> unplaced                    271
+  fitBound=true class off -> on: waiting -> bound                        1
+  fitBound=true class off -> on: waiting -> waiting                      55
+  fitBound=true scenarios with a terminating pod                         693
+  fitBound=true total                                                    1000
+--- PASS: TestScratchRandom (12.33s)
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	12.768s
+## SCRATCH_TERM=sixth seed 203, 1000 scenarios, after the fix
+  fitBound=false both bound: fewer tasks bound with the rank             1
+  fitBound=false both bound: more tasks bound with the rank              7
+  fitBound=false class off -> on: bound -> bound                         636
+  fitBound=false class off -> on: unplaced -> unplaced                   282
+  fitBound=false class off -> on: waiting -> bound                       23
+  fitBound=false class off -> on: waiting -> waiting                     59
+  fitBound=false scenarios with a terminating pod                        718
+  fitBound=false total                                                   1000
+  fitBound=true both bound: fewer tasks bound with the rank              1
+  fitBound=true both bound: more tasks bound with the rank               7
+  fitBound=true class off -> on: bound -> bound                          636
+  fitBound=true class off -> on: unplaced -> unplaced                    282
+  fitBound=true class off -> on: waiting -> bound                        23
+  fitBound=true class off -> on: waiting -> waiting                      59
+  fitBound=true scenarios with a terminating pod                         718
+  fitBound=true total                                                    1000
+--- PASS: TestScratchRandom (12.18s)
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	12.729s
+## SCRATCH_TERM=sixth seed 203, 1000 scenarios, before the fix
+  fitBound=false both bound: fewer tasks bound with the rank             1
+  fitBound=false both bound: more tasks bound with the rank              7
+  fitBound=false class off -> on: bound -> bound                         568
+  fitBound=false class off -> on: bound -> waiting                       68
+  fitBound=false class off -> on: unplaced -> unplaced                   282
+  fitBound=false class off -> on: waiting -> waiting                     82
+  fitBound=false scenarios with a terminating pod                        718
+  fitBound=false total                                                   1000
+  fitBound=true both bound: fewer tasks bound with the rank              1
+  fitBound=true both bound: more tasks bound with the rank               7
+  fitBound=true class off -> on: bound -> bound                          568
+  fitBound=true class off -> on: bound -> waiting                        68
+  fitBound=true class off -> on: unplaced -> unplaced                    282
+  fitBound=true class off -> on: waiting -> waiting                      82
+  fitBound=true scenarios with a terminating pod                         718
+  fitBound=true total                                                    1000
+--- PASS: TestScratchRandom (10.86s)
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	11.271s
+## SCRATCH_TERM=sixth seed 204, 1000 scenarios, after the fix
+  fitBound=false both bound: fewer tasks bound with the rank             5
+  fitBound=false both bound: more tasks bound with the rank              5
+  fitBound=false class off -> on: bound -> bound                         671
+  fitBound=false class off -> on: unplaced -> unplaced                   264
+  fitBound=false class off -> on: waiting -> bound                       11
+  fitBound=false class off -> on: waiting -> waiting                     54
+  fitBound=false scenarios with a terminating pod                        723
+  fitBound=false total                                                   1000
+  fitBound=true both bound: fewer tasks bound with the rank              5
+  fitBound=true both bound: more tasks bound with the rank               5
+  fitBound=true class off -> on: bound -> bound                          671
+  fitBound=true class off -> on: unplaced -> unplaced                    264
+  fitBound=true class off -> on: waiting -> bound                        11
+  fitBound=true class off -> on: waiting -> waiting                      54
+  fitBound=true scenarios with a terminating pod                         723
+  fitBound=true total                                                    1000
+--- PASS: TestScratchRandom (12.57s)
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	13.158s
+## SCRATCH_TERM=sixth seed 204, 1000 scenarios, before the fix
+  fitBound=false both bound: fewer tasks bound with the rank             5
+  fitBound=false both bound: more tasks bound with the rank              5
+  fitBound=false class off -> on: bound -> bound                         591
+  fitBound=false class off -> on: bound -> waiting                       80
+  fitBound=false class off -> on: unplaced -> unplaced                   264
+  fitBound=false class off -> on: waiting -> waiting                     65
+  fitBound=false scenarios with a terminating pod                        723
+  fitBound=false total                                                   1000
+  fitBound=true both bound: fewer tasks bound with the rank              5
+  fitBound=true both bound: more tasks bound with the rank               5
+  fitBound=true class off -> on: bound -> bound                          591
+  fitBound=true class off -> on: bound -> waiting                        80
+  fitBound=true class off -> on: unplaced -> unplaced                    264
+  fitBound=true class off -> on: waiting -> waiting                      65
+  fitBound=true scenarios with a terminating pod                         723
+  fitBound=true total                                                    1000
+--- PASS: TestScratchRandom (15.53s)
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	16.060s
+## SCRATCH_TERM=sixth seed 205, 1000 scenarios, after the fix
+  fitBound=false both bound: fewer tasks bound with the rank             1
+  fitBound=false both bound: more tasks bound with the rank              6
+  fitBound=false class off -> on: bound -> bound                         677
+  fitBound=false class off -> on: unplaced -> unplaced                   254
+  fitBound=false class off -> on: waiting -> bound                       18
+  fitBound=false class off -> on: waiting -> waiting                     51
+  fitBound=false scenarios with a terminating pod                        739
+  fitBound=false total                                                   1000
+  fitBound=true both bound: fewer tasks bound with the rank              1
+  fitBound=true both bound: more tasks bound with the rank               6
+  fitBound=true class off -> on: bound -> bound                          677
+  fitBound=true class off -> on: unplaced -> unplaced                    254
+  fitBound=true class off -> on: waiting -> bound                        18
+  fitBound=true class off -> on: waiting -> waiting                      51
+  fitBound=true scenarios with a terminating pod                         739
+  fitBound=true total                                                    1000
+--- PASS: TestScratchRandom (12.47s)
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	12.927s
+## SCRATCH_TERM=sixth seed 205, 1000 scenarios, before the fix
+  fitBound=false both bound: fewer tasks bound with the rank             1
+  fitBound=false both bound: more tasks bound with the rank              6
+  fitBound=false class off -> on: bound -> bound                         587
+  fitBound=false class off -> on: bound -> waiting                       90
+  fitBound=false class off -> on: unplaced -> unplaced                   254
+  fitBound=false class off -> on: waiting -> waiting                     69
+  fitBound=false scenarios with a terminating pod                        739
+  fitBound=false total                                                   1000
+  fitBound=true both bound: fewer tasks bound with the rank              1
+  fitBound=true both bound: more tasks bound with the rank               6
+  fitBound=true class off -> on: bound -> bound                          587
+  fitBound=true class off -> on: bound -> waiting                        90
+  fitBound=true class off -> on: unplaced -> unplaced                    254
+  fitBound=true class off -> on: waiting -> waiting                      69
+  fitBound=true scenarios with a terminating pod                         739
+  fitBound=true total                                                    1000
+--- PASS: TestScratchRandom (12.55s)
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	13.012s
+## SCRATCH_TERM=sixth seed 206, 1000 scenarios, after the fix
+  fitBound=false both bound: fewer tasks bound with the rank             4
+  fitBound=false both bound: more tasks bound with the rank              5
+  fitBound=false class off -> on: bound -> bound                         676
+  fitBound=false class off -> on: unplaced -> unplaced                   249
+  fitBound=false class off -> on: waiting -> bound                       23
+  fitBound=false class off -> on: waiting -> waiting                     52
+  fitBound=false scenarios with a terminating pod                        713
+  fitBound=false total                                                   1000
+  fitBound=true both bound: fewer tasks bound with the rank              4
+  fitBound=true both bound: more tasks bound with the rank               5
+  fitBound=true class off -> on: bound -> bound                          676
+  fitBound=true class off -> on: unplaced -> unplaced                    249
+  fitBound=true class off -> on: waiting -> bound                        23
+  fitBound=true class off -> on: waiting -> waiting                      52
+  fitBound=true scenarios with a terminating pod                         713
+  fitBound=true total                                                    1000
+--- PASS: TestScratchRandom (10.73s)
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	11.133s
+## SCRATCH_TERM=sixth seed 206, 1000 scenarios, before the fix
+  fitBound=false both bound: fewer tasks bound with the rank             4
+  fitBound=false both bound: more tasks bound with the rank              5
+  fitBound=false class off -> on: bound -> bound                         603
+  fitBound=false class off -> on: bound -> waiting                       73
+  fitBound=false class off -> on: unplaced -> unplaced                   249
+  fitBound=false class off -> on: waiting -> bound                       1
+  fitBound=false class off -> on: waiting -> waiting                     74
+  fitBound=false scenarios with a terminating pod                        713
+  fitBound=false total                                                   1000
+  fitBound=true both bound: fewer tasks bound with the rank              4
+  fitBound=true both bound: more tasks bound with the rank               5
+  fitBound=true class off -> on: bound -> bound                          603
+  fitBound=true class off -> on: bound -> waiting                        73
+  fitBound=true class off -> on: unplaced -> unplaced                    249
+  fitBound=true class off -> on: waiting -> bound                        1
+  fitBound=true class off -> on: waiting -> waiting                      74
+  fitBound=true scenarios with a terminating pod                         713
+  fitBound=true total                                                    1000
+--- PASS: TestScratchRandom (10.98s)
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	11.540s
+## SCRATCH_TERM=default seed 201, 1000 scenarios, after the fix
+  fitBound=false both bound: fewer tasks bound with the rank             7
+  fitBound=false both bound: more tasks bound with the rank              7
+  fitBound=false class off -> on: bound -> bound                         739
+  fitBound=false class off -> on: unplaced -> unplaced                   250
+  fitBound=false class off -> on: waiting -> bound                       2
+  fitBound=false class off -> on: waiting -> waiting                     9
+  fitBound=false scenarios with a terminating pod                        159
+  fitBound=false total                                                   1000
+  fitBound=true both bound: fewer tasks bound with the rank              7
+  fitBound=true both bound: more tasks bound with the rank               7
+  fitBound=true class off -> on: bound -> bound                          739
+  fitBound=true class off -> on: unplaced -> unplaced                    250
+  fitBound=true class off -> on: waiting -> bound                        2
+  fitBound=true class off -> on: waiting -> waiting                      9
+  fitBound=true scenarios with a terminating pod                         159
+  fitBound=true total                                                    1000
+--- PASS: TestScratchRandom (11.16s)
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	11.559s
+## SCRATCH_TERM=default seed 201, 1000 scenarios, before the fix
+  fitBound=false both bound: fewer tasks bound with the rank             7
+  fitBound=false both bound: more tasks bound with the rank              7
+  fitBound=false class off -> on: bound -> bound                         733
+  fitBound=false class off -> on: bound -> waiting                       6
+  fitBound=false class off -> on: unplaced -> unplaced                   250
+  fitBound=false class off -> on: waiting -> waiting                     11
+  fitBound=false scenarios with a terminating pod                        159
+  fitBound=false total                                                   1000
+  fitBound=true both bound: fewer tasks bound with the rank              7
+  fitBound=true both bound: more tasks bound with the rank               7
+  fitBound=true class off -> on: bound -> bound                          733
+  fitBound=true class off -> on: bound -> waiting                        6
+  fitBound=true class off -> on: unplaced -> unplaced                    250
+  fitBound=true class off -> on: waiting -> waiting                      11
+  fitBound=true scenarios with a terminating pod                         159
+  fitBound=true total                                                    1000
+--- PASS: TestScratchRandom (14.09s)
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	14.515s
+## SCRATCH_TERM=default seed 202, 1000 scenarios, after the fix
+  fitBound=false both bound: more tasks bound with the rank              4
+  fitBound=false class off -> on: bound -> bound                         714
+  fitBound=false class off -> on: unplaced -> unplaced                   280
+  fitBound=false class off -> on: waiting -> bound                       1
+  fitBound=false class off -> on: waiting -> waiting                     5
+  fitBound=false scenarios with a terminating pod                        154
+  fitBound=false total                                                   1000
+  fitBound=true both bound: more tasks bound with the rank               4
+  fitBound=true class off -> on: bound -> bound                          714
+  fitBound=true class off -> on: unplaced -> unplaced                    280
+  fitBound=true class off -> on: waiting -> bound                        1
+  fitBound=true class off -> on: waiting -> waiting                      5
+  fitBound=true scenarios with a terminating pod                         154
+  fitBound=true total                                                    1000
+--- PASS: TestScratchRandom (11.75s)
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	12.160s
+## SCRATCH_TERM=default seed 202, 1000 scenarios, before the fix
+  fitBound=false both bound: more tasks bound with the rank              4
+  fitBound=false class off -> on: bound -> bound                         704
+  fitBound=false class off -> on: bound -> waiting                       10
+  fitBound=false class off -> on: unplaced -> unplaced                   280
+  fitBound=false class off -> on: waiting -> waiting                     6
+  fitBound=false scenarios with a terminating pod                        154
+  fitBound=false total                                                   1000
+  fitBound=true both bound: more tasks bound with the rank               4
+  fitBound=true class off -> on: bound -> bound                          704
+  fitBound=true class off -> on: bound -> waiting                        10
+  fitBound=true class off -> on: unplaced -> unplaced                    280
+  fitBound=true class off -> on: waiting -> waiting                      6
+  fitBound=true scenarios with a terminating pod                         154
+  fitBound=true total                                                    1000
+--- PASS: TestScratchRandom (10.84s)
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	11.218s
+## SCRATCH_TERM=default seed 203, 1000 scenarios, after the fix
+  fitBound=false both bound: fewer tasks bound with the rank             6
+  fitBound=false both bound: more tasks bound with the rank              3
+  fitBound=false class off -> on: bound -> bound                         723
+  fitBound=false class off -> on: unplaced -> unplaced                   267
+  fitBound=false class off -> on: waiting -> bound                       1
+  fitBound=false class off -> on: waiting -> waiting                     9
+  fitBound=false scenarios with a terminating pod                        187
+  fitBound=false total                                                   1000
+  fitBound=true both bound: fewer tasks bound with the rank              6
+  fitBound=true both bound: more tasks bound with the rank               3
+  fitBound=true class off -> on: bound -> bound                          723
+  fitBound=true class off -> on: unplaced -> unplaced                    267
+  fitBound=true class off -> on: waiting -> bound                        1
+  fitBound=true class off -> on: waiting -> waiting                      9
+  fitBound=true scenarios with a terminating pod                         187
+  fitBound=true total                                                    1000
+--- PASS: TestScratchRandom (10.86s)
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	11.289s
+## SCRATCH_TERM=default seed 203, 1000 scenarios, before the fix
+  fitBound=false both bound: fewer tasks bound with the rank             6
+  fitBound=false both bound: more tasks bound with the rank              3
+  fitBound=false class off -> on: bound -> bound                         712
+  fitBound=false class off -> on: bound -> waiting                       11
+  fitBound=false class off -> on: unplaced -> unplaced                   267
+  fitBound=false class off -> on: waiting -> waiting                     10
+  fitBound=false scenarios with a terminating pod                        187
+  fitBound=false total                                                   1000
+  fitBound=true both bound: fewer tasks bound with the rank              6
+  fitBound=true both bound: more tasks bound with the rank               3
+  fitBound=true class off -> on: bound -> bound                          712
+  fitBound=true class off -> on: bound -> waiting                        11
+  fitBound=true class off -> on: unplaced -> unplaced                    267
+  fitBound=true class off -> on: waiting -> waiting                      10
+  fitBound=true scenarios with a terminating pod                         187
+  fitBound=true total                                                    1000
+--- PASS: TestScratchRandom (14.58s)
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	14.952s

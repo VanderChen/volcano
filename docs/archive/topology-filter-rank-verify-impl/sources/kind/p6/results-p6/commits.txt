@@ -1,0 +1,5 @@
+p6: c9478ca04d5de934d793b84e4e57071915d110cc docs: describe subGroupJobRankVerifyEnable
+base: volcanosh/vc-scheduler:2006640ed881e632119eedb9d3fac82819402301
+worktree clean: yes
+started: 2026-11-30T02:34:59Z
+finished: 2026-11-30T03:50:50Z

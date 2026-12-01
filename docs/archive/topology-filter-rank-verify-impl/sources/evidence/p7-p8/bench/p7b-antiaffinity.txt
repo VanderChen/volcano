@@ -1,0 +1,21 @@
+goos: linux
+goarch: amd64
+pkg: volcano.sh/volcano/pkg/scheduler/actions/allocate
+cpu: AMD EPYC 9474F 48-Core Processor               
+BenchmarkAllocateWithHyperNodeSearch/success/anti-affinity/racks=64/nodes=1024/jobs=20/tasks=8/usable-region=false-32         	       3	2160849030 ns/op	     15456 allocate-events/op	     15296 deallocate-events/op	    122248 predicates/op	      7648 task-attempts/op	700856602 B/op	 7221905 allocs/op
+BenchmarkAllocateWithHyperNodeSearch/success/anti-affinity/racks=64/nodes=1024/jobs=20/tasks=8/usable-region=true-32          	       3	2103942218 ns/op	     15456 allocate-events/op	     15296 deallocate-events/op	    122248 predicates/op	      7648 task-attempts/op	693137584 B/op	 7203935 allocs/op
+PASS
+goos: linux
+goarch: amd64
+pkg: volcano.sh/volcano/pkg/scheduler/actions/allocate
+cpu: AMD EPYC 9474F 48-Core Processor               
+BenchmarkAllocateWithHyperNodeSearch/success/anti-affinity/racks=64/nodes=1024/jobs=20/tasks=8/usable-region=false-32         	       3	2293576270 ns/op	     15456 allocate-events/op	     15296 deallocate-events/op	    122248 predicates/op	      7648 task-attempts/op	700781432 B/op	 7221861 allocs/op
+BenchmarkAllocateWithHyperNodeSearch/success/anti-affinity/racks=64/nodes=1024/jobs=20/tasks=8/usable-region=true-32          	       3	2120813665 ns/op	     15456 allocate-events/op	     15296 deallocate-events/op	    122248 predicates/op	      7648 task-attempts/op	692838717 B/op	 7204001 allocs/op
+PASS
+goos: linux
+goarch: amd64
+pkg: volcano.sh/volcano/pkg/scheduler/actions/allocate
+cpu: AMD EPYC 9474F 48-Core Processor               
+BenchmarkAllocateWithHyperNodeSearch/success/anti-affinity/racks=64/nodes=1024/jobs=20/tasks=8/usable-region=false-32         	       3	2253742526 ns/op	     15456 allocate-events/op	     15296 deallocate-events/op	    122248 predicates/op	      7648 task-attempts/op	700927309 B/op	 7221730 allocs/op
+BenchmarkAllocateWithHyperNodeSearch/success/anti-affinity/racks=64/nodes=1024/jobs=20/tasks=8/usable-region=true-32          	       3	2278964970 ns/op	     15456 allocate-events/op	     15296 deallocate-events/op	    122248 predicates/op	      7648 task-attempts/op	693266525 B/op	 7203894 allocs/op
+PASS

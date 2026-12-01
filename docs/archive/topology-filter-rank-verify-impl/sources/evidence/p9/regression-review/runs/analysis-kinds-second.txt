@@ -1,0 +1,223 @@
+====================================================================================================
+1. OFF PATH: sessions without the argument, against 1a520955f (byte comparison of the dump files)
+====================================================================================================
+  kinds seed 1: 960 sessions; p9a2 off identical; p9c2 off identical; p9b2 off identical
+  kinds seed 2: 960 sessions; p9a2 off identical; p9c2 off identical; p9b2 off identical
+  kinds seed 3: 960 sessions; p9a2 off identical; p9c2 off identical; p9b2 off identical
+  kinds seed 4: 960 sessions; p9a2 off identical; p9c2 off identical; p9b2 off identical
+  kinds seed 5: 960 sessions; p9a2 off identical; p9c2 off identical; p9b2 off identical
+  kinds seed 6: 960 sessions; p9a2 off identical; p9c2 off identical; p9b2 off identical
+  kinds seed 7: 960 sessions; p9a2 off identical; p9c2 off identical; p9b2 off identical
+  kinds seed 8: 960 sessions; p9a2 off identical; p9c2 off identical; p9b2 off identical
+  kinds seed 9: 960 sessions; p9a2 off identical; p9c2 off identical; p9b2 off identical
+  kinds seed 10: 960 sessions; p9a2 off identical; p9c2 off identical; p9b2 off identical
+  totals (sessions): {('p9a2', True): 9600, ('p9c2', True): 9600, ('p9b2', True): 9600}
+
+====================================================================================================
+2. ON AGAINST OFF, tree p9a2
+====================================================================================================
+  [kinds]
+          4  other job that is placed elsewhere after a job the retry placed
+         16  other job that loses its place to a job the retry placed
+          2  other job with another report after a job the retry placed
+        160  placed by the retry (bound)
+         28  placed by the retry (waiting)
+       9242  placed by the search, identical (bound)
+        534  placed by the search, identical (waiting)
+          4  record: differs after a job the retry placed
+        941  record: recorded -> not recorded (tried again)
+       9600  sessions
+       1554  sessions with trials of the retry
+       1986  unplaced both ways
+       1418  unplaced both ways, tried again
+          4  unplaced job with another report after a job the retry placed
+  [all families]
+          4  other job that is placed elsewhere after a job the retry placed
+         16  other job that loses its place to a job the retry placed
+          2  other job with another report after a job the retry placed
+        160  placed by the retry (bound)
+         28  placed by the retry (waiting)
+       9242  placed by the search, identical (bound)
+        534  placed by the search, identical (waiting)
+          4  record: differs after a job the retry placed
+        941  record: recorded -> not recorded (tried again)
+       9600  sessions
+       1554  sessions with trials of the retry
+       1986  unplaced both ways
+       1418  unplaced both ways, tried again
+          4  unplaced job with another report after a job the retry placed
+  ends of the candidates: {'front_subgroup_unplaced': 1398, 'nothing_blocked': 48, 'step_bound': 4192, 'succeeded': 188}
+  task attempts in the sessions with trials of the retry: 67746 -> 206549 (x 3.05), at most x 10.0 in one session
+  PROBLEMS: 0
+
+====================================================================================================
+2. ON AGAINST OFF, tree p9c2
+====================================================================================================
+  [kinds]
+          4  other job that is placed elsewhere after a job the retry placed
+         16  other job that loses its place to a job the retry placed
+          2  other job with another report after a job the retry placed
+        160  placed by the retry (bound)
+         28  placed by the retry (waiting)
+       9242  placed by the search, identical (bound)
+        534  placed by the search, identical (waiting)
+        213  record: completed (a candidate was left out for its resources)
+          4  record: differs after a job the retry placed
+        632  record: recorded -> not recorded (tried again)
+       9600  sessions
+       1090  sessions with trials of the retry
+       1986  unplaced both ways
+        930  unplaced both ways, tried again
+          4  unplaced job with another report after a job the retry placed
+  [all families]
+          4  other job that is placed elsewhere after a job the retry placed
+         16  other job that loses its place to a job the retry placed
+          2  other job with another report after a job the retry placed
+        160  placed by the retry (bound)
+         28  placed by the retry (waiting)
+       9242  placed by the search, identical (bound)
+        534  placed by the search, identical (waiting)
+        213  record: completed (a candidate was left out for its resources)
+          4  record: differs after a job the retry placed
+        632  record: recorded -> not recorded (tried again)
+       9600  sessions
+       1090  sessions with trials of the retry
+       1986  unplaced both ways
+        930  unplaced both ways, tried again
+          4  unplaced job with another report after a job the retry placed
+  ends of the candidates: {'(without a trial)': 4024, 'capacity_short': 3164, 'count_short': 68, 'front_subgroup_unplaced': 394, 'nothing_blocked': 48, 'same_usable_nodes': 792, 'step_bound': 1172, 'succeeded': 188}
+  task attempts in the sessions with trials of the retry: 52386 -> 109992 (x 2.10), at most x 9.7 in one session
+  PROBLEMS: 0
+
+====================================================================================================
+2. ON AGAINST OFF, tree p9b2
+====================================================================================================
+  [kinds]
+         12  other job that loses its place to a job the retry placed
+          2  other job with another report after a job the retry placed
+        136  placed by the retry (bound)
+         16  placed by the retry (waiting)
+       9250  placed by the search, identical (bound)
+        534  placed by the search, identical (waiting)
+        389  record: completed (a candidate was left out for its resources)
+          4  record: differs after a job the retry placed
+        290  record: recorded -> not recorded (tried again)
+       9600  sessions
+        576  sessions with trials of the retry
+       2022  unplaced both ways
+        436  unplaced both ways, tried again
+          4  unplaced job with another report after a job the retry placed
+  [all families]
+         12  other job that loses its place to a job the retry placed
+          2  other job with another report after a job the retry placed
+        136  placed by the retry (bound)
+         16  placed by the retry (waiting)
+       9250  placed by the search, identical (bound)
+        534  placed by the search, identical (waiting)
+        389  record: completed (a candidate was left out for its resources)
+          4  record: differs after a job the retry placed
+        290  record: recorded -> not recorded (tried again)
+       9600  sessions
+        576  sessions with trials of the retry
+       2022  unplaced both ways
+        436  unplaced both ways, tried again
+          4  unplaced job with another report after a job the retry placed
+  ends of the candidates: {'(without a trial)': 4804, 'capacity_short': 3154, 'count_short': 68, 'front_subgroup_unplaced': 386, 'nothing_blocked': 44, 'promoted_subgroup_blocked_again': 924, 'same_usable_nodes': 808, 'step_bound': 312, 'succeeded': 152}
+  task attempts in the sessions with trials of the retry: 27105 -> 48517 (x 1.79), at most x 8.7 in one session
+  PROBLEMS: 0
+
+====================================================================================================
+3. p9c2 AGAINST p9a2, both with the argument
+====================================================================================================
+      11972  jobs
+        317  jobs with the same placement and another cache record
+         11  jobs with the same placement and another state (tasks, HyperNodes recorded)
+       9600  sessions
+       1554  sessions with trials of the retry in either tree
+      18700  trials of the retry, p9a2
+       5000  trials of the retry, p9c2
+  task attempts in the sessions with trials of the retry: 206549 -> 125352 (-39.3 %)
+    state: kinds s3 scenario 18 [all] job0
+    state: kinds s3 scenario 18 [tie+rank+fit] job0
+    state: kinds s3 scenario 18 [tie+rank+fit+sg] job0
+    state: kinds s9 scenario 158 [all] job0
+    state: kinds s9 scenario 158 [tie] job0
+    state: kinds s9 scenario 158 [tie+rank+fit] job0
+    state: kinds s9 scenario 158 [tie+rank+fit+sg] job0
+    state: kinds s10 scenario 120 [all] job0
+    state: kinds s10 scenario 120 [tie] job0
+    state: kinds s10 scenario 120 [tie+rank+fit] job0
+    state: kinds s10 scenario 120 [tie+rank+fit+sg] job0
+
+====================================================================================================
+3. p9b2 AGAINST p9c2, both with the argument
+====================================================================================================
+      11972  jobs
+          4  jobs placed by both on other nodes
+          4  jobs placed by p9b2 and not by p9c2
+         36  jobs placed by p9c2 and not by p9b2
+        350  jobs with the same placement and another cache record
+          4  jobs with the same placement and another state (tasks, HyperNodes recorded)
+       9600  sessions
+         36  sessions that differ in placements
+       1090  sessions with trials of the retry in either tree
+       2088  trials of the retry, p9b2
+       5000  trials of the retry, p9c2
+  task attempts in the sessions with trials of the retry: 109992 -> 73798 (-32.9 %)
+    lost: kinds s1 scenario 75 [all] job0: p9c2 bound job0-p0-g0-0=zone-1-rack-0-node-1,job0-p0-g0-1=zone-1-rack-0-node-0,job0-p0-g1-0=zone-1-rack-0-node-1,job0-p0-g1-1=zone-1-rack-0-node-1,job0-p0-g2-0=zone-1-rack-2-node-1,job0-p0-g2-1=zone-1-rack-0-node-1,job0-p0-g3-0=zone-1-rack-2-node-0,job0-p0-g3-1=zone-1-rack-2-node-1,job0-p0-g4-0=zone-1-rack-1-node-1,job0-p0-g4-1=zone-1-rack-1-node-0 | p9b2 ends [{'j
+    lost: kinds s1 scenario 75 [tie] job0: p9c2 bound job0-p0-g0-0=zone-1-rack-0-node-1,job0-p0-g0-1=zone-1-rack-0-node-0,job0-p0-g1-0=zone-1-rack-0-node-1,job0-p0-g1-1=zone-1-rack-0-node-1,job0-p0-g2-0=zone-1-rack-2-node-1,job0-p0-g2-1=zone-1-rack-0-node-1,job0-p0-g3-0=zone-1-rack-2-node-0,job0-p0-g3-1=zone-1-rack-2-node-1,job0-p0-g4-0=zone-1-rack-1-node-1,job0-p0-g4-1=zone-1-rack-1-node-0 | p9b2 ends [{'j
+    lost: kinds s1 scenario 75 [tie+rank+fit] job0: p9c2 bound job0-p0-g0-0=zone-1-rack-0-node-1,job0-p0-g0-1=zone-1-rack-0-node-0,job0-p0-g1-0=zone-1-rack-0-node-1,job0-p0-g1-1=zone-1-rack-0-node-1,job0-p0-g2-0=zone-1-rack-2-node-1,job0-p0-g2-1=zone-1-rack-0-node-1,job0-p0-g3-0=zone-1-rack-2-node-0,job0-p0-g3-1=zone-1-rack-2-node-1,job0-p0-g4-0=zone-1-rack-1-node-1,job0-p0-g4-1=zone-1-rack-1-node-0 | p9b2 
+    lost: kinds s1 scenario 75 [tie+rank+fit+sg] job0: p9c2 bound job0-p0-g0-0=zone-1-rack-0-node-1,job0-p0-g0-1=zone-1-rack-0-node-0,job0-p0-g1-0=zone-1-rack-0-node-1,job0-p0-g1-1=zone-1-rack-0-node-1,job0-p0-g2-0=zone-1-rack-2-node-1,job0-p0-g2-1=zone-1-rack-0-node-1,job0-p0-g3-0=zone-1-rack-2-node-0,job0-p0-g3-1=zone-1-rack-2-node-1,job0-p0-g4-0=zone-1-rack-1-node-1,job0-p0-g4-1=zone-1-rack-1-node-0 | p9
+    lost: kinds s4 scenario 161 [all] job1: p9c2 waiting job1-p0-g0-0~zone-0-rack-1-node-1,job1-p0-g0-1~zone-0-rack-1-node-2,job1-p0-g1-0~zone-0-rack-1-node-2,job1-p0-g1-1~zone-0-rack-1-node-1,job1-p0-g2-0~zone-0-rack-1-node-0,job1-p0-g2-1~zone-0-rack-1-node-0,job1-p0-g3-0~zone-0-rack-1-node-0,job1-p0-g3-1~zone-0-rack-1-node-0,job1-p0-g4-0~zone-0-rack-1-node-1,job1-p0-g4-1~zone-0-rack-1-node-1 | p9b2 ends [
+    lost: kinds s4 scenario 161 [tie] job1: p9c2 waiting job1-p0-g0-0~zone-0-rack-1-node-1,job1-p0-g0-1~zone-0-rack-1-node-2,job1-p0-g1-0~zone-0-rack-1-node-2,job1-p0-g1-1~zone-0-rack-1-node-1,job1-p0-g2-0~zone-0-rack-1-node-0,job1-p0-g2-1~zone-0-rack-1-node-0,job1-p0-g3-0~zone-0-rack-1-node-0,job1-p0-g3-1~zone-0-rack-1-node-0,job1-p0-g4-0~zone-0-rack-1-node-1,job1-p0-g4-1~zone-0-rack-1-node-1 | p9b2 ends [
+    lost: kinds s4 scenario 161 [tie+rank+fit] job1: p9c2 waiting job1-p0-g0-0~zone-0-rack-1-node-1,job1-p0-g0-1~zone-0-rack-1-node-2,job1-p0-g1-0~zone-0-rack-1-node-2,job1-p0-g1-1~zone-0-rack-1-node-1,job1-p0-g2-0~zone-0-rack-1-node-0,job1-p0-g2-1~zone-0-rack-1-node-0,job1-p0-g3-0~zone-0-rack-1-node-0,job1-p0-g3-1~zone-0-rack-1-node-0,job1-p0-g4-0~zone-0-rack-1-node-1,job1-p0-g4-1~zone-0-rack-1-node-1 | p9
+    lost: kinds s4 scenario 161 [tie+rank+fit+sg] job1: p9c2 waiting job1-p0-g0-0~zone-0-rack-1-node-1,job1-p0-g0-1~zone-0-rack-1-node-2,job1-p0-g1-0~zone-0-rack-1-node-2,job1-p0-g1-1~zone-0-rack-1-node-1,job1-p0-g2-0~zone-0-rack-1-node-0,job1-p0-g2-1~zone-0-rack-1-node-0,job1-p0-g3-0~zone-0-rack-1-node-0,job1-p0-g3-1~zone-0-rack-1-node-0,job1-p0-g4-0~zone-0-rack-1-node-1,job1-p0-g4-1~zone-0-rack-1-node-1 |
+    lost: kinds s5 scenario 154 [all] job0: p9c2 bound job0-p0-g0-0=zone-0-rack-0-node-2,job0-p0-g0-1=zone-0-rack-0-node-0,job0-p0-g1-0=zone-0-rack-0-node-2,job0-p0-g1-1=zone-0-rack-0-node-1,job0-p0-g2-0=zone-0-rack-3-node-1,job0-p0-g2-1~zone-0-rack-1-node-2,job0-p0-g3-0=zone-0-rack-1-node-2,job0-p0-g3-1=zone-0-rack-1-node-0 | p9b2 ends [{'job': 'ns/job0', 'hyperNode': 'zone-0-rack-1', 'retries': 0, 'end': 
+    lost: kinds s5 scenario 154 [tie] job0: p9c2 bound job0-p0-g0-0=zone-0-rack-0-node-2,job0-p0-g0-1=zone-0-rack-0-node-0,job0-p0-g1-0=zone-0-rack-0-node-2,job0-p0-g1-1=zone-0-rack-0-node-1,job0-p0-g2-0=zone-0-rack-3-node-1,job0-p0-g2-1~zone-0-rack-1-node-2,job0-p0-g3-0=zone-0-rack-1-node-2,job0-p0-g3-1=zone-0-rack-1-node-0 | p9b2 ends [{'job': 'ns/job0', 'hyperNode': 'zone-0-rack-0', 'retries': 0, 'end': 
+    lost: kinds s5 scenario 154 [tie+rank+fit] job0: p9c2 bound job0-p0-g0-0=zone-0-rack-0-node-2,job0-p0-g0-1=zone-0-rack-0-node-0,job0-p0-g1-0=zone-0-rack-0-node-2,job0-p0-g1-1=zone-0-rack-0-node-1,job0-p0-g2-0=zone-0-rack-3-node-1,job0-p0-g2-1~zone-0-rack-1-node-2,job0-p0-g3-0=zone-0-rack-1-node-2,job0-p0-g3-1=zone-0-rack-1-node-0 | p9b2 ends [{'job': 'ns/job0', 'hyperNode': 'zone-0-rack-0', 'retries': 0
+    lost: kinds s5 scenario 154 [tie+rank+fit+sg] job0: p9c2 bound job0-p0-g0-0=zone-0-rack-0-node-2,job0-p0-g0-1=zone-0-rack-0-node-0,job0-p0-g1-0=zone-0-rack-0-node-2,job0-p0-g1-1=zone-0-rack-0-node-1,job0-p0-g2-0=zone-0-rack-3-node-1,job0-p0-g2-1~zone-0-rack-1-node-2,job0-p0-g3-0=zone-0-rack-1-node-2,job0-p0-g3-1=zone-0-rack-1-node-0 | p9b2 ends [{'job': 'ns/job0', 'hyperNode': 'zone-0-rack-1', 'retries'
+    lost: ... 36 in all
+    gained: kinds s5 scenario 213 [all] job1: p9b2 bound job1-p0-g0-0=zone-0-rack-1-node-1,job1-p0-g1-0=zone-0-rack-1-node-2,job1-p0-g2-0=zone-0-rack-1-node-0,job1-p0-g3-0=zone-0-rack-1-node-0,job1-p0-g4-0=zone-0-rack-1-node-1,job1-p1-g5-0=zone-0-rack-1-node-2 | p9c2 ends [{'job': 'ns/job1', 'hyperNode': 'zone-0-rack-0', 'retries': 0, 'end': 'capacity_short', 'kinds': 6, 'maxSteps': 6}, {'job': 'ns/job1', 'hy
+    gained: kinds s5 scenario 213 [tie] job1: p9b2 bound job1-p0-g0-0=zone-0-rack-1-node-1,job1-p0-g1-0=zone-0-rack-1-node-2,job1-p0-g2-0=zone-0-rack-1-node-0,job1-p0-g3-0=zone-0-rack-1-node-0,job1-p0-g4-0=zone-0-rack-1-node-1,job1-p1-g5-0=zone-0-rack-1-node-2 | p9c2 ends [{'job': 'ns/job1', 'hyperNode': 'zone-0-rack-0', 'retries': 0, 'end': 'capacity_short', 'kinds': 6, 'maxSteps': 6}, {'job': 'ns/job1', 'hy
+    gained: kinds s5 scenario 213 [tie+rank+fit] job1: p9b2 bound job1-p0-g0-0=zone-0-rack-1-node-1,job1-p0-g1-0=zone-0-rack-1-node-2,job1-p0-g2-0=zone-0-rack-1-node-0,job1-p0-g3-0=zone-0-rack-1-node-0,job1-p0-g4-0=zone-0-rack-1-node-1,job1-p1-g5-0=zone-0-rack-1-node-2 | p9c2 ends [{'job': 'ns/job1', 'hyperNode': 'zone-0-rack-0', 'retries': 0, 'end': 'capacity_short', 'kinds': 6, 'maxSteps': 6}, {'job': 'ns/j
+    gained: kinds s5 scenario 213 [tie+rank+fit+sg] job1: p9b2 bound job1-p0-g0-0=zone-0-rack-1-node-1,job1-p0-g1-0=zone-0-rack-1-node-2,job1-p0-g2-0=zone-0-rack-1-node-0,job1-p0-g3-0=zone-0-rack-1-node-0,job1-p0-g4-0=zone-0-rack-1-node-1,job1-p1-g5-0=zone-0-rack-1-node-2 | p9c2 ends [{'job': 'ns/job1', 'hyperNode': 'zone-0-rack-0', 'retries': 0, 'end': 'capacity_short', 'kinds': 6, 'maxSteps': 6}, {'job': 'n
+    moved: kinds s5 scenario 154 [all] job1
+    moved: kinds s5 scenario 154 [tie] job1
+    moved: kinds s5 scenario 154 [tie+rank+fit] job1
+    moved: kinds s5 scenario 154 [tie+rank+fit+sg] job1
+    state: kinds s3 scenario 60 [all] job0
+    state: kinds s3 scenario 60 [tie] job0
+    state: kinds s3 scenario 60 [tie+rank+fit] job0
+    state: kinds s3 scenario 60 [tie+rank+fit+sg] job0
+
+====================================================================================================
+3. p9a2 AGAINST p9a, both with the argument
+====================================================================================================
+      11972  jobs
+       9600  sessions
+       1554  sessions with trials of the retry in either tree
+      18700  trials of the retry, p9a
+      18700  trials of the retry, p9a2
+  task attempts in the sessions with trials of the retry: 206549 -> 206549 (+0.0 %)
+
+====================================================================================================
+3. p9c2 AGAINST p9c, both with the argument
+====================================================================================================
+      11972  jobs
+       9600  sessions
+       1090  sessions with trials of the retry in either tree
+       5000  trials of the retry, p9c
+       5000  trials of the retry, p9c2
+  task attempts in the sessions with trials of the retry: 109992 -> 109992 (+0.0 %)
+
+====================================================================================================
+3. p9b2 AGAINST p9b, both with the argument
+====================================================================================================
+      11972  jobs
+       9600  sessions
+        576  sessions with trials of the retry in either tree
+       2088  trials of the retry, p9b
+       2088  trials of the retry, p9b2
+  task attempts in the sessions with trials of the retry: 48517 -> 48517 (+0.0 %)
+
+TOTAL PROBLEMS on against off: 0

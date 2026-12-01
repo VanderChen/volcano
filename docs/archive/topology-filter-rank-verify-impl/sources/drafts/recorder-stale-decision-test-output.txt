@@ -1,0 +1,262 @@
+Output of the runs of recorder-stale-decision-test.go.txt and recorder-stale-decision-next-session-test.go.txt
+
+Where: a detached git worktree of volcano-sh/volcano at 9723e8291b6715271fedec2c7b012fe0b8d15ce4. That commit is
+upstream 2006640ed881e632119eedb9d3fac82819402301 plus two test files of this task
+(pkg/scheduler/actions/allocate/hypernode_search_test.go and hypernode_search_benchmark_test.go);
+`git diff --stat 2006640ed 9723e8291 -- . ':!*_test.go'` is empty. The tests that were run use nothing of these two files.
+The tests were in pkg/scheduler/actions/allocate/ as zz_recorder_stale_upstream_test.go (sha256 d5c228a4...) and
+zz_recorder_stale_next_session_test.go (sha256 56a5758f...), untracked.
+
+"upstream tree" below: the same worktree with the two test files of this task moved out, so that
+`git diff --stat 2006640ed` (tracked files) is empty: the tree of 2006640ed plus the untracked test files.
+
+How: every command below was run from the root of the worktree, one at a time, as
+  GOFLAGS=-p=4 GOMAXPROCS=8 systemd-run --scope -q -p MemoryMax=16G -p MemorySwapMax=0 -- timeout 20m <command>
+go version go1.27.3 linux/amd64 (GOTOOLCHAIN=auto; go.mod says go 1.26.11). No cluster, no -race, 2026-11-30.
+Absolute paths of the worktree are shortened to <worktree>. Lines of klog are left out where it says so.
+
+====================================================================================================
+1. Unmodified scheduler code (9723e8291), the test once: FAIL = the defect
+====================================================================================================
+$ go test -count=1 -run 'TestAllocateSubGroupAllocatedHyperNode$' ./pkg/scheduler/actions/allocate/   # exit 1
+E1130 22:42:19.956526  167402 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: get highest allowed hyperNode failed: allocated hyperNode zone tier is greater than highest allowed tier 1" subJob="ns/job/worker-0" hyperNode="rack-a" highestAllowedTier=1 allocatedHyperNode="zone"
+E1130 22:42:19.956588  167402 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: get highest allowed hyperNode failed: allocated hyperNode zone tier is greater than highest allowed tier 1" subJob="ns/job/worker-0" hyperNode="rack-b" highestAllowedTier=1 allocatedHyperNode="zone"
+E1130 22:42:19.956599  167402 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: get highest allowed hyperNode failed: allocated hyperNode zone tier is greater than highest allowed tier 1" subJob="ns/job/worker-0" hyperNode="zone" highestAllowedTier=1 allocatedHyperNode="zone"
+E1130 22:42:19.956611  167402 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: get highest allowed hyperNode failed: allocated hyperNode zone tier is greater than highest allowed tier 1" subJob="ns/job/worker-0" hyperNode="<cluster-top-hypernode>" highestAllowedTier=1 allocatedHyperNode="zone"
+--- FAIL: TestAllocateSubGroupAllocatedHyperNode (0.01s)
+    --- FAIL: TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_rack (0.01s)
+        zz_recorder_stale_upstream_test.go:183: 
+            	Error Trace:	<worktree>/pkg/scheduler/actions/allocate/zz_recorder_stale_upstream_test.go:183
+            	Error:      	Not equal: 
+            	            	expected: map[string]string{"0":"rack-b", "1":"rack-b", "2":"rack-a"}
+            	            	actual  : map[string]string{"0":"zone", "1":"rack-b", "2":"rack-a"}
+            	            	
+            	            	Diff:
+            	            	--- Expected
+            	            	+++ Actual
+            	            	@@ -1,3 +1,3 @@
+            	            	 (map[string]string) (len=3) {
+            	            	- (string) (len=1) "0": (string) (len=6) "rack-b",
+            	            	+ (string) (len=1) "0": (string) (len=4) "zone",
+            	            	  (string) (len=1) "1": (string) (len=6) "rack-b",
+            	Test:       	TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_rack
+            	Messages:   	HyperNode recorded for each SubGroup; its pods are on map[group-0-pod-0:node-b group-1-pod-0:node-b group-2-pod-0:node-a]
+        zz_recorder_stale_upstream_test.go:184: 
+            	Error Trace:	<worktree>/pkg/scheduler/actions/allocate/zz_recorder_stale_upstream_test.go:184
+            	Error:      	Not equal: 
+            	            	expected: map[string]string{"group-0-pod-0":"node-b", "group-0-pod-1":"node-b", "group-1-pod-0":"node-b", "group-2-pod-0":"node-a"}
+            	            	actual  : map[string]string{"group-0-pod-0":"node-b", "group-1-pod-0":"node-b", "group-2-pod-0":"node-a"}
+            	            	
+            	            	Diff:
+            	            	--- Expected
+            	            	+++ Actual
+            	            	@@ -1,4 +1,3 @@
+            	            	-(map[string]string) (len=4) {
+            	            	+(map[string]string) (len=3) {
+            	            	  (string) (len=13) "group-0-pod-0": (string) (len=6) "node-b",
+            	            	- (string) (len=13) "group-0-pod-1": (string) (len=6) "node-b",
+            	            	  (string) (len=13) "group-1-pod-0": (string) (len=6) "node-b",
+            	Test:       	TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_rack
+            	Messages:   	nodes of the placed pods; not placed: [group-0-pod-1 is Unschedulable: HyperNode: 4/4 hyperNodes available: tier-3 1/1; tier-2 1/1; tier-1 2/2; subJob ns/job/worker-0: 0/4 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 0/2 (2 networkTopology)]
+    --- FAIL: TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_zone (0.00s)
+        zz_recorder_stale_upstream_test.go:183: 
+            	Error Trace:	<worktree>/pkg/scheduler/actions/allocate/zz_recorder_stale_upstream_test.go:183
+            	Error:      	Not equal: 
+            	            	expected: map[string]string{"0":"rack-b", "1":"rack-b", "2":"rack-a"}
+            	            	actual  : map[string]string{"0":"zone", "1":"rack-b", "2":"zone"}
+            	            	
+            	            	Diff:
+            	            	--- Expected
+            	            	+++ Actual
+            	            	@@ -1,5 +1,5 @@
+            	            	 (map[string]string) (len=3) {
+            	            	- (string) (len=1) "0": (string) (len=6) "rack-b",
+            	            	+ (string) (len=1) "0": (string) (len=4) "zone",
+            	            	  (string) (len=1) "1": (string) (len=6) "rack-b",
+            	            	- (string) (len=1) "2": (string) (len=6) "rack-a"
+            	            	+ (string) (len=1) "2": (string) (len=4) "zone"
+            	            	 }
+            	Test:       	TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_zone
+            	Messages:   	HyperNode recorded for each SubGroup; its pods are on map[group-0-pod-0:node-b group-0-pod-1:node-b group-1-pod-0:node-b group-2-pod-0:node-a]
+FAIL
+FAIL	volcano.sh/volcano/pkg/scheduler/actions/allocate	0.038s
+FAIL
+
+====================================================================================================
+2. Unmodified scheduler code (9723e8291), 50 runs: the same result 50 times (no tie is involved)
+====================================================================================================
+$ go test -count=50 -run 'TestAllocateSubGroupAllocatedHyperNode$' ./pkg/scheduler/actions/allocate/   # exit 1
+runs of the test function: 0 PASS, 50 FAIL
+   50 x FAIL SubGroups_that_must_fit_a_rack
+   50 x FAIL SubGroups_that_must_fit_a_zone
+distinct "actual" lines of the failed assertions (count x line):
+   50 x actual  : map[string]string{"0":"zone", "1":"rack-b", "2":"rack-a"}
+   50 x actual  : map[string]string{"0":"zone", "1":"rack-b", "2":"zone"}
+   50 x actual  : map[string]string{"group-0-pod-0":"node-b", "group-1-pod-0":"node-b", "group-2-pod-0":"node-a"}
+distinct messages of the pod that was not placed (count x message):
+   50 x not placed: [group-0-pod-1 is Unschedulable: HyperNode: 4/4 hyperNodes available: tier-3 1/1; tier-2 1/1; tier-1 2/2; subJob ns/job/worker-0: 0/4 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 0/2 (2 networkTopology)]
+last lines: FAIL | FAIL	volcano.sh/volcano/pkg/scheduler/actions/allocate	0.318s | FAIL
+
+====================================================================================================
+3. Upstream tree (tracked files identical to 2006640ed), the test once and 50 runs
+====================================================================================================
+$ go test -count=1 -run 'TestAllocateSubGroupAllocatedHyperNode$' ./pkg/scheduler/actions/allocate/   # exit 1
+--- FAIL: TestAllocateSubGroupAllocatedHyperNode (0.01s)
+    --- FAIL: TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_rack (0.01s)
+    --- FAIL: TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_zone (0.00s)
+FAIL
+FAIL	volcano.sh/volcano/pkg/scheduler/actions/allocate	0.036s
+FAIL
+
+$ go test -count=50 -run 'TestAllocateSubGroupAllocatedHyperNode$' ./pkg/scheduler/actions/allocate/   # exit 1
+runs of the test function: 0 PASS, 50 FAIL
+   50 x FAIL SubGroups_that_must_fit_a_rack
+   50 x FAIL SubGroups_that_must_fit_a_zone
+distinct "actual" lines of the failed assertions (count x line):
+   50 x actual  : map[string]string{"0":"zone", "1":"rack-b", "2":"rack-a"}
+   50 x actual  : map[string]string{"0":"zone", "1":"rack-b", "2":"zone"}
+   50 x actual  : map[string]string{"group-0-pod-0":"node-b", "group-1-pod-0":"node-b", "group-2-pod-0":"node-a"}
+distinct messages of the pod that was not placed (count x message):
+   50 x not placed: [group-0-pod-1 is Unschedulable: HyperNode: 4/4 hyperNodes available: tier-3 1/1; tier-2 1/1; tier-1 2/2; subJob ns/job/worker-0: 0/4 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 0/2 (2 networkTopology)]
+last lines: FAIL | FAIL	volcano.sh/volcano/pkg/scheduler/actions/allocate	0.322s | FAIL
+
+====================================================================================================
+4. The scheduler's own trace of the rack case at 9723e8291 (klog -v=3; selected lines, time and pid removed)
+====================================================================================================
+$ ZZ_KLOG_V=3 go test -count=1 -run 'TestAllocateSubGroupAllocatedHyperNode$/rack' ./pkg/scheduler/actions/allocate/   # exit 1
+  (the verbosity was set by a scratch init() in a separate _test.go file that calls klog.InitFlags and sets v from ZZ_KLOG_V;
+   the file was removed after this run)
+  worker-0, worker-1, worker-2 are SubGroups 0, 1, 2.
+I allocate.go:392] "Try to allocate resource for job contains hard topology or subjob policy" queue="q" job="ns/job" allocatedHyperNode="" subJobNum=3
+I allocate.go:494] "Try to allocate resource for job in hyperNode" job="ns/job" hyperNode="rack-a"
+I allocate.go:684] "Allocate subJob to hyperNode success" subJob="ns/job/worker-0" hyperNode="rack-a" score=0 newAllocatedHyperNode="rack-a"
+I allocate.go:614] "No hyperNode gradient for subJob" job="ns/job" subJob="ns/job/worker-1" fitError="4/4 hyperNodes available: tier-3 1/1; tier-2 1/1; tier-1 2/2; subJob ns/job/worker-1: 0/4 hyperNodes available (minResource: cpu 2000.00, memory 2147483648.00, pods 1.00): tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 0/2 (1 networkTopology, 1 minResource)"
+I allocate.go:614] "No hyperNode gradient for subJob" job="ns/job" subJob="ns/job/worker-2" fitError="4/4 hyperNodes available: tier-3 1/1; tier-2 1/1; tier-1 2/2; subJob ns/job/worker-2: 0/4 hyperNodes available (minResource: cpu 2000.00, memory 2147483648.00, pods 1.00): tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 0/2 (1 networkTopology, 1 minResource)"
+I allocate.go:494] "Try to allocate resource for job in hyperNode" job="ns/job" hyperNode="rack-b"
+I allocate.go:684] "Allocate subJob to hyperNode success" subJob="ns/job/worker-0" hyperNode="rack-b" score=50 newAllocatedHyperNode="rack-b"
+I allocate.go:684] "Allocate subJob to hyperNode success" subJob="ns/job/worker-1" hyperNode="rack-b" score=50 newAllocatedHyperNode="rack-b"
+I allocate.go:571] "Allocate job to hyperNode success" job="ns/job" hyperNode="rack-b"
+I recorder.go:73] "update allocated hyperNode for job" job="ns/job" old="" new="rack-b"
+I recorder.go:87] "update allocated hyperNode for subJob" subJob="ns/job/worker-0" old="" new="rack-b"
+I recorder.go:87] "update allocated hyperNode for subJob" subJob="ns/job/worker-1" old="" new="rack-b"
+I allocate.go:392] "Try to allocate resource for job contains hard topology or subjob policy" queue="q" job="ns/job" allocatedHyperNode="rack-b" subJobNum=2
+I allocate.go:494] "Try to allocate resource for job in hyperNode" job="ns/job" hyperNode="rack-a"
+I allocate.go:684] "Allocate subJob to hyperNode success" subJob="ns/job/worker-2" hyperNode="rack-a" score=100 newAllocatedHyperNode="rack-a"
+I allocate.go:494] "Try to allocate resource for job in hyperNode" job="ns/job" hyperNode="rack-b"
+I allocate.go:684] "Allocate subJob to hyperNode success" subJob="ns/job/worker-2" hyperNode="rack-b" score=75 newAllocatedHyperNode="rack-b"
+I allocate.go:571] "Allocate job to hyperNode success" job="ns/job" hyperNode="rack-a"
+I recorder.go:73] "update allocated hyperNode for job" job="ns/job" old="rack-b" new="zone"
+I recorder.go:87] "update allocated hyperNode for subJob" subJob="ns/job/worker-0" old="rack-b" new="zone"
+I recorder.go:87] "update allocated hyperNode for subJob" subJob="ns/job/worker-2" old="" new="rack-a"
+I allocate.go:392] "Try to allocate resource for job contains hard topology or subjob policy" queue="q" job="ns/job" allocatedHyperNode="zone" subJobNum=1
+I allocate.go:494] "Try to allocate resource for job in hyperNode" job="ns/job" hyperNode="rack-a"
+E network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: get highest allowed hyperNode failed: allocated hyperNode zone tier is greater than highest allowed tier 1" subJob="ns/job/worker-0" hyperNode="rack-a" highestAllowedTier=1 allocatedHyperNode="zone"
+I allocate.go:614] "No hyperNode gradient for subJob" job="ns/job" subJob="ns/job/worker-0" fitError="4/4 hyperNodes available: tier-3 1/1; tier-2 1/1; tier-1 2/2; subJob ns/job/worker-0: 0/4 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 0/2 (2 networkTopology)"
+I allocate.go:494] "Try to allocate resource for job in hyperNode" job="ns/job" hyperNode="rack-b"
+E network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: get highest allowed hyperNode failed: allocated hyperNode zone tier is greater than highest allowed tier 1" subJob="ns/job/worker-0" hyperNode="rack-b" highestAllowedTier=1 allocatedHyperNode="zone"
+I allocate.go:614] "No hyperNode gradient for subJob" job="ns/job" subJob="ns/job/worker-0" fitError="4/4 hyperNodes available: tier-3 1/1; tier-2 1/1; tier-1 2/2; subJob ns/job/worker-0: 0/4 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 0/2 (2 networkTopology)"
+I allocate.go:494] "Try to allocate resource for job in hyperNode" job="ns/job" hyperNode="zone"
+E network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: get highest allowed hyperNode failed: allocated hyperNode zone tier is greater than highest allowed tier 1" subJob="ns/job/worker-0" hyperNode="zone" highestAllowedTier=1 allocatedHyperNode="zone"
+I allocate.go:614] "No hyperNode gradient for subJob" job="ns/job" subJob="ns/job/worker-0" fitError="4/4 hyperNodes available: tier-3 1/1; tier-2 1/1; tier-1 2/2; subJob ns/job/worker-0: 0/4 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 0/2 (2 networkTopology)"
+I allocate.go:494] "Try to allocate resource for job in hyperNode" job="ns/job" hyperNode="<cluster-top-hypernode>"
+E network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: get highest allowed hyperNode failed: allocated hyperNode zone tier is greater than highest allowed tier 1" subJob="ns/job/worker-0" hyperNode="<cluster-top-hypernode>" highestAllowedTier=1 allocatedHyperNode="zone"
+I allocate.go:614] "No hyperNode gradient for subJob" job="ns/job" subJob="ns/job/worker-0" fitError="4/4 hyperNodes available: tier-3 1/1; tier-2 1/1; tier-1 2/2; subJob ns/job/worker-0: 0/4 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 0/2 (2 networkTopology)"
+
+====================================================================================================
+5. With recorder-stale-decision-fix.patch applied to 9723e8291: the test 50 times: PASS
+====================================================================================================
+$ go test -count=50 -v -run 'TestAllocateSubGroupAllocatedHyperNode$' ./pkg/scheduler/actions/allocate/   # exit 0
+runs of the test function: 50 PASS, 0 FAIL
+   50 x PASS SubGroups_that_must_fit_a_rack
+   50 x PASS SubGroups_that_must_fit_a_zone
+last lines:     --- PASS: TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_zone (0.00s) | PASS | ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	0.293s
+
+====================================================================================================
+6. With recorder-stale-decision-fix.patch applied to 9723e8291: the whole package once: PASS
+   (the package then held the tests of 9723e8291 and zz_recorder_stale_upstream_test.go; the next-session test did not exist yet)
+====================================================================================================
+$ time go test -count=1 ./pkg/scheduler/actions/allocate/   # exit 0
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	33.501s
+
+real	0m38.677s
+user	0m6.920s
+sys	0m2.221s
+
+====================================================================================================
+7. With recorder-stale-decision-fix-variant.patch applied to 9723e8291 instead: the test 50 times and the tests of the Recorder: PASS
+   (the whole package was NOT run with the variant)
+====================================================================================================
+$ go test -count=50 -v -run 'TestAllocateSubGroupAllocatedHyperNode$' ./pkg/scheduler/actions/allocate/   # exit 0
+runs of the test function: 50 PASS, 0 FAIL
+   50 x PASS SubGroups_that_must_fit_a_rack
+   50 x PASS SubGroups_that_must_fit_a_zone
+last lines:     --- PASS: TestAllocateSubGroupAllocatedHyperNode/SubGroups_that_must_fit_a_zone (0.00s) | PASS | ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	0.308s
+
+$ go test -count=1 -v -run '^(TestNewRecorder|TestSaveJobDecision|TestSaveSubJobDecision|TestUpdateDecisionToJob.*)$' ./pkg/scheduler/actions/allocate/   # exit 0
+--- PASS: TestNewRecorder (0.00s)
+--- PASS: TestSaveJobDecision (0.00s)
+--- PASS: TestSaveSubJobDecision (0.00s)
+--- PASS: TestUpdateDecisionToJob (0.00s)
+--- PASS: TestUpdateDecisionToJobInvalidatesSubJobOnlyChange (0.00s)
+--- PASS: TestUpdateDecisionToJob_SubJob (0.00s)
+--- PASS: TestUpdateDecisionToJob_SubJobNotFound (0.00s)
+--- PASS: TestUpdateDecisionToJob_NoHyperNode (0.00s)
+--- PASS: TestUpdateDecisionToJob_NoSubJob (0.00s)
+PASS
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	0.029s
+
+====================================================================================================
+8. Unmodified scheduler code (9723e8291): how long the wrong record lasts (next-session test): PASS = as described in the test
+   (klog lines left out)
+====================================================================================================
+$ go test -count=1 -v -run 'TestAllocateSubGroupAllocatedHyperNodeInNextSession$' ./pkg/scheduler/actions/allocate/   # exit 0
+=== RUN   TestAllocateSubGroupAllocatedHyperNodeInNextSession
+=== RUN   TestAllocateSubGroupAllocatedHyperNodeInNextSession/no_other_pod_is_waiting
+    zz_recorder_stale_next_session_test.go:178: session 1 after allocate: SubGroup 0 recorded in "zone"; group-0-pod-1 is Pending: HyperNode: 4/4 hyperNodes available: tier-3 1/1; tier-2 1/1; tier-1 2/2; subJob ns/job/worker-0: 0/4 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 0/2 (2 networkTopology)
+    zz_recorder_stale_next_session_test.go:190: cache after session 1: SubGroup 0 recorded in ""
+    zz_recorder_stale_next_session_test.go:196: session 2 when opened: SubGroup 0 recorded in "rack-b"
+    zz_recorder_stale_next_session_test.go:201: session 2 after allocate: SubGroup 0 recorded in "rack-b"; group-0-pod-1 is Binding on "node-b": HyperNode: 4/4 hyperNodes available: tier-3 1/1; tier-2 1/1; tier-1 2/2
+=== RUN   TestAllocateSubGroupAllocatedHyperNodeInNextSession/a_pod_of_a_job_ordered_later_is_waiting
+    zz_recorder_stale_next_session_test.go:178: session 1 after allocate: SubGroup 0 recorded in "zone"; group-0-pod-1 is Pending: HyperNode: 4/4 hyperNodes available: tier-3 1/1; tier-2 1/1; tier-1 2/2; subJob ns/job/worker-0: 0/4 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 0/2 (2 networkTopology)
+    zz_recorder_stale_next_session_test.go:183: session 1 after allocate: other-pod-1 is Binding on "node-b"
+    zz_recorder_stale_next_session_test.go:190: cache after session 1: SubGroup 0 recorded in ""
+    zz_recorder_stale_next_session_test.go:196: session 2 when opened: SubGroup 0 recorded in "rack-b"
+    zz_recorder_stale_next_session_test.go:201: session 2 after allocate: SubGroup 0 recorded in "rack-b"; group-0-pod-1 is Pending on "": HyperNode: 4/4 hyperNodes available: tier-3 1/1; tier-2 1/1; tier-1 2/2; Node: In hyperNode rack-b: 0/1 nodes are unavailable: 1 Insufficient cpu.
+--- PASS: TestAllocateSubGroupAllocatedHyperNodeInNextSession (0.01s)
+    --- PASS: TestAllocateSubGroupAllocatedHyperNodeInNextSession/no_other_pod_is_waiting (0.01s)
+    --- PASS: TestAllocateSubGroupAllocatedHyperNodeInNextSession/a_pod_of_a_job_ordered_later_is_waiting (0.00s)
+PASS
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	0.038s
+
+$ go test -count=20 -run 'TestAllocateSubGroupAllocatedHyperNodeInNextSession$' ./pkg/scheduler/actions/allocate/   # exit 0
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	0.144s
+
+upstream tree:
+$ go test -count=1 -v -run 'TestAllocateSubGroupAllocatedHyperNodeInNextSession$' ./pkg/scheduler/actions/allocate/   # exit 0
+--- PASS: TestAllocateSubGroupAllocatedHyperNodeInNextSession (0.01s)
+    --- PASS: TestAllocateSubGroupAllocatedHyperNodeInNextSession/no_other_pod_is_waiting (0.00s)
+    --- PASS: TestAllocateSubGroupAllocatedHyperNodeInNextSession/a_pod_of_a_job_ordered_later_is_waiting (0.00s)
+PASS
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	0.035s
+
+====================================================================================================
+9. With recorder-stale-decision-fix.patch applied: the next-session test: FAIL as intended (it describes the code without the fix);
+   its log lines show what the fix changes (assertion output left out). The first four lines are the case
+   "no other pod is waiting", the next five the case "a pod of a job ordered later is waiting".
+====================================================================================================
+$ go test -count=1 -v -run 'TestAllocateSubGroupAllocatedHyperNodeInNextSession$' ./pkg/scheduler/actions/allocate/   # exit 1
+    zz_recorder_stale_next_session_test.go:178: session 1 after allocate: SubGroup 0 recorded in "rack-b"; group-0-pod-1 is Binding: HyperNode: 4/4 hyperNodes available: tier-3 1/1; tier-2 1/1; tier-1 2/2
+    zz_recorder_stale_next_session_test.go:190: cache after session 1: SubGroup 0 recorded in ""
+    zz_recorder_stale_next_session_test.go:196: session 2 when opened: SubGroup 0 recorded in "rack-b"
+    zz_recorder_stale_next_session_test.go:201: session 2 after allocate: SubGroup 0 recorded in "rack-b"; group-0-pod-1 is Binding on "node-b": 
+    zz_recorder_stale_next_session_test.go:178: session 1 after allocate: SubGroup 0 recorded in "rack-b"; group-0-pod-1 is Binding: HyperNode: 4/4 hyperNodes available: tier-3 1/1; tier-2 1/1; tier-1 2/2
+    zz_recorder_stale_next_session_test.go:183: session 1 after allocate: other-pod-1 is Pending on ""
+    zz_recorder_stale_next_session_test.go:190: cache after session 1: SubGroup 0 recorded in ""
+    zz_recorder_stale_next_session_test.go:196: session 2 when opened: SubGroup 0 recorded in "rack-b"
+    zz_recorder_stale_next_session_test.go:201: session 2 after allocate: SubGroup 0 recorded in "rack-b"; group-0-pod-1 is Binding on "node-b": 
+--- FAIL: TestAllocateSubGroupAllocatedHyperNodeInNextSession (0.01s)
+    --- FAIL: TestAllocateSubGroupAllocatedHyperNodeInNextSession/no_other_pod_is_waiting (0.01s)
+    --- FAIL: TestAllocateSubGroupAllocatedHyperNodeInNextSession/a_pod_of_a_job_ordered_later_is_waiting (0.00s)
+FAIL
+FAIL	volcano.sh/volcano/pkg/scheduler/actions/allocate	0.035s
+FAIL

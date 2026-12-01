@@ -1,0 +1,37 @@
+== extra gates e39182339..a3f12ac8e: the packages that P5 touches and tools/gates.sh does not test for every commit
+== (pkg/scheduler/cache is not vetted: go vet reports unkeyed fields in its tests at the base already)
+== commit 7f3143871 feat(metrics): count the searches of the allocate action for a HyperNode
+built
+vetted metrics conf
+ok  	volcano.sh/volcano/pkg/scheduler/metrics	0.050s
+ok  	volcano.sh/volcano/pkg/scheduler/cache	2.467s
+?   	volcano.sh/volcano/pkg/scheduler/conf	[no test files]
+== commit ef59ccab1 feat(api): let a job report a summary of its search for a HyperNode
+built
+vetted metrics conf
+ok  	volcano.sh/volcano/pkg/scheduler/metrics	0.050s
+ok  	volcano.sh/volcano/pkg/scheduler/cache	2.467s
+?   	volcano.sh/volcano/pkg/scheduler/conf	[no test files]
+== commit 13876c40b feat(allocate): add the record of what a search decides about HyperNodes
+built
+vetted metrics conf
+ok  	volcano.sh/volcano/pkg/scheduler/metrics	0.049s
+ok  	volcano.sh/volcano/pkg/scheduler/cache	2.460s
+?   	volcano.sh/volcano/pkg/scheduler/conf	[no test files]
+== commit 37972af8d feat(allocate): add an option to record what the search decides about HyperNodes
+built
+vetted metrics conf
+ok  	volcano.sh/volcano/pkg/scheduler/metrics	0.053s
+ok  	volcano.sh/volcano/pkg/scheduler/cache	2.463s
+?   	volcano.sh/volcano/pkg/scheduler/conf	[no test files]
+== commit a3f12ac8e docs: describe hyperNodeDecisionRecordEnable
+built
+vetted metrics conf
+ok  	volcano.sh/volcano/pkg/scheduler/metrics	0.048s
+ok  	volcano.sh/volcano/pkg/scheduler/cache	2.463s
+?   	volcano.sh/volcano/pkg/scheduler/conf	[no test files]
+== head a3f12ac8e: gofmt -l pkg/ cmd/
+== go build ./pkg/... ./cmd/...
+built
+== git status
+== done

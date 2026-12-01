@@ -1,0 +1,259 @@
+[
+ {
+  "name": "D49 the tiers of a job are not sorted (not covered reliably: the candidates are offered narrowest tier first, so a test notices it only when the map of the HyperNodes that were removed is read in another order than by tier; D49b is noticed always)",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\tslices.SortFunc(decision.tiers, func(l, r tierVerdicts) int { return cmp.Compare(l.tier, r.tier) })\n",
+  "new": "\tslices.SortFunc(decision.tiers, func(l, r tierVerdicts) int { return cmp.Compare(l.tier, l.tier) })\n",
+  "uncovered": true
+ },
+ {
+  "name": "D49b the tiers of a job are sorted widest first",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\tslices.SortFunc(decision.tiers, func(l, r tierVerdicts) int { return cmp.Compare(l.tier, r.tier) })\n",
+  "new": "\tslices.SortFunc(decision.tiers, func(l, r tierVerdicts) int { return cmp.Compare(r.tier, l.tier) })\n"
+ },
+ {
+  "name": "D99 a job without candidates reports no placement found",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\t\treturn \"no placement exists, no hyperNode is available\"\n",
+  "new": "\t\treturn \"no placement found, no hyperNode is available\"\n"
+ },
+ {
+  "name": "D100 no placement exists when no candidate failed verification",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\tif d.verdicts.skippedByResources == d.candidates {\n\t\thead = ",
+  "new": "\tif d.verdicts.failedVerify == 0 {\n\t\thead = "
+ },
+ {
+  "name": "D101 no placement exists when a candidate was skipped",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\tif d.verdicts.skippedByResources == d.candidates {\n\t\thead = ",
+  "new": "\tif d.verdicts.skippedByResources > 0 {\n\t\thead = "
+ },
+ {
+  "name": "D102 a tier without candidates is named",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\t\tif tier.candidates == 0 {\n\t\t\tcontinue\n\t\t}\n\t\tif tiers > 0 {",
+  "new": "\t\tif tiers > 0 {"
+ },
+ {
+  "name": "D103 the summary names every tier",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\t\tcase named < maxSummaryTiers:\n",
+  "new": "\t\tcase true:\n"
+ },
+ {
+  "name": "D104 the summary does not tell of the tiers it does not name",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\tsummary.WriteString(widerTiers(wider))\n",
+  "new": ""
+ },
+ {
+  "name": "D105 the tiers are separated like the counts",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\t\tif tiers > 0 {\n\t\t\tsummary.WriteString(\"; \")\n",
+  "new": "\t\tif tiers > 0 {\n\t\t\tsummary.WriteString(\", \")\n"
+ },
+ {
+  "name": "D106 a summary whose narrowest tier is too long alone is not cut",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\treturn cutText(head+widerTiers(wider+first)+text[starts[first]:], maxSummaryLength)\n",
+  "new": "\treturn head + widerTiers(wider+first) + text[starts[first]:]\n"
+ },
+ {
+  "name": "D107 the summary names the number of the tier",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\t\tsummary.WriteString(tierName(tier.tier))\n",
+  "new": "\t\tsummary.WriteString(strconv.Itoa(tier.tier))\n"
+ },
+ {
+  "name": "J1 a job reports no summary of its search",
+  "file": "pkg/scheduler/api/job_info.go",
+  "old": "\treturn ji.fitError(ji.reportedSearchSummary())\n",
+  "new": "\treturn ji.fitError(\"\")\n",
+  "package": "./pkg/scheduler/api/",
+  "pattern": "TestJobInfoFitError|TestTaskSchedulingReason"
+ },
+ {
+  "name": "J2 the tasks report the summary of the search",
+  "file": "pkg/scheduler/api/job_info.go",
+  "old": "func (ji *JobInfo) FitErrorForTasks() string {\n\treturn ji.fitError(\"\")\n",
+  "new": "func (ji *JobInfo) FitErrorForTasks() string {\n\treturn ji.fitError(ji.SearchSummary)\n",
+  "package": "./pkg/scheduler/api/",
+  "pattern": "TestJobInfoFitError|TestTaskSchedulingReason"
+ },
+ {
+  "name": "J3 the summary of the search is not joined with what a job reports",
+  "file": "pkg/scheduler/api/job_info.go",
+  "old": "\treturn FormatJobSchedulingDimensions(ji.JobFitErrors, searchSummary, nodeSummary)\n",
+  "new": "\treturn FormatJobSchedulingDimensions(ji.JobFitErrors, \"\", nodeSummary)\n",
+  "package": "./pkg/scheduler/api/",
+  "pattern": "TestJobInfoFitError|TestTaskSchedulingReason"
+ },
+ {
+  "name": "J4 a copy of a job loses the summary of its search (not covered: a session reads the summary of the job it searched, and no test copies a job after its search)",
+  "file": "pkg/scheduler/api/job_info.go",
+  "old": "\t\tSearchSummary:  ji.SearchSummary,\n",
+  "new": "",
+  "uncovered": true,
+  "package": "./pkg/scheduler/api/",
+  "pattern": "TestJobInfoFitError|TestTaskSchedulingReason"
+ },
+ {
+  "name": "U1 a task reports the summary of the search of its job",
+  "file": "pkg/scheduler/api/unschedule_info.go",
+  "old": "\treturn FormatJobSchedulingDimensions(hyperNodeSummary, \"\", nodeSummary)\n",
+  "new": "\treturn FormatJobSchedulingDimensions(hyperNodeSummary, hyperNodeSummary, nodeSummary)\n",
+  "package": "./pkg/scheduler/api/",
+  "pattern": "TestJobInfoFitError|TestTaskSchedulingReason"
+ },
+ {
+  "name": "U2 the summary of the search follows the reasons of the nodes",
+  "file": "pkg/scheduler/api/unschedule_info.go",
+  "old": "\tif searchSummary != \"\" {\n\t\tparts = append(parts, fmt.Sprintf(\"%s: %s\", SearchSummaryPrefix, searchSummary))\n\t}\n\tif nodeSummary != \"\" {\n\t\tparts = append(parts, fmt.Sprintf(\"%s: %s\", NodeFitSummaryPrefix, nodeSummary))\n\t}\n",
+  "new": "\tif nodeSummary != \"\" {\n\t\tparts = append(parts, fmt.Sprintf(\"%s: %s\", NodeFitSummaryPrefix, nodeSummary))\n\t}\n\tif searchSummary != \"\" {\n\t\tparts = append(parts, fmt.Sprintf(\"%s: %s\", SearchSummaryPrefix, searchSummary))\n\t}\n",
+  "package": "./pkg/scheduler/api/",
+  "pattern": "TestJobInfoFitError|TestTaskSchedulingReason"
+ },
+ {
+  "name": "U3 the summary of the search has another label",
+  "file": "pkg/scheduler/api/unschedule_info.go",
+  "old": "\tSearchSummaryPrefix = \"Search\"\n",
+  "new": "\tSearchSummaryPrefix = \"Searched\"\n",
+  "package": "./pkg/scheduler/api/",
+  "pattern": "TestJobInfoFitError|TestTaskSchedulingReason"
+ },
+ {
+  "name": "C1 a task without a message of its own reports the summary of the search",
+  "file": "pkg/scheduler/cache/cache.go",
+  "old": "\t\t\t\tif fitErrorForTasks != nil {\n",
+  "new": "\t\t\t\tif false {\n",
+  "pattern": "TestAllocateDecisionRecordAcrossSessions"
+ },
+ {
+  "name": "V2 the summary names the tiers narrowest first",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\tfor i := widest; i >= 0; i-- {\n",
+  "new": "\tfor i := 0; i <= widest; i++ {\n"
+ },
+ {
+  "name": "V10 a job with a task that waits on a node reports the summary of its search",
+  "file": "pkg/scheduler/api/job_info.go",
+  "old": "\tfor _, status := range [...]TaskStatus{Pipelined, Allocated} {\n",
+  "new": "\tfor _, status := range [...]TaskStatus{Allocated} {\n",
+  "package": "./pkg/scheduler/api/",
+  "pattern": "TestJobInfoFitError|TestTaskSchedulingReason"
+ },
+ {
+  "name": "V11 a job with an allocated task reports the summary of its search",
+  "file": "pkg/scheduler/api/job_info.go",
+  "old": "\tfor _, status := range [...]TaskStatus{Pipelined, Allocated} {\n",
+  "new": "\tfor _, status := range [...]TaskStatus{Pipelined} {\n",
+  "package": "./pkg/scheduler/api/",
+  "pattern": "TestJobInfoFitError|TestTaskSchedulingReason"
+ },
+ {
+  "name": "V12 a job that preempt lets wait reports the summary of its search",
+  "file": "pkg/scheduler/api/job_info.go",
+  "old": "\tfor _, status := range [...]TaskStatus{Pipelined, Allocated} {\n",
+  "new": "\tfor _, status := range [...]TaskStatus{Allocated} {\n"
+ },
+ {
+  "name": "W1 a tier without candidates counts among the tiers the summary names",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\t\tcase tier.candidates == 0:\n",
+  "new": ""
+ },
+ {
+  "name": "W2 the widest tier that the summary names is the narrowest one",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\t\t\tnamed++\n\t\t\twidest = i\n",
+  "new": "\t\t\tnamed++\n"
+ },
+ {
+  "name": "W3 a summary that is too long is cut at its narrow end",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\tif summary.Len() <= maxSummaryLength {\n\t\treturn summary.String()\n\t}\n",
+  "new": "\tif true {\n\t\treturn cutText(summary.String(), maxSummaryLength)\n\t}\n"
+ },
+ {
+  "name": "W4 a summary that is too long gives up its narrowest tier as well",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\tfor first < named-1 && ",
+  "new": "\tfor first < named && "
+ },
+ {
+  "name": "W5 the count of the tiers that are left out is not part of the length",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "len(head)+len(widerTiers(wider+first))+len(text)-starts[first] > maxSummaryLength",
+  "new": "len(head)+len(text)-starts[first] > maxSummaryLength"
+ },
+ {
+  "name": "W6 the tiers that are left out for the length are not counted",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\treturn cutText(head+widerTiers(wider+first)+text[starts[first]:], maxSummaryLength)\n",
+  "new": "\treturn cutText(head+widerTiers(wider)+text[starts[first]:], maxSummaryLength)\n"
+ },
+ {
+  "name": "W7 a tier begins with the mark that separates it from the one before",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\t\tif tiers > 0 {\n\t\t\tsummary.WriteString(\"; \")\n\t\t}\n\t\tstarts[tiers] = summary.Len()\n",
+  "new": "\t\tstarts[tiers] = summary.Len()\n\t\tif tiers > 0 {\n\t\t\tsummary.WriteString(\"; \")\n\t\t}\n"
+ },
+ {
+  "name": "W8 the only tier of a summary is not cut",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\t\treturn cutText(text, maxSummaryLength)\n",
+  "new": "\t\treturn text\n"
+ },
+ {
+  "name": "W9 one wider tier is told like several",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\tcase 1:\n\t\treturn \"1 wider tier not listed; \"\n",
+  "new": ""
+ },
+ {
+  "name": "W10 a summary that leaves out no tier tells so",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\tcase 0:\n\t\treturn \"\"\n\tcase 1:\n\t\treturn \"1 wider tier not listed; \"\n",
+  "new": "\tcase 1:\n\t\treturn \"1 wider tier not listed; \"\n"
+ },
+ {
+  "name": "W11 a task without resource requests keeps the summary back",
+  "file": "pkg/scheduler/api/job_info.go",
+  "old": "\t\t\tif task.HasSchedulingResourceRequests() {\n\t\t\t\treturn \"\"\n",
+  "new": "\t\t\tif true {\n\t\t\t\treturn \"\"\n",
+  "package": "./pkg/scheduler/api/",
+  "pattern": "TestJobInfoFitError|TestTaskSchedulingReason"
+ },
+ {
+  "name": "W12 a pod without resource requests that backfill places keeps the summary back",
+  "file": "pkg/scheduler/api/job_info.go",
+  "old": "\t\t\tif task.HasSchedulingResourceRequests() {\n\t\t\t\treturn \"\"\n",
+  "new": "\t\t\tif true {\n\t\t\t\treturn \"\"\n"
+ },
+ {
+  "name": "W13 a job without a summary looks at its tasks (equivalent in what is reported: the summary that is returned in the end is empty; only the work differs)",
+  "file": "pkg/scheduler/api/job_info.go",
+  "old": "\tif ji.SearchSummary == \"\" {\n\t\treturn \"\"\n\t}\n\tfor _, status := range",
+  "new": "\tfor _, status := range",
+  "equivalent": true,
+  "package": "./pkg/scheduler/api/",
+  "pattern": "TestJobInfoFitError|TestTaskSchedulingReason"
+ },
+ {
+  "name": "W14 the text for the tasks of a job is the text of the job",
+  "file": "pkg/scheduler/cache/cache.go",
+  "old": "\treturn sync.OnceValue(job.FitErrorForTasks)\n",
+  "new": "\treturn sync.OnceValue(job.FitError)\n",
+  "pattern": "TestAllocateDecisionRecordAcrossSessions"
+ },
+ {
+  "name": "W15 the text for the tasks is built for a job without a summary as well (equivalent in what is reported: without a summary the two texts are the same; only the work differs, which is what N12 is about and no test measures)",
+  "file": "pkg/scheduler/cache/cache.go",
+  "old": "\tif job.SearchSummary == \"\" {\n\t\treturn nil\n\t}\n\treturn sync.OnceValue",
+  "new": "\treturn sync.OnceValue",
+  "equivalent": true,
+  "pattern": "TestAllocateDecisionRecordAcrossSessions"
+ }
+]

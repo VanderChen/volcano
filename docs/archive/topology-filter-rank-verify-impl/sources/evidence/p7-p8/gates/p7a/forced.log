@@ -1,0 +1,1669 @@
+ok  	volcano.sh/volcano/pkg/scheduler	0.036s
+?   	volcano.sh/volcano/pkg/scheduler/actions	[no test files]
+W1129 18:26:54.832019 3677217 arguments.go:103] Could not parse argument: 1 for key deterministicTieBreakEnable to bool
+--- FAIL: TestParseArgs (0.01s)
+    --- FAIL: TestParseArgs/set_cache_false (0.00s)
+        allocate_test.go:150: 
+            	Error Trace:	<workspace>/.015-p7-scratch/gates-wt/pkg/scheduler/actions/allocate/allocate_test.go:150
+            	Error:      	Not equal: 
+            	            	expected: allocate.searchOptions{deterministicTieBreak:false, rankVerify:false, fitBound:false}
+            	            	actual  : allocate.searchOptions{deterministicTieBreak:true, rankVerify:true, fitBound:true}
+            	            	
+            	            	Diff:
+            	            	--- Expected
+            	            	+++ Actual
+            	            	@@ -1,5 +1,5 @@
+            	            	 (allocate.searchOptions) {
+            	            	- deterministicTieBreak: (bool) false,
+            	            	- rankVerify: (bool) false,
+            	            	- fitBound: (bool) false
+            	            	+ deterministicTieBreak: (bool) true,
+            	            	+ rankVerify: (bool) true,
+            	            	+ fitBound: (bool) true
+            	            	 }
+            	Test:       	TestParseArgs/set_cache_false
+    --- FAIL: TestParseArgs/search_options_are_off_unless_they_are_set (0.00s)
+        allocate_test.go:150: 
+            	Error Trace:	<workspace>/.015-p7-scratch/gates-wt/pkg/scheduler/actions/allocate/allocate_test.go:150
+            	Error:      	Not equal: 
+            	            	expected: allocate.searchOptions{deterministicTieBreak:true, rankVerify:false, fitBound:false}
+            	            	actual  : allocate.searchOptions{deterministicTieBreak:true, rankVerify:true, fitBound:true}
+            	            	
+            	            	Diff:
+            	            	--- Expected
+            	            	+++ Actual
+            	            	@@ -2,4 +2,4 @@
+            	            	  deterministicTieBreak: (bool) true,
+            	            	- rankVerify: (bool) false,
+            	            	- fitBound: (bool) false
+            	            	+ rankVerify: (bool) true,
+            	            	+ fitBound: (bool) true
+            	            	 }
+            	Test:       	TestParseArgs/search_options_are_off_unless_they_are_set
+    --- FAIL: TestParseArgs/a_search_option_whose_key_is_removed_returns_to_its_default (0.00s)
+        allocate_test.go:150: 
+            	Error Trace:	<workspace>/.015-p7-scratch/gates-wt/pkg/scheduler/actions/allocate/allocate_test.go:150
+            	Error:      	Not equal: 
+            	            	expected: allocate.searchOptions{deterministicTieBreak:false, rankVerify:false, fitBound:false}
+            	            	actual  : allocate.searchOptions{deterministicTieBreak:true, rankVerify:true, fitBound:true}
+            	            	
+            	            	Diff:
+            	            	--- Expected
+            	            	+++ Actual
+            	            	@@ -1,5 +1,5 @@
+            	            	 (allocate.searchOptions) {
+            	            	- deterministicTieBreak: (bool) false,
+            	            	- rankVerify: (bool) false,
+            	            	- fitBound: (bool) false
+            	            	+ deterministicTieBreak: (bool) true,
+            	            	+ rankVerify: (bool) true,
+            	            	+ fitBound: (bool) true
+            	            	 }
+            	Test:       	TestParseArgs/a_search_option_whose_key_is_removed_returns_to_its_default
+    --- FAIL: TestParseArgs/set_a_search_option_again (0.00s)
+        allocate_test.go:150: 
+            	Error Trace:	<workspace>/.015-p7-scratch/gates-wt/pkg/scheduler/actions/allocate/allocate_test.go:150
+            	Error:      	Not equal: 
+            	            	expected: allocate.searchOptions{deterministicTieBreak:true, rankVerify:false, fitBound:false}
+            	            	actual  : allocate.searchOptions{deterministicTieBreak:true, rankVerify:true, fitBound:true}
+            	            	
+            	            	Diff:
+            	            	--- Expected
+            	            	+++ Actual
+            	            	@@ -2,4 +2,4 @@
+            	            	  deterministicTieBreak: (bool) true,
+            	            	- rankVerify: (bool) false,
+            	            	- fitBound: (bool) false
+            	            	+ rankVerify: (bool) true,
+            	            	+ fitBound: (bool) true
+            	            	 }
+            	Test:       	TestParseArgs/set_a_search_option_again
+    --- FAIL: TestParseArgs/one_search_option_does_not_turn_on_another (0.00s)
+        allocate_test.go:150: 
+            	Error Trace:	<workspace>/.015-p7-scratch/gates-wt/pkg/scheduler/actions/allocate/allocate_test.go:150
+            	Error:      	Not equal: 
+            	            	expected: allocate.searchOptions{deterministicTieBreak:false, rankVerify:true, fitBound:false}
+            	            	actual  : allocate.searchOptions{deterministicTieBreak:true, rankVerify:true, fitBound:true}
+            	            	
+            	            	Diff:
+            	            	--- Expected
+            	            	+++ Actual
+            	            	@@ -1,5 +1,5 @@
+            	            	 (allocate.searchOptions) {
+            	            	- deterministicTieBreak: (bool) false,
+            	            	+ deterministicTieBreak: (bool) true,
+            	            	  rankVerify: (bool) true,
+            	            	- fitBound: (bool) false
+            	            	+ fitBound: (bool) true
+            	            	 }
+            	Test:       	TestParseArgs/one_search_option_does_not_turn_on_another
+    --- FAIL: TestParseArgs/nor_does_another_one (0.00s)
+        allocate_test.go:150: 
+            	Error Trace:	<workspace>/.015-p7-scratch/gates-wt/pkg/scheduler/actions/allocate/allocate_test.go:150
+            	Error:      	Not equal: 
+            	            	expected: allocate.searchOptions{deterministicTieBreak:false, rankVerify:false, fitBound:true}
+            	            	actual  : allocate.searchOptions{deterministicTieBreak:true, rankVerify:true, fitBound:true}
+            	            	
+            	            	Diff:
+            	            	--- Expected
+            	            	+++ Actual
+            	            	@@ -1,4 +1,4 @@
+            	            	 (allocate.searchOptions) {
+            	            	- deterministicTieBreak: (bool) false,
+            	            	- rankVerify: (bool) false,
+            	            	+ deterministicTieBreak: (bool) true,
+            	            	+ rankVerify: (bool) true,
+            	            	  fitBound: (bool) true
+            	Test:       	TestParseArgs/nor_does_another_one
+    --- FAIL: TestParseArgs/set_a_search_option_once_more (0.00s)
+        allocate_test.go:150: 
+            	Error Trace:	<workspace>/.015-p7-scratch/gates-wt/pkg/scheduler/actions/allocate/allocate_test.go:150
+            	Error:      	Not equal: 
+            	            	expected: allocate.searchOptions{deterministicTieBreak:true, rankVerify:false, fitBound:false}
+            	            	actual  : allocate.searchOptions{deterministicTieBreak:true, rankVerify:true, fitBound:true}
+            	            	
+            	            	Diff:
+            	            	--- Expected
+            	            	+++ Actual
+            	            	@@ -2,4 +2,4 @@
+            	            	  deterministicTieBreak: (bool) true,
+            	            	- rankVerify: (bool) false,
+            	            	- fitBound: (bool) false
+            	            	+ rankVerify: (bool) true,
+            	            	+ fitBound: (bool) true
+            	            	 }
+            	Test:       	TestParseArgs/set_a_search_option_once_more
+    --- FAIL: TestParseArgs/a_search_option_whose_value_is_not_a_boolean_returns_to_its_default (0.00s)
+        allocate_test.go:150: 
+            	Error Trace:	<workspace>/.015-p7-scratch/gates-wt/pkg/scheduler/actions/allocate/allocate_test.go:150
+            	Error:      	Not equal: 
+            	            	expected: allocate.searchOptions{deterministicTieBreak:false, rankVerify:false, fitBound:false}
+            	            	actual  : allocate.searchOptions{deterministicTieBreak:true, rankVerify:true, fitBound:true}
+            	            	
+            	            	Diff:
+            	            	--- Expected
+            	            	+++ Actual
+            	            	@@ -1,5 +1,5 @@
+            	            	 (allocate.searchOptions) {
+            	            	- deterministicTieBreak: (bool) false,
+            	            	- rankVerify: (bool) false,
+            	            	- fitBound: (bool) false
+            	            	+ deterministicTieBreak: (bool) true,
+            	            	+ rankVerify: (bool) true,
+            	            	+ fitBound: (bool) true
+            	            	 }
+            	Test:       	TestParseArgs/a_search_option_whose_value_is_not_a_boolean_returns_to_its_default
+W1129 18:27:05.188974 3677217 node_info.go:373] received argument of nil node, no need to set other resources for 
+W1129 18:27:05.188998 3677217 node_info.go:263] the argument node is null.
+W1129 18:27:05.189019 3677217 node_info.go:373] received argument of nil node, no need to set other resources for 
+W1129 18:27:05.189022 3677217 node_info.go:263] the argument node is null.
+W1129 18:27:05.914417 3677217 session.go:1077] Failed to translate highestTierName for job c1/pg1: failed to find hypernode tier name volcano.sh/hypercluster, skip translation
+W1129 18:27:05.914437 3677217 session.go:1088] Failed to translate highestTierName for subJob c1/pg1 of job c1/pg1: failed to find hypernode tier name volcano.sh/hypercluster, skip translation
+E1129 18:27:09.478875 3677217 predicates.go:948] PreBind plugin VolumeBinding failed for pod c1/p1: binding volumes: failed to get node "n2": node "n2" not found
+E1129 18:27:09.478932 3677217 cache.go:1595] execute preBind for pod c1/p1 failed: binding volumes: failed to get node "n2": node "n2" not found, resync the task
+E1129 18:27:09.478931 3677217 predicates.go:948] PreBind plugin VolumeBinding failed for pod c1/p2: binding volumes: failed to get node "n2": node "n2" not found
+E1129 18:27:09.478954 3677217 cache.go:1595] execute preBind for pod c1/p2 failed: binding volumes: failed to get node "n2": node "n2" not found, resync the task
+E1129 18:27:14.210683 3677217 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable s0 and hyperNodeHighestAllowed s1" subJob="c1/pg1/task1-worker" hyperNode="s0" highestAllowedTier=1 allocatedHyperNode="s1"
+E1129 18:27:14.586577 3677217 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable s5 and hyperNodeHighestAllowed s1" subJob="c1/pg1/task1-worker" hyperNode="s5" highestAllowedTier=2 allocatedHyperNode="s1"
+E1129 18:27:14.586627 3677217 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable s6 and hyperNodeHighestAllowed s1" subJob="c1/pg1/task1-worker" hyperNode="s6" highestAllowedTier=2 allocatedHyperNode="s1"
+E1129 18:27:14.586687 3677217 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable s2 and hyperNodeHighestAllowed s1" subJob="c1/pg1/task1-worker" hyperNode="s2" highestAllowedTier=2 allocatedHyperNode="s1"
+E1129 18:27:16.434402 3677217 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable s0 and hyperNodeHighestAllowed s1" subJob="c1/pg1/task1-worker" hyperNode="s0" highestAllowedTier=1 allocatedHyperNode="s1"
+E1129 18:27:17.179520 3677217 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable s5 and hyperNodeHighestAllowed s1" subJob="c1/pg1/task1-worker" hyperNode="s5" highestAllowedTier=2 allocatedHyperNode="s3"
+E1129 18:27:17.179551 3677217 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable s6 and hyperNodeHighestAllowed s1" subJob="c1/pg1/task1-worker" hyperNode="s6" highestAllowedTier=2 allocatedHyperNode="s3"
+E1129 18:27:17.551507 3677217 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable s1 and hyperNodeHighestAllowed s0" subJob="c1/pg1/task1-worker" hyperNode="s1" highestAllowedTier=1 allocatedHyperNode="s0"
+E1129 18:27:17.904686 3677217 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable s5 and hyperNodeHighestAllowed s1" subJob="c1/pg1/task1-worker" hyperNode="s5" highestAllowedTier=2 allocatedHyperNode="s1"
+E1129 18:27:17.904723 3677217 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable s6 and hyperNodeHighestAllowed s1" subJob="c1/pg1/task1-worker" hyperNode="s6" highestAllowedTier=2 allocatedHyperNode="s1"
+E1129 18:27:17.904756 3677217 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable s2 and hyperNodeHighestAllowed s1" subJob="c1/pg1/task1-worker" hyperNode="s2" highestAllowedTier=2 allocatedHyperNode="s1"
+E1129 18:27:20.459004 3677217 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable s0 and hyperNodeHighestAllowed s1" subJob="c1/pg1/task1-worker" hyperNode="s0" highestAllowedTier=1 allocatedHyperNode="s1"
+E1129 18:27:20.831987 3677217 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable s0 and hyperNodeHighestAllowed s1" subJob="c1/pg1/task1-worker" hyperNode="s0" highestAllowedTier=1 allocatedHyperNode="s1"
+E1129 18:27:21.933818 3677217 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable s1 and hyperNodeHighestAllowed s0" subJob="c1/pg1/task1-worker" hyperNode="s1" highestAllowedTier=1 allocatedHyperNode="s0"
+E1129 18:27:22.307689 3677217 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable s1 and hyperNodeHighestAllowed s0" subJob="c1/pg1/task1-worker" hyperNode="s1" highestAllowedTier=1 allocatedHyperNode="s0"
+E1129 18:27:22.681450 3677217 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable s0 and hyperNodeHighestAllowed s1" subJob="c1/pg1/task2-worker" hyperNode="s0" highestAllowedTier=1 allocatedHyperNode="s1"
+E1129 18:27:22.681514 3677217 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable s1 and hyperNodeHighestAllowed s0" subJob="c1/pg1/task1-master" hyperNode="s1" highestAllowedTier=1 allocatedHyperNode="s0"
+W1129 18:27:24.523615 3677217 node_info.go:373] received argument of nil node, no need to set other resources for 
+W1129 18:27:24.523640 3677217 node_info.go:263] the argument node is null.
+W1129 18:27:24.523644 3677217 node_info.go:373] received argument of nil node, no need to set other resources for 
+W1129 18:27:24.523646 3677217 node_info.go:263] the argument node is null.
+W1129 18:27:24.523664 3677217 node_info.go:373] received argument of nil node, no need to set other resources for 
+W1129 18:27:24.523667 3677217 node_info.go:263] the argument node is null.
+W1129 18:27:24.523669 3677217 node_info.go:373] received argument of nil node, no need to set other resources for 
+W1129 18:27:24.523672 3677217 node_info.go:263] the argument node is null.
+W1129 18:27:24.523674 3677217 node_info.go:373] received argument of nil node, no need to set other resources for 
+W1129 18:27:24.523676 3677217 node_info.go:263] the argument node is null.
+W1129 18:27:24.523703 3677217 node_info.go:373] received argument of nil node, no need to set other resources for 
+W1129 18:27:24.523709 3677217 node_info.go:263] the argument node is null.
+W1129 18:27:24.523736 3677217 node_info.go:373] received argument of nil node, no need to set other resources for 
+W1129 18:27:24.523743 3677217 node_info.go:263] the argument node is null.
+W1129 18:27:24.523747 3677217 node_info.go:373] received argument of nil node, no need to set other resources for 
+W1129 18:27:24.523750 3677217 node_info.go:263] the argument node is null.
+W1129 18:27:24.523807 3677217 node_info.go:373] received argument of nil node, no need to set other resources for 
+W1129 18:27:24.523814 3677217 node_info.go:263] the argument node is null.
+W1129 18:27:24.524489 3677217 node_info.go:373] received argument of nil node, no need to set other resources for 
+W1129 18:27:24.524501 3677217 node_info.go:263] the argument node is null.
+E1129 18:27:24.524532 3677217 statement.go:285] Failed to add task <ns/t1> to node <n1> when allocating in Session <test-ssn>: task <ns/t1> already on node <n1>
+E1129 18:27:24.524548 3677217 allocate.go:1504] Failed to bind Task t1 on n1 in Session test-ssn, err: Task ns/t1 allocate to node n1 error and errInfos num is 1, allocation has been rolled back
+E1129 18:27:24.524577 3677217 allocate.go:1076] "Allocate from nomination fail, falling back to normal allocation process" err="Task ns/t1 allocate to node n1 error and errInfos num is 1, allocation has been rolled back" subJob="sub-err" task="t1" node="n1"
+--- FAIL: TestAllocateTopologyRejectionsRespectHighestAllowedTier (2.20s)
+    feature_gate.go:170: I1129 18:27:25.998653] Updated featureGates={"UnschedulableJobCache":true}
+    --- FAIL: TestAllocateTopologyRejectionsRespectHighestAllowedTier/sibling_HyperNodes_remain_eligible_within_the_allowed_tier (0.37s)
+        allocate_test.go:6726: 
+            	Error Trace:	<workspace>/.015-p7-scratch/gates-wt/pkg/scheduler/actions/allocate/allocate_test.go:6726
+            	Error:      	Not equal: 
+            	            	expected: 2
+            	            	actual  : 0
+            	Test:       	TestAllocateTopologyRejectionsRespectHighestAllowedTier/sibling_HyperNodes_remain_eligible_within_the_allowed_tier
+            	Messages:   	indexed node count
+    feature_gate.go:170: I1129 18:27:28.199034] Updated featureGates={"UnschedulableJobCache":false}
+E1129 18:27:28.200242 3677217 framework.go:74] Failed to get plugin fake-other.
+W1129 18:27:28.451394 3677217 allocate.go:1238] Task ns/job-task-1 has Volcano scheduling gate but missing the opt-in annotation "scheduling.volcano.sh/queue-allocation-gate"; gate will not be removed automatically
+W1129 18:27:28.452449 3677217 allocate.go:1238] Task ns/job-task-1 has Volcano scheduling gate but missing the opt-in annotation "scheduling.volcano.sh/queue-allocation-gate"; gate will not be removed automatically
+--- FAIL: TestAllocateFitBoundLeavesToTrial (0.02s)
+    --- FAIL: TestAllocateFitBoundLeavesToTrial/a_job_with_SubGroup_policy_and_without_network_topology (0.00s)
+        fit_bound_test.go:599: 
+            	Error Trace:	<workspace>/.015-p7-scratch/gates-wt/pkg/scheduler/actions/allocate/fit_bound_test.go:599
+            	Error:      	"2" is not less than "2"
+            	Test:       	TestAllocateFitBoundLeavesToTrial/a_job_with_SubGroup_policy_and_without_network_topology
+--- FAIL: TestAllocateFitBoundNeededTasks (0.02s)
+    --- FAIL: TestAllocateFitBoundNeededTasks/a_job_that_needs_both_tasks_in_a_rack_with_room_for_one (0.00s)
+        fit_bound_test.go:739: 
+            	Error Trace:	<workspace>/.015-p7-scratch/gates-wt/pkg/scheduler/actions/allocate/fit_bound_test.go:739
+            	Error:      	"pod group is not ready, 2 Pending, 2 minAvailable; Pending: 2 Unschedulable. HyperNode: 1/3 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 1/1; Node: job-task-0: In hyperNode zone-0-rack-0: resources fit at most 1 of 2 required pods: Insufficient cpu." should not contain "resources fit at most"
+            	Test:       	TestAllocateFitBoundNeededTasks/a_job_that_needs_both_tasks_in_a_rack_with_room_for_one
+    --- FAIL: TestAllocateFitBoundNeededTasks/a_job_that_needs_two_of_its_four_tasks_in_a_rack_with_room_for_two (0.00s)
+        fit_bound_test.go:739: 
+            	Error Trace:	<workspace>/.015-p7-scratch/gates-wt/pkg/scheduler/actions/allocate/fit_bound_test.go:739
+            	Error:      	"pod group is ready, 2 Binding, 2 Pending, 2 minAvailable; Pending: 2 Unschedulable. HyperNode: 1/3 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 1/1; Node: job-task-2: In hyperNode zone-0-rack-0: resources fit at most 0 of 1 required pods: Insufficient cpu." should not contain "resources fit at most"
+            	Test:       	TestAllocateFitBoundNeededTasks/a_job_that_needs_two_of_its_four_tasks_in_a_rack_with_room_for_two
+    --- FAIL: TestAllocateFitBoundNeededTasks/a_job_that_needs_two_of_its_four_tasks_in_a_rack_with_room_for_one (0.00s)
+        fit_bound_test.go:739: 
+            	Error Trace:	<workspace>/.015-p7-scratch/gates-wt/pkg/scheduler/actions/allocate/fit_bound_test.go:739
+            	Error:      	"pod group is not ready, 2 minAvailable, 4 Pending; Pending: 4 Unschedulable. HyperNode: 1/3 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 1/1; Node: job-task-0: In hyperNode zone-0-rack-0: resources fit at most 1 of 2 required pods: Insufficient cpu." should not contain "resources fit at most"
+            	Test:       	TestAllocateFitBoundNeededTasks/a_job_that_needs_two_of_its_four_tasks_in_a_rack_with_room_for_one
+    --- FAIL: TestAllocateFitBoundNeededTasks/a_job_that_runs_and_gets_more_tasks_in_a_rack_with_room_for_one (0.00s)
+        fit_bound_test.go:739: 
+            	Error Trace:	<workspace>/.015-p7-scratch/gates-wt/pkg/scheduler/actions/allocate/fit_bound_test.go:739
+            	Error:      	"pod group is ready, 1 Binding, 1 Pending, 2 Running, 2 minAvailable; Pending: 1 Unschedulable. HyperNode: 1/3 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 1/1; Node: job-task-1: In hyperNode zone-0-rack-0: resources fit at most 0 of 1 required pods: Insufficient cpu." should not contain "resources fit at most"
+            	Test:       	TestAllocateFitBoundNeededTasks/a_job_that_runs_and_gets_more_tasks_in_a_rack_with_room_for_one
+    --- FAIL: TestAllocateFitBoundNeededTasks/a_job_that_runs_and_gets_more_tasks_in_a_rack_without_room (0.00s)
+        fit_bound_test.go:739: 
+            	Error Trace:	<workspace>/.015-p7-scratch/gates-wt/pkg/scheduler/actions/allocate/fit_bound_test.go:739
+            	Error:      	"pod group is ready, 2 Pending, 2 Running, 2 minAvailable; Pending: 2 Unschedulable. HyperNode: 1/3 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 1/1; Node: job-task-0: In hyperNode zone-0-rack-0: resources fit at most 0 of 1 required pods: Insufficient cpu." should not contain "resources fit at most"
+            	Test:       	TestAllocateFitBoundNeededTasks/a_job_that_runs_and_gets_more_tasks_in_a_rack_without_room
+    --- FAIL: TestAllocateFitBoundNeededTasks/a_job_whose_first_task_is_placed_and_whose_other_tasks_are_larger (0.00s)
+        fit_bound_test.go:739: 
+            	Error Trace:	<workspace>/.015-p7-scratch/gates-wt/pkg/scheduler/actions/allocate/fit_bound_test.go:739
+            	Error:      	"pod group is ready, 1 Binding, 1 minAvailable, 2 Pending; Pending: 2 Unschedulable. HyperNode: 1/3 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 1/1; Node: job-task-1: In hyperNode zone-0-rack-0: resources fit at most 0 of 1 required pods: Insufficient cpu." should not contain "resources fit at most"
+            	Test:       	TestAllocateFitBoundNeededTasks/a_job_whose_first_task_is_placed_and_whose_other_tasks_are_larger
+    --- FAIL: TestAllocateFitBoundNeededTasks/SubGroups_of_two_tasks_in_racks_with_room_for_one (0.00s)
+        fit_bound_test.go:739: 
+            	Error Trace:	<workspace>/.015-p7-scratch/gates-wt/pkg/scheduler/actions/allocate/fit_bound_test.go:739
+            	Error:      	"pod group is not ready, 4 Pending, 4 minAvailable; Pending: 4 Unschedulable. HyperNode: 3/4 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 1/1; tier-1 2/2; Node: job-group-0-task-0: In hyperNode zone-0-rack-1: resources fit at most 1 of 2 required pods: Insufficient cpu." should not contain "resources fit at most"
+            	Test:       	TestAllocateFitBoundNeededTasks/SubGroups_of_two_tasks_in_racks_with_room_for_one
+--- FAIL: TestAllocateFitBoundPlacesTheSame (0.08s)
+    --- FAIL: TestAllocateFitBoundPlacesTheSame/fragmented_nodes_fail_every_rack/rankVerify=false (0.00s)
+        fit_bound_test.go:772: 
+            	Error Trace:	<workspace>/.015-p7-scratch/gates-wt/pkg/scheduler/actions/allocate/fit_bound_test.go:772
+            	Error:      	"0" is not positive
+            	Test:       	TestAllocateFitBoundPlacesTheSame/fragmented_nodes_fail_every_rack/rankVerify=false
+    --- FAIL: TestAllocateFitBoundPlacesTheSame/fragmented_nodes_fail_every_rack/rankVerify=true (0.00s)
+        fit_bound_test.go:772: 
+            	Error Trace:	<workspace>/.015-p7-scratch/gates-wt/pkg/scheduler/actions/allocate/fit_bound_test.go:772
+            	Error:      	"0" is not positive
+            	Test:       	TestAllocateFitBoundPlacesTheSame/fragmented_nodes_fail_every_rack/rankVerify=true
+    --- FAIL: TestAllocateFitBoundPlacesTheSame/racks_with_room_for_all_tasks_but_one_fail/rankVerify=false (0.00s)
+        fit_bound_test.go:772: 
+            	Error Trace:	<workspace>/.015-p7-scratch/gates-wt/pkg/scheduler/actions/allocate/fit_bound_test.go:772
+            	Error:      	"0" is not positive
+            	Test:       	TestAllocateFitBoundPlacesTheSame/racks_with_room_for_all_tasks_but_one_fail/rankVerify=false
+    --- FAIL: TestAllocateFitBoundPlacesTheSame/racks_with_room_for_all_tasks_but_one_fail/rankVerify=true (0.00s)
+        fit_bound_test.go:772: 
+            	Error Trace:	<workspace>/.015-p7-scratch/gates-wt/pkg/scheduler/actions/allocate/fit_bound_test.go:772
+            	Error:      	"0" is not positive
+            	Test:       	TestAllocateFitBoundPlacesTheSame/racks_with_room_for_all_tasks_but_one_fail/rankVerify=true
+    --- FAIL: TestAllocateFitBoundPlacesTheSame/fragmented_nodes_fail_every_SubGroup_in_every_rack_of_every_zone/rankVerify=false (0.00s)
+        fit_bound_test.go:772: 
+            	Error Trace:	<workspace>/.015-p7-scratch/gates-wt/pkg/scheduler/actions/allocate/fit_bound_test.go:772
+            	Error:      	"0" is not positive
+            	Test:       	TestAllocateFitBoundPlacesTheSame/fragmented_nodes_fail_every_SubGroup_in_every_rack_of_every_zone/rankVerify=false
+    --- FAIL: TestAllocateFitBoundPlacesTheSame/fragmented_nodes_fail_every_SubGroup_in_every_rack_of_every_zone/rankVerify=true (0.00s)
+        fit_bound_test.go:772: 
+            	Error Trace:	<workspace>/.015-p7-scratch/gates-wt/pkg/scheduler/actions/allocate/fit_bound_test.go:772
+            	Error:      	"0" is not positive
+            	Test:       	TestAllocateFitBoundPlacesTheSame/fragmented_nodes_fail_every_SubGroup_in_every_rack_of_every_zone/rankVerify=true
+--- FAIL: TestAllocateFitBoundUnschedulableJobCache (0.04s)
+    feature_gate.go:170: I1129 18:27:28.560574] Updated featureGates={"UnschedulableJobCache":true}
+    --- FAIL: TestAllocateFitBoundUnschedulableJobCache/both_racks_have_room_for_one_of_the_two_tasks/rankVerify=false/fitBound=false (0.00s)
+        fit_bound_test.go:925: 
+            	Error Trace:	<workspace>/.015-p7-scratch/gates-wt/pkg/scheduler/actions/allocate/fit_bound_test.go:925
+            	Error:      	elements differ
+            	            	
+            	            	extra elements in list B:
+            	            	([]interface {}) (len=1) {
+            	            	 (api.TaskID) (len=13) "ns-job-task-0"
+            	            	}
+            	            	
+            	            	
+            	            	listA:
+            	            	([]api.TaskID) (len=1) {
+            	            	 (api.TaskID) (len=13) "ns-job-task-1"
+            	            	}
+            	            	
+            	            	
+            	            	listB:
+            	            	([]api.TaskID) (len=2) {
+            	            	 (api.TaskID) (len=13) "ns-job-task-0",
+            	            	 (api.TaskID) (len=13) "ns-job-task-1"
+            	            	}
+            	Test:       	TestAllocateFitBoundUnschedulableJobCache/both_racks_have_room_for_one_of_the_two_tasks/rankVerify=false/fitBound=false
+        fit_bound_test.go:926: 
+            	Error Trace:	<workspace>/.015-p7-scratch/gates-wt/pkg/scheduler/actions/allocate/fit_bound_test.go:926
+            	Error:      	Not equal: 
+            	            	expected: true
+            	            	actual  : false
+            	Test:       	TestAllocateFitBoundUnschedulableJobCache/both_racks_have_room_for_one_of_the_two_tasks/rankVerify=false/fitBound=false
+    --- FAIL: TestAllocateFitBoundUnschedulableJobCache/both_racks_have_room_for_one_of_the_two_tasks/rankVerify=true/fitBound=false (0.00s)
+        fit_bound_test.go:925: 
+            	Error Trace:	<workspace>/.015-p7-scratch/gates-wt/pkg/scheduler/actions/allocate/fit_bound_test.go:925
+            	Error:      	elements differ
+            	            	
+            	            	extra elements in list B:
+            	            	([]interface {}) (len=1) {
+            	            	 (api.TaskID) (len=13) "ns-job-task-0"
+            	            	}
+            	            	
+            	            	
+            	            	listA:
+            	            	([]api.TaskID) (len=1) {
+            	            	 (api.TaskID) (len=13) "ns-job-task-1"
+            	            	}
+            	            	
+            	            	
+            	            	listB:
+            	            	([]api.TaskID) (len=2) {
+            	            	 (api.TaskID) (len=13) "ns-job-task-0",
+            	            	 (api.TaskID) (len=13) "ns-job-task-1"
+            	            	}
+            	Test:       	TestAllocateFitBoundUnschedulableJobCache/both_racks_have_room_for_one_of_the_two_tasks/rankVerify=true/fitBound=false
+        fit_bound_test.go:926: 
+            	Error Trace:	<workspace>/.015-p7-scratch/gates-wt/pkg/scheduler/actions/allocate/fit_bound_test.go:926
+            	Error:      	Not equal: 
+            	            	expected: true
+            	            	actual  : false
+            	Test:       	TestAllocateFitBoundUnschedulableJobCache/both_racks_have_room_for_one_of_the_two_tasks/rankVerify=true/fitBound=false
+    --- FAIL: TestAllocateFitBoundUnschedulableJobCache/a_rack_that_is_tried_and_a_rack_that_is_left_out/rankVerify=false/fitBound=false (0.00s)
+        fit_bound_test.go:926: 
+            	Error Trace:	<workspace>/.015-p7-scratch/gates-wt/pkg/scheduler/actions/allocate/fit_bound_test.go:926
+            	Error:      	Not equal: 
+            	            	expected: true
+            	            	actual  : false
+            	Test:       	TestAllocateFitBoundUnschedulableJobCache/a_rack_that_is_tried_and_a_rack_that_is_left_out/rankVerify=false/fitBound=false
+    --- FAIL: TestAllocateFitBoundUnschedulableJobCache/a_rack_that_is_tried_and_a_rack_that_is_left_out/rankVerify=true/fitBound=false (0.00s)
+        fit_bound_test.go:926: 
+            	Error Trace:	<workspace>/.015-p7-scratch/gates-wt/pkg/scheduler/actions/allocate/fit_bound_test.go:926
+            	Error:      	Not equal: 
+            	            	expected: true
+            	            	actual  : false
+            	Test:       	TestAllocateFitBoundUnschedulableJobCache/a_rack_that_is_tried_and_a_rack_that_is_left_out/rankVerify=true/fitBound=false
+    --- FAIL: TestAllocateFitBoundUnschedulableJobCache/a_rack_that_is_tried_and_a_rack_that_the_total_resources_remove/rankVerify=false/fitBound=false (0.00s)
+        fit_bound_test.go:925: 
+            	Error Trace:	<workspace>/.015-p7-scratch/gates-wt/pkg/scheduler/actions/allocate/fit_bound_test.go:925
+            	Error:      	elements differ
+            	            	
+            	            	extra elements in list B:
+            	            	([]interface {}) (len=1) {
+            	            	 (api.TaskID) (len=13) "ns-job-task-0"
+            	            	}
+            	            	
+            	            	
+            	            	listA:
+            	            	([]api.TaskID) (len=1) {
+            	            	 (api.TaskID) (len=13) "ns-job-task-1"
+            	            	}
+            	            	
+            	            	
+            	            	listB:
+            	            	([]api.TaskID) (len=2) {
+            	            	 (api.TaskID) (len=13) "ns-job-task-0",
+            	            	 (api.TaskID) (len=13) "ns-job-task-1"
+            	            	}
+            	Test:       	TestAllocateFitBoundUnschedulableJobCache/a_rack_that_is_tried_and_a_rack_that_the_total_resources_remove/rankVerify=false/fitBound=false
+        fit_bound_test.go:926: 
+            	Error Trace:	<workspace>/.015-p7-scratch/gates-wt/pkg/scheduler/actions/allocate/fit_bound_test.go:926
+            	Error:      	Not equal: 
+            	            	expected: true
+            	            	actual  : false
+            	Test:       	TestAllocateFitBoundUnschedulableJobCache/a_rack_that_is_tried_and_a_rack_that_the_total_resources_remove/rankVerify=false/fitBound=false
+    --- FAIL: TestAllocateFitBoundUnschedulableJobCache/a_rack_that_is_tried_and_a_rack_that_the_total_resources_remove/rankVerify=true/fitBound=false (0.00s)
+        fit_bound_test.go:925: 
+            	Error Trace:	<workspace>/.015-p7-scratch/gates-wt/pkg/scheduler/actions/allocate/fit_bound_test.go:925
+            	Error:      	elements differ
+            	            	
+            	            	extra elements in list B:
+            	            	([]interface {}) (len=1) {
+            	            	 (api.TaskID) (len=13) "ns-job-task-0"
+            	            	}
+            	            	
+            	            	
+            	            	listA:
+            	            	([]api.TaskID) (len=1) {
+            	            	 (api.TaskID) (len=13) "ns-job-task-1"
+            	            	}
+            	            	
+            	            	
+            	            	listB:
+            	            	([]api.TaskID) (len=2) {
+            	            	 (api.TaskID) (len=13) "ns-job-task-0",
+            	            	 (api.TaskID) (len=13) "ns-job-task-1"
+            	            	}
+            	Test:       	TestAllocateFitBoundUnschedulableJobCache/a_rack_that_is_tried_and_a_rack_that_the_total_resources_remove/rankVerify=true/fitBound=false
+        fit_bound_test.go:926: 
+            	Error Trace:	<workspace>/.015-p7-scratch/gates-wt/pkg/scheduler/actions/allocate/fit_bound_test.go:926
+            	Error:      	Not equal: 
+            	            	expected: true
+            	            	actual  : false
+            	Test:       	TestAllocateFitBoundUnschedulableJobCache/a_rack_that_is_tried_and_a_rack_that_the_total_resources_remove/rankVerify=true/fitBound=false
+    --- FAIL: TestAllocateFitBoundUnschedulableJobCache/a_rack_that_is_tried_and_a_rack_that_the_total_resources_remove_for_the_job/rankVerify=false/fitBound=false (0.00s)
+        fit_bound_test.go:925: 
+            	Error Trace:	<workspace>/.015-p7-scratch/gates-wt/pkg/scheduler/actions/allocate/fit_bound_test.go:925
+            	Error:      	elements differ
+            	            	
+            	            	extra elements in list B:
+            	            	([]interface {}) (len=1) {
+            	            	 (api.TaskID) (len=13) "ns-job-task-0"
+            	            	}
+            	            	
+            	            	
+            	            	listA:
+            	            	([]api.TaskID) (len=1) {
+            	            	 (api.TaskID) (len=13) "ns-job-task-1"
+            	            	}
+            	            	
+            	            	
+            	            	listB:
+            	            	([]api.TaskID) (len=2) {
+            	            	 (api.TaskID) (len=13) "ns-job-task-0",
+            	            	 (api.TaskID) (len=13) "ns-job-task-1"
+            	            	}
+            	Test:       	TestAllocateFitBoundUnschedulableJobCache/a_rack_that_is_tried_and_a_rack_that_the_total_resources_remove_for_the_job/rankVerify=false/fitBound=false
+        fit_bound_test.go:926: 
+            	Error Trace:	<workspace>/.015-p7-scratch/gates-wt/pkg/scheduler/actions/allocate/fit_bound_test.go:926
+            	Error:      	Not equal: 
+            	            	expected: true
+            	            	actual  : false
+            	Test:       	TestAllocateFitBoundUnschedulableJobCache/a_rack_that_is_tried_and_a_rack_that_the_total_resources_remove_for_the_job/rankVerify=false/fitBound=false
+    --- FAIL: TestAllocateFitBoundUnschedulableJobCache/a_rack_that_is_tried_and_a_rack_that_the_total_resources_remove_for_the_job/rankVerify=true/fitBound=false (0.00s)
+        fit_bound_test.go:925: 
+            	Error Trace:	<workspace>/.015-p7-scratch/gates-wt/pkg/scheduler/actions/allocate/fit_bound_test.go:925
+            	Error:      	elements differ
+            	            	
+            	            	extra elements in list B:
+            	            	([]interface {}) (len=1) {
+            	            	 (api.TaskID) (len=13) "ns-job-task-0"
+            	            	}
+            	            	
+            	            	
+            	            	listA:
+            	            	([]api.TaskID) (len=1) {
+            	            	 (api.TaskID) (len=13) "ns-job-task-1"
+            	            	}
+            	            	
+            	            	
+            	            	listB:
+            	            	([]api.TaskID) (len=2) {
+            	            	 (api.TaskID) (len=13) "ns-job-task-0",
+            	            	 (api.TaskID) (len=13) "ns-job-task-1"
+            	            	}
+            	Test:       	TestAllocateFitBoundUnschedulableJobCache/a_rack_that_is_tried_and_a_rack_that_the_total_resources_remove_for_the_job/rankVerify=true/fitBound=false
+        fit_bound_test.go:926: 
+            	Error Trace:	<workspace>/.015-p7-scratch/gates-wt/pkg/scheduler/actions/allocate/fit_bound_test.go:926
+            	Error:      	Not equal: 
+            	            	expected: true
+            	            	actual  : false
+            	Test:       	TestAllocateFitBoundUnschedulableJobCache/a_rack_that_is_tried_and_a_rack_that_the_total_resources_remove_for_the_job/rankVerify=true/fitBound=false
+    feature_gate.go:170: I1129 18:27:28.599726] Updated featureGates={"UnschedulableJobCache":false}
+--- FAIL: TestAllocateForJobCallbacks (0.02s)
+    --- FAIL: TestAllocateForJobCallbacks/the_only_rack_is_tried_once (0.00s)
+        hypernode_search_test.go:557: 
+            	Error Trace:	<workspace>/.015-p7-scratch/gates-wt/pkg/scheduler/actions/allocate/hypernode_search_test.go:557
+            	Error:      	Not equal: 
+            	            	expected: allocate.searchCallbackCounts{taskAttempts:4, predicates:10, allocates:12, deallocates:8, hyperNodeOrders:1}
+            	            	actual  : allocate.searchCallbackCounts{taskAttempts:4, predicates:10, allocates:4, deallocates:0, hyperNodeOrders:1}
+            	            	
+            	            	Diff:
+            	            	--- Expected
+            	            	+++ Actual
+            	            	@@ -3,4 +3,4 @@
+            	            	  predicates: (int64) 10,
+            	            	- allocates: (int64) 12,
+            	            	- deallocates: (int64) 8,
+            	            	+ allocates: (int64) 4,
+            	            	+ deallocates: (int64) 0,
+            	            	  hyperNodeOrders: (int64) 1
+            	Test:       	TestAllocateForJobCallbacks/the_only_rack_is_tried_once
+    --- FAIL: TestAllocateForJobCallbacks/every_rack_that_fits_is_tried (0.00s)
+        hypernode_search_test.go:557: 
+            	Error Trace:	<workspace>/.015-p7-scratch/gates-wt/pkg/scheduler/actions/allocate/hypernode_search_test.go:557
+            	Error:      	Not equal: 
+            	            	expected: allocate.searchCallbackCounts{taskAttempts:16, predicates:40, allocates:36, deallocates:32, hyperNodeOrders:4}
+            	            	actual  : allocate.searchCallbackCounts{taskAttempts:4, predicates:10, allocates:4, deallocates:0, hyperNodeOrders:4}
+            	            	
+            	            	Diff:
+            	            	--- Expected
+            	            	+++ Actual
+            	            	@@ -1,6 +1,6 @@
+            	            	 (allocate.searchCallbackCounts) {
+            	            	- taskAttempts: (int64) 16,
+            	            	- predicates: (int64) 40,
+            	            	- allocates: (int64) 36,
+            	            	- deallocates: (int64) 32,
+            	            	+ taskAttempts: (int64) 4,
+            	            	+ predicates: (int64) 10,
+            	            	+ allocates: (int64) 4,
+            	            	+ deallocates: (int64) 0,
+            	            	  hyperNodeOrders: (int64) 4
+            	Test:       	TestAllocateForJobCallbacks/every_rack_that_fits_is_tried
+    --- FAIL: TestAllocateForJobCallbacks/the_trials_grow_with_the_number_of_racks (0.00s)
+        hypernode_search_test.go:557: 
+            	Error Trace:	<workspace>/.015-p7-scratch/gates-wt/pkg/scheduler/actions/allocate/hypernode_search_test.go:557
+            	Error:      	Not equal: 
+            	            	expected: allocate.searchCallbackCounts{taskAttempts:64, predicates:160, allocates:132, deallocates:128, hyperNodeOrders:16}
+            	            	actual  : allocate.searchCallbackCounts{taskAttempts:4, predicates:10, allocates:4, deallocates:0, hyperNodeOrders:16}
+            	            	
+            	            	Diff:
+            	            	--- Expected
+            	            	+++ Actual
+            	            	@@ -1,6 +1,6 @@
+            	            	 (allocate.searchCallbackCounts) {
+            	            	- taskAttempts: (int64) 64,
+            	            	- predicates: (int64) 160,
+            	            	- allocates: (int64) 132,
+            	            	- deallocates: (int64) 128,
+            	            	+ taskAttempts: (int64) 4,
+            	            	+ predicates: (int64) 10,
+            	            	+ allocates: (int64) 4,
+            	            	+ deallocates: (int64) 0,
+            	            	  hyperNodeOrders: (int64) 16
+            	Test:       	TestAllocateForJobCallbacks/the_trials_grow_with_the_number_of_racks
+    --- FAIL: TestAllocateForJobCallbacks/racks_that_fit_no_task_are_not_scored (0.00s)
+        hypernode_search_test.go:557: 
+            	Error Trace:	<workspace>/.015-p7-scratch/gates-wt/pkg/scheduler/actions/allocate/hypernode_search_test.go:557
+            	Error:      	Not equal: 
+            	            	expected: allocate.searchCallbackCounts{taskAttempts:4, predicates:16, allocates:0, deallocates:0, hyperNodeOrders:0}
+            	            	actual  : allocate.searchCallbackCounts{taskAttempts:4, predicates:16, allocates:0, deallocates:0, hyperNodeOrders:4}
+            	            	
+            	            	Diff:
+            	            	--- Expected
+            	            	+++ Actual
+            	            	@@ -5,3 +5,3 @@
+            	            	  deallocates: (int64) 0,
+            	            	- hyperNodeOrders: (int64) 0
+            	            	+ hyperNodeOrders: (int64) 4
+            	            	 }
+            	Test:       	TestAllocateForJobCallbacks/racks_that_fit_no_task_are_not_scored
+    --- FAIL: TestAllocateForJobCallbacks/racks_with_room_for_two_of_the_four_tasks_are_tried_in_vain (0.00s)
+        hypernode_search_test.go:557: 
+            	Error Trace:	<workspace>/.015-p7-scratch/gates-wt/pkg/scheduler/actions/allocate/hypernode_search_test.go:557
+            	Error:      	Not equal: 
+            	            	expected: allocate.searchCallbackCounts{taskAttempts:12, predicates:12, allocates:8, deallocates:8, hyperNodeOrders:0}
+            	            	actual  : allocate.searchCallbackCounts{taskAttempts:0, predicates:0, allocates:0, deallocates:0, hyperNodeOrders:4}
+            	            	
+            	            	Diff:
+            	            	--- Expected
+            	            	+++ Actual
+            	            	@@ -1,7 +1,7 @@
+            	            	 (allocate.searchCallbackCounts) {
+            	            	- taskAttempts: (int64) 12,
+            	            	- predicates: (int64) 12,
+            	            	- allocates: (int64) 8,
+            	            	- deallocates: (int64) 8,
+            	            	- hyperNodeOrders: (int64) 0
+            	            	+ taskAttempts: (int64) 0,
+            	            	+ predicates: (int64) 0,
+            	            	+ allocates: (int64) 0,
+            	            	+ deallocates: (int64) 0,
+            	            	+ hyperNodeOrders: (int64) 4
+            	            	 }
+            	Test:       	TestAllocateForJobCallbacks/racks_with_room_for_two_of_the_four_tasks_are_tried_in_vain
+    --- FAIL: TestAllocateForJobCallbacks/fit_bound:_racks_with_room_for_two_of_the_four_tasks_are_not_tried (0.00s)
+        hypernode_search_test.go:557: 
+            	Error Trace:	<workspace>/.015-p7-scratch/gates-wt/pkg/scheduler/actions/allocate/hypernode_search_test.go:557
+            	Error:      	Not equal: 
+            	            	expected: allocate.searchCallbackCounts{taskAttempts:0, predicates:0, allocates:0, deallocates:0, hyperNodeOrders:0}
+            	            	actual  : allocate.searchCallbackCounts{taskAttempts:0, predicates:0, allocates:0, deallocates:0, hyperNodeOrders:4}
+            	            	
+            	            	Diff:
+            	            	--- Expected
+            	            	+++ Actual
+            	            	@@ -5,3 +5,3 @@
+            	            	  deallocates: (int64) 0,
+            	            	- hyperNodeOrders: (int64) 0
+            	            	+ hyperNodeOrders: (int64) 4
+            	            	 }
+            	Test:       	TestAllocateForJobCallbacks/fit_bound:_racks_with_room_for_two_of_the_four_tasks_are_not_tried
+    --- FAIL: TestAllocateForJobCallbacks/fit_bound:_racks_that_fit_are_tried_as_without_it (0.00s)
+        hypernode_search_test.go:557: 
+            	Error Trace:	<workspace>/.015-p7-scratch/gates-wt/pkg/scheduler/actions/allocate/hypernode_search_test.go:557
+            	Error:      	Not equal: 
+            	            	expected: allocate.searchCallbackCounts{taskAttempts:16, predicates:40, allocates:36, deallocates:32, hyperNodeOrders:4}
+            	            	actual  : allocate.searchCallbackCounts{taskAttempts:4, predicates:10, allocates:4, deallocates:0, hyperNodeOrders:4}
+            	            	
+            	            	Diff:
+            	            	--- Expected
+            	            	+++ Actual
+            	            	@@ -1,6 +1,6 @@
+            	            	 (allocate.searchCallbackCounts) {
+            	            	- taskAttempts: (int64) 16,
+            	            	- predicates: (int64) 40,
+            	            	- allocates: (int64) 36,
+            	            	- deallocates: (int64) 32,
+            	            	+ taskAttempts: (int64) 4,
+            	            	+ predicates: (int64) 10,
+            	            	+ allocates: (int64) 4,
+            	            	+ deallocates: (int64) 0,
+            	            	  hyperNodeOrders: (int64) 4
+            	Test:       	TestAllocateForJobCallbacks/fit_bound:_racks_that_fit_are_tried_as_without_it
+    --- FAIL: TestAllocateForJobCallbacks/fit_bound:_racks_whose_nodes_reject_the_tasks_are_tried (0.00s)
+        hypernode_search_test.go:557: 
+            	Error Trace:	<workspace>/.015-p7-scratch/gates-wt/pkg/scheduler/actions/allocate/hypernode_search_test.go:557
+            	Error:      	Not equal: 
+            	            	expected: allocate.searchCallbackCounts{taskAttempts:4, predicates:16, allocates:0, deallocates:0, hyperNodeOrders:0}
+            	            	actual  : allocate.searchCallbackCounts{taskAttempts:4, predicates:16, allocates:0, deallocates:0, hyperNodeOrders:4}
+            	            	
+            	            	Diff:
+            	            	--- Expected
+            	            	+++ Actual
+            	            	@@ -5,3 +5,3 @@
+            	            	  deallocates: (int64) 0,
+            	            	- hyperNodeOrders: (int64) 0
+            	            	+ hyperNodeOrders: (int64) 4
+            	            	 }
+            	Test:       	TestAllocateForJobCallbacks/fit_bound:_racks_whose_nodes_reject_the_tasks_are_tried
+--- FAIL: TestAllocateForJobFitErrors (0.05s)
+    --- FAIL: TestAllocateForJobFitErrors/no_node_of_any_rack_has_room_for_a_task/rankVerify=false/fitBound=false (0.00s)
+        hypernode_search_test.go:841: 
+            	Error Trace:	<workspace>/.015-p7-scratch/gates-wt/pkg/scheduler/actions/allocate/hypernode_search_test.go:841
+            	Error:      	Not equal: 
+            	            	expected: "pod group is not ready, 2 Pending, 2 minAvailable; Pending: 2 Unschedulable. HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: job-task-0: In hyperNode zone-0-rack-3: 0/4 nodes are unavailable: 4 Insufficient cpu."
+            	            	actual  : "pod group is not ready, 2 Pending, 2 minAvailable; Pending: 2 Unschedulable. HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: job-task-0: In hyperNode zone-0-rack-3: resources fit at most 0 of 2 required pods: Insufficient cpu."
+            	            	
+            	            	Diff:
+            	            	--- Expected
+            	            	+++ Actual
+            	            	@@ -1 +1 @@
+            	            	-pod group is not ready, 2 Pending, 2 minAvailable; Pending: 2 Unschedulable. HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: job-task-0: In hyperNode zone-0-rack-3: 0/4 nodes are unavailable: 4 Insufficient cpu.
+            	            	+pod group is not ready, 2 Pending, 2 minAvailable; Pending: 2 Unschedulable. HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: job-task-0: In hyperNode zone-0-rack-3: resources fit at most 0 of 2 required pods: Insufficient cpu.
+            	Test:       	TestAllocateForJobFitErrors/no_node_of_any_rack_has_room_for_a_task/rankVerify=false/fitBound=false
+        hypernode_search_test.go:845: 
+            	Error Trace:	<workspace>/.015-p7-scratch/gates-wt/pkg/scheduler/actions/allocate/hypernode_search_test.go:845
+            	Error:      	Not equal: 
+            	            	expected: "HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: In hyperNode zone-0-rack-3: 0/4 nodes are unavailable: 4 Insufficient cpu."
+            	            	actual  : "HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: In hyperNode zone-0-rack-3: resources fit at most 0 of 2 required pods: Insufficient cpu."
+            	            	
+            	            	Diff:
+            	            	--- Expected
+            	            	+++ Actual
+            	            	@@ -1 +1 @@
+            	            	-HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: In hyperNode zone-0-rack-3: 0/4 nodes are unavailable: 4 Insufficient cpu.
+            	            	+HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: In hyperNode zone-0-rack-3: resources fit at most 0 of 2 required pods: Insufficient cpu.
+            	Test:       	TestAllocateForJobFitErrors/no_node_of_any_rack_has_room_for_a_task/rankVerify=false/fitBound=false
+            	Messages:   	message of job-task-0
+    --- FAIL: TestAllocateForJobFitErrors/no_node_of_any_rack_has_room_for_a_task/rankVerify=true/fitBound=false (0.00s)
+        hypernode_search_test.go:841: 
+            	Error Trace:	<workspace>/.015-p7-scratch/gates-wt/pkg/scheduler/actions/allocate/hypernode_search_test.go:841
+            	Error:      	Not equal: 
+            	            	expected: "pod group is not ready, 2 Pending, 2 minAvailable; Pending: 2 Unschedulable. HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: job-task-0: In hyperNode zone-0-rack-3: 0/4 nodes are unavailable: 4 Insufficient cpu."
+            	            	actual  : "pod group is not ready, 2 Pending, 2 minAvailable; Pending: 2 Unschedulable. HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: job-task-0: In hyperNode zone-0-rack-3: resources fit at most 0 of 2 required pods: Insufficient cpu."
+            	            	
+            	            	Diff:
+            	            	--- Expected
+            	            	+++ Actual
+            	            	@@ -1 +1 @@
+            	            	-pod group is not ready, 2 Pending, 2 minAvailable; Pending: 2 Unschedulable. HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: job-task-0: In hyperNode zone-0-rack-3: 0/4 nodes are unavailable: 4 Insufficient cpu.
+            	            	+pod group is not ready, 2 Pending, 2 minAvailable; Pending: 2 Unschedulable. HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: job-task-0: In hyperNode zone-0-rack-3: resources fit at most 0 of 2 required pods: Insufficient cpu.
+            	Test:       	TestAllocateForJobFitErrors/no_node_of_any_rack_has_room_for_a_task/rankVerify=true/fitBound=false
+        hypernode_search_test.go:845: 
+            	Error Trace:	<workspace>/.015-p7-scratch/gates-wt/pkg/scheduler/actions/allocate/hypernode_search_test.go:845
+            	Error:      	Not equal: 
+            	            	expected: "HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: In hyperNode zone-0-rack-3: 0/4 nodes are unavailable: 4 Insufficient cpu."
+            	            	actual  : "HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: In hyperNode zone-0-rack-3: resources fit at most 0 of 2 required pods: Insufficient cpu."
+            	            	
+            	            	Diff:
+            	            	--- Expected
+            	            	+++ Actual
+            	            	@@ -1 +1 @@
+            	            	-HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: In hyperNode zone-0-rack-3: 0/4 nodes are unavailable: 4 Insufficient cpu.
+            	            	+HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: In hyperNode zone-0-rack-3: resources fit at most 0 of 2 required pods: Insufficient cpu.
+            	Test:       	TestAllocateForJobFitErrors/no_node_of_any_rack_has_room_for_a_task/rankVerify=true/fitBound=false
+            	Messages:   	message of job-task-0
+    --- FAIL: TestAllocateForJobFitErrors/every_rack_has_room_for_one_of_the_two_tasks/rankVerify=false/fitBound=false (0.00s)
+        hypernode_search_test.go:841: 
+            	Error Trace:	<workspace>/.015-p7-scratch/gates-wt/pkg/scheduler/actions/allocate/hypernode_search_test.go:841
+            	Error:      	Not equal: 
+            	            	expected: "pod group is not ready, 2 Pending, 2 minAvailable; Pending: 1 Schedulable, 1 Unschedulable. HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: job-task-1: In hyperNode zone-0-rack-3: 0/4 nodes are unavailable: 4 Insufficient cpu."
+            	            	actual  : "pod group is not ready, 2 Pending, 2 minAvailable; Pending: 2 Unschedulable. HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: job-task-0: In hyperNode zone-0-rack-3: resources fit at most 1 of 2 required pods: Insufficient cpu."
+            	            	
+            	            	Diff:
+            	            	--- Expected
+            	            	+++ Actual
+            	            	@@ -1 +1 @@
+            	            	-pod group is not ready, 2 Pending, 2 minAvailable; Pending: 1 Schedulable, 1 Unschedulable. HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: job-task-1: In hyperNode zone-0-rack-3: 0/4 nodes are unavailable: 4 Insufficient cpu.
+            	            	+pod group is not ready, 2 Pending, 2 minAvailable; Pending: 2 Unschedulable. HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: job-task-0: In hyperNode zone-0-rack-3: resources fit at most 1 of 2 required pods: Insufficient cpu.
+            	Test:       	TestAllocateForJobFitErrors/every_rack_has_room_for_one_of_the_two_tasks/rankVerify=false/fitBound=false
+        hypernode_search_test.go:844: 
+            	Error Trace:	<workspace>/.015-p7-scratch/gates-wt/pkg/scheduler/actions/allocate/hypernode_search_test.go:844
+            	Error:      	Not equal: 
+            	            	expected: "Schedulable"
+            	            	actual  : "Unschedulable"
+            	            	
+            	            	Diff:
+            	            	--- Expected
+            	            	+++ Actual
+            	            	@@ -1 +1 @@
+            	            	-Schedulable
+            	            	+Unschedulable
+            	Test:       	TestAllocateForJobFitErrors/every_rack_has_room_for_one_of_the_two_tasks/rankVerify=false/fitBound=false
+            	Messages:   	reason of job-task-0
+        hypernode_search_test.go:845: 
+            	Error Trace:	<workspace>/.015-p7-scratch/gates-wt/pkg/scheduler/actions/allocate/hypernode_search_test.go:845
+            	Error:      	Not equal: 
+            	            	expected: "Pod ns/job-task-0 can possibly be assigned to zone-0-rack-3-node-0, once minAvailable is satisfied; HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4"
+            	            	actual  : "HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: In hyperNode zone-0-rack-3: resources fit at most 1 of 2 required pods: Insufficient cpu."
+            	            	
+            	            	Diff:
+            	            	--- Expected
+            	            	+++ Actual
+            	            	@@ -1 +1 @@
+            	            	-Pod ns/job-task-0 can possibly be assigned to zone-0-rack-3-node-0, once minAvailable is satisfied; HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4
+            	            	+HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: In hyperNode zone-0-rack-3: resources fit at most 1 of 2 required pods: Insufficient cpu.
+            	Test:       	TestAllocateForJobFitErrors/every_rack_has_room_for_one_of_the_two_tasks/rankVerify=false/fitBound=false
+            	Messages:   	message of job-task-0
+        hypernode_search_test.go:845: 
+            	Error Trace:	<workspace>/.015-p7-scratch/gates-wt/pkg/scheduler/actions/allocate/hypernode_search_test.go:845
+            	Error:      	Not equal: 
+            	            	expected: "HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: In hyperNode zone-0-rack-3: 0/4 nodes are unavailable: 4 Insufficient cpu."
+            	            	actual  : "HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4"
+            	            	
+            	            	Diff:
+            	            	--- Expected
+            	            	+++ Actual
+            	            	@@ -1 +1 @@
+            	            	-HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: In hyperNode zone-0-rack-3: 0/4 nodes are unavailable: 4 Insufficient cpu.
+            	            	+HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4
+            	Test:       	TestAllocateForJobFitErrors/every_rack_has_room_for_one_of_the_two_tasks/rankVerify=false/fitBound=false
+            	Messages:   	message of job-task-1
+    --- FAIL: TestAllocateForJobFitErrors/every_rack_has_room_for_one_of_the_two_tasks/rankVerify=true/fitBound=false (0.00s)
+        hypernode_search_test.go:841: 
+            	Error Trace:	<workspace>/.015-p7-scratch/gates-wt/pkg/scheduler/actions/allocate/hypernode_search_test.go:841
+            	Error:      	Not equal: 
+            	            	expected: "pod group is not ready, 2 Pending, 2 minAvailable; Pending: 1 Schedulable, 1 Unschedulable. HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: job-task-1: In hyperNode zone-0-rack-3: 0/4 nodes are unavailable: 4 Insufficient cpu."
+            	            	actual  : "pod group is not ready, 2 Pending, 2 minAvailable; Pending: 2 Unschedulable. HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: job-task-0: In hyperNode zone-0-rack-3: resources fit at most 1 of 2 required pods: Insufficient cpu."
+            	            	
+            	            	Diff:
+            	            	--- Expected
+            	            	+++ Actual
+            	            	@@ -1 +1 @@
+            	            	-pod group is not ready, 2 Pending, 2 minAvailable; Pending: 1 Schedulable, 1 Unschedulable. HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: job-task-1: In hyperNode zone-0-rack-3: 0/4 nodes are unavailable: 4 Insufficient cpu.
+            	            	+pod group is not ready, 2 Pending, 2 minAvailable; Pending: 2 Unschedulable. HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: job-task-0: In hyperNode zone-0-rack-3: resources fit at most 1 of 2 required pods: Insufficient cpu.
+            	Test:       	TestAllocateForJobFitErrors/every_rack_has_room_for_one_of_the_two_tasks/rankVerify=true/fitBound=false
+        hypernode_search_test.go:844: 
+            	Error Trace:	<workspace>/.015-p7-scratch/gates-wt/pkg/scheduler/actions/allocate/hypernode_search_test.go:844
+            	Error:      	Not equal: 
+            	            	expected: "Schedulable"
+            	            	actual  : "Unschedulable"
+            	            	
+            	            	Diff:
+            	            	--- Expected
+            	            	+++ Actual
+            	            	@@ -1 +1 @@
+            	            	-Schedulable
+            	            	+Unschedulable
+            	Test:       	TestAllocateForJobFitErrors/every_rack_has_room_for_one_of_the_two_tasks/rankVerify=true/fitBound=false
+            	Messages:   	reason of job-task-0
+        hypernode_search_test.go:845: 
+            	Error Trace:	<workspace>/.015-p7-scratch/gates-wt/pkg/scheduler/actions/allocate/hypernode_search_test.go:845
+            	Error:      	Not equal: 
+            	            	expected: "Pod ns/job-task-0 can possibly be assigned to zone-0-rack-3-node-0, once minAvailable is satisfied; HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4"
+            	            	actual  : "HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: In hyperNode zone-0-rack-3: resources fit at most 1 of 2 required pods: Insufficient cpu."
+            	            	
+            	            	Diff:
+            	            	--- Expected
+            	            	+++ Actual
+            	            	@@ -1 +1 @@
+            	            	-Pod ns/job-task-0 can possibly be assigned to zone-0-rack-3-node-0, once minAvailable is satisfied; HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4
+            	            	+HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: In hyperNode zone-0-rack-3: resources fit at most 1 of 2 required pods: Insufficient cpu.
+            	Test:       	TestAllocateForJobFitErrors/every_rack_has_room_for_one_of_the_two_tasks/rankVerify=true/fitBound=false
+            	Messages:   	message of job-task-0
+        hypernode_search_test.go:845: 
+            	Error Trace:	<workspace>/.015-p7-scratch/gates-wt/pkg/scheduler/actions/allocate/hypernode_search_test.go:845
+            	Error:      	Not equal: 
+            	            	expected: "HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: In hyperNode zone-0-rack-3: 0/4 nodes are unavailable: 4 Insufficient cpu."
+            	            	actual  : "HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4"
+            	            	
+            	            	Diff:
+            	            	--- Expected
+            	            	+++ Actual
+            	            	@@ -1 +1 @@
+            	            	-HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: In hyperNode zone-0-rack-3: 0/4 nodes are unavailable: 4 Insufficient cpu.
+            	            	+HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4
+            	Test:       	TestAllocateForJobFitErrors/every_rack_has_room_for_one_of_the_two_tasks/rankVerify=true/fitBound=false
+            	Messages:   	message of job-task-1
+    --- FAIL: TestAllocateForJobFitErrors/the_last_rack_fails_for_another_reason_than_the_racks_before_it/rankVerify=false/fitBound=false (0.00s)
+        hypernode_search_test.go:841: 
+            	Error Trace:	<workspace>/.015-p7-scratch/gates-wt/pkg/scheduler/actions/allocate/hypernode_search_test.go:841
+            	Error:      	Not equal: 
+            	            	expected: "pod group is not ready, 2 Pending, 2 minAvailable; Pending: 1 Schedulable, 1 Unschedulable. HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: job-task-0: In hyperNode zone-0-rack-3: 0/4 nodes are unavailable: 4 Insufficient memory."
+            	            	actual  : "pod group is not ready, 2 Pending, 2 minAvailable; Pending: 2 Unschedulable. HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: job-task-0: In hyperNode zone-0-rack-3: resources fit at most 0 of 2 required pods: Insufficient memory."
+            	            	
+            	            	Diff:
+            	            	--- Expected
+            	            	+++ Actual
+            	            	@@ -1 +1 @@
+            	            	-pod group is not ready, 2 Pending, 2 minAvailable; Pending: 1 Schedulable, 1 Unschedulable. HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: job-task-0: In hyperNode zone-0-rack-3: 0/4 nodes are unavailable: 4 Insufficient memory.
+            	            	+pod group is not ready, 2 Pending, 2 minAvailable; Pending: 2 Unschedulable. HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: job-task-0: In hyperNode zone-0-rack-3: resources fit at most 0 of 2 required pods: Insufficient memory.
+            	Test:       	TestAllocateForJobFitErrors/the_last_rack_fails_for_another_reason_than_the_racks_before_it/rankVerify=false/fitBound=false
+        hypernode_search_test.go:844: 
+            	Error Trace:	<workspace>/.015-p7-scratch/gates-wt/pkg/scheduler/actions/allocate/hypernode_search_test.go:844
+            	Error:      	Not equal: 
+            	            	expected: "Schedulable"
+            	            	actual  : "Unschedulable"
+            	            	
+            	            	Diff:
+            	            	--- Expected
+            	            	+++ Actual
+            	            	@@ -1 +1 @@
+            	            	-Schedulable
+            	            	+Unschedulable
+            	Test:       	TestAllocateForJobFitErrors/the_last_rack_fails_for_another_reason_than_the_racks_before_it/rankVerify=false/fitBound=false
+            	Messages:   	reason of job-task-0
+        hypernode_search_test.go:845: 
+            	Error Trace:	<workspace>/.015-p7-scratch/gates-wt/pkg/scheduler/actions/allocate/hypernode_search_test.go:845
+            	Error:      	Not equal: 
+            	            	expected: "Pod ns/job-task-0 can possibly be assigned to zone-0-rack-2-node-0, once minAvailable is satisfied; HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4"
+            	            	actual  : "HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: In hyperNode zone-0-rack-3: resources fit at most 0 of 2 required pods: Insufficient memory."
+            	            	
+            	            	Diff:
+            	            	--- Expected
+            	            	+++ Actual
+            	            	@@ -1 +1 @@
+            	            	-Pod ns/job-task-0 can possibly be assigned to zone-0-rack-2-node-0, once minAvailable is satisfied; HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4
+            	            	+HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: In hyperNode zone-0-rack-3: resources fit at most 0 of 2 required pods: Insufficient memory.
+            	Test:       	TestAllocateForJobFitErrors/the_last_rack_fails_for_another_reason_than_the_racks_before_it/rankVerify=false/fitBound=false
+            	Messages:   	message of job-task-0
+    --- FAIL: TestAllocateForJobFitErrors/the_last_rack_fails_for_another_reason_than_the_racks_before_it/rankVerify=true/fitBound=false (0.00s)
+        hypernode_search_test.go:841: 
+            	Error Trace:	<workspace>/.015-p7-scratch/gates-wt/pkg/scheduler/actions/allocate/hypernode_search_test.go:841
+            	Error:      	Not equal: 
+            	            	expected: "pod group is not ready, 2 Pending, 2 minAvailable; Pending: 1 Schedulable, 1 Unschedulable. HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: job-task-0: In hyperNode zone-0-rack-3: 0/4 nodes are unavailable: 4 Insufficient memory."
+            	            	actual  : "pod group is not ready, 2 Pending, 2 minAvailable; Pending: 2 Unschedulable. HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: job-task-0: In hyperNode zone-0-rack-3: resources fit at most 0 of 2 required pods: Insufficient memory."
+            	            	
+            	            	Diff:
+            	            	--- Expected
+            	            	+++ Actual
+            	            	@@ -1 +1 @@
+            	            	-pod group is not ready, 2 Pending, 2 minAvailable; Pending: 1 Schedulable, 1 Unschedulable. HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: job-task-0: In hyperNode zone-0-rack-3: 0/4 nodes are unavailable: 4 Insufficient memory.
+            	            	+pod group is not ready, 2 Pending, 2 minAvailable; Pending: 2 Unschedulable. HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: job-task-0: In hyperNode zone-0-rack-3: resources fit at most 0 of 2 required pods: Insufficient memory.
+            	Test:       	TestAllocateForJobFitErrors/the_last_rack_fails_for_another_reason_than_the_racks_before_it/rankVerify=true/fitBound=false
+        hypernode_search_test.go:844: 
+            	Error Trace:	<workspace>/.015-p7-scratch/gates-wt/pkg/scheduler/actions/allocate/hypernode_search_test.go:844
+            	Error:      	Not equal: 
+            	            	expected: "Schedulable"
+            	            	actual  : "Unschedulable"
+            	            	
+            	            	Diff:
+            	            	--- Expected
+            	            	+++ Actual
+            	            	@@ -1 +1 @@
+            	            	-Schedulable
+            	            	+Unschedulable
+            	Test:       	TestAllocateForJobFitErrors/the_last_rack_fails_for_another_reason_than_the_racks_before_it/rankVerify=true/fitBound=false
+            	Messages:   	reason of job-task-0
+        hypernode_search_test.go:845: 
+            	Error Trace:	<workspace>/.015-p7-scratch/gates-wt/pkg/scheduler/actions/allocate/hypernode_search_test.go:845
+            	Error:      	Not equal: 
+            	            	expected: "Pod ns/job-task-0 can possibly be assigned to zone-0-rack-2-node-0, once minAvailable is satisfied; HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4"
+            	            	actual  : "HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: In hyperNode zone-0-rack-3: resources fit at most 0 of 2 required pods: Insufficient memory."
+            	            	
+            	            	Diff:
+            	            	--- Expected
+            	            	+++ Actual
+            	            	@@ -1 +1 @@
+            	            	-Pod ns/job-task-0 can possibly be assigned to zone-0-rack-2-node-0, once minAvailable is satisfied; HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4
+            	            	+HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: In hyperNode zone-0-rack-3: resources fit at most 0 of 2 required pods: Insufficient memory.
+            	Test:       	TestAllocateForJobFitErrors/the_last_rack_fails_for_another_reason_than_the_racks_before_it/rankVerify=true/fitBound=false
+            	Messages:   	message of job-task-0
+    --- FAIL: TestAllocateForJobFitErrors/the_racks_score_in_the_reverse_order_of_their_names/rankVerify=false/fitBound=false (0.00s)
+        hypernode_search_test.go:841: 
+            	Error Trace:	<workspace>/.015-p7-scratch/gates-wt/pkg/scheduler/actions/allocate/hypernode_search_test.go:841
+            	Error:      	Not equal: 
+            	            	expected: "pod group is not ready, 2 Pending, 2 minAvailable; Pending: 1 Schedulable, 1 Unschedulable. HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: job-task-1: In hyperNode zone-0-rack-3: 0/4 nodes are unavailable: 4 Insufficient cpu."
+            	            	actual  : "pod group is not ready, 2 Pending, 2 minAvailable; Pending: 2 Unschedulable. HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: job-task-0: In hyperNode zone-0-rack-3: resources fit at most 1 of 2 required pods: Insufficient cpu."
+            	            	
+            	            	Diff:
+            	            	--- Expected
+            	            	+++ Actual
+            	            	@@ -1 +1 @@
+            	            	-pod group is not ready, 2 Pending, 2 minAvailable; Pending: 1 Schedulable, 1 Unschedulable. HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: job-task-1: In hyperNode zone-0-rack-3: 0/4 nodes are unavailable: 4 Insufficient cpu.
+            	            	+pod group is not ready, 2 Pending, 2 minAvailable; Pending: 2 Unschedulable. HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: job-task-0: In hyperNode zone-0-rack-3: resources fit at most 1 of 2 required pods: Insufficient cpu.
+            	Test:       	TestAllocateForJobFitErrors/the_racks_score_in_the_reverse_order_of_their_names/rankVerify=false/fitBound=false
+        hypernode_search_test.go:844: 
+            	Error Trace:	<workspace>/.015-p7-scratch/gates-wt/pkg/scheduler/actions/allocate/hypernode_search_test.go:844
+            	Error:      	Not equal: 
+            	            	expected: "Schedulable"
+            	            	actual  : "Unschedulable"
+            	            	
+            	            	Diff:
+            	            	--- Expected
+            	            	+++ Actual
+            	            	@@ -1 +1 @@
+            	            	-Schedulable
+            	            	+Unschedulable
+            	Test:       	TestAllocateForJobFitErrors/the_racks_score_in_the_reverse_order_of_their_names/rankVerify=false/fitBound=false
+            	Messages:   	reason of job-task-0
+        hypernode_search_test.go:845: 
+            	Error Trace:	<workspace>/.015-p7-scratch/gates-wt/pkg/scheduler/actions/allocate/hypernode_search_test.go:845
+            	Error:      	Not equal: 
+            	            	expected: "Pod ns/job-task-0 can possibly be assigned to zone-0-rack-3-node-0, once minAvailable is satisfied; HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4"
+            	            	actual  : "HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: In hyperNode zone-0-rack-3: resources fit at most 1 of 2 required pods: Insufficient cpu."
+            	            	
+            	            	Diff:
+            	            	--- Expected
+            	            	+++ Actual
+            	            	@@ -1 +1 @@
+            	            	-Pod ns/job-task-0 can possibly be assigned to zone-0-rack-3-node-0, once minAvailable is satisfied; HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4
+            	            	+HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: In hyperNode zone-0-rack-3: resources fit at most 1 of 2 required pods: Insufficient cpu.
+            	Test:       	TestAllocateForJobFitErrors/the_racks_score_in_the_reverse_order_of_their_names/rankVerify=false/fitBound=false
+            	Messages:   	message of job-task-0
+        hypernode_search_test.go:845: 
+            	Error Trace:	<workspace>/.015-p7-scratch/gates-wt/pkg/scheduler/actions/allocate/hypernode_search_test.go:845
+            	Error:      	Not equal: 
+            	            	expected: "HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: In hyperNode zone-0-rack-3: 0/4 nodes are unavailable: 4 Insufficient cpu."
+            	            	actual  : "HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4"
+            	            	
+            	            	Diff:
+            	            	--- Expected
+            	            	+++ Actual
+            	            	@@ -1 +1 @@
+            	            	-HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: In hyperNode zone-0-rack-3: 0/4 nodes are unavailable: 4 Insufficient cpu.
+            	            	+HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4
+            	Test:       	TestAllocateForJobFitErrors/the_racks_score_in_the_reverse_order_of_their_names/rankVerify=false/fitBound=false
+            	Messages:   	message of job-task-1
+    --- FAIL: TestAllocateForJobFitErrors/the_racks_score_in_the_reverse_order_of_their_names/rankVerify=true/fitBound=false (0.00s)
+        hypernode_search_test.go:841: 
+            	Error Trace:	<workspace>/.015-p7-scratch/gates-wt/pkg/scheduler/actions/allocate/hypernode_search_test.go:841
+            	Error:      	Not equal: 
+            	            	expected: "pod group is not ready, 2 Pending, 2 minAvailable; Pending: 1 Schedulable, 1 Unschedulable. HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: job-task-1: In hyperNode zone-0-rack-3: 0/4 nodes are unavailable: 4 Insufficient cpu."
+            	            	actual  : "pod group is not ready, 2 Pending, 2 minAvailable; Pending: 2 Unschedulable. HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: job-task-0: In hyperNode zone-0-rack-3: resources fit at most 1 of 2 required pods: Insufficient cpu."
+            	            	
+            	            	Diff:
+            	            	--- Expected
+            	            	+++ Actual
+            	            	@@ -1 +1 @@
+            	            	-pod group is not ready, 2 Pending, 2 minAvailable; Pending: 1 Schedulable, 1 Unschedulable. HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: job-task-1: In hyperNode zone-0-rack-3: 0/4 nodes are unavailable: 4 Insufficient cpu.
+            	            	+pod group is not ready, 2 Pending, 2 minAvailable; Pending: 2 Unschedulable. HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: job-task-0: In hyperNode zone-0-rack-3: resources fit at most 1 of 2 required pods: Insufficient cpu.
+            	Test:       	TestAllocateForJobFitErrors/the_racks_score_in_the_reverse_order_of_their_names/rankVerify=true/fitBound=false
+        hypernode_search_test.go:844: 
+            	Error Trace:	<workspace>/.015-p7-scratch/gates-wt/pkg/scheduler/actions/allocate/hypernode_search_test.go:844
+            	Error:      	Not equal: 
+            	            	expected: "Schedulable"
+            	            	actual  : "Unschedulable"
+            	            	
+            	            	Diff:
+            	            	--- Expected
+            	            	+++ Actual
+            	            	@@ -1 +1 @@
+            	            	-Schedulable
+            	            	+Unschedulable
+            	Test:       	TestAllocateForJobFitErrors/the_racks_score_in_the_reverse_order_of_their_names/rankVerify=true/fitBound=false
+            	Messages:   	reason of job-task-0
+        hypernode_search_test.go:845: 
+            	Error Trace:	<workspace>/.015-p7-scratch/gates-wt/pkg/scheduler/actions/allocate/hypernode_search_test.go:845
+            	Error:      	Not equal: 
+            	            	expected: "Pod ns/job-task-0 can possibly be assigned to zone-0-rack-3-node-0, once minAvailable is satisfied; HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4"
+            	            	actual  : "HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: In hyperNode zone-0-rack-3: resources fit at most 1 of 2 required pods: Insufficient cpu."
+            	            	
+            	            	Diff:
+            	            	--- Expected
+            	            	+++ Actual
+            	            	@@ -1 +1 @@
+            	            	-Pod ns/job-task-0 can possibly be assigned to zone-0-rack-3-node-0, once minAvailable is satisfied; HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4
+            	            	+HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: In hyperNode zone-0-rack-3: resources fit at most 1 of 2 required pods: Insufficient cpu.
+            	Test:       	TestAllocateForJobFitErrors/the_racks_score_in_the_reverse_order_of_their_names/rankVerify=true/fitBound=false
+            	Messages:   	message of job-task-0
+        hypernode_search_test.go:845: 
+            	Error Trace:	<workspace>/.015-p7-scratch/gates-wt/pkg/scheduler/actions/allocate/hypernode_search_test.go:845
+            	Error:      	Not equal: 
+            	            	expected: "HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: In hyperNode zone-0-rack-3: 0/4 nodes are unavailable: 4 Insufficient cpu."
+            	            	actual  : "HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4"
+            	            	
+            	            	Diff:
+            	            	--- Expected
+            	            	+++ Actual
+            	            	@@ -1 +1 @@
+            	            	-HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: In hyperNode zone-0-rack-3: 0/4 nodes are unavailable: 4 Insufficient cpu.
+            	            	+HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4
+            	Test:       	TestAllocateForJobFitErrors/the_racks_score_in_the_reverse_order_of_their_names/rankVerify=true/fitBound=false
+            	Messages:   	message of job-task-1
+    --- FAIL: TestAllocateForJobFitErrors/racks_that_fail_the_first_task_score_between_racks_that_place_it/rankVerify=false/fitBound=false (0.00s)
+        hypernode_search_test.go:841: 
+            	Error Trace:	<workspace>/.015-p7-scratch/gates-wt/pkg/scheduler/actions/allocate/hypernode_search_test.go:841
+            	Error:      	Not equal: 
+            	            	expected: "pod group is not ready, 2 Pending, 2 minAvailable; Pending: 1 Schedulable, 1 Unschedulable. HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: job-task-0: In hyperNode zone-0-rack-3: 0/4 nodes are unavailable: 4 Insufficient memory."
+            	            	actual  : "pod group is not ready, 2 Pending, 2 minAvailable; Pending: 2 Unschedulable. HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: job-task-0: In hyperNode zone-0-rack-3: resources fit at most 0 of 2 required pods: Insufficient memory."
+            	            	
+            	            	Diff:
+            	            	--- Expected
+            	            	+++ Actual
+            	            	@@ -1 +1 @@
+            	            	-pod group is not ready, 2 Pending, 2 minAvailable; Pending: 1 Schedulable, 1 Unschedulable. HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: job-task-0: In hyperNode zone-0-rack-3: 0/4 nodes are unavailable: 4 Insufficient memory.
+            	            	+pod group is not ready, 2 Pending, 2 minAvailable; Pending: 2 Unschedulable. HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: job-task-0: In hyperNode zone-0-rack-3: resources fit at most 0 of 2 required pods: Insufficient memory.
+            	Test:       	TestAllocateForJobFitErrors/racks_that_fail_the_first_task_score_between_racks_that_place_it/rankVerify=false/fitBound=false
+        hypernode_search_test.go:844: 
+            	Error Trace:	<workspace>/.015-p7-scratch/gates-wt/pkg/scheduler/actions/allocate/hypernode_search_test.go:844
+            	Error:      	Not equal: 
+            	            	expected: "Schedulable"
+            	            	actual  : "Unschedulable"
+            	            	
+            	            	Diff:
+            	            	--- Expected
+            	            	+++ Actual
+            	            	@@ -1 +1 @@
+            	            	-Schedulable
+            	            	+Unschedulable
+            	Test:       	TestAllocateForJobFitErrors/racks_that_fail_the_first_task_score_between_racks_that_place_it/rankVerify=false/fitBound=false
+            	Messages:   	reason of job-task-0
+        hypernode_search_test.go:845: 
+            	Error Trace:	<workspace>/.015-p7-scratch/gates-wt/pkg/scheduler/actions/allocate/hypernode_search_test.go:845
+            	Error:      	Not equal: 
+            	            	expected: "Pod ns/job-task-0 can possibly be assigned to zone-0-rack-1-node-0, once minAvailable is satisfied; HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4"
+            	            	actual  : "HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: In hyperNode zone-0-rack-3: resources fit at most 0 of 2 required pods: Insufficient memory."
+            	            	
+            	            	Diff:
+            	            	--- Expected
+            	            	+++ Actual
+            	            	@@ -1 +1 @@
+            	            	-Pod ns/job-task-0 can possibly be assigned to zone-0-rack-1-node-0, once minAvailable is satisfied; HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4
+            	            	+HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: In hyperNode zone-0-rack-3: resources fit at most 0 of 2 required pods: Insufficient memory.
+            	Test:       	TestAllocateForJobFitErrors/racks_that_fail_the_first_task_score_between_racks_that_place_it/rankVerify=false/fitBound=false
+            	Messages:   	message of job-task-0
+    --- FAIL: TestAllocateForJobFitErrors/racks_that_fail_the_first_task_score_between_racks_that_place_it/rankVerify=true/fitBound=false (0.00s)
+        hypernode_search_test.go:841: 
+            	Error Trace:	<workspace>/.015-p7-scratch/gates-wt/pkg/scheduler/actions/allocate/hypernode_search_test.go:841
+            	Error:      	Not equal: 
+            	            	expected: "pod group is not ready, 2 Pending, 2 minAvailable; Pending: 1 Schedulable, 1 Unschedulable. HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: job-task-0: In hyperNode zone-0-rack-3: 0/4 nodes are unavailable: 4 Insufficient memory."
+            	            	actual  : "pod group is not ready, 2 Pending, 2 minAvailable; Pending: 2 Unschedulable. HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: job-task-0: In hyperNode zone-0-rack-3: resources fit at most 0 of 2 required pods: Insufficient memory."
+            	            	
+            	            	Diff:
+            	            	--- Expected
+            	            	+++ Actual
+            	            	@@ -1 +1 @@
+            	            	-pod group is not ready, 2 Pending, 2 minAvailable; Pending: 1 Schedulable, 1 Unschedulable. HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: job-task-0: In hyperNode zone-0-rack-3: 0/4 nodes are unavailable: 4 Insufficient memory.
+            	            	+pod group is not ready, 2 Pending, 2 minAvailable; Pending: 2 Unschedulable. HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: job-task-0: In hyperNode zone-0-rack-3: resources fit at most 0 of 2 required pods: Insufficient memory.
+            	Test:       	TestAllocateForJobFitErrors/racks_that_fail_the_first_task_score_between_racks_that_place_it/rankVerify=true/fitBound=false
+        hypernode_search_test.go:844: 
+            	Error Trace:	<workspace>/.015-p7-scratch/gates-wt/pkg/scheduler/actions/allocate/hypernode_search_test.go:844
+            	Error:      	Not equal: 
+            	            	expected: "Schedulable"
+            	            	actual  : "Unschedulable"
+            	            	
+            	            	Diff:
+            	            	--- Expected
+            	            	+++ Actual
+            	            	@@ -1 +1 @@
+            	            	-Schedulable
+            	            	+Unschedulable
+            	Test:       	TestAllocateForJobFitErrors/racks_that_fail_the_first_task_score_between_racks_that_place_it/rankVerify=true/fitBound=false
+            	Messages:   	reason of job-task-0
+        hypernode_search_test.go:845: 
+            	Error Trace:	<workspace>/.015-p7-scratch/gates-wt/pkg/scheduler/actions/allocate/hypernode_search_test.go:845
+            	Error:      	Not equal: 
+            	            	expected: "Pod ns/job-task-0 can possibly be assigned to zone-0-rack-1-node-0, once minAvailable is satisfied; HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4"
+            	            	actual  : "HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: In hyperNode zone-0-rack-3: resources fit at most 0 of 2 required pods: Insufficient memory."
+            	            	
+            	            	Diff:
+            	            	--- Expected
+            	            	+++ Actual
+            	            	@@ -1 +1 @@
+            	            	-Pod ns/job-task-0 can possibly be assigned to zone-0-rack-1-node-0, once minAvailable is satisfied; HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4
+            	            	+HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: In hyperNode zone-0-rack-3: resources fit at most 0 of 2 required pods: Insufficient memory.
+            	Test:       	TestAllocateForJobFitErrors/racks_that_fail_the_first_task_score_between_racks_that_place_it/rankVerify=true/fitBound=false
+            	Messages:   	message of job-task-0
+    --- FAIL: TestAllocateForJobFitErrors/the_first_rack_is_left_out_for_the_SubJob/rankVerify=false/fitBound=false (0.00s)
+        hypernode_search_test.go:841: 
+            	Error Trace:	<workspace>/.015-p7-scratch/gates-wt/pkg/scheduler/actions/allocate/hypernode_search_test.go:841
+            	Error:      	Not equal: 
+            	            	expected: "pod group is not ready, 2 Pending, 2 minAvailable; Pending: 2 Unschedulable. HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: job-task-0: In hyperNode zone-0-rack-3: 0/4 nodes are unavailable: 4 Insufficient cpu."
+            	            	actual  : "pod group is not ready, 2 Pending, 2 minAvailable; Pending: 2 Unschedulable. HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: job-task-0: In hyperNode zone-0-rack-3: resources fit at most 0 of 2 required pods: Insufficient cpu."
+            	            	
+            	            	Diff:
+            	            	--- Expected
+            	            	+++ Actual
+            	            	@@ -1 +1 @@
+            	            	-pod group is not ready, 2 Pending, 2 minAvailable; Pending: 2 Unschedulable. HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: job-task-0: In hyperNode zone-0-rack-3: 0/4 nodes are unavailable: 4 Insufficient cpu.
+            	            	+pod group is not ready, 2 Pending, 2 minAvailable; Pending: 2 Unschedulable. HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: job-task-0: In hyperNode zone-0-rack-3: resources fit at most 0 of 2 required pods: Insufficient cpu.
+            	Test:       	TestAllocateForJobFitErrors/the_first_rack_is_left_out_for_the_SubJob/rankVerify=false/fitBound=false
+        hypernode_search_test.go:845: 
+            	Error Trace:	<workspace>/.015-p7-scratch/gates-wt/pkg/scheduler/actions/allocate/hypernode_search_test.go:845
+            	Error:      	Not equal: 
+            	            	expected: "HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: In hyperNode zone-0-rack-3: 0/4 nodes are unavailable: 4 Insufficient cpu."
+            	            	actual  : "HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: In hyperNode zone-0-rack-3: resources fit at most 0 of 2 required pods: Insufficient cpu."
+            	            	
+            	            	Diff:
+            	            	--- Expected
+            	            	+++ Actual
+            	            	@@ -1 +1 @@
+            	            	-HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: In hyperNode zone-0-rack-3: 0/4 nodes are unavailable: 4 Insufficient cpu.
+            	            	+HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: In hyperNode zone-0-rack-3: resources fit at most 0 of 2 required pods: Insufficient cpu.
+            	Test:       	TestAllocateForJobFitErrors/the_first_rack_is_left_out_for_the_SubJob/rankVerify=false/fitBound=false
+            	Messages:   	message of job-task-0
+    --- FAIL: TestAllocateForJobFitErrors/the_first_rack_is_left_out_for_the_SubJob/rankVerify=true/fitBound=false (0.00s)
+        hypernode_search_test.go:841: 
+            	Error Trace:	<workspace>/.015-p7-scratch/gates-wt/pkg/scheduler/actions/allocate/hypernode_search_test.go:841
+            	Error:      	Not equal: 
+            	            	expected: "pod group is not ready, 2 Pending, 2 minAvailable; Pending: 2 Unschedulable. HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: job-task-0: In hyperNode zone-0-rack-3: 0/4 nodes are unavailable: 4 Insufficient cpu."
+            	            	actual  : "pod group is not ready, 2 Pending, 2 minAvailable; Pending: 2 Unschedulable. HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: job-task-0: In hyperNode zone-0-rack-3: resources fit at most 0 of 2 required pods: Insufficient cpu."
+            	            	
+            	            	Diff:
+            	            	--- Expected
+            	            	+++ Actual
+            	            	@@ -1 +1 @@
+            	            	-pod group is not ready, 2 Pending, 2 minAvailable; Pending: 2 Unschedulable. HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: job-task-0: In hyperNode zone-0-rack-3: 0/4 nodes are unavailable: 4 Insufficient cpu.
+            	            	+pod group is not ready, 2 Pending, 2 minAvailable; Pending: 2 Unschedulable. HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: job-task-0: In hyperNode zone-0-rack-3: resources fit at most 0 of 2 required pods: Insufficient cpu.
+            	Test:       	TestAllocateForJobFitErrors/the_first_rack_is_left_out_for_the_SubJob/rankVerify=true/fitBound=false
+        hypernode_search_test.go:845: 
+            	Error Trace:	<workspace>/.015-p7-scratch/gates-wt/pkg/scheduler/actions/allocate/hypernode_search_test.go:845
+            	Error:      	Not equal: 
+            	            	expected: "HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: In hyperNode zone-0-rack-3: 0/4 nodes are unavailable: 4 Insufficient cpu."
+            	            	actual  : "HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: In hyperNode zone-0-rack-3: resources fit at most 0 of 2 required pods: Insufficient cpu."
+            	            	
+            	            	Diff:
+            	            	--- Expected
+            	            	+++ Actual
+            	            	@@ -1 +1 @@
+            	            	-HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: In hyperNode zone-0-rack-3: 0/4 nodes are unavailable: 4 Insufficient cpu.
+            	            	+HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: In hyperNode zone-0-rack-3: resources fit at most 0 of 2 required pods: Insufficient cpu.
+            	Test:       	TestAllocateForJobFitErrors/the_first_rack_is_left_out_for_the_SubJob/rankVerify=true/fitBound=false
+            	Messages:   	message of job-task-0
+    --- FAIL: TestAllocateForJobFitErrors/the_last_rack_is_tried_after_racks_whose_resources_are_short/rankVerify=false/fitBound=false (0.00s)
+        hypernode_search_test.go:841: 
+            	Error Trace:	<workspace>/.015-p7-scratch/gates-wt/pkg/scheduler/actions/allocate/hypernode_search_test.go:841
+            	Error:      	Not equal: 
+            	            	expected: "pod group is not ready, 2 Pending, 2 minAvailable; Pending: 1 Schedulable, 1 Unschedulable. HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: job-task-0: In hyperNode zone-0-rack-3: 0/4 nodes are unavailable: 4 node(s) didn't match Pod's node affinity/selector."
+            	            	actual  : "pod group is not ready, 2 Pending, 2 minAvailable; Pending: 2 Unschedulable. HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: job-task-0: In hyperNode zone-0-rack-3: 0/4 nodes are unavailable: 4 node(s) didn't match Pod's node affinity/selector."
+            	            	
+            	            	Diff:
+            	            	--- Expected
+            	            	+++ Actual
+            	            	@@ -1 +1 @@
+            	            	-pod group is not ready, 2 Pending, 2 minAvailable; Pending: 1 Schedulable, 1 Unschedulable. HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: job-task-0: In hyperNode zone-0-rack-3: 0/4 nodes are unavailable: 4 node(s) didn't match Pod's node affinity/selector.
+            	            	+pod group is not ready, 2 Pending, 2 minAvailable; Pending: 2 Unschedulable. HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: job-task-0: In hyperNode zone-0-rack-3: 0/4 nodes are unavailable: 4 node(s) didn't match Pod's node affinity/selector.
+            	Test:       	TestAllocateForJobFitErrors/the_last_rack_is_tried_after_racks_whose_resources_are_short/rankVerify=false/fitBound=false
+        hypernode_search_test.go:844: 
+            	Error Trace:	<workspace>/.015-p7-scratch/gates-wt/pkg/scheduler/actions/allocate/hypernode_search_test.go:844
+            	Error:      	Not equal: 
+            	            	expected: "Schedulable"
+            	            	actual  : "Unschedulable"
+            	            	
+            	            	Diff:
+            	            	--- Expected
+            	            	+++ Actual
+            	            	@@ -1 +1 @@
+            	            	-Schedulable
+            	            	+Unschedulable
+            	Test:       	TestAllocateForJobFitErrors/the_last_rack_is_tried_after_racks_whose_resources_are_short/rankVerify=false/fitBound=false
+            	Messages:   	reason of job-task-0
+        hypernode_search_test.go:845: 
+            	Error Trace:	<workspace>/.015-p7-scratch/gates-wt/pkg/scheduler/actions/allocate/hypernode_search_test.go:845
+            	Error:      	Not equal: 
+            	            	expected: "Pod ns/job-task-0 can possibly be assigned to zone-0-rack-2-node-0, once minAvailable is satisfied; HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4"
+            	            	actual  : "HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: In hyperNode zone-0-rack-3: 0/4 nodes are unavailable: 4 node(s) didn't match Pod's node affinity/selector."
+            	            	
+            	            	Diff:
+            	            	--- Expected
+            	            	+++ Actual
+            	            	@@ -1 +1 @@
+            	            	-Pod ns/job-task-0 can possibly be assigned to zone-0-rack-2-node-0, once minAvailable is satisfied; HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4
+            	            	+HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: In hyperNode zone-0-rack-3: 0/4 nodes are unavailable: 4 node(s) didn't match Pod's node affinity/selector.
+            	Test:       	TestAllocateForJobFitErrors/the_last_rack_is_tried_after_racks_whose_resources_are_short/rankVerify=false/fitBound=false
+            	Messages:   	message of job-task-0
+    --- FAIL: TestAllocateForJobFitErrors/the_last_rack_is_tried_after_racks_whose_resources_are_short/rankVerify=true/fitBound=false (0.00s)
+        hypernode_search_test.go:841: 
+            	Error Trace:	<workspace>/.015-p7-scratch/gates-wt/pkg/scheduler/actions/allocate/hypernode_search_test.go:841
+            	Error:      	Not equal: 
+            	            	expected: "pod group is not ready, 2 Pending, 2 minAvailable; Pending: 1 Schedulable, 1 Unschedulable. HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: job-task-0: In hyperNode zone-0-rack-3: 0/4 nodes are unavailable: 4 node(s) didn't match Pod's node affinity/selector."
+            	            	actual  : "pod group is not ready, 2 Pending, 2 minAvailable; Pending: 2 Unschedulable. HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: job-task-0: In hyperNode zone-0-rack-3: 0/4 nodes are unavailable: 4 node(s) didn't match Pod's node affinity/selector."
+            	            	
+            	            	Diff:
+            	            	--- Expected
+            	            	+++ Actual
+            	            	@@ -1 +1 @@
+            	            	-pod group is not ready, 2 Pending, 2 minAvailable; Pending: 1 Schedulable, 1 Unschedulable. HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: job-task-0: In hyperNode zone-0-rack-3: 0/4 nodes are unavailable: 4 node(s) didn't match Pod's node affinity/selector.
+            	            	+pod group is not ready, 2 Pending, 2 minAvailable; Pending: 2 Unschedulable. HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: job-task-0: In hyperNode zone-0-rack-3: 0/4 nodes are unavailable: 4 node(s) didn't match Pod's node affinity/selector.
+            	Test:       	TestAllocateForJobFitErrors/the_last_rack_is_tried_after_racks_whose_resources_are_short/rankVerify=true/fitBound=false
+        hypernode_search_test.go:844: 
+            	Error Trace:	<workspace>/.015-p7-scratch/gates-wt/pkg/scheduler/actions/allocate/hypernode_search_test.go:844
+            	Error:      	Not equal: 
+            	            	expected: "Schedulable"
+            	            	actual  : "Unschedulable"
+            	            	
+            	            	Diff:
+            	            	--- Expected
+            	            	+++ Actual
+            	            	@@ -1 +1 @@
+            	            	-Schedulable
+            	            	+Unschedulable
+            	Test:       	TestAllocateForJobFitErrors/the_last_rack_is_tried_after_racks_whose_resources_are_short/rankVerify=true/fitBound=false
+            	Messages:   	reason of job-task-0
+        hypernode_search_test.go:845: 
+            	Error Trace:	<workspace>/.015-p7-scratch/gates-wt/pkg/scheduler/actions/allocate/hypernode_search_test.go:845
+            	Error:      	Not equal: 
+            	            	expected: "Pod ns/job-task-0 can possibly be assigned to zone-0-rack-2-node-0, once minAvailable is satisfied; HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4"
+            	            	actual  : "HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: In hyperNode zone-0-rack-3: 0/4 nodes are unavailable: 4 node(s) didn't match Pod's node affinity/selector."
+            	            	
+            	            	Diff:
+            	            	--- Expected
+            	            	+++ Actual
+            	            	@@ -1 +1 @@
+            	            	-Pod ns/job-task-0 can possibly be assigned to zone-0-rack-2-node-0, once minAvailable is satisfied; HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4
+            	            	+HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: In hyperNode zone-0-rack-3: 0/4 nodes are unavailable: 4 node(s) didn't match Pod's node affinity/selector.
+            	Test:       	TestAllocateForJobFitErrors/the_last_rack_is_tried_after_racks_whose_resources_are_short/rankVerify=true/fitBound=false
+            	Messages:   	message of job-task-0
+    --- FAIL: TestAllocateForJobFitErrors/a_rack_whose_resources_are_short_comes_after_racks_that_are_tried/rankVerify=false/fitBound=false (0.00s)
+        hypernode_search_test.go:841: 
+            	Error Trace:	<workspace>/.015-p7-scratch/gates-wt/pkg/scheduler/actions/allocate/hypernode_search_test.go:841
+            	Error:      	Not equal: 
+            	            	expected: "pod group is not ready, 2 Pending, 2 minAvailable; Pending: 1 Schedulable, 1 Unschedulable. HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: job-task-1: In hyperNode zone-0-rack-3: 0/4 nodes are unavailable: 4 Insufficient cpu."
+            	            	actual  : "pod group is not ready, 2 Pending, 2 minAvailable; Pending: 1 Schedulable, 1 Unschedulable. HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: job-task-0: In hyperNode zone-0-rack-3: resources fit at most 1 of 2 required pods: Insufficient cpu."
+            	            	
+            	            	Diff:
+            	            	--- Expected
+            	            	+++ Actual
+            	            	@@ -1 +1 @@
+            	            	-pod group is not ready, 2 Pending, 2 minAvailable; Pending: 1 Schedulable, 1 Unschedulable. HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: job-task-1: In hyperNode zone-0-rack-3: 0/4 nodes are unavailable: 4 Insufficient cpu.
+            	            	+pod group is not ready, 2 Pending, 2 minAvailable; Pending: 1 Schedulable, 1 Unschedulable. HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: job-task-0: In hyperNode zone-0-rack-3: resources fit at most 1 of 2 required pods: Insufficient cpu.
+            	Test:       	TestAllocateForJobFitErrors/a_rack_whose_resources_are_short_comes_after_racks_that_are_tried/rankVerify=false/fitBound=false
+        hypernode_search_test.go:845: 
+            	Error Trace:	<workspace>/.015-p7-scratch/gates-wt/pkg/scheduler/actions/allocate/hypernode_search_test.go:845
+            	Error:      	Not equal: 
+            	            	expected: "Pod ns/job-task-0 can possibly be assigned to zone-0-rack-3-node-0, once minAvailable is satisfied; HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4"
+            	            	actual  : "Pod ns/job-task-0 can possibly be assigned to zone-0-rack-2-node-0, once minAvailable is satisfied; HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4"
+            	            	
+            	            	Diff:
+            	            	--- Expected
+            	            	+++ Actual
+            	            	@@ -1 +1 @@
+            	            	-Pod ns/job-task-0 can possibly be assigned to zone-0-rack-3-node-0, once minAvailable is satisfied; HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4
+            	            	+Pod ns/job-task-0 can possibly be assigned to zone-0-rack-2-node-0, once minAvailable is satisfied; HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4
+            	Test:       	TestAllocateForJobFitErrors/a_rack_whose_resources_are_short_comes_after_racks_that_are_tried/rankVerify=false/fitBound=false
+            	Messages:   	message of job-task-0
+        hypernode_search_test.go:845: 
+            	Error Trace:	<workspace>/.015-p7-scratch/gates-wt/pkg/scheduler/actions/allocate/hypernode_search_test.go:845
+            	Error:      	Not equal: 
+            	            	expected: "HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: In hyperNode zone-0-rack-3: 0/4 nodes are unavailable: 4 Insufficient cpu."
+            	            	actual  : "HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4"
+            	            	
+            	            	Diff:
+            	            	--- Expected
+            	            	+++ Actual
+            	            	@@ -1 +1 @@
+            	            	-HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: In hyperNode zone-0-rack-3: 0/4 nodes are unavailable: 4 Insufficient cpu.
+            	            	+HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4
+            	Test:       	TestAllocateForJobFitErrors/a_rack_whose_resources_are_short_comes_after_racks_that_are_tried/rankVerify=false/fitBound=false
+            	Messages:   	message of job-task-1
+    --- FAIL: TestAllocateForJobFitErrors/a_rack_whose_resources_are_short_comes_after_racks_that_are_tried/rankVerify=true/fitBound=false (0.00s)
+        hypernode_search_test.go:841: 
+            	Error Trace:	<workspace>/.015-p7-scratch/gates-wt/pkg/scheduler/actions/allocate/hypernode_search_test.go:841
+            	Error:      	Not equal: 
+            	            	expected: "pod group is not ready, 2 Pending, 2 minAvailable; Pending: 1 Schedulable, 1 Unschedulable. HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: job-task-1: In hyperNode zone-0-rack-3: 0/4 nodes are unavailable: 4 Insufficient cpu."
+            	            	actual  : "pod group is not ready, 2 Pending, 2 minAvailable; Pending: 1 Schedulable, 1 Unschedulable. HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: job-task-0: In hyperNode zone-0-rack-3: resources fit at most 1 of 2 required pods: Insufficient cpu."
+            	            	
+            	            	Diff:
+            	            	--- Expected
+            	            	+++ Actual
+            	            	@@ -1 +1 @@
+            	            	-pod group is not ready, 2 Pending, 2 minAvailable; Pending: 1 Schedulable, 1 Unschedulable. HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: job-task-1: In hyperNode zone-0-rack-3: 0/4 nodes are unavailable: 4 Insufficient cpu.
+            	            	+pod group is not ready, 2 Pending, 2 minAvailable; Pending: 1 Schedulable, 1 Unschedulable. HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: job-task-0: In hyperNode zone-0-rack-3: resources fit at most 1 of 2 required pods: Insufficient cpu.
+            	Test:       	TestAllocateForJobFitErrors/a_rack_whose_resources_are_short_comes_after_racks_that_are_tried/rankVerify=true/fitBound=false
+        hypernode_search_test.go:845: 
+            	Error Trace:	<workspace>/.015-p7-scratch/gates-wt/pkg/scheduler/actions/allocate/hypernode_search_test.go:845
+            	Error:      	Not equal: 
+            	            	expected: "HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: In hyperNode zone-0-rack-3: 0/4 nodes are unavailable: 4 Insufficient cpu."
+            	            	actual  : "HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4"
+            	            	
+            	            	Diff:
+            	            	--- Expected
+            	            	+++ Actual
+            	            	@@ -1 +1 @@
+            	            	-HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4; Node: In hyperNode zone-0-rack-3: 0/4 nodes are unavailable: 4 Insufficient cpu.
+            	            	+HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4
+            	Test:       	TestAllocateForJobFitErrors/a_rack_whose_resources_are_short_comes_after_racks_that_are_tried/rankVerify=true/fitBound=false
+            	Messages:   	message of job-task-1
+        hypernode_search_test.go:845: 
+            	Error Trace:	<workspace>/.015-p7-scratch/gates-wt/pkg/scheduler/actions/allocate/hypernode_search_test.go:845
+            	Error:      	Not equal: 
+            	            	expected: "Pod ns/job-task-0 can possibly be assigned to zone-0-rack-3-node-0, once minAvailable is satisfied; HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4"
+            	            	actual  : "Pod ns/job-task-0 can possibly be assigned to zone-0-rack-2-node-0, once minAvailable is satisfied; HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4"
+            	            	
+            	            	Diff:
+            	            	--- Expected
+            	            	+++ Actual
+            	            	@@ -1 +1 @@
+            	            	-Pod ns/job-task-0 can possibly be assigned to zone-0-rack-3-node-0, once minAvailable is satisfied; HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4
+            	            	+Pod ns/job-task-0 can possibly be assigned to zone-0-rack-2-node-0, once minAvailable is satisfied; HyperNode: 4/6 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 4/4
+            	Test:       	TestAllocateForJobFitErrors/a_rack_whose_resources_are_short_comes_after_racks_that_are_tried/rankVerify=true/fitBound=false
+            	Messages:   	message of job-task-0
+E1129 18:27:28.721561 3677217 statement.go:422] Failed to allocate task <ns/task-0>: failed to bind Task ns-task-0 to host node-1, host does not exist.
+E1129 18:27:28.724933 3677217 statement.go:422] Failed to allocate task <ns/task-0>: failed to bind Task ns-task-0 to host node-1, host does not exist.
+I1129 18:27:28.730407 3677217 hyper_node_info.go:450] "HyperNode is being deleted" name="domain-a"
+I1129 18:27:28.731596 3677217 hyper_node_info.go:450] "HyperNode is being deleted" name="domain-a"
+--- FAIL: TestAllocateRankVerifyMatchesTryingAllHyperNodes (0.04s)
+    --- FAIL: TestAllocateRankVerifyMatchesTryingAllHyperNodes/jobs_limited_to_one_rack_are_placed (0.01s)
+        rank_verify_test.go:202: 
+            	Error Trace:	<workspace>/.015-p7-scratch/gates-wt/pkg/scheduler/actions/allocate/rank_verify_test.go:202
+            	Error:      	"16" is not less than "16"
+            	Test:       	TestAllocateRankVerifyMatchesTryingAllHyperNodes/jobs_limited_to_one_rack_are_placed
+            	Messages:   	fewer HyperNodes are tried
+--- FAIL: TestAllocateRankVerifyLeftoverTasks (0.02s)
+    --- FAIL: TestAllocateRankVerifyLeftoverTasks/the_task_fits_no_rack,_and_the_chosen_rack_is_not_the_last_one_by_name (0.00s)
+        rank_verify_test.go:412: 
+            	Error Trace:	<workspace>/.015-p7-scratch/gates-wt/pkg/scheduler/actions/allocate/rank_verify_test.go:412
+            	Error:      	"HyperNode: 3/5 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 3/3; Node: In hyperNode zone-0-rack-0: 0/2 nodes are unavailable: 2 Insufficient cpu." does not contain "Node: In hyperNode zone-0-rack-2: 0/2 nodes are unavailable: 2 Insufficient cpu."
+            	Test:       	TestAllocateRankVerifyLeftoverTasks/the_task_fits_no_rack,_and_the_chosen_rack_is_not_the_last_one_by_name
+            	Messages:   	rankVerify=false
+    --- FAIL: TestAllocateRankVerifyLeftoverTasks/the_task_was_placed_by_the_trial_of_a_better-scored_rack_that_failed (0.00s)
+        rank_verify_test.go:411: 
+            	Error Trace:	<workspace>/.015-p7-scratch/gates-wt/pkg/scheduler/actions/allocate/rank_verify_test.go:411
+            	Error:      	Not equal: 
+            	            	expected: "Schedulable"
+            	            	actual  : "Unschedulable"
+            	            	
+            	            	Diff:
+            	            	--- Expected
+            	            	+++ Actual
+            	            	@@ -1 +1 @@
+            	            	-Schedulable
+            	            	+Unschedulable
+            	Test:       	TestAllocateRankVerifyLeftoverTasks/the_task_was_placed_by_the_trial_of_a_better-scored_rack_that_failed
+            	Messages:   	rankVerify=false
+        rank_verify_test.go:412: 
+            	Error Trace:	<workspace>/.015-p7-scratch/gates-wt/pkg/scheduler/actions/allocate/rank_verify_test.go:412
+            	Error:      	"HyperNode: 3/5 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 3/3; Node: In hyperNode zone-0-rack-0: 0/4 nodes are unavailable: 4 Insufficient cpu." does not contain "can possibly be assigned to zone-0-rack-2-node-"
+            	Test:       	TestAllocateRankVerifyLeftoverTasks/the_task_was_placed_by_the_trial_of_a_better-scored_rack_that_failed
+            	Messages:   	rankVerify=false
+    --- FAIL: TestAllocateRankVerifyLeftoverTasks/the_task_is_tried_after_the_job_is_placed,_in_a_search_that_places_nothing (0.00s)
+        rank_verify_test.go:412: 
+            	Error Trace:	<workspace>/.015-p7-scratch/gates-wt/pkg/scheduler/actions/allocate/rank_verify_test.go:412
+            	Error:      	"HyperNode: 4/5 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 1/1; tier-1 3/3; Node: In hyperNode zone-0: resources fit at most 0 of 1 required pods: Insufficient cpu." does not contain "Node: In hyperNode zone-0: 0/6 nodes are unavailable: 6 Insufficient cpu."
+            	Test:       	TestAllocateRankVerifyLeftoverTasks/the_task_is_tried_after_the_job_is_placed,_in_a_search_that_places_nothing
+            	Messages:   	rankVerify=false
+        rank_verify_test.go:412: 
+            	Error Trace:	<workspace>/.015-p7-scratch/gates-wt/pkg/scheduler/actions/allocate/rank_verify_test.go:412
+            	Error:      	"HyperNode: 4/5 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 1/1; tier-1 3/3; Node: In hyperNode zone-0: resources fit at most 0 of 1 required pods: Insufficient cpu." does not contain "Node: In hyperNode zone-0: 0/6 nodes are unavailable: 6 Insufficient cpu."
+            	Test:       	TestAllocateRankVerifyLeftoverTasks/the_task_is_tried_after_the_job_is_placed,_in_a_search_that_places_nothing
+            	Messages:   	rankVerify=true
+    --- FAIL: TestAllocateRankVerifyLeftoverTasks/the_SubGroup_of_the_task_fits_no_rack,_and_the_racks_fail_for_different_tasks (0.00s)
+        rank_verify_test.go:411: 
+            	Error Trace:	<workspace>/.015-p7-scratch/gates-wt/pkg/scheduler/actions/allocate/rank_verify_test.go:411
+            	Error:      	Not equal: 
+            	            	expected: "Schedulable"
+            	            	actual  : "Unschedulable"
+            	            	
+            	            	Diff:
+            	            	--- Expected
+            	            	+++ Actual
+            	            	@@ -1 +1 @@
+            	            	-Schedulable
+            	            	+Unschedulable
+            	Test:       	TestAllocateRankVerifyLeftoverTasks/the_SubGroup_of_the_task_fits_no_rack,_and_the_racks_fail_for_different_tasks
+            	Messages:   	rankVerify=false
+        rank_verify_test.go:412: 
+            	Error Trace:	<workspace>/.015-p7-scratch/gates-wt/pkg/scheduler/actions/allocate/rank_verify_test.go:412
+            	Error:      	"HyperNode: 4/5 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 1/1; tier-1 3/3; Node: In hyperNode zone-0-rack-2: resources fit at most 1 of 2 required pods: Insufficient cpu." does not contain "can possibly be assigned to zone-0-rack-2-node-"
+            	Test:       	TestAllocateRankVerifyLeftoverTasks/the_SubGroup_of_the_task_fits_no_rack,_and_the_racks_fail_for_different_tasks
+            	Messages:   	rankVerify=false
+        rank_verify_test.go:411: 
+            	Error Trace:	<workspace>/.015-p7-scratch/gates-wt/pkg/scheduler/actions/allocate/rank_verify_test.go:411
+            	Error:      	Not equal: 
+            	            	expected: "Schedulable"
+            	            	actual  : "Unschedulable"
+            	            	
+            	            	Diff:
+            	            	--- Expected
+            	            	+++ Actual
+            	            	@@ -1 +1 @@
+            	            	-Schedulable
+            	            	+Unschedulable
+            	Test:       	TestAllocateRankVerifyLeftoverTasks/the_SubGroup_of_the_task_fits_no_rack,_and_the_racks_fail_for_different_tasks
+            	Messages:   	rankVerify=true
+        rank_verify_test.go:412: 
+            	Error Trace:	<workspace>/.015-p7-scratch/gates-wt/pkg/scheduler/actions/allocate/rank_verify_test.go:412
+            	Error:      	"HyperNode: 4/5 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 1/1; tier-1 3/3; Node: In hyperNode zone-0-rack-2: resources fit at most 1 of 2 required pods: Insufficient cpu." does not contain "can possibly be assigned to zone-0-rack-2-node-"
+            	Test:       	TestAllocateRankVerifyLeftoverTasks/the_SubGroup_of_the_task_fits_no_rack,_and_the_racks_fail_for_different_tasks
+            	Messages:   	rankVerify=true
+E1129 18:27:29.056975 3677217 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable zone-1-rack-0 and hyperNodeHighestAllowed zone-1-rack-1" subJob="ns/job-0/worker-0" hyperNode="zone-1-rack-0" highestAllowedTier=1 allocatedHyperNode="zone-1-rack-1"
+E1129 18:27:29.057007 3677217 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable zone-1-rack-0 and hyperNodeHighestAllowed zone-1-rack-1" subJob="ns/job-0/worker-1" hyperNode="zone-1-rack-0" highestAllowedTier=1 allocatedHyperNode="zone-1-rack-1"
+E1129 18:27:29.059662 3677217 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable zone-1-rack-0 and hyperNodeHighestAllowed zone-1-rack-1" subJob="ns/job-0/worker-0" hyperNode="zone-1-rack-0" highestAllowedTier=1 allocatedHyperNode="zone-1-rack-1"
+E1129 18:27:29.059691 3677217 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable zone-1-rack-0 and hyperNodeHighestAllowed zone-1-rack-1" subJob="ns/job-0/worker-1" hyperNode="zone-1-rack-0" highestAllowedTier=1 allocatedHyperNode="zone-1-rack-1"
+E1129 18:27:29.062615 3677217 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable zone-1-rack-0 and hyperNodeHighestAllowed zone-1-rack-1" subJob="ns/job-1/worker-0" hyperNode="zone-1-rack-0" highestAllowedTier=1 allocatedHyperNode="zone-1-rack-1"
+E1129 18:27:29.062643 3677217 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable zone-1-rack-0 and hyperNodeHighestAllowed zone-1-rack-1" subJob="ns/job-1/worker-1" hyperNode="zone-1-rack-0" highestAllowedTier=1 allocatedHyperNode="zone-1-rack-1"
+E1129 18:27:29.065420 3677217 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable zone-1-rack-0 and hyperNodeHighestAllowed zone-1-rack-1" subJob="ns/job-1/worker-0" hyperNode="zone-1-rack-0" highestAllowedTier=1 allocatedHyperNode="zone-1-rack-1"
+E1129 18:27:29.065446 3677217 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable zone-1-rack-0 and hyperNodeHighestAllowed zone-1-rack-1" subJob="ns/job-1/worker-1" hyperNode="zone-1-rack-0" highestAllowedTier=1 allocatedHyperNode="zone-1-rack-1"
+E1129 18:27:29.069024 3677217 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable zone-1-rack-0 and hyperNodeHighestAllowed zone-1-rack-1" subJob="ns/job-2/worker-0" hyperNode="zone-1-rack-0" highestAllowedTier=1 allocatedHyperNode="zone-1-rack-1"
+E1129 18:27:29.069056 3677217 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable zone-1-rack-0 and hyperNodeHighestAllowed zone-1-rack-1" subJob="ns/job-2/worker-1" hyperNode="zone-1-rack-0" highestAllowedTier=1 allocatedHyperNode="zone-1-rack-1"
+E1129 18:27:29.072776 3677217 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable zone-1-rack-0 and hyperNodeHighestAllowed zone-1-rack-1" subJob="ns/job-2/worker-0" hyperNode="zone-1-rack-0" highestAllowedTier=1 allocatedHyperNode="zone-1-rack-1"
+E1129 18:27:29.072807 3677217 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable zone-1-rack-0 and hyperNodeHighestAllowed zone-1-rack-1" subJob="ns/job-2/worker-1" hyperNode="zone-1-rack-0" highestAllowedTier=1 allocatedHyperNode="zone-1-rack-1"
+E1129 18:27:29.076323 3677217 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable zone-1-rack-0 and hyperNodeHighestAllowed zone-1-rack-1" subJob="ns/job-3/worker-0" hyperNode="zone-1-rack-0" highestAllowedTier=1 allocatedHyperNode="zone-1-rack-1"
+E1129 18:27:29.076347 3677217 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable zone-1-rack-0 and hyperNodeHighestAllowed zone-1-rack-1" subJob="ns/job-3/worker-1" hyperNode="zone-1-rack-0" highestAllowedTier=1 allocatedHyperNode="zone-1-rack-1"
+E1129 18:27:29.080073 3677217 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable zone-1-rack-0 and hyperNodeHighestAllowed zone-1-rack-1" subJob="ns/job-3/worker-0" hyperNode="zone-1-rack-0" highestAllowedTier=1 allocatedHyperNode="zone-1-rack-1"
+E1129 18:27:29.080100 3677217 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable zone-1-rack-0 and hyperNodeHighestAllowed zone-1-rack-1" subJob="ns/job-3/worker-1" hyperNode="zone-1-rack-0" highestAllowedTier=1 allocatedHyperNode="zone-1-rack-1"
+E1129 18:27:29.083719 3677217 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable zone-1-rack-0 and hyperNodeHighestAllowed zone-1-rack-1" subJob="ns/job-4/worker-0" hyperNode="zone-1-rack-0" highestAllowedTier=1 allocatedHyperNode="zone-1-rack-1"
+E1129 18:27:29.083746 3677217 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable zone-1-rack-0 and hyperNodeHighestAllowed zone-1-rack-1" subJob="ns/job-4/worker-1" hyperNode="zone-1-rack-0" highestAllowedTier=1 allocatedHyperNode="zone-1-rack-1"
+E1129 18:27:29.087319 3677217 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable zone-1-rack-0 and hyperNodeHighestAllowed zone-1-rack-1" subJob="ns/job-4/worker-0" hyperNode="zone-1-rack-0" highestAllowedTier=1 allocatedHyperNode="zone-1-rack-1"
+E1129 18:27:29.087346 3677217 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable zone-1-rack-0 and hyperNodeHighestAllowed zone-1-rack-1" subJob="ns/job-4/worker-1" hyperNode="zone-1-rack-0" highestAllowedTier=1 allocatedHyperNode="zone-1-rack-1"
+E1129 18:27:29.090960 3677217 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable zone-1-rack-0 and hyperNodeHighestAllowed zone-1-rack-1" subJob="ns/job-5/worker-0" hyperNode="zone-1-rack-0" highestAllowedTier=1 allocatedHyperNode="zone-1-rack-1"
+E1129 18:27:29.090981 3677217 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable zone-1-rack-0 and hyperNodeHighestAllowed zone-1-rack-1" subJob="ns/job-5/worker-1" hyperNode="zone-1-rack-0" highestAllowedTier=1 allocatedHyperNode="zone-1-rack-1"
+E1129 18:27:29.094597 3677217 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable zone-1-rack-0 and hyperNodeHighestAllowed zone-1-rack-1" subJob="ns/job-5/worker-0" hyperNode="zone-1-rack-0" highestAllowedTier=1 allocatedHyperNode="zone-1-rack-1"
+E1129 18:27:29.094631 3677217 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable zone-1-rack-0 and hyperNodeHighestAllowed zone-1-rack-1" subJob="ns/job-5/worker-1" hyperNode="zone-1-rack-0" highestAllowedTier=1 allocatedHyperNode="zone-1-rack-1"
+E1129 18:27:29.098878 3677217 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable zone-1-rack-0 and hyperNodeHighestAllowed zone-1-rack-1" subJob="ns/job-6/worker-0" hyperNode="zone-1-rack-0" highestAllowedTier=1 allocatedHyperNode="zone-1-rack-1"
+E1129 18:27:29.098909 3677217 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable zone-1-rack-0 and hyperNodeHighestAllowed zone-1-rack-1" subJob="ns/job-6/worker-1" hyperNode="zone-1-rack-0" highestAllowedTier=1 allocatedHyperNode="zone-1-rack-1"
+E1129 18:27:29.102702 3677217 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable zone-1-rack-0 and hyperNodeHighestAllowed zone-1-rack-1" subJob="ns/job-6/worker-0" hyperNode="zone-1-rack-0" highestAllowedTier=1 allocatedHyperNode="zone-1-rack-1"
+E1129 18:27:29.102738 3677217 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable zone-1-rack-0 and hyperNodeHighestAllowed zone-1-rack-1" subJob="ns/job-6/worker-1" hyperNode="zone-1-rack-0" highestAllowedTier=1 allocatedHyperNode="zone-1-rack-1"
+E1129 18:27:29.106378 3677217 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable zone-1-rack-0 and hyperNodeHighestAllowed zone-1-rack-1" subJob="ns/job-7/worker-0" hyperNode="zone-1-rack-0" highestAllowedTier=1 allocatedHyperNode="zone-1-rack-1"
+E1129 18:27:29.106401 3677217 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable zone-1-rack-0 and hyperNodeHighestAllowed zone-1-rack-1" subJob="ns/job-7/worker-1" hyperNode="zone-1-rack-0" highestAllowedTier=1 allocatedHyperNode="zone-1-rack-1"
+E1129 18:27:29.110013 3677217 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable zone-1-rack-0 and hyperNodeHighestAllowed zone-1-rack-1" subJob="ns/job-7/worker-0" hyperNode="zone-1-rack-0" highestAllowedTier=1 allocatedHyperNode="zone-1-rack-1"
+E1129 18:27:29.110040 3677217 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable zone-1-rack-0 and hyperNodeHighestAllowed zone-1-rack-1" subJob="ns/job-7/worker-1" hyperNode="zone-1-rack-0" highestAllowedTier=1 allocatedHyperNode="zone-1-rack-1"
+E1129 18:27:29.113772 3677217 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable zone-1-rack-0 and hyperNodeHighestAllowed zone-1-rack-1" subJob="ns/job-8/worker-0" hyperNode="zone-1-rack-0" highestAllowedTier=1 allocatedHyperNode="zone-1-rack-1"
+E1129 18:27:29.113812 3677217 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable zone-1-rack-0 and hyperNodeHighestAllowed zone-1-rack-1" subJob="ns/job-8/worker-1" hyperNode="zone-1-rack-0" highestAllowedTier=1 allocatedHyperNode="zone-1-rack-1"
+E1129 18:27:29.117738 3677217 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable zone-1-rack-0 and hyperNodeHighestAllowed zone-1-rack-1" subJob="ns/job-8/worker-0" hyperNode="zone-1-rack-0" highestAllowedTier=1 allocatedHyperNode="zone-1-rack-1"
+E1129 18:27:29.117766 3677217 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable zone-1-rack-0 and hyperNodeHighestAllowed zone-1-rack-1" subJob="ns/job-8/worker-1" hyperNode="zone-1-rack-0" highestAllowedTier=1 allocatedHyperNode="zone-1-rack-1"
+E1129 18:27:29.122034 3677217 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable zone-1-rack-0 and hyperNodeHighestAllowed zone-1-rack-1" subJob="ns/job-9/worker-0" hyperNode="zone-1-rack-0" highestAllowedTier=1 allocatedHyperNode="zone-1-rack-1"
+E1129 18:27:29.122073 3677217 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable zone-1-rack-0 and hyperNodeHighestAllowed zone-1-rack-1" subJob="ns/job-9/worker-1" hyperNode="zone-1-rack-0" highestAllowedTier=1 allocatedHyperNode="zone-1-rack-1"
+E1129 18:27:29.125913 3677217 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable zone-1-rack-0 and hyperNodeHighestAllowed zone-1-rack-1" subJob="ns/job-9/worker-0" hyperNode="zone-1-rack-0" highestAllowedTier=1 allocatedHyperNode="zone-1-rack-1"
+E1129 18:27:29.125949 3677217 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable zone-1-rack-0 and hyperNodeHighestAllowed zone-1-rack-1" subJob="ns/job-9/worker-1" hyperNode="zone-1-rack-0" highestAllowedTier=1 allocatedHyperNode="zone-1-rack-1"
+E1129 18:27:29.129762 3677217 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable zone-1-rack-0 and hyperNodeHighestAllowed zone-1-rack-1" subJob="ns/job-10/worker-0" hyperNode="zone-1-rack-0" highestAllowedTier=1 allocatedHyperNode="zone-1-rack-1"
+E1129 18:27:29.129790 3677217 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable zone-1-rack-0 and hyperNodeHighestAllowed zone-1-rack-1" subJob="ns/job-10/worker-1" hyperNode="zone-1-rack-0" highestAllowedTier=1 allocatedHyperNode="zone-1-rack-1"
+E1129 18:27:29.133704 3677217 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable zone-1-rack-0 and hyperNodeHighestAllowed zone-1-rack-1" subJob="ns/job-10/worker-0" hyperNode="zone-1-rack-0" highestAllowedTier=1 allocatedHyperNode="zone-1-rack-1"
+E1129 18:27:29.133733 3677217 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable zone-1-rack-0 and hyperNodeHighestAllowed zone-1-rack-1" subJob="ns/job-10/worker-1" hyperNode="zone-1-rack-0" highestAllowedTier=1 allocatedHyperNode="zone-1-rack-1"
+E1129 18:27:29.137508 3677217 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable zone-1-rack-0 and hyperNodeHighestAllowed zone-1-rack-1" subJob="ns/job-11/worker-0" hyperNode="zone-1-rack-0" highestAllowedTier=1 allocatedHyperNode="zone-1-rack-1"
+E1129 18:27:29.137542 3677217 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable zone-1-rack-0 and hyperNodeHighestAllowed zone-1-rack-1" subJob="ns/job-11/worker-1" hyperNode="zone-1-rack-0" highestAllowedTier=1 allocatedHyperNode="zone-1-rack-1"
+E1129 18:27:29.141142 3677217 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable zone-1-rack-0 and hyperNodeHighestAllowed zone-1-rack-1" subJob="ns/job-11/worker-0" hyperNode="zone-1-rack-0" highestAllowedTier=1 allocatedHyperNode="zone-1-rack-1"
+E1129 18:27:29.141186 3677217 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable zone-1-rack-0 and hyperNodeHighestAllowed zone-1-rack-1" subJob="ns/job-11/worker-1" hyperNode="zone-1-rack-0" highestAllowedTier=1 allocatedHyperNode="zone-1-rack-1"
+E1129 18:27:29.145156 3677217 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable zone-1-rack-0 and hyperNodeHighestAllowed zone-1-rack-1" subJob="ns/job-12/worker-0" hyperNode="zone-1-rack-0" highestAllowedTier=1 allocatedHyperNode="zone-1-rack-1"
+E1129 18:27:29.145196 3677217 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable zone-1-rack-0 and hyperNodeHighestAllowed zone-1-rack-1" subJob="ns/job-12/worker-1" hyperNode="zone-1-rack-0" highestAllowedTier=1 allocatedHyperNode="zone-1-rack-1"
+E1129 18:27:29.149140 3677217 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable zone-1-rack-0 and hyperNodeHighestAllowed zone-1-rack-1" subJob="ns/job-12/worker-0" hyperNode="zone-1-rack-0" highestAllowedTier=1 allocatedHyperNode="zone-1-rack-1"
+E1129 18:27:29.149161 3677217 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable zone-1-rack-0 and hyperNodeHighestAllowed zone-1-rack-1" subJob="ns/job-12/worker-1" hyperNode="zone-1-rack-0" highestAllowedTier=1 allocatedHyperNode="zone-1-rack-1"
+E1129 18:27:29.153018 3677217 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable zone-1-rack-0 and hyperNodeHighestAllowed zone-1-rack-1" subJob="ns/job-13/worker-0" hyperNode="zone-1-rack-0" highestAllowedTier=1 allocatedHyperNode="zone-1-rack-1"
+E1129 18:27:29.153043 3677217 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable zone-1-rack-0 and hyperNodeHighestAllowed zone-1-rack-1" subJob="ns/job-13/worker-1" hyperNode="zone-1-rack-0" highestAllowedTier=1 allocatedHyperNode="zone-1-rack-1"
+E1129 18:27:29.156719 3677217 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable zone-1-rack-0 and hyperNodeHighestAllowed zone-1-rack-1" subJob="ns/job-13/worker-0" hyperNode="zone-1-rack-0" highestAllowedTier=1 allocatedHyperNode="zone-1-rack-1"
+E1129 18:27:29.156743 3677217 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable zone-1-rack-0 and hyperNodeHighestAllowed zone-1-rack-1" subJob="ns/job-13/worker-1" hyperNode="zone-1-rack-0" highestAllowedTier=1 allocatedHyperNode="zone-1-rack-1"
+E1129 18:27:29.160270 3677217 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable zone-1-rack-0 and hyperNodeHighestAllowed zone-1-rack-1" subJob="ns/job-14/worker-0" hyperNode="zone-1-rack-0" highestAllowedTier=1 allocatedHyperNode="zone-1-rack-1"
+E1129 18:27:29.160309 3677217 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable zone-1-rack-0 and hyperNodeHighestAllowed zone-1-rack-1" subJob="ns/job-14/worker-1" hyperNode="zone-1-rack-0" highestAllowedTier=1 allocatedHyperNode="zone-1-rack-1"
+E1129 18:27:29.164234 3677217 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable zone-1-rack-0 and hyperNodeHighestAllowed zone-1-rack-1" subJob="ns/job-14/worker-0" hyperNode="zone-1-rack-0" highestAllowedTier=1 allocatedHyperNode="zone-1-rack-1"
+E1129 18:27:29.164261 3677217 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable zone-1-rack-0 and hyperNodeHighestAllowed zone-1-rack-1" subJob="ns/job-14/worker-1" hyperNode="zone-1-rack-0" highestAllowedTier=1 allocatedHyperNode="zone-1-rack-1"
+E1129 18:27:29.168046 3677217 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable zone-1-rack-0 and hyperNodeHighestAllowed zone-1-rack-1" subJob="ns/job-15/worker-0" hyperNode="zone-1-rack-0" highestAllowedTier=1 allocatedHyperNode="zone-1-rack-1"
+E1129 18:27:29.168080 3677217 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable zone-1-rack-0 and hyperNodeHighestAllowed zone-1-rack-1" subJob="ns/job-15/worker-1" hyperNode="zone-1-rack-0" highestAllowedTier=1 allocatedHyperNode="zone-1-rack-1"
+E1129 18:27:29.172164 3677217 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable zone-1-rack-0 and hyperNodeHighestAllowed zone-1-rack-1" subJob="ns/job-15/worker-0" hyperNode="zone-1-rack-0" highestAllowedTier=1 allocatedHyperNode="zone-1-rack-1"
+E1129 18:27:29.172186 3677217 network_topology_aware.go:342] "build HyperNode gradient failed" err="getSearchRoot failed: there is no intersection between hyperNodeAvailable zone-1-rack-0 and hyperNodeHighestAllowed zone-1-rack-1" subJob="ns/job-15/worker-1" hyperNode="zone-1-rack-0" highestAllowedTier=1 allocatedHyperNode="zone-1-rack-1"
+--- FAIL: TestAllocateRankVerifyTiedRacks (0.37s)
+    --- FAIL: TestAllocateRankVerifyTiedRacks/a_SubGroup_that_does_not_fit_its_best-scored_rack (0.09s)
+        rank_verify_test.go:640: 
+            	Error Trace:	<workspace>/.015-p7-scratch/gates-wt/pkg/scheduler/actions/allocate/rank_verify_test.go:640
+            	Error:      	Not equal: 
+            	            	expected: []string{"zone-0-rack-2"}
+            	            	actual  : []string{"zone-0-rack-1", "zone-0-rack-2"}
+            	            	
+            	            	Diff:
+            	            	--- Expected
+            	            	+++ Actual
+            	            	@@ -1,2 +1,3 @@
+            	            	-([]string) (len=1) {
+            	            	+([]string) (len=2) {
+            	            	+ (string) (len=13) "zone-0-rack-1",
+            	            	  (string) (len=13) "zone-0-rack-2"
+            	Test:       	TestAllocateRankVerifyTiedRacks/a_SubGroup_that_does_not_fit_its_best-scored_rack
+    --- FAIL: TestAllocateRankVerifyTiedRacks/a_job_with_SubGroups_whose_tasks_are_placed_in_several_searches (0.12s)
+        rank_verify_test.go:640: 
+            	Error Trace:	<workspace>/.015-p7-scratch/gates-wt/pkg/scheduler/actions/allocate/rank_verify_test.go:640
+            	Error:      	Not equal: 
+            	            	expected: []string{"zone-0"}
+            	            	actual  : []string{"zone-1"}
+            	            	
+            	            	Diff:
+            	            	--- Expected
+            	            	+++ Actual
+            	            	@@ -1,3 +1,3 @@
+            	            	 ([]string) (len=1) {
+            	            	- (string) (len=6) "zone-0"
+            	            	+ (string) (len=6) "zone-1"
+            	            	 }
+            	Test:       	TestAllocateRankVerifyTiedRacks/a_job_with_SubGroups_whose_tasks_are_placed_in_several_searches
+E1129 18:27:29.248376 3677217 rank_verify.go:181] "Cannot rank hyperNodes for job, trying all of them" err="cannot score zone-0-rack-0" job="ns/job" hyperNode="zone-0-rack-0"
+E1129 18:27:29.248407 3677217 rank_verify.go:117] "Cannot rank hyperNodes for subJob, trying all of them" err="cannot score zone-0-rack-0" job="ns/job" subJob="ns/job" within="zone-0-rack-0"
+E1129 18:27:29.248699 3677217 allocate.go:823] "Cannot find best hyper node for subJob" err="prioritize hyperNodes for subJob ns/job fail: cannot score zone-0-rack-0" subJob="ns/job" gradient=0
+E1129 18:27:29.250402 3677217 rank_verify.go:181] "Cannot rank hyperNodes for job, trying all of them" err="cannot score zone-0-rack-0" job="ns/job" hyperNode="zone-0-rack-0"
+E1129 18:27:29.250432 3677217 rank_verify.go:117] "Cannot rank hyperNodes for subJob, trying all of them" err="cannot score zone-0-rack-0" job="ns/job" subJob="ns/job" within="zone-0-rack-0"
+E1129 18:27:29.250579 3677217 allocate.go:823] "Cannot find best hyper node for subJob" err="prioritize hyperNodes for subJob ns/job fail: cannot score zone-0-rack-0" subJob="ns/job" gradient=0
+E1129 18:27:29.256266 3677217 rank_verify.go:117] "Cannot rank hyperNodes for subJob, trying all of them" err="cannot score zone-0-rack-0" job="ns/job" subJob="ns/job/worker-0" within="zone-0-rack-0"
+E1129 18:27:29.256379 3677217 rank_verify.go:117] "Cannot rank hyperNodes for subJob, trying all of them" err="cannot score zone-0-rack-0" job="ns/job" subJob="ns/job/worker-1" within="zone-0-rack-0"
+E1129 18:27:29.256794 3677217 rank_verify.go:117] "Cannot rank hyperNodes for subJob, trying all of them" err="cannot score zone-0-rack-0" job="ns/job" subJob="ns/job/worker-0" within="zone-0"
+E1129 18:27:29.257143 3677217 rank_verify.go:117] "Cannot rank hyperNodes for subJob, trying all of them" err="cannot score zone-0-rack-0" job="ns/job" subJob="ns/job/worker-1" within="zone-0"
+E1129 18:27:29.258743 3677217 rank_verify.go:117] "Cannot rank hyperNodes for subJob, trying all of them" err="cannot score zone-0-rack-0" job="ns/job" subJob="ns/job/worker-0" within="zone-0-rack-0"
+E1129 18:27:29.258853 3677217 rank_verify.go:117] "Cannot rank hyperNodes for subJob, trying all of them" err="cannot score zone-0-rack-0" job="ns/job" subJob="ns/job/worker-1" within="zone-0-rack-0"
+E1129 18:27:29.259245 3677217 rank_verify.go:117] "Cannot rank hyperNodes for subJob, trying all of them" err="cannot score zone-0-rack-0" job="ns/job" subJob="ns/job/worker-0" within="zone-0"
+E1129 18:27:29.259687 3677217 rank_verify.go:117] "Cannot rank hyperNodes for subJob, trying all of them" err="cannot score zone-0-rack-0" job="ns/job" subJob="ns/job/worker-1" within="zone-0"
+E1129 18:27:29.261720 3677217 allocate.go:823] "Cannot find best hyper node for subJob" err="cannot find best hyperNode for subJob ns/job" subJob="ns/job" gradient=0
+E1129 18:27:29.261995 3677217 allocate.go:823] "Cannot find best hyper node for subJob" err="cannot find best hyperNode for subJob ns/job" subJob="ns/job" gradient=0
+E1129 18:27:29.263474 3677217 allocate.go:823] "Cannot find best hyper node for subJob" err="cannot find best hyperNode for subJob ns/job" subJob="ns/job" gradient=0
+E1129 18:27:29.263745 3677217 allocate.go:823] "Cannot find best hyper node for subJob" err="cannot find best hyperNode for subJob ns/job" subJob="ns/job" gradient=0
+E1129 18:27:29.265520 3677217 allocate.go:823] "Cannot find best hyper node for subJob" err="cannot find best hyperNode for subJob ns/job" subJob="ns/job" gradient=0
+E1129 18:27:29.265658 3677217 allocate.go:823] "Cannot find best hyper node for subJob" err="cannot find best hyperNode for subJob ns/job" subJob="ns/job" gradient=0
+E1129 18:27:29.267532 3677217 allocate.go:823] "Cannot find best hyper node for subJob" err="cannot find best hyperNode for subJob ns/job" subJob="ns/job" gradient=0
+E1129 18:27:29.267740 3677217 allocate.go:823] "Cannot find best hyper node for subJob" err="cannot find best hyperNode for subJob ns/job" subJob="ns/job" gradient=0
+--- FAIL: TestAllocateRankVerifyLayers (0.03s)
+    --- FAIL: TestAllocateRankVerifyLayers/zones_whose_racks_failed_are_ranked (0.00s)
+        rank_verify_test.go:1014: 
+            	Error Trace:	<workspace>/.015-p7-scratch/gates-wt/pkg/scheduler/actions/allocate/rank_verify_test.go:1014
+            	Error:      	"2" is not less than "2"
+            	Test:       	TestAllocateRankVerifyLayers/zones_whose_racks_failed_are_ranked
+    --- FAIL: TestAllocateRankVerifyLayers/zones_whose_racks_are_too_small_are_ranked (0.00s)
+        rank_verify_test.go:1014: 
+            	Error Trace:	<workspace>/.015-p7-scratch/gates-wt/pkg/scheduler/actions/allocate/rank_verify_test.go:1014
+            	Error:      	"4" is not less than "4"
+            	Test:       	TestAllocateRankVerifyLayers/zones_whose_racks_are_too_small_are_ranked
+    --- FAIL: TestAllocateRankVerifyLayers/zones_with_racks_that_were_not_tried_are_tried_all (0.00s)
+        rank_verify_test.go:1014: 
+            	Error Trace:	<workspace>/.015-p7-scratch/gates-wt/pkg/scheduler/actions/allocate/rank_verify_test.go:1014
+            	Error:      	"4" is not less than "4"
+            	Test:       	TestAllocateRankVerifyLayers/zones_with_racks_that_were_not_tried_are_tried_all
+--- FAIL: TestAllocateRankVerifyNomination (0.01s)
+    --- FAIL: TestAllocateRankVerifyNomination/nominated_to_the_best-scored_rack,_which_is_the_first_one_by_name/rankVerify=false (0.00s)
+        rank_verify_test.go:1144: 
+            	Error Trace:	<workspace>/.015-p7-scratch/gates-wt/pkg/scheduler/actions/allocate/rank_verify_test.go:1144
+            	Error:      	Not equal: 
+            	            	expected: "zone-0-rack-1"
+            	            	actual  : "zone-0-rack-0"
+            	            	
+            	            	Diff:
+            	            	--- Expected
+            	            	+++ Actual
+            	            	@@ -1 +1 @@
+            	            	-zone-0-rack-1
+            	            	+zone-0-rack-0
+            	Test:       	TestAllocateRankVerifyNomination/nominated_to_the_best-scored_rack,_which_is_the_first_one_by_name/rankVerify=false
+--- FAIL: TestAllocateRankVerifyUnschedulableJobCache (0.03s)
+    feature_gate.go:170: I1129 18:27:29.923641] Updated featureGates={"UnschedulableJobCache":true}
+    --- FAIL: TestAllocateRankVerifyUnschedulableJobCache/a_SubGroup_that_may_use_the_racks_of_its_zone/rankVerify=false (0.00s)
+        rank_verify_test.go:1263: 
+            	Error Trace:	<workspace>/.015-p7-scratch/gates-wt/pkg/scheduler/actions/allocate/rank_verify_test.go:1263
+            	Error:      	Not equal: 
+            	            	expected: true
+            	            	actual  : false
+            	Test:       	TestAllocateRankVerifyUnschedulableJobCache/a_SubGroup_that_may_use_the_racks_of_its_zone/rankVerify=false
+    feature_gate.go:170: I1129 18:27:29.949898] Updated featureGates={"UnschedulableJobCache":false}
+--- FAIL: TestAllocateTieBreak (0.69s)
+    --- FAIL: TestAllocateTieBreak/racks_tie_as_the_HyperNode_of_a_job/deterministic=false (0.05s)
+        tie_break_test.go:511: 
+            	Error Trace:	<workspace>/.015-p7-scratch/gates-wt/pkg/scheduler/actions/allocate/tie_break_test.go:511
+            	Error:      	"1" is not greater than "1"
+            	Test:       	TestAllocateTieBreak/racks_tie_as_the_HyperNode_of_a_job/deterministic=false
+    --- FAIL: TestAllocateTieBreak/racks_tie_as_the_HyperNode_of_a_job/deterministic=false/rankVerify=true (0.04s)
+        tie_break_test.go:511: 
+            	Error Trace:	<workspace>/.015-p7-scratch/gates-wt/pkg/scheduler/actions/allocate/tie_break_test.go:511
+            	Error:      	"1" is not greater than "1"
+            	Test:       	TestAllocateTieBreak/racks_tie_as_the_HyperNode_of_a_job/deterministic=false/rankVerify=true
+    --- FAIL: TestAllocateTieBreak/racks_tie_as_the_HyperNode_of_a_SubGroup/deterministic=false (0.07s)
+        tie_break_test.go:511: 
+            	Error Trace:	<workspace>/.015-p7-scratch/gates-wt/pkg/scheduler/actions/allocate/tie_break_test.go:511
+            	Error:      	"1" is not greater than "1"
+            	Test:       	TestAllocateTieBreak/racks_tie_as_the_HyperNode_of_a_SubGroup/deterministic=false
+    --- FAIL: TestAllocateTieBreak/racks_tie_as_the_HyperNode_of_a_SubGroup/deterministic=false/rankVerify=true (0.08s)
+        tie_break_test.go:511: 
+            	Error Trace:	<workspace>/.015-p7-scratch/gates-wt/pkg/scheduler/actions/allocate/tie_break_test.go:511
+            	Error:      	"1" is not greater than "1"
+            	Test:       	TestAllocateTieBreak/racks_tie_as_the_HyperNode_of_a_SubGroup/deterministic=false/rankVerify=true
+    --- FAIL: TestAllocateTieBreak/nodes_tie_for_a_task/deterministic=false (0.09s)
+        tie_break_test.go:511: 
+            	Error Trace:	<workspace>/.015-p7-scratch/gates-wt/pkg/scheduler/actions/allocate/tie_break_test.go:511
+            	Error:      	"1" is not greater than "1"
+            	Test:       	TestAllocateTieBreak/nodes_tie_for_a_task/deterministic=false
+    --- FAIL: TestAllocateTieBreak/nodes_tie_for_a_task/deterministic=false/rankVerify=true (0.04s)
+        tie_break_test.go:511: 
+            	Error Trace:	<workspace>/.015-p7-scratch/gates-wt/pkg/scheduler/actions/allocate/tie_break_test.go:511
+            	Error:      	"1" is not greater than "1"
+            	Test:       	TestAllocateTieBreak/nodes_tie_for_a_task/deterministic=false/rankVerify=true
+--- FAIL: TestAllocateTieRoundsLifecycle (0.00s)
+    --- FAIL: TestAllocateTieRoundsLifecycle/turning_the_option_off_drops_the_rounds (0.00s)
+        tie_break_test.go:755: 
+            	Error Trace:	<workspace>/.015-p7-scratch/gates-wt/pkg/scheduler/actions/allocate/tie_break_test.go:755
+            	Error:      	Not equal: 
+            	            	expected: false
+            	            	actual  : true
+            	Test:       	TestAllocateTieRoundsLifecycle/turning_the_option_off_drops_the_rounds
+FAIL
+FAIL	volcano.sh/volcano/pkg/scheduler/actions/allocate	37.133s
+ok  	volcano.sh/volcano/pkg/scheduler/actions/backfill	1.475s
+ok  	volcano.sh/volcano/pkg/scheduler/actions/enqueue	1.831s
+ok  	volcano.sh/volcano/pkg/scheduler/actions/gangpreempt	0.052s
+ok  	volcano.sh/volcano/pkg/scheduler/actions/gangreclaim	0.063s
+ok  	volcano.sh/volcano/pkg/scheduler/actions/preempt	12.126s
+ok  	volcano.sh/volcano/pkg/scheduler/actions/reclaim	4.319s
+ok  	volcano.sh/volcano/pkg/scheduler/actions/shuffle	0.407s
+ok  	volcano.sh/volcano/pkg/scheduler/actions/utils	1.495s
+ok  	volcano.sh/volcano/pkg/scheduler/api	0.171s
+?   	volcano.sh/volcano/pkg/scheduler/api/devices	[no test files]
+ok  	volcano.sh/volcano/pkg/scheduler/api/devices/ascend/hami	0.033s
+?   	volcano.sh/volcano/pkg/scheduler/api/devices/ascend/mindcluster/ascend310p/vnpu	[no test files]
+ok  	volcano.sh/volcano/pkg/scheduler/api/devices/config	0.012s
+ok  	volcano.sh/volcano/pkg/scheduler/api/devices/nvidia/gpushare	0.017s
+ok  	volcano.sh/volcano/pkg/scheduler/api/devices/nvidia/vgpu	0.039s
+ok  	volcano.sh/volcano/pkg/scheduler/api/helpers	0.035s
+ok  	volcano.sh/volcano/pkg/scheduler/cache	2.470s
+?   	volcano.sh/volcano/pkg/scheduler/conf	[no test files]
+ok  	volcano.sh/volcano/pkg/scheduler/framework	0.125s
+?   	volcano.sh/volcano/pkg/scheduler/framework/mock_gen	[no test files]
+?   	volcano.sh/volcano/pkg/scheduler/gate	[no test files]
+ok  	volcano.sh/volcano/pkg/scheduler/metrics	0.064s
+ok  	volcano.sh/volcano/pkg/scheduler/metrics/source	0.048s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins	0.041s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/binpack	0.072s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/capacity	17.734s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/capacity/hintprovider	0.044s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/cdp	0.062s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/conformance	0.062s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/deviceshare	0.049s
+?   	volcano.sh/volcano/pkg/scheduler/plugins/deviceshare/devices/ascend/310p/vnpu	[no test files]
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/drf	0.088s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/extender	0.139s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/fairshare	0.788s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/gang	0.089s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/group-topology-affinity	0.077s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/network-topology-aware	0.198s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/nodegroup	0.120s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/nodeorder	3.038s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/numaaware	0.041s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/numaaware/policy	0.036s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/numaaware/provider/cpumanager	0.036s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/overcommit	0.069s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/pdb	0.046s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/predicates	2.267s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/predicates/hintprovider	0.050s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/priority	0.752s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/proportion	11.630s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/proportion/hintprovider	0.026s
+?   	volcano.sh/volcano/pkg/scheduler/plugins/rescheduling	[no test files]
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/resource-strategy-fit	0.805s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/resourcequota	0.405s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/sla	0.036s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/task-topology	0.024s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/tdm	7.259s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/usage	0.053s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/util	0.023s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/util/hintutil	0.022s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/util/k8s	0.031s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/util/nodelock	0.013s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/util/nodescore	0.022s
+?   	volcano.sh/volcano/pkg/scheduler/plugins/util/resourcefit	[no test files]
+ok  	volcano.sh/volcano/pkg/scheduler/unschedulable	0.025s
+?   	volcano.sh/volcano/pkg/scheduler/uthelper	[no test files]
+ok  	volcano.sh/volcano/pkg/scheduler/util	0.028s
+?   	volcano.sh/volcano/pkg/scheduler/util/assert	[no test files]
+FAIL

@@ -1,0 +1,1440 @@
+[
+ {
+  "name": "A1 the argument of the record is not read",
+  "file": "pkg/scheduler/actions/allocate/allocate.go",
+  "old": "\targuments.GetBool(&options.decisionRecord, conf.EnableHyperNodeDecisionRecordKey)\n",
+  "new": ""
+ },
+ {
+  "name": "A2 the record is on without the rank of HyperNodes",
+  "file": "pkg/scheduler/actions/allocate/allocate.go",
+  "old": "\tignored = options.decisionRecord && !options.rankVerify\n",
+  "new": "\tignored = false\n"
+ },
+ {
+  "name": "A3 the record is ignored with the rank of HyperNodes",
+  "file": "pkg/scheduler/actions/allocate/allocate.go",
+  "old": "\tignored = options.decisionRecord && !options.rankVerify\n",
+  "new": "\tignored = options.decisionRecord\n"
+ },
+ {
+  "name": "A4 the warning is logged in every session",
+  "file": "pkg/scheduler/actions/allocate/allocate.go",
+  "old": "\t\tif !alloc.decisionRecordIgnored {\n",
+  "new": "\t\tif true {\n"
+ },
+ {
+  "name": "A5 the warning is never logged",
+  "file": "pkg/scheduler/actions/allocate/allocate.go",
+  "old": "\t\tif !alloc.decisionRecordIgnored {\n",
+  "new": "\t\tif false {\n"
+ },
+ {
+  "name": "A6 the action forgets that it warned",
+  "file": "pkg/scheduler/actions/allocate/allocate.go",
+  "old": "\talloc.decisionRecordIgnored = ignored\n",
+  "new": ""
+ },
+ {
+  "name": "A7 the warning names the other argument that needs the rank",
+  "file": "pkg/scheduler/actions/allocate/allocate.go",
+  "old": "\t\t\t\tconf.EnableHyperNodeDecisionRecordKey, alloc.Name(), conf.EnableHyperNodeRankVerifyKey)",
+  "new": "\t\t\t\tconf.EnableSubGroupJobRankVerifyKey, alloc.Name(), conf.EnableHyperNodeRankVerifyKey)"
+ },
+ {
+  "name": "A8 the record of a session is kept for the next one",
+  "file": "pkg/scheduler/actions/allocate/allocate.go",
+  "old": "\talloc.decisions = alloc.newDecisionRecords()\n",
+  "new": "\tif alloc.decisions == nil {\n\t\talloc.decisions = alloc.newDecisionRecords()\n\t}\n"
+ },
+ {
+  "name": "A9 the search of a job is not recorded",
+  "file": "pkg/scheduler/actions/allocate/allocate.go",
+  "old": "\talloc.beginJobDecision(job, hyperNodeGradients, gradientStats, resourceStats)\n",
+  "new": ""
+ },
+ {
+  "name": "A10 the record of a job is not finished",
+  "file": "pkg/scheduler/actions/allocate/allocate.go",
+  "old": "\tdefer func() { alloc.finishJobDecision(job, placed != nil) }()\n",
+  "new": ""
+ },
+ {
+  "name": "A11 every search of a job ends as one that placed it",
+  "file": "pkg/scheduler/actions/allocate/allocate.go",
+  "old": "\tdefer func() { alloc.finishJobDecision(job, placed != nil) }()\n",
+  "new": "\tdefer func() { alloc.finishJobDecision(job, true) }()\n"
+ },
+ {
+  "name": "A12 every search of a job ends as one that did not place it",
+  "file": "pkg/scheduler/actions/allocate/allocate.go",
+  "old": "\tdefer func() { alloc.finishJobDecision(job, placed != nil) }()\n",
+  "new": "\tdefer func() { alloc.finishJobDecision(job, false) }()\n"
+ },
+ {
+  "name": "A13 the ranked candidates of a job are taken to carry no score",
+  "file": "pkg/scheduler/actions/allocate/allocate.go",
+  "old": "alloc.decisions.layer(ranked, nil, rankJobCandidates || len(ranked) > 1)",
+  "new": "alloc.decisions.layer(ranked, nil, false)"
+ },
+ {
+  "name": "A14 a single ranked candidate of a job with SubGroups is taken to carry a score (equivalent: a score of zero is logged for the only candidate, which no test of a job with SubGroups and one zone reads)",
+  "file": "pkg/scheduler/actions/allocate/allocate.go",
+  "old": "alloc.decisions.layer(ranked, nil, rankJobCandidates || len(ranked) > 1)",
+  "new": "alloc.decisions.layer(ranked, nil, true)",
+  "uncovered": true
+ },
+ {
+  "name": "A15 a ranked layer of a job is not closed",
+  "file": "pkg/scheduler/actions/allocate/allocate.go",
+  "old": "\t\t\talloc.decisions.closeJobLayer(job.UID, verdicts)\n\t\t\tif stmt != nil {\n",
+  "new": "\t\t\tif stmt != nil {\n"
+ },
+ {
+  "name": "A16 a trial of a layer that is tried as a whole and places nothing gets no verdict",
+  "file": "pkg/scheduler/actions/allocate/allocate.go",
+  "old": "\t\t\t\tretryNotes.failedTrial(hyperNode, trial)\n\t\t\t\talloc.decisions.failedTrial(job, verdicts, place)\n\t\t\t\tcontinue // skip recording this empty solution\n",
+  "new": "\t\t\t\tretryNotes.failedTrial(hyperNode, trial)\n\t\t\t\tcontinue // skip recording this empty solution\n"
+ },
+ {
+  "name": "A17 a trial of a layer that is tried as a whole and leaves the job unready gets no verdict",
+  "file": "pkg/scheduler/actions/allocate/allocate.go",
+  "old": "\t\t\t\tretryNotes.failedTrial(hyperNode, trial)\n\t\t\t\talloc.decisions.failedTrial(job, verdicts, place)\n\t\t\t}\n",
+  "new": "\t\t\t\tretryNotes.failedTrial(hyperNode, trial)\n\t\t\t}\n"
+ },
+ {
+  "name": "A18 a candidate the job fits in a layer that is tried as a whole gets no verdict",
+  "file": "pkg/scheduler/actions/allocate/allocate.go",
+  "old": "\t\t\t\tverdicts.set(place, verdictPassedOver, passedOverForAnother)\n",
+  "new": ""
+ },
+ {
+  "name": "A19 a layer of a job that is tried as a whole and fits nothing is not closed",
+  "file": "pkg/scheduler/actions/allocate/allocate.go",
+  "old": "\t\tif len(subJobsAllocationScores) == 0 {\n\t\t\talloc.decisions.closeJobLayer(job.UID, verdicts)\n",
+  "new": "\t\tif len(subJobsAllocationScores) == 0 {\n"
+ },
+ {
+  "name": "A20 the layer is not closed when no best HyperNode is found for the job (not covered: the scores of the trials of a job that fits are those of its subJobs, which are not placed with a score that cannot be used, so the choice among them does not fail in a test)",
+  "file": "pkg/scheduler/actions/allocate/allocate.go",
+  "old": "\t\tif err != nil {\n\t\t\talloc.decisions.closeJobLayer(job.UID, verdicts)\n\t\t\tklog.ErrorS(err, \"Cannot find best hyper node for job\"",
+  "new": "\t\tif err != nil {\n\t\t\tklog.ErrorS(err, \"Cannot find best hyper node for job\"",
+  "uncovered": true
+ },
+ {
+  "name": "A21 the layer is not closed when the trial of the best HyperNode cannot be replayed for the job (not covered: no test makes the replay of a trial fail)",
+  "file": "pkg/scheduler/actions/allocate/allocate.go",
+  "old": "\t\t\talloc.decisions.closeJobLayer(job.UID, verdicts)\n\t\t\tklog.ErrorS(err, \"Failed to recover operations\", \"job\"",
+  "new": "\t\t\tklog.ErrorS(err, \"Failed to recover operations\", \"job\"",
+  "uncovered": true
+ },
+ {
+  "name": "A22 the winner of a layer that is tried as a whole is not noted",
+  "file": "pkg/scheduler/actions/allocate/allocate.go",
+  "old": "\t\tverdicts.selectedByName(bestHyperNode, subJobsAllocationScores[bestHyperNode])\n",
+  "new": ""
+ },
+ {
+  "name": "A23 a layer of a job that is tried as a whole is not closed after its winner",
+  "file": "pkg/scheduler/actions/allocate/allocate.go",
+  "old": "\t\tverdicts.selectedByName(bestHyperNode, subJobsAllocationScores[bestHyperNode])\n\t\talloc.decisions.closeJobLayer(job.UID, verdicts)\n",
+  "new": "\t\tverdicts.selectedByName(bestHyperNode, subJobsAllocationScores[bestHyperNode])\n"
+ },
+ {
+  "name": "A24 a trial of a job does not begin anew in the record",
+  "file": "pkg/scheduler/actions/allocate/allocate.go",
+  "old": "\talloc.decisions.beginTrial(job.UID)\n",
+  "new": ""
+ },
+ {
+  "name": "A25 a subJob that is placed by its nomination does not count as tried",
+  "file": "pkg/scheduler/actions/allocate/allocate.go",
+  "old": "\t\t\talloc.decisions.noteVerified(job.UID)\n\t\t\treturn stmt, score\n",
+  "new": "\t\t\treturn stmt, score\n"
+ },
+ {
+  "name": "A26 the search of a subJob is not recorded",
+  "file": "pkg/scheduler/actions/allocate/allocate.go",
+  "old": "\tsearch := alloc.decisions.beginSubJobSearch(subJob, hyperNodeForJob, hyperNodeGradients)\n",
+  "new": "\tvar search *subJobSearch\n"
+ },
+ {
+  "name": "A27 the record of the search of a subJob is not ended",
+  "file": "pkg/scheduler/actions/allocate/allocate.go",
+  "old": "\tdefer search.end()\n",
+  "new": ""
+ },
+ {
+  "name": "A28 a subJob without a HyperNode left does not count as left out",
+  "file": "pkg/scheduler/actions/allocate/allocate.go",
+  "old": "\t\talloc.decisions.noteWithoutCandidates(subJob, resourceStats)\n",
+  "new": ""
+ },
+ {
+  "name": "A29 a ranked layer of a subJob is not closed",
+  "file": "pkg/scheduler/actions/allocate/allocate.go",
+  "old": "\t\t\t\tsearch.closeSubJobLayer(verdicts)\n\t\t\t\tif stmt != nil {\n",
+  "new": "\t\t\t\tif stmt != nil {\n"
+ },
+ {
+  "name": "A30 a candidate a subJob fits in a layer that is tried as a whole gets no verdict",
+  "file": "pkg/scheduler/actions/allocate/allocate.go",
+  "old": "\t\t\t\tsearch.fits(verdicts, place, false)\n",
+  "new": ""
+ },
+ {
+  "name": "A31 a candidate a subJob does not fit in a layer that is tried as a whole gets no verdict",
+  "file": "pkg/scheduler/actions/allocate/allocate.go",
+  "old": "\t\t\t\tsearch.failedTrial(job, verdicts, place, trial)\n\t\t\t}\n\t\t\trestoreHyperNodePlacement",
+  "new": "\t\t\t}\n\t\t\trestoreHyperNodePlacement"
+ },
+ {
+  "name": "A32 a layer of a subJob that is tried as a whole and fits nothing is not closed",
+  "file": "pkg/scheduler/actions/allocate/allocate.go",
+  "old": "\t\tif len(stmtBackup) == 0 {\n\t\t\tsearch.closeSubJobLayer(verdicts)\n",
+  "new": "\t\tif len(stmtBackup) == 0 {\n"
+ },
+ {
+  "name": "A33 the layer is not closed when no best HyperNode is found for the subJob",
+  "file": "pkg/scheduler/actions/allocate/allocate.go",
+  "old": "\t\t\tsearch.closeSubJobLayer(verdicts)\n\t\t\tklog.ErrorS(err, \"Cannot find best hyper node for subJob\"",
+  "new": "\t\t\tklog.ErrorS(err, \"Cannot find best hyper node for subJob\""
+ },
+ {
+  "name": "A34 the layer is not closed when the trial of the best HyperNode cannot be replayed for the subJob (not covered: no test makes the replay of a trial fail)",
+  "file": "pkg/scheduler/actions/allocate/allocate.go",
+  "old": "\t\t\tsearch.closeSubJobLayer(verdicts)\n\t\t\tklog.ErrorS(err, \"Failed to recover operations\", \"subJob\"",
+  "new": "\t\t\tklog.ErrorS(err, \"Failed to recover operations\", \"subJob\"",
+  "uncovered": true
+ },
+ {
+  "name": "A35 the winner of a layer of a subJob that is tried as a whole is not noted",
+  "file": "pkg/scheduler/actions/allocate/allocate.go",
+  "old": "\t\tverdicts.selectedByName(bestHyperNode, bestScore)\n",
+  "new": ""
+ },
+ {
+  "name": "A36 a layer of a subJob that is tried as a whole is not closed after its winner",
+  "file": "pkg/scheduler/actions/allocate/allocate.go",
+  "old": "\t\tverdicts.selectedByName(bestHyperNode, bestScore)\n\t\tsearch.closeSubJobLayer(verdicts)\n",
+  "new": "\t\tverdicts.selectedByName(bestHyperNode, bestScore)\n"
+ },
+ {
+  "name": "A37 a trial of a subJob in a HyperNode does not count as tried",
+  "file": "pkg/scheduler/actions/allocate/allocate.go",
+  "old": "\tif trial.worksheet != nil {\n\t\talloc.decisions.noteVerified(job.UID)\n\t}\n",
+  "new": ""
+ },
+ {
+  "name": "A38 a HyperNode the fit bound ruled out counts as tried",
+  "file": "pkg/scheduler/actions/allocate/allocate.go",
+  "old": "\tif trial.worksheet != nil {\n\t\talloc.decisions.noteVerified(job.UID)\n\t}\n",
+  "new": "\talloc.decisions.noteVerified(job.UID)\n"
+ },
+ {
+  "name": "F1 a HyperNode the fit bound ruled out does not count as left out",
+  "file": "pkg/scheduler/actions/allocate/fit_bound.go",
+  "old": "\talloc.decisions.noteLeftOut(job.UID, message)\n",
+  "new": ""
+ },
+ {
+  "name": "O1 the ends of the retry are not noted",
+  "file": "pkg/scheduler/actions/allocate/order_retry.go",
+  "old": "\talloc.decisions.retryEnded(job.UID, hyperNode, retries, end)\n",
+  "new": ""
+ },
+ {
+  "name": "R1 a ranked candidate a subJob does not fit gets no verdict",
+  "file": "pkg/scheduler/actions/allocate/rank_verify.go",
+  "old": "\t\t\tsearch.failedTrial(job, verdicts, i, trial)\n",
+  "new": ""
+ },
+ {
+  "name": "R2 the ranked candidate a subJob is placed in is not noted",
+  "file": "pkg/scheduler/actions/allocate/rank_verify.go",
+  "old": "\t\tsearch.fits(verdicts, i, true)\n",
+  "new": ""
+ },
+ {
+  "name": "R3 the ranked candidate a subJob is placed in is noted as one of several it fits",
+  "file": "pkg/scheduler/actions/allocate/rank_verify.go",
+  "old": "\t\tsearch.fits(verdicts, i, true)\n",
+  "new": "\t\tsearch.fits(verdicts, i, false)\n"
+ },
+ {
+  "name": "R4 a ranked candidate a job does not fit gets no verdict",
+  "file": "pkg/scheduler/actions/allocate/rank_verify.go",
+  "old": "\t\t\tdiscard(candidate, trial)\n\t\t\talloc.decisions.failedTrial(job, verdicts, i)\n",
+  "new": "\t\t\tdiscard(candidate, trial)\n"
+ },
+ {
+  "name": "R5 a candidate in which the job waits is not noted",
+  "file": "pkg/scheduler/actions/allocate/rank_verify.go",
+  "old": "\t\t\tverdicts.set(i, verdictWaiting, \"\")\n",
+  "new": ""
+ },
+ {
+  "name": "R6 a candidate in which the job waits is noted as failed",
+  "file": "pkg/scheduler/actions/allocate/rank_verify.go",
+  "old": "\t\t\tverdicts.set(i, verdictWaiting, \"\")\n",
+  "new": "\t\t\tverdicts.set(i, verdictFailedVerify, \"\")\n"
+ },
+ {
+  "name": "R7 the ranked candidate a job is placed in is not noted",
+  "file": "pkg/scheduler/actions/allocate/rank_verify.go",
+  "old": "\t\tverdicts.selected(i)\n\t\treturn keep(candidate, trial, ranked[i+1:])\n",
+  "new": "\t\treturn keep(candidate, trial, ranked[i+1:])\n"
+ },
+ {
+  "name": "R8 the candidate a job waits in after all is not noted",
+  "file": "pkg/scheduler/actions/allocate/rank_verify.go",
+  "old": "\t\t\tverdicts.selected(candidate.place)\n",
+  "new": ""
+ },
+ {
+  "name": "R9 the place of a candidate in which the job waits is that of the first candidate",
+  "file": "pkg/scheduler/actions/allocate/rank_verify.go",
+  "old": "waitingCandidate{rankedHyperNode: candidate, nominations: before, place: i}",
+  "new": "waitingCandidate{rankedHyperNode: candidate, nominations: before, place: 0}"
+ },
+ {
+  "name": "R10 a candidate in which the job waited and that fails when it is tried again keeps no verdict",
+  "file": "pkg/scheduler/actions/allocate/rank_verify.go",
+  "old": "\t\tdiscard(candidate.rankedHyperNode, trial)\n\t\talloc.decisions.failedTrial(job, verdicts, candidate.place)\n",
+  "new": "\t\tdiscard(candidate.rankedHyperNode, trial)\n"
+ },
+ {
+  "name": "D1 failed verification is named skipped by resources",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\tcase verdictFailedVerify:\n\t\treturn \"failed verification\"\n",
+  "new": "\tcase verdictFailedVerify:\n\t\treturn \"skipped by resources\"\n"
+ },
+ {
+  "name": "D2 skipped by resources is named failed verification",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\tcase verdictSkippedByResources:\n\t\treturn \"skipped by resources\"\n",
+  "new": "\tcase verdictSkippedByResources:\n\t\treturn \"failed verification\"\n"
+ },
+ {
+  "name": "D3 not selected is named not evaluated",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\tcase verdictPassedOver:\n\t\treturn \"not selected\"\n",
+  "new": "\tcase verdictPassedOver:\n\t\treturn \"not evaluated\"\n"
+ },
+ {
+  "name": "D4 a candidate that is not selected is counted as not evaluated",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\tcase verdictPassedOver:\n\t\tc.passedOver += candidates\n",
+  "new": "\tcase verdictPassedOver:\n\t\tc.notEvaluated += candidates\n"
+ },
+ {
+  "name": "D5 a candidate that was skipped is counted as failed",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\tcase verdictSkippedByResources:\n\t\tc.skippedByResources += candidates\n",
+  "new": "\tcase verdictSkippedByResources:\n\t\tc.failedVerify += candidates\n"
+ },
+ {
+  "name": "D6 the counts of the subJobs leave the skipped candidates out",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\tc.skippedByResources += other.skippedByResources\n",
+  "new": ""
+ },
+ {
+  "name": "D7 the total of the verdicts leaves the candidates out that were not selected",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\treturn c.selected + c.failedVerify + c.skippedByResources + c.notEvaluated + c.passedOver\n",
+  "new": "\treturn c.selected + c.failedVerify + c.skippedByResources + c.notEvaluated\n"
+ },
+ {
+  "name": "D8 the verdicts are listed with those not evaluated before those not selected",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\t\t{verdictPassedOver, c.passedOver},\n\t\t{verdictNotEvaluated, c.notEvaluated},\n",
+  "new": "\t\t{verdictNotEvaluated, c.notEvaluated},\n\t\t{verdictPassedOver, c.passedOver},\n"
+ },
+ {
+  "name": "D9 the verdicts are listed with those skipped before those that failed",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\t\t{verdictFailedVerify, c.failedVerify},\n\t\t{verdictSkippedByResources, c.skippedByResources},\n",
+  "new": "\t\t{verdictSkippedByResources, c.skippedByResources},\n\t\t{verdictFailedVerify, c.failedVerify},\n"
+ },
+ {
+  "name": "D10 a search that tried a candidate counts as one that tried none",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\tcase s.verdicts.skippedByResources == s.candidates:\n",
+  "new": "\tcase s.verdicts.skippedByResources > 0:\n"
+ },
+ {
+  "name": "D11 a search that tried no candidate counts as one that found none",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\tcase s.verdicts.skippedByResources == s.candidates:\n",
+  "new": "\tcase false:\n"
+ },
+ {
+  "name": "D12 a later verdict does not replace an earlier one",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\tl.verdicts[place] = verdict\n\tif l.keepsReason(place) {\n\t\tl.details[place] = reason\n",
+  "new": "\tif l.verdicts[place] == verdictUndecided {\n\t\tl.verdicts[place] = verdict\n\t}\n\tif l.keepsReason(place) {\n\t\tl.details[place] = reason\n"
+ },
+ {
+  "name": "D13 the winner is not told to have waited",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\tl.waited = l.verdicts[place] == verdictWaiting\n",
+  "new": ""
+ },
+ {
+  "name": "D14 every winner is told to have waited",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\tl.waited = l.verdicts[place] == verdictWaiting\n",
+  "new": "\tl.waited = true\n"
+ },
+ {
+  "name": "D15 the score of the winner of a layer that is tried as a whole is not kept (not covered: no test reads the score of such a winner in the log)",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\t\t\tl.score = score\n",
+  "new": "",
+  "uncovered": true
+ },
+ {
+  "name": "D16 a candidate the search did not come to counts as failed",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\t\t\tl.verdicts[place] = verdictNotEvaluated\n",
+  "new": "\t\t\tl.verdicts[place] = verdictFailedVerify\n"
+ },
+ {
+  "name": "D17 a candidate in which the job waited counts as not evaluated",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\t\t\tl.verdicts[place] = verdictPassedOver\n\t\t\tif l.keepsReason(place) {",
+  "new": "\t\t\tl.verdicts[place] = verdictNotEvaluated\n\t\t\tif l.keepsReason(place) {"
+ },
+ {
+  "name": "D18 an untried candidate of a layer without a winner is consistent",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\t\t\tif l.winner < 0 || !l.isRanked() || place < l.winner || l.waited {",
+  "new": "\t\t\tif !l.isRanked() || place < l.winner || l.waited {"
+ },
+ {
+  "name": "D19 an untried candidate before the winner is consistent",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\t\t\tif l.winner < 0 || !l.isRanked() || place < l.winner || l.waited {",
+  "new": "\t\t\tif l.winner < 0 || !l.isRanked() || l.waited {"
+ },
+ {
+  "name": "D20 an untried candidate of a layer whose winner waited is consistent (not covered: the searches of the tests give every candidate of such a layer a verdict, and TestLayerVerdicts has no row for one that does not)",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\t\t\tif l.winner < 0 || !l.isRanked() || place < l.winner || l.waited {",
+  "new": "\t\t\tif l.winner < 0 || !l.isRanked() || place < l.winner {",
+  "uncovered": true
+ },
+ {
+  "name": "D21 an untried candidate of a layer that is tried as a whole is consistent (not covered: as D20, for a layer that is not ranked)",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\t\t\tif l.winner < 0 || !l.isRanked() || place < l.winner || l.waited {",
+  "new": "\t\t\tif l.winner < 0 || place < l.winner || l.waited {",
+  "uncovered": true
+ },
+ {
+  "name": "D22 a candidate in which the job waited without a winner is consistent",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\t\tcase verdictWaiting:\n\t\t\tif l.winner < 0 {\n\t\t\t\tconsistent = false\n\t\t\t}\n",
+  "new": "\t\tcase verdictWaiting:\n"
+ },
+ {
+  "name": "D23 a candidate that was tried after the winner is consistent",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\t\t\tif l.winner >= 0 && l.isRanked() && place > l.winner && !l.waited {\n\t\t\t\tconsistent = false\n\t\t\t}\n",
+  "new": ""
+ },
+ {
+  "name": "D24 a candidate that was tried after a winner that waited is inconsistent",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\t\t\tif l.winner >= 0 && l.isRanked() && place > l.winner && !l.waited {",
+  "new": "\t\t\tif l.winner >= 0 && l.isRanked() && place > l.winner {"
+ },
+ {
+  "name": "D25 a candidate that was tried after the winner of a layer tried as a whole is inconsistent",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\t\t\tif l.winner >= 0 && l.isRanked() && place > l.winner && !l.waited {",
+  "new": "\t\t\tif l.winner >= 0 && place > l.winner && !l.waited {"
+ },
+ {
+  "name": "D26 the table does not number the ranked candidates",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\t\tif l.isRanked() {\n\t\t\ttable.WriteString(\"#\")",
+  "new": "\t\tif false {\n\t\t\ttable.WriteString(\"#\")"
+ },
+ {
+  "name": "D27 the table has no scores",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\t\tif l.isRanked() && l.scored {\n",
+  "new": "\t\tif false {\n"
+ },
+ {
+  "name": "D28 the table has scores for candidates that were not scored",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\t\tif l.isRanked() && l.scored {\n",
+  "new": "\t\tif l.isRanked() {\n"
+ },
+ {
+  "name": "D29 the table has no reasons",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\t\tif detail := l.reason(place).String(); detail != \"\" {\n",
+  "new": "\t\tif detail := l.reason(place).String(); false && detail != \"\" {\n"
+ },
+ {
+  "name": "D30 an inconsistent layer is not noticed",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\tif !layer.close() {\n\t\ts.inconsistent = true\n\t}\n",
+  "new": "\tlayer.close()\n"
+ },
+ {
+  "name": "D31 the rank of the winner does not count the layers before",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\t\t\ts.winnerRank = s.searched + layer.winner + 1\n",
+  "new": "\t\t\ts.winnerRank = layer.winner + 1\n"
+ },
+ {
+  "name": "D32 the rank of the winner starts at zero",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\t\t\ts.winnerRank = s.searched + layer.winner + 1\n",
+  "new": "\t\t\ts.winnerRank = s.searched + layer.winner\n"
+ },
+ {
+  "name": "D33 the winner of a layer that is tried as a whole has a rank",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\t\tif layer.isRanked() {\n\t\t\ts.winnerRank",
+  "new": "\t\tif true {\n\t\t\ts.winnerRank"
+ },
+ {
+  "name": "D34 the layers that were searched are not counted",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\ts.searched += layer.size()\n",
+  "new": ""
+ },
+ {
+  "name": "D35 the candidates of the layers that were not searched get no verdict",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\ts.verdicts.notEvaluated += unsearched\n",
+  "new": ""
+ },
+ {
+  "name": "D39 the metrics count the candidates that failed as left out",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "LeftOut: s.verdicts.skippedByResources, WinnerRank: s.winnerRank,",
+  "new": "LeftOut: s.verdicts.failedVerify, WinnerRank: s.winnerRank,"
+ },
+ {
+  "name": "D40 the metrics get no rank",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "LeftOut: s.verdicts.skippedByResources, WinnerRank: s.winnerRank,",
+  "new": "LeftOut: s.verdicts.skippedByResources, WinnerRank: 0,"
+ },
+ {
+  "name": "D41 the metrics get the candidates for the trials",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "Unit: unit, Result: s.result(), Candidates: s.candidates, Trials: s.trials,",
+  "new": "Unit: unit, Result: s.result(), Candidates: s.candidates, Trials: s.candidates,"
+ },
+ {
+  "name": "D42 the metrics get the trials for the candidates",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "Unit: unit, Result: s.result(), Candidates: s.candidates, Trials: s.trials,",
+  "new": "Unit: unit, Result: s.result(), Candidates: s.trials, Trials: s.trials,"
+ },
+ {
+  "name": "D43 no record is made with the argument",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\tif !alloc.options.decisionRecord {\n\t\treturn nil\n\t}\n",
+  "new": "\tif true {\n\t\treturn nil\n\t}\n"
+ },
+ {
+  "name": "D44 a record is made without the argument",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\tif !alloc.options.decisionRecord {\n\t\treturn nil\n\t}\n",
+  "new": ""
+ },
+ {
+  "name": "D45 the candidates before the winner are kept at verbosity 4 only",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "rows: bool(klog.V(3).Enabled()), table: bool(klog.V(4).Enabled())}",
+  "new": "rows: bool(klog.V(4).Enabled()), table: bool(klog.V(4).Enabled())}"
+ },
+ {
+  "name": "D46 the verdicts of every layer are built at verbosity 3 (equivalent in what is logged: the lines are logged at verbosity 4, so at 3 they are built and dropped; only the work differs)",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "rows: bool(klog.V(3).Enabled()), table: bool(klog.V(4).Enabled())}",
+  "new": "rows: bool(klog.V(3).Enabled()), table: bool(klog.V(3).Enabled())}",
+  "equivalent": true
+ },
+ {
+  "name": "D47 the decision of another job than the one being searched is used (not covered: the action searches one job at a time, so a subJob of another job is searched only by a caller outside the action)",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\tif r == nil || r.current == nil || r.current.job != job {\n",
+  "new": "\tif r == nil || r.current == nil {\n",
+  "uncovered": true
+ },
+ {
+  "name": "D48 the candidates of a job are counted for the next tier",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\t\t\tdecision.tierOf(hyperNode.Tier()).candidates++\n",
+  "new": "\t\t\tdecision.tierOf(hyperNode.Tier() + 1).candidates++\n"
+ },
+ {
+  "name": "D49 the tiers of a job are not sorted (not covered reliably: the candidates are offered narrowest tier first, so a test notices it only when the map of the HyperNodes that were removed is read in another order than by tier; D49b is noticed always)",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\tslices.SortFunc(decision.tiers, func(l, r tierVerdicts) int { return cmp.Compare(l.tier, r.tier) })\n",
+  "new": "\tslices.SortFunc(decision.tiers, func(l, r tierVerdicts) int { return cmp.Compare(l.tier, l.tier) })\n",
+  "uncovered": true
+ },
+ {
+  "name": "D49b the tiers of a job are sorted widest first",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\tslices.SortFunc(decision.tiers, func(l, r tierVerdicts) int { return cmp.Compare(l.tier, r.tier) })\n",
+  "new": "\tslices.SortFunc(decision.tiers, func(l, r tierVerdicts) int { return cmp.Compare(r.tier, l.tier) })\n"
+ },
+ {
+  "name": "D50 the decision of a job is not kept",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\trecords.jobs[job.UID] = decision\n",
+  "new": ""
+ },
+ {
+  "name": "D51 HyperNodes are counted as held back without a plugin that offers any",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\t\tif len(gradientStats.PluginEligibleByTier) > 0 {\n",
+  "new": "\t\tif true {\n"
+ },
+ {
+  "name": "D52 the HyperNodes a plugin held back are not counted",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\t\tif len(gradientStats.PluginEligibleByTier) > 0 {\n",
+  "new": "\t\tif false {\n"
+ },
+ {
+  "name": "D53 the HyperNodes the queue can use no node of are counted with those the job can use none of",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\t\t\t\t\tif reason == queueNodeFilterReason {\n",
+  "new": "\t\t\t\t\tif reason == \"\" {\n"
+ },
+ {
+  "name": "D54 the HyperNodes the job can use no node of are counted with those of the queue",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\t\t\t\t\tif reason == queueNodeFilterReason {\n",
+  "new": "\t\t\t\t\tif reason != \"\" {\n"
+ },
+ {
+  "name": "D55 the HyperNodes the check of the total resources removed are not counted",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\t\t\tremove(tier, removedByTotalResources, hyperNodes)\n",
+  "new": "\t\t\t_, _ = tier, hyperNodes\n"
+ },
+ {
+  "name": "D56 the HyperNodes that were removed are not counted in all",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\t\t\td.removed[step] += hyperNodes\n",
+  "new": ""
+ },
+ {
+  "name": "D57 a trial that tried nothing counts as a trial",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\tif d.trial.verified > 0 {\n\t\td.trials++\n\t}\n",
+  "new": "\td.trials++\n"
+ },
+ {
+  "name": "D58 the trials of a job are not counted",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\tif d.trial.verified > 0 {\n\t\td.trials++\n\t}\n",
+  "new": ""
+ },
+ {
+  "name": "D59 what a trial did is kept for the next one",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\td.trial = trialMarks{}\n",
+  "new": ""
+ },
+ {
+  "name": "D60 a subJob without a HyperNode left counts as left out whatever removed its HyperNodes",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\tif decision == nil || resourceStats == nil || len(resourceStats.ExcludedByReason) == 0 {\n",
+  "new": "\tif decision == nil {\n"
+ },
+ {
+  "name": "D61 the reasons of a layer of a job are kept without a log that reads them (equivalent in what is logged and kept: the reasons are made texts only for a log; only the work differs)",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\tcase records.rows:\n",
+  "new": "\tdefault:\n",
+  "equivalent": true
+ },
+ {
+  "name": "D62 the reasons of a layer are not kept for the decision of a job that is placed",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\t\trecords.jobReasons = maxDecisionRows + 1\n",
+  "new": ""
+ },
+ {
+  "name": "D63 a trial that tried a subJob and left another out is skipped",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\tif decision.trial.verified == 0 && decision.trial.leftOut > 0 {\n",
+  "new": "\tif decision.trial.leftOut > 0 {\n"
+ },
+ {
+  "name": "D64 a trial that tried nothing and left nothing out for the resources is skipped",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\tif decision.trial.verified == 0 && decision.trial.leftOut > 0 {\n",
+  "new": "\tif decision.trial.verified == 0 {\n"
+ },
+ {
+  "name": "D65 a candidate that was skipped carries no reason",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\t\tlayer.setReason(place, verdictSkippedByResources, decision.trial.reason)\n",
+  "new": "\t\tlayer.setReason(place, verdictSkippedByResources, candidateReason{})\n"
+ },
+ {
+  "name": "D66 a layer keeps one reason less than the decision of a job can list (not covered: the seventeenth reason is read when the winner is among the first seventeen candidates of a layer that is tried as a whole, or of one in which the job waited; no test has such a layer with that many candidates)",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\t\trecords.jobReasons = maxDecisionRows + 1\n",
+  "new": "\t\trecords.jobReasons = maxDecisionRows\n",
+  "uncovered": true
+ },
+ {
+  "name": "D67 the reason of a candidate that failed is not kept",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\tif layer.keepsReason(place) {\n\t\treason = firstFitError(job, \"\")\n\t}\n\tlayer.setReason(place, verdictFailedVerify, reason)\n",
+  "new": "\tlayer.setReason(place, verdictFailedVerify, reason)\n"
+ },
+ {
+  "name": "D68 the verdicts of a layer are not counted by tier",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\t\tdecision.tierOf(layer.hyperNode(place).Tier()).verdicts.add(verdict, 1)\n",
+  "new": ""
+ },
+ {
+  "name": "D69 the candidates that were not evaluated are kept with those before the winner",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\t\tif !r.rows || verdict == verdictSelected || verdict == verdictNotEvaluated {\n",
+  "new": "\t\tif !r.rows || verdict == verdictSelected {\n"
+ },
+ {
+  "name": "D70 the winner is kept with the candidates before it",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\t\tif !r.rows || verdict == verdictSelected || verdict == verdictNotEvaluated {\n",
+  "new": "\t\tif !r.rows || verdict == verdictNotEvaluated {\n"
+ },
+ {
+  "name": "D71 the candidates before the winner are kept without a log that reads them (equivalent in what is logged and kept: the rows are dropped when the search of the job ends, and without a log they hold no reason; only the work differs)",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\t\tif !r.rows || verdict == verdictSelected || verdict == verdictNotEvaluated {\n",
+  "new": "\t\tif verdict == verdictSelected || verdict == verdictNotEvaluated {\n",
+  "equivalent": true
+ },
+ {
+  "name": "D72 a decision keeps every candidate before the winner",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\t\tif len(decision.rows) == maxDecisionRows {\n\t\t\tdecision.moreRows++\n\t\t\tcontinue\n\t\t}\n",
+  "new": ""
+ },
+ {
+  "name": "D73 the candidates a decision does not keep are not counted",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\t\tif len(decision.rows) == maxDecisionRows {\n\t\t\tdecision.moreRows++\n",
+  "new": "\t\tif len(decision.rows) == maxDecisionRows {\n"
+ },
+ {
+  "name": "D74 the verdicts of a layer of a job are not logged",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\tif r.table {\n\t\tklog.V(4).InfoS(\"Verdicts of the candidate hyperNodes of job\"",
+  "new": "\tif false {\n\t\tklog.V(4).InfoS(\"Verdicts of the candidate hyperNodes of job\""
+ },
+ {
+  "name": "D75 the trials of the retry are not counted",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\tdecision.retry.trials += retries\n",
+  "new": ""
+ },
+ {
+  "name": "D76 the candidate the retry placed the job in is not the winner",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\t\tdecision.winner, decision.winnerTier, decision.byRetry = hyperNode.Name, hyperNode.Tier(), true\n",
+  "new": "\t\tdecision.byRetry = true\n"
+ },
+ {
+  "name": "D77 the winner of the retry is not told to be one",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\t\tdecision.winner, decision.winnerTier, decision.byRetry = hyperNode.Name, hyperNode.Tier(), true\n",
+  "new": "\t\tdecision.winner, decision.winnerTier = hyperNode.Name, hyperNode.Tier()\n"
+ },
+ {
+  "name": "D78 the winner of the retry keeps the verdict of the search in all",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\t\tdecision.verdicts.add(verdictFailedVerify, -1)\n\t\tdecision.verdicts.add(verdictSelected, 1)\n",
+  "new": ""
+ },
+ {
+  "name": "D79 the winner of the retry keeps the verdict of the search in its tier",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\t\ttier.verdicts.add(verdictFailedVerify, -1)\n\t\ttier.verdicts.add(verdictSelected, 1)\n",
+  "new": "\t\t_ = tier\n"
+ },
+ {
+  "name": "D80 a candidate the retry left out for its resources counts as failed",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\tcase orderRetryCapacity, orderRetryCount:\n\t\tdecision.retry.skippedByResources++\n",
+  "new": "\tcase orderRetryCapacity, orderRetryCount:\n\t\tdecision.retry.failed++\n"
+ },
+ {
+  "name": "D81 a candidate with the nodes of another counts as failed",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\tcase orderRetrySameNodes:\n\t\tdecision.retry.sameNodes++\n",
+  "new": "\tcase orderRetrySameNodes:\n\t\tdecision.retry.failed++\n"
+ },
+ {
+  "name": "D82 the record of a job stays the one being searched",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\trecords.current = nil\n\tdecision.endTrial()\n",
+  "new": "\tdecision.endTrial()\n"
+ },
+ {
+  "name": "D83 the last trial of a job is not counted",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\trecords.current = nil\n\tdecision.endTrial()\n",
+  "new": "\trecords.current = nil\n"
+ },
+ {
+  "name": "D84 a search that ends otherwise than its record tells is consistent (not covered: no search of the tests ends otherwise than its record tells; the check reports a winner that was not noted, or one that was noted for a search that placed nothing)",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\tif placed != decision.placed() {\n\t\tdecision.inconsistent = true\n\t}\n",
+  "new": "",
+  "uncovered": true
+ },
+ {
+  "name": "D85 the tiers the search did not come to keep their candidates without a verdict",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\t\t\ttier.verdicts.notEvaluated += tier.candidates - tier.verdicts.total()\n",
+  "new": "\t\t\t_ = tier\n"
+ },
+ {
+  "name": "D86 the search of a job is not counted in the metrics",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\tdecision.register(metrics.HyperNodeSearchUnitJob)\n",
+  "new": ""
+ },
+ {
+  "name": "D87 the search of a job is counted as that of a subJob",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\tdecision.register(metrics.HyperNodeSearchUnitJob)\n",
+  "new": "\tdecision.register(metrics.HyperNodeSearchUnitSubJob)\n"
+ },
+ {
+  "name": "D88 an inconsistent record of a job is not reported (not covered: no search of the tests leaves an inconsistent record, and the tests read the record itself)",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\tif decision.inconsistent {\n\t\tklog.ErrorS(nil, \"Decision record of job is inconsistent\"",
+  "new": "\tif false {\n\t\tklog.ErrorS(nil, \"Decision record of job is inconsistent\"",
+  "uncovered": true
+ },
+ {
+  "name": "D89 a job that is placed reports a summary",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\tif !placed {\n\t\tdecision.summary = decision.searchSummary(tierName)\n\t}\n",
+  "new": "\tdecision.summary = decision.searchSummary(tierName)\n"
+ },
+ {
+  "name": "D90 a job that is not placed reports no summary",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\tjob.SearchSummary = decision.summary\n",
+  "new": ""
+ },
+ {
+  "name": "D91 the summary of a job that is not placed is logged from verbosity 3 on (equivalent in what is logged: the line is logged at verbosity 4, so at 3 its values are built and dropped; only the work differs)",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\tcase !placed && records.table:\n",
+  "new": "\tcase !placed && records.rows:\n",
+  "equivalent": true
+ },
+ {
+  "name": "D92 a job that is placed logs its decision at verbosity 4 only",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\tcase placed && records.rows:\n",
+  "new": "\tcase placed && records.table:\n"
+ },
+ {
+  "name": "D93 the decision of a job has no rank",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\t\tif decision.winnerRank > 0 {\n",
+  "new": "\t\tif false {\n"
+ },
+ {
+  "name": "D94 the decision of a job has no score",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\t\tif decision.winnerScored && !decision.byRetry {\n",
+  "new": "\t\tif false {\n"
+ },
+ {
+  "name": "D95 the decision of a job that the retry placed has a score (not covered: no test reads the log of a job that the retry places)",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\t\tif decision.winnerScored && !decision.byRetry {\n",
+  "new": "\t\tif decision.winnerScored {\n",
+  "uncovered": true
+ },
+ {
+  "name": "D96 the log of a job tells of the retry when it considered no candidate (not covered: no test reads that the key is absent)",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\tif decision.retry.candidates() > 0 {\n\t\tkeysAndValues",
+  "new": "\tif true {\n\t\tkeysAndValues",
+  "uncovered": true
+ },
+ {
+  "name": "D97 the candidates before the winner are listed without their reasons",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\t\tif reason := row.reason.String(); reason != \"\" {\n",
+  "new": "\t\tif reason := row.reason.String(); false && reason != \"\" {\n"
+ },
+ {
+  "name": "D98 the candidates a decision does not keep are not told",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\tif d.moreRows > 0 {\n",
+  "new": "\tif false {\n"
+ },
+ {
+  "name": "D99 a job without candidates reports no placement found",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\t\treturn \"no placement exists, no hyperNode is available\"\n",
+  "new": "\t\treturn \"no placement found, no hyperNode is available\"\n"
+ },
+ {
+  "name": "D100 no placement exists when no candidate failed verification",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\tif d.verdicts.skippedByResources == d.candidates {\n\t\thead = ",
+  "new": "\tif d.verdicts.failedVerify == 0 {\n\t\thead = "
+ },
+ {
+  "name": "D101 no placement exists when a candidate was skipped",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\tif d.verdicts.skippedByResources == d.candidates {\n\t\thead = ",
+  "new": "\tif d.verdicts.skippedByResources > 0 {\n\t\thead = "
+ },
+ {
+  "name": "D102 a tier without candidates is named",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\t\tif tier.candidates == 0 {\n\t\t\tcontinue\n\t\t}\n\t\tif tiers > 0 {",
+  "new": "\t\tif tiers > 0 {"
+ },
+ {
+  "name": "D103 the summary names every tier",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\t\tcase named < maxSummaryTiers:\n",
+  "new": "\t\tcase true:\n"
+ },
+ {
+  "name": "D104 the summary does not tell of the tiers it does not name",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\tsummary.WriteString(widerTiers(wider))\n",
+  "new": ""
+ },
+ {
+  "name": "D105 the tiers are separated like the counts",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\t\tif tiers > 0 {\n\t\t\tsummary.WriteString(\"; \")\n",
+  "new": "\t\tif tiers > 0 {\n\t\t\tsummary.WriteString(\", \")\n"
+ },
+ {
+  "name": "D106 a summary whose narrowest tier is too long alone is not cut",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\treturn cutText(head+widerTiers(wider+first)+text[starts[first]:], maxSummaryLength)\n",
+  "new": "\treturn head + widerTiers(wider+first) + text[starts[first]:]\n"
+ },
+ {
+  "name": "D107 the summary names the number of the tier",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\t\tsummary.WriteString(tierName(tier.tier))\n",
+  "new": "\t\tsummary.WriteString(strconv.Itoa(tier.tier))\n"
+ },
+ {
+  "name": "D108 the candidates of a subJob are not counted",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\t\tsearch.candidates += len(layer)\n",
+  "new": "\t\tsearch.candidates += len(layer) - len(layer)\n"
+ },
+ {
+  "name": "D109 the reasons of a layer of a subJob are kept without the log that reads them (equivalent in what is logged and counted: the reasons are read only by the log of verbosity 4; only the work differs)",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\tcase records.rows:\n",
+  "new": "\tcase records.rows:\n\t\trecords.subJobReasons = maxLayerTableRows\n",
+  "uncovered": true
+ },
+ {
+  "name": "D110 a HyperNode the fit bound ruled out for a subJob failed verification",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\tif trial.worksheet == nil {\n\t\tverdict = verdictSkippedByResources\n\t} else {\n\t\ts.trials++\n\t}\n",
+  "new": "\ts.trials++\n"
+ },
+ {
+  "name": "D111 a HyperNode a subJob was tried in was skipped",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\tif trial.worksheet == nil {\n\t\tverdict = verdictSkippedByResources\n\t} else {\n\t\ts.trials++\n\t}\n",
+  "new": "\tverdict = verdictSkippedByResources\n"
+ },
+ {
+  "name": "D112 the trials of a subJob that fail are not counted",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\t} else {\n\t\ts.trials++\n\t}\n\tvar reason candidateReason\n\tif layer.keepsReason(place) {\n\t\treason = firstFitError(job, s.subJob)",
+  "new": "\t}\n\tvar reason candidateReason\n\tif layer.keepsReason(place) {\n\t\treason = firstFitError(job, s.subJob)"
+ },
+ {
+  "name": "D113 the reason of a candidate of a subJob is that of a task of the job",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\t\treason = firstFitError(job, s.subJob)\n",
+  "new": "\t\treason = firstFitError(job, \"\")\n"
+ },
+ {
+  "name": "D114 the trials of a subJob that work are not counted",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\tif s == nil {\n\t\treturn\n\t}\n\ts.trials++\n\tif winner {",
+  "new": "\tif s == nil {\n\t\treturn\n\t}\n\tif winner {"
+ },
+ {
+  "name": "D115 the verdicts of a layer of a subJob are not counted",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\ts.closeLayer(layer)\n\tif s.records.table {",
+  "new": "\tif s.records.table {"
+ },
+ {
+  "name": "D116 the verdicts of a layer of a subJob are not logged",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\tif s.records.table {\n\t\tklog.V(4).InfoS(\"Verdicts of the candidate hyperNodes of subJob\"",
+  "new": "\tif false {\n\t\tklog.V(4).InfoS(\"Verdicts of the candidate hyperNodes of subJob\""
+ },
+ {
+  "name": "D117 the search of a subJob is not finished",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\ts.finish()\n\ts.register(metrics.HyperNodeSearchUnitSubJob)\n",
+  "new": "\ts.register(metrics.HyperNodeSearchUnitSubJob)\n"
+ },
+ {
+  "name": "D118 the search of a subJob is not counted in the metrics",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\ts.finish()\n\ts.register(metrics.HyperNodeSearchUnitSubJob)\n",
+  "new": "\ts.finish()\n"
+ },
+ {
+  "name": "D119 the search of a subJob is counted as that of a job",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\ts.register(metrics.HyperNodeSearchUnitSubJob)\n",
+  "new": "\ts.register(metrics.HyperNodeSearchUnitJob)\n"
+ },
+ {
+  "name": "D120 the searches of the subJobs of a job are not counted",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\tdecision.subJobs.searches++\n",
+  "new": ""
+ },
+ {
+  "name": "D121 every search of a subJob counts as one that placed it",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\tif s.placed() {\n\t\tdecision.subJobs.placed++\n\t}\n",
+  "new": "\tdecision.subJobs.placed++\n"
+ },
+ {
+  "name": "D122 the candidates of the subJobs of a job are not added up",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\tdecision.subJobs.candidates += s.candidates\n",
+  "new": ""
+ },
+ {
+  "name": "D123 the verdicts of the subJobs of a job are not added up",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\tdecision.subJobs.verdicts.addAll(s.verdicts)\n",
+  "new": ""
+ },
+ {
+  "name": "D124 the trials of the subJobs of a job are not added up",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\tdecision.subJobs.trials += s.trials\n",
+  "new": ""
+ },
+ {
+  "name": "D125 the reason of a candidate is that of the last task by name",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\t\tif selected == nil || task.Name < selected.Name {\n\t\t\tselected, selectedError = task, fitErrors",
+  "new": "\t\tif selected == nil || task.Name > selected.Name {\n\t\t\tselected, selectedError = task, fitErrors"
+ },
+ {
+  "name": "D126 the reason of a candidate does not name the task",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\t\treturn cutDetail(r.task + \": \" + r.fitErrors.Error())\n",
+  "new": "\t\treturn cutDetail(r.fitErrors.Error())\n"
+ },
+ {
+  "name": "D127 the reason of a candidate is not cut (not covered: no reason of the tests is longer than 256 bytes; the cut itself is that of the summary)",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\treturn cutDetail(r.text)\n",
+  "new": "\treturn r.text\n",
+  "uncovered": true
+ },
+ {
+  "name": "D128 a text is cut in the middle of a character",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\tfor cut > 0 && !isCharacterStart(text[cut]) {\n\t\tcut--\n\t}\n",
+  "new": ""
+ },
+ {
+  "name": "D129 a text is cut without a mark",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\treturn text[:cut] + mark\n",
+  "new": "\treturn text[:cut]\n"
+ },
+ {
+  "name": "D130 a text is cut to the length without the mark",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\tcut := length - len(mark)\n",
+  "new": "\tcut := length\n"
+ },
+ {
+  "name": "J1 a job reports no summary of its search",
+  "file": "pkg/scheduler/api/job_info.go",
+  "old": "\treturn ji.fitError(ji.reportedSearchSummary())\n",
+  "new": "\treturn ji.fitError(\"\")\n",
+  "package": "./pkg/scheduler/api/",
+  "pattern": "TestJobInfoFitError|TestTaskSchedulingReason"
+ },
+ {
+  "name": "J2 the tasks report the summary of the search",
+  "file": "pkg/scheduler/api/job_info.go",
+  "old": "func (ji *JobInfo) FitErrorForTasks() string {\n\treturn ji.fitError(\"\")\n",
+  "new": "func (ji *JobInfo) FitErrorForTasks() string {\n\treturn ji.fitError(ji.SearchSummary)\n",
+  "package": "./pkg/scheduler/api/",
+  "pattern": "TestJobInfoFitError|TestTaskSchedulingReason"
+ },
+ {
+  "name": "J3 the summary of the search is not joined with what a job reports",
+  "file": "pkg/scheduler/api/job_info.go",
+  "old": "\treturn FormatJobSchedulingDimensions(ji.JobFitErrors, searchSummary, nodeSummary)\n",
+  "new": "\treturn FormatJobSchedulingDimensions(ji.JobFitErrors, \"\", nodeSummary)\n",
+  "package": "./pkg/scheduler/api/",
+  "pattern": "TestJobInfoFitError|TestTaskSchedulingReason"
+ },
+ {
+  "name": "J4 a copy of a job loses the summary of its search (not covered: a session reads the summary of the job it searched, and no test copies a job after its search)",
+  "file": "pkg/scheduler/api/job_info.go",
+  "old": "\t\tSearchSummary:  ji.SearchSummary,\n",
+  "new": "",
+  "uncovered": true,
+  "package": "./pkg/scheduler/api/",
+  "pattern": "TestJobInfoFitError|TestTaskSchedulingReason"
+ },
+ {
+  "name": "U1 a task reports the summary of the search of its job",
+  "file": "pkg/scheduler/api/unschedule_info.go",
+  "old": "\treturn FormatJobSchedulingDimensions(hyperNodeSummary, \"\", nodeSummary)\n",
+  "new": "\treturn FormatJobSchedulingDimensions(hyperNodeSummary, hyperNodeSummary, nodeSummary)\n",
+  "package": "./pkg/scheduler/api/",
+  "pattern": "TestJobInfoFitError|TestTaskSchedulingReason"
+ },
+ {
+  "name": "U2 the summary of the search follows the reasons of the nodes",
+  "file": "pkg/scheduler/api/unschedule_info.go",
+  "old": "\tif searchSummary != \"\" {\n\t\tparts = append(parts, fmt.Sprintf(\"%s: %s\", SearchSummaryPrefix, searchSummary))\n\t}\n\tif nodeSummary != \"\" {\n\t\tparts = append(parts, fmt.Sprintf(\"%s: %s\", NodeFitSummaryPrefix, nodeSummary))\n\t}\n",
+  "new": "\tif nodeSummary != \"\" {\n\t\tparts = append(parts, fmt.Sprintf(\"%s: %s\", NodeFitSummaryPrefix, nodeSummary))\n\t}\n\tif searchSummary != \"\" {\n\t\tparts = append(parts, fmt.Sprintf(\"%s: %s\", SearchSummaryPrefix, searchSummary))\n\t}\n",
+  "package": "./pkg/scheduler/api/",
+  "pattern": "TestJobInfoFitError|TestTaskSchedulingReason"
+ },
+ {
+  "name": "U3 the summary of the search has another label",
+  "file": "pkg/scheduler/api/unschedule_info.go",
+  "old": "\tSearchSummaryPrefix = \"Search\"\n",
+  "new": "\tSearchSummaryPrefix = \"Searched\"\n",
+  "package": "./pkg/scheduler/api/",
+  "pattern": "TestJobInfoFitError|TestTaskSchedulingReason"
+ },
+ {
+  "name": "C1 a task without a message of its own reports the summary of the search",
+  "file": "pkg/scheduler/cache/cache.go",
+  "old": "\t\t\t\tif fitErrorForTasks != nil {\n",
+  "new": "\t\t\t\tif false {\n",
+  "pattern": "TestAllocateDecisionRecordAcrossSessions"
+ },
+ {
+  "name": "M1 a search of an unknown unit is counted",
+  "file": "pkg/scheduler/metrics/hypernode_search.go",
+  "old": "\tdefault:\n\t\treturn\n\t}\n\tswitch decision.Result {\n\tcase HyperNodeSearchPlaced:\n\t\tseries.placed.Inc()\n",
+  "new": "\tdefault:\n\t}\n\tswitch decision.Result {\n\tcase HyperNodeSearchPlaced:\n\t\tseries.placed.Inc()\n",
+  "package": "./pkg/scheduler/metrics/",
+  "pattern": "TestRegisterHyperNodeSearchDecision"
+ },
+ {
+  "name": "M2 a search with an unknown result is counted",
+  "file": "pkg/scheduler/metrics/hypernode_search.go",
+  "old": "\tcase HyperNodeSearchPlaced, HyperNodeSearchNotFound, HyperNodeSearchNoPlacement:\n\tdefault:\n\t\treturn\n\t}\n",
+  "new": "\tcase HyperNodeSearchPlaced, HyperNodeSearchNotFound, HyperNodeSearchNoPlacement:\n\t}\n",
+  "package": "./pkg/scheduler/metrics/",
+  "pattern": "TestRegisterHyperNodeSearchDecision"
+ },
+ {
+  "name": "M3 the searches that select a candidate are not counted",
+  "file": "pkg/scheduler/metrics/hypernode_search.go",
+  "old": "\t\tseries.placed.Inc()\n",
+  "new": "",
+  "package": "./pkg/scheduler/metrics/",
+  "pattern": "TestRegisterHyperNodeSearchDecision"
+ },
+ {
+  "name": "M4 the candidates are not observed",
+  "file": "pkg/scheduler/metrics/hypernode_search.go",
+  "old": "\tseries.candidates.Observe(float64(decision.Candidates))\n",
+  "new": "",
+  "package": "./pkg/scheduler/metrics/",
+  "pattern": "TestRegisterHyperNodeSearchDecision"
+ },
+ {
+  "name": "M5 the trials are not observed",
+  "file": "pkg/scheduler/metrics/hypernode_search.go",
+  "old": "\tseries.trials.Observe(float64(decision.Trials))\n",
+  "new": "",
+  "package": "./pkg/scheduler/metrics/",
+  "pattern": "TestRegisterHyperNodeSearchDecision"
+ },
+ {
+  "name": "M6 the candidates that were left out are not observed",
+  "file": "pkg/scheduler/metrics/hypernode_search.go",
+  "old": "\tseries.leftOut.Observe(float64(decision.LeftOut))\n",
+  "new": "",
+  "package": "./pkg/scheduler/metrics/",
+  "pattern": "TestRegisterHyperNodeSearchDecision"
+ },
+ {
+  "name": "M7 the rank of the winner is not observed",
+  "file": "pkg/scheduler/metrics/hypernode_search.go",
+  "old": "\t\tseries.winnerRank.Observe(float64(decision.WinnerRank))\n",
+  "new": "",
+  "package": "./pkg/scheduler/metrics/",
+  "pattern": "TestRegisterHyperNodeSearchDecision"
+ },
+ {
+  "name": "M8 a rank is observed for a search without a ranked winner",
+  "file": "pkg/scheduler/metrics/hypernode_search.go",
+  "old": "\tif decision.WinnerRank > 0 {\n",
+  "new": "\tif true {\n",
+  "package": "./pkg/scheduler/metrics/",
+  "pattern": "TestRegisterHyperNodeSearchDecision"
+ },
+ {
+  "name": "M9 the trials are observed for the candidates",
+  "file": "pkg/scheduler/metrics/hypernode_search.go",
+  "old": "Observe(float64(decision.Candidates))",
+  "new": "Observe(float64(decision.Trials))",
+  "package": "./pkg/scheduler/metrics/",
+  "pattern": "TestRegisterHyperNodeSearchDecision"
+ },
+ {
+  "name": "M10 the candidates that were left out are observed for the trials",
+  "file": "pkg/scheduler/metrics/hypernode_search.go",
+  "old": "series.trials.Observe(float64(decision.Trials))",
+  "new": "series.trials.Observe(float64(decision.LeftOut))",
+  "package": "./pkg/scheduler/metrics/",
+  "pattern": "TestRegisterHyperNodeSearchDecision"
+ },
+ {
+  "name": "V1 the candidates of a decision are kept after the search of the job",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\tdefer func() { decision.rows, decision.moreRows = nil, 0 }()\n",
+  "new": ""
+ },
+ {
+  "name": "V2 the summary names the tiers narrowest first",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\tfor i := widest; i >= 0; i-- {\n",
+  "new": "\tfor i := 0; i <= widest; i++ {\n"
+ },
+ {
+  "name": "V3 the line with the verdicts of a layer lists every candidate",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\t\tif place == maxLayerTableRows {\n",
+  "new": "\t\tif false {\n"
+ },
+ {
+  "name": "V4 the candidates that the line of a layer does not list are miscounted",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\t\t\ttable.WriteString(strconv.Itoa(len(l.verdicts) - place))\n",
+  "new": "\t\t\ttable.WriteString(strconv.Itoa(len(l.verdicts)))\n"
+ },
+ {
+  "name": "V5 a layer keeps the reasons of all its candidates",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\t\tlayer.details = make([]candidateReason, min(reasons, size))\n",
+  "new": "\t\tlayer.details = make([]candidateReason, size)\n"
+ },
+ {
+  "name": "V6 a subJob that no HyperNode has the resources for is not named as the reason",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\tcase r.subJob != \"\":\n",
+  "new": "\tcase false:\n"
+ },
+ {
+  "name": "V7 a subJob that is left without a HyperNode leaves no reason",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\tdecision.trial.reason = candidateReason{subJob: subJob.UID}\n",
+  "new": ""
+ },
+ {
+  "name": "V8 the verdicts of a layer of a subJob keep no reason at verbosity 4",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\t\trecords.jobReasons, records.subJobReasons = maxLayerTableRows, maxLayerTableRows\n",
+  "new": "\t\trecords.jobReasons = maxLayerTableRows\n"
+ },
+ {
+  "name": "V9 a reason that the fit bound gives is not kept",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\t\tdecision.trial.reason = candidateReason{text: reason}\n",
+  "new": ""
+ },
+ {
+  "name": "V10 a job with a task that waits on a node reports the summary of its search",
+  "file": "pkg/scheduler/api/job_info.go",
+  "old": "\tfor _, status := range [...]TaskStatus{Pipelined, Allocated} {\n",
+  "new": "\tfor _, status := range [...]TaskStatus{Allocated} {\n",
+  "package": "./pkg/scheduler/api/",
+  "pattern": "TestJobInfoFitError|TestTaskSchedulingReason"
+ },
+ {
+  "name": "V11 a job with an allocated task reports the summary of its search",
+  "file": "pkg/scheduler/api/job_info.go",
+  "old": "\tfor _, status := range [...]TaskStatus{Pipelined, Allocated} {\n",
+  "new": "\tfor _, status := range [...]TaskStatus{Pipelined} {\n",
+  "package": "./pkg/scheduler/api/",
+  "pattern": "TestJobInfoFitError|TestTaskSchedulingReason"
+ },
+ {
+  "name": "V12 a job that preempt lets wait reports the summary of its search",
+  "file": "pkg/scheduler/api/job_info.go",
+  "old": "\tfor _, status := range [...]TaskStatus{Pipelined, Allocated} {\n",
+  "new": "\tfor _, status := range [...]TaskStatus{Allocated} {\n"
+ },
+ {
+  "name": "V13 the searches that select no candidate after a trial are not counted",
+  "file": "pkg/scheduler/metrics/hypernode_search.go",
+  "old": "\t\tseries.notFound.Inc()\n",
+  "new": "",
+  "package": "./pkg/scheduler/metrics/",
+  "pattern": "TestRegisterHyperNodeSearchDecision"
+ },
+ {
+  "name": "V14 the searches that try nothing are not counted",
+  "file": "pkg/scheduler/metrics/hypernode_search.go",
+  "old": "\t\tseries.noPlacement.Inc()\n",
+  "new": "",
+  "package": "./pkg/scheduler/metrics/",
+  "pattern": "TestRegisterHyperNodeSearchDecision"
+ },
+ {
+  "name": "V15 the searches of a subJob are counted as those of a job",
+  "file": "pkg/scheduler/metrics/hypernode_search.go",
+  "old": "\thyperNodeSearchSubJobSeries.lookUp(HyperNodeSearchUnitSubJob)\n",
+  "new": "\thyperNodeSearchSubJobSeries.lookUp(HyperNodeSearchUnitJob)\n",
+  "package": "./pkg/scheduler/metrics/",
+  "pattern": "TestRegisterHyperNodeSearchDecision"
+ },
+ {
+  "name": "V16 the searches that select no candidate are counted as those that try nothing",
+  "file": "pkg/scheduler/metrics/hypernode_search.go",
+  "old": "\ts.notFound = hyperNodeSearchDecisions.WithLabelValues(unit, HyperNodeSearchNotFound)\n",
+  "new": "\ts.notFound = hyperNodeSearchDecisions.WithLabelValues(unit, HyperNodeSearchNoPlacement)\n",
+  "package": "./pkg/scheduler/metrics/",
+  "pattern": "TestRegisterHyperNodeSearchDecision"
+ },
+ {
+  "name": "W1 a tier without candidates counts among the tiers the summary names",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\t\tcase tier.candidates == 0:\n",
+  "new": "\t\tcase tier.candidates < 0:\n"
+ },
+ {
+  "name": "W2 the widest tier that the summary names is the narrowest one",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\t\t\tnamed++\n\t\t\twidest = i\n",
+  "new": "\t\t\tnamed++\n\t\t\twidest = min(i, 0)\n"
+ },
+ {
+  "name": "W3 a summary that is too long is cut at its narrow end",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\tif summary.Len() <= maxSummaryLength {\n\t\treturn summary.String()\n\t}\n",
+  "new": "\tif true {\n\t\treturn cutText(summary.String(), maxSummaryLength)\n\t}\n"
+ },
+ {
+  "name": "W4 a summary that is too long gives up its narrowest tier as well",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\tfor first < named-1 && ",
+  "new": "\tfor first < named && "
+ },
+ {
+  "name": "W5 the count of the tiers that are left out is not part of the length",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "len(head)+len(widerTiers(wider+first))+len(text)-starts[first] > maxSummaryLength",
+  "new": "len(head)+len(text)-starts[first] > maxSummaryLength"
+ },
+ {
+  "name": "W6 the tiers that are left out for the length are not counted",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\treturn cutText(head+widerTiers(wider+first)+text[starts[first]:], maxSummaryLength)\n",
+  "new": "\treturn cutText(head+widerTiers(wider)+text[starts[first]:], maxSummaryLength)\n"
+ },
+ {
+  "name": "W7 a tier begins with the mark that separates it from the one before",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\t\tif tiers > 0 {\n\t\t\tsummary.WriteString(\"; \")\n\t\t}\n\t\tstarts[tiers] = summary.Len()\n",
+  "new": "\t\tstarts[tiers] = summary.Len()\n\t\tif tiers > 0 {\n\t\t\tsummary.WriteString(\"; \")\n\t\t}\n"
+ },
+ {
+  "name": "W8 the only tier of a summary is not cut",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\t\treturn cutText(text, maxSummaryLength)\n",
+  "new": "\t\treturn text\n"
+ },
+ {
+  "name": "W9 one wider tier is told like several",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\tcase 1:\n\t\treturn \"1 wider tier not listed; \"\n",
+  "new": ""
+ },
+ {
+  "name": "W10 a summary that leaves out no tier tells so",
+  "file": "pkg/scheduler/actions/allocate/decision_record.go",
+  "old": "\tcase 0:\n\t\treturn \"\"\n\tcase 1:\n\t\treturn \"1 wider tier not listed; \"\n",
+  "new": "\tcase 1:\n\t\treturn \"1 wider tier not listed; \"\n"
+ },
+ {
+  "name": "W11 a task without resource requests keeps the summary back",
+  "file": "pkg/scheduler/api/job_info.go",
+  "old": "\t\t\tif task.HasSchedulingResourceRequests() {\n\t\t\t\treturn \"\"\n",
+  "new": "\t\t\tif task != nil {\n\t\t\t\treturn \"\"\n",
+  "package": "./pkg/scheduler/api/",
+  "pattern": "TestJobInfoFitError|TestTaskSchedulingReason"
+ },
+ {
+  "name": "W12 a pod without resource requests that backfill places keeps the summary back",
+  "file": "pkg/scheduler/api/job_info.go",
+  "old": "\t\t\tif task.HasSchedulingResourceRequests() {\n\t\t\t\treturn \"\"\n",
+  "new": "\t\t\tif task != nil {\n\t\t\t\treturn \"\"\n"
+ },
+ {
+  "name": "W13 a job without a summary looks at its tasks (equivalent in what is reported: the summary that is returned in the end is empty; only the work differs)",
+  "file": "pkg/scheduler/api/job_info.go",
+  "old": "\tif ji.SearchSummary == \"\" {\n\t\treturn \"\"\n\t}\n\tfor _, status := range",
+  "new": "\tfor _, status := range",
+  "equivalent": true,
+  "package": "./pkg/scheduler/api/",
+  "pattern": "TestJobInfoFitError|TestTaskSchedulingReason"
+ },
+ {
+  "name": "W14 the text for the tasks of a job is the text of the job",
+  "file": "pkg/scheduler/cache/cache.go",
+  "old": "\treturn sync.OnceValue(job.FitErrorForTasks)\n",
+  "new": "\treturn sync.OnceValue(job.FitError)\n",
+  "pattern": "TestAllocateDecisionRecordAcrossSessions"
+ },
+ {
+  "name": "W15 the text for the tasks is built for a job without a summary as well (equivalent in what is reported: without a summary the two texts are the same; only the work differs, which is what N12 is about and no test measures)",
+  "file": "pkg/scheduler/cache/cache.go",
+  "old": "\tif job.SearchSummary == \"\" {\n\t\treturn nil\n\t}\n\treturn sync.OnceValue",
+  "new": "\treturn sync.OnceValue",
+  "equivalent": true,
+  "pattern": "TestAllocateDecisionRecordAcrossSessions"
+ }
+]

@@ -1,0 +1,89 @@
+# P9b against P9c, the retry on in both (hyperNodeRankVerifyEnable + subJobOrderRetryEnable; 6 option sets per scenario)
+# trees: P9c 079edaa8e, P9b wip e8c9be2af; scripts/retry-dump.sh p9b-vs-p9c prechecks p9b with P9_WITH_KINDS=1
+# families kinds/kindsstrict/kindsmulti (P9_KINDS_FAMILY=1): nodes with 0/2/4/6 CPUs in use, first policy of every job
+# has 2..5 SubGroups with the same pods selecting no pool, no pod more than placed with.
+retry-prechecks-single-seed201: exit 0 3 chunks passed
+retry-p9b-single-seed201: exit 0 3 chunks passed
+single seed 201 scenarios 0..159: placements, states, messages, nodes identical (960 sessions); tasks that wait with another stale node in their pod object 0; sessions with another cache record 6, with other callback counts 18; task attempts 17075 -> 16885
+single seed 201 scenarios 160..319: placements, states, messages, nodes identical (960 sessions); tasks that wait with another stale node in their pod object 0; sessions with another cache record 0, with other callback counts 18; task attempts 18883 -> 18613
+single seed 201 scenarios 320..479: placements, states, messages, nodes identical (960 sessions); tasks that wait with another stale node in their pod object 0; sessions with another cache record 0, with other callback counts 12; task attempts 16333 -> 16191
+retry-prechecks-multi-seed202: exit 0 3 chunks passed
+retry-p9b-multi-seed202: exit 0 3 chunks passed
+multi seed 202 scenarios 0..159: placements, states, messages, nodes identical (960 sessions); tasks that wait with another stale node in their pod object 0; sessions with another cache record 6, with other callback counts 36; task attempts 37404 -> 36892
+multi seed 202 scenarios 160..319: placements, states, messages, nodes identical (960 sessions); tasks that wait with another stale node in their pod object 0; sessions with another cache record 16, with other callback counts 54; task attempts 37356 -> 35730
+multi seed 202 scenarios 320..479: placements, states, messages, nodes identical (960 sessions); tasks that wait with another stale node in their pod object 0; sessions with another cache record 6, with other callback counts 36; task attempts 33443 -> 33003
+retry-prechecks-strict-seed203: exit 0 3 chunks passed
+retry-p9b-strict-seed203: exit 0 3 chunks passed
+strict seed 203 scenarios 0..159: placements, states, messages, nodes identical (960 sessions); tasks that wait with another stale node in their pod object 0; sessions with another cache record 12, with other callback counts 30; task attempts 16848 -> 16096
+strict seed 203 scenarios 160..319: placements, states, messages, nodes identical (960 sessions); tasks that wait with another stale node in their pod object 0; sessions with another cache record 14, with other callback counts 24; task attempts 15486 -> 14994
+strict seed 203 scenarios 320..479: placements, states, messages, nodes identical (960 sessions); tasks that wait with another stale node in their pod object 0; sessions with another cache record 8, with other callback counts 24; task attempts 17911 -> 17507
+retry-prechecks-priority-seed204: exit 0 2 chunks passed
+retry-p9b-priority-seed204: exit 0 2 chunks passed
+priority seed 204 scenarios 0..159: placements, states, messages, nodes identical (960 sessions); tasks that wait with another stale node in their pod object 0; sessions with another cache record 0, with other callback counts 12; task attempts 29331 -> 29033
+priority seed 204 scenarios 160..319: placements, states, messages, nodes identical (960 sessions); tasks that wait with another stale node in their pod object 0; sessions with another cache record 0, with other callback counts 18; task attempts 27304 -> 26900
+retry-prechecks-kinds-seed205: exit 0 3 chunks passed
+retry-p9b-kinds-seed205: exit 0 3 chunks passed
+kinds seed 205 scenarios 0..159: placements, states, messages, nodes identical (960 sessions); tasks that wait with another stale node in their pod object 0; sessions with another cache record 32, with other callback counts 60; task attempts 23817 -> 21844
+kinds seed 205 scenarios 160..319: placements, states, messages, nodes identical (960 sessions); tasks that wait with another stale node in their pod object 0; sessions with another cache record 10, with other callback counts 60; task attempts 29580 -> 27902
+kinds seed 205 scenarios 320..479: placements, states, messages, nodes identical (960 sessions); tasks that wait with another stale node in their pod object 0; sessions with another cache record 0, with other callback counts 18; task attempts 22894 -> 22456
+retry-prechecks-kindsstrict-seed206: exit 0 3 chunks passed
+retry-p9b-kindsstrict-seed206: exit 0 3 chunks passed
+kindsstrict seed 206 scenarios 0..159: placements, states, messages, nodes identical (960 sessions); tasks that wait with another stale node in their pod object 0; sessions with another cache record 18, with other callback counts 42; task attempts 23427 -> 21927
+kindsstrict seed 206 scenarios 160..319: placements, states, messages, nodes identical (960 sessions); tasks that wait with another stale node in their pod object 0; sessions with another cache record 28, with other callback counts 54; task attempts 24082 -> 21820
+kindsstrict seed 206 scenarios 320..479: placements, states, messages, nodes identical (960 sessions); tasks that wait with another stale node in their pod object 0; sessions with another cache record 24, with other callback counts 42; task attempts 25722 -> 24698
+retry-prechecks-kindsmulti-seed207: exit 0 3 chunks passed
+retry-p9b-kindsmulti-seed207: exit 0 3 chunks passed
+kindsmulti seed 207 scenarios 0..159: placements, states, messages, nodes identical (960 sessions); tasks that wait with another stale node in their pod object 0; sessions with another cache record 40, with other callback counts 102; task attempts 35458 -> 32903
+kindsmulti seed 207 scenarios 160..319: placements, states, messages, nodes identical (960 sessions); tasks that wait with another stale node in their pod object 0; sessions with another cache record 52, with other callback counts 136; task attempts 48721 -> 43733
+kindsmulti seed 207 scenarios 320..479: placements, states, messages, nodes identical (960 sessions); tasks that wait with another stale node in their pod object 0; sessions with another cache record 32, with other callback counts 102; task attempts 46738 -> 43507
+
+# families mixed/mixedstrict/mixedmulti (P9_KINDS_FAMILY=2): as kinds, and the SubGroups of the first policy have two pods,
+# the second with 1 CPU more and a role of its own (P9_ONLY=mixed P9_WITH_KINDS=1 scripts/retry-dump.sh p9b-vs-p9c prechecks p9b)
+retry-prechecks-mixed-seed208: exit 0 3 chunks passed
+retry-p9b-mixed-seed208: exit 0 3 chunks passed
+mixed seed 208 scenarios 0..159: placements, states, messages, nodes identical (960 sessions); tasks that wait with another stale node in their pod object 0; sessions with another cache record 12, with other callback counts 42; task attempts 27346 -> 26062
+mixed seed 208 scenarios 160..319: placements, states, messages, nodes identical (960 sessions); tasks that wait with another stale node in their pod object 0; sessions with another cache record 16, with other callback counts 84; task attempts 30976 -> 28486
+mixed seed 208 scenarios 320..479: placements, states, messages, nodes DIFFERENT (960 sessions); tasks that wait with another stale node in their pod object 84; sessions with another cache record 26, with other callback counts 72; task attempts 29894 -> 27574
+retry-prechecks-mixedstrict-seed209: exit 0 3 chunks passed
+retry-p9b-mixedstrict-seed209: exit 0 3 chunks passed
+mixedstrict seed 209 scenarios 0..159: placements, states, messages, nodes DIFFERENT (960 sessions); tasks that wait with another stale node in their pod object 48; sessions with another cache record 24, with other callback counts 30; task attempts 25432 -> 24384
+mixedstrict seed 209 scenarios 160..319: placements, states, messages, nodes identical (960 sessions); tasks that wait with another stale node in their pod object 0; sessions with another cache record 26, with other callback counts 48; task attempts 26972 -> 25768
+mixedstrict seed 209 scenarios 320..479: placements, states, messages, nodes identical (960 sessions); tasks that wait with another stale node in their pod object 0; sessions with another cache record 20, with other callback counts 30; task attempts 24569 -> 24027
+retry-prechecks-mixedmulti-seed210: exit 0 3 chunks passed
+retry-p9b-mixedmulti-seed210: exit 0 3 chunks passed
+mixedmulti seed 210 scenarios 0..159: placements, states, messages, nodes identical (960 sessions); tasks that wait with another stale node in their pod object 0; sessions with another cache record 44, with other callback counts 138; task attempts 54249 -> 50297
+mixedmulti seed 210 scenarios 160..319: placements, states, messages, nodes DIFFERENT (960 sessions); tasks that wait with another stale node in their pod object 192; sessions with another cache record 52, with other callback counts 108; task attempts 53884 -> 48240
+mixedmulti seed 210 scenarios 320..479: placements, states, messages, nodes DIFFERENT (960 sessions); tasks that wait with another stale node in their pod object 342; sessions with another cache record 50, with other callback counts 102; task attempts 49057 -> 45972
+
+# the four chunks that differ, job by job (scripts/compare-dumps.py; A = P9c, B = P9b), summed over the 6 option sets:
+  set all GAINED by B: 1
+  set all LOST by B: 4
+  set all placed by both,: 2
+  set tie+fit GAINED by B: 1
+  set tie+fit LOST by B: 4
+  set tie+fit placed by both,: 2
+  set tie GAINED by B: 1
+  set tie LOST by B: 4
+  set tie placed by both,: 2
+  set tie+rank+fit GAINED by B: 1
+  set tie+rank+fit LOST by B: 4
+  set tie+rank+fit placed by both,: 2
+  set tie+rank+fit+sg GAINED by B: 1
+  set tie+rank+fit+sg LOST by B: 4
+  set tie+rank+fit+sg placed by both,: 2
+  set tie+rank GAINED by B: 1
+  set tie+rank LOST by B: 4
+  set tie+rank placed by both,: 2
+  total GAINED by B: 6
+  total LOST by B: 24
+  total placed by both,: 12
+
+# the lost and gained jobs of the first option set (tie):
+--- tie: job0: A nothing [] / B bound [job0-loose-0=zone-1-rack-0-node-1,job0-p0-g1-0=zone-1-rack-0-node-1,job0-p0-g1-1=zone-1-rack-0-node-0]
+    ### scenario 167: racks=[3 2] npr=2 used=map[zone-0-rack-0-node-1:6 zone-0-rack-1-node-0:6 zone-1-rack-0-node-0:4 zone-1-rack-0-node-1:4 zone-1-rack-1-node-0:0 zone-1-rack-1-node-1:4] term=map[] pool=map[zone-0-rack-0:false zone-0-rack-1:false zone-0-rack-2:false zone-1-rack-0:false zone-1-rack-1:false] taint=map[zone-0-rack-0:true zone-0-rack-1:false zone-0-rack-2:false zone-1-rack-0:false zone-1-rack-1:true] priority=false jobs=[{name:job0 jobTier:2 soft:true minMember:2 policies:[{tier:2 size:2 subGroups:2 minGroups:2 cpu:2 pool:[false false] extra:[0 0] priority:[] mixed:true}] loose:1 minRes:false running:true leftover:false} {name:job1 jobTier:0 soft:false minMember:0 policies:[{tier:2 size:2 subGroups:3 minGroups:3 cpu:1 pool:[false false false] extra:[0 0 0] priority:[] mixed:true} {tier:1 size:1 subGroups:4 minGroups:4 cpu:1 pool:[true true true false] extra:[0 0 0 0] priority:[] mixed:false}] loose:0 minRes:false running:false leftover:false} {name:job2 jobTier:0 soft:false minMember:0 policies:[{tier:1 size:2 subGroups:5 minGroups:5 cpu:2 pool:[false false false false false] extra:[0 0 0 0 0] priority:[] mixed:true}] loose:1 minRes:true running:false leftover:false}]
+--- tie: job2: A bound [job2-loose-0=zone-0-rack-2-node-0,job2-p0-g0-0=zone-1-rack-0-node-0,job2-p0-g0-1=zone-1-rack-0-node-1,job2-p0-g1-0=zone-0-rack-2-node-1,job2-p0-g1-1=zone-0-rack-2-node-1,job2-p0-g2-0=zone-0-rack-2-node-0,job2-p0-g2-1=zone-0-rack-2-node-1,job2-p0-g3-0=zone-0-rack-2-node-0,job2-p0-g3-1=zone-0-rack-2-node-0,job2-p0-g4-0=zone-0-rack-1-node-0,job2-p0-g4-1=zone-0-rack-1-node-1] / B nothing []
+    ### scenario 167: racks=[3 2] npr=2 used=map[zone-0-rack-0-node-1:6 zone-0-rack-1-node-0:6 zone-1-rack-0-node-0:4 zone-1-rack-0-node-1:4 zone-1-rack-1-node-0:0 zone-1-rack-1-node-1:4] term=map[] pool=map[zone-0-rack-0:false zone-0-rack-1:false zone-0-rack-2:false zone-1-rack-0:false zone-1-rack-1:false] taint=map[zone-0-rack-0:true zone-0-rack-1:false zone-0-rack-2:false zone-1-rack-0:false zone-1-rack-1:true] priority=false jobs=[{name:job0 jobTier:2 soft:true minMember:2 policies:[{tier:2 size:2 subGroups:2 minGroups:2 cpu:2 pool:[false false] extra:[0 0] priority:[] mixed:true}] loose:1 minRes:false running:true leftover:false} {name:job1 jobTier:0 soft:false minMember:0 policies:[{tier:2 size:2 subGroups:3 minGroups:3 cpu:1 pool:[false false false] extra:[0 0 0] priority:[] mixed:true} {tier:1 size:1 subGroups:4 minGroups:4 cpu:1 pool:[true true true false] extra:[0 0 0 0] priority:[] mixed:false}] loose:0 minRes:false running:false leftover:false} {name:job2 jobTier:0 soft:false minMember:0 policies:[{tier:1 size:2 subGroups:5 minGroups:5 cpu:2 pool:[false false false false false] extra:[0 0 0 0 0] priority:[] mixed:true}] loose:1 minRes:true running:false leftover:false}]
+--- tie: job1: A bound [job1-loose-0=zone-0-rack-0-node-0,job1-loose-1=zone-0-rack-0-node-0,job1-p0-g0-0=zone-1-rack-0-node-0,job1-p0-g0-1=zone-1-rack-0-node-0,job1-p0-g1-0=zone-1-rack-0-node-0,job1-p0-g1-1=zone-1-rack-1-node-0] / B nothing []
+    ### scenario 324: racks=[2 2] npr=1 used=map[zone-0-rack-0-node-0:6 zone-0-rack-1-node-0:6 zone-1-rack-0-node-0:4 zone-1-rack-1-node-0:6] term=map[] pool=map[zone-0-rack-0:true zone-0-rack-1:true zone-1-rack-0:true zone-1-rack-1:true] taint=map[zone-0-rack-0:false zone-0-rack-1:true zone-1-rack-0:false zone-1-rack-1:false] priority=false jobs=[{name:job0 jobTier:2 soft:false minMember:0 policies:[{tier:1 size:2 subGroups:5 minGroups:5 cpu:1 pool:[false false false false false] extra:[0 0 0 0 0] priority:[] mixed:true}] loose:1 minRes:false running:false leftover:false} {name:job1 jobTier:0 soft:false minMember:0 policies:[{tier:2 size:2 subGroups:2 minGroups:1 cpu:1 pool:[false false] extra:[0 0] priority:[] mixed:true}] loose:2 minRes:false running:false leftover:false} {name:job2 jobTier:0 soft:false minMember:0 policies:[{tier:0 size:2 subGroups:4 minGroups:4 cpu:1 pool:[false false false false] extra:[0 0 0 0] priority:[] mixed:true}] loose:0 minRes:false running:false leftover:false}]
+--- tie: job0: A bound [job0-p0-g0-0=zone-0-rack-0-node-1,job0-p0-g0-1=zone-0-rack-0-node-0,job0-p0-g1-0=zone-0-rack-1-node-1,job0-p0-g1-1=zone-0-rack-1-node-1,job0-p0-g2-0=zone-0-rack-0-node-1,job0-p0-g2-1=zone-0-rack-0-node-0] / B nothing []
+    ### scenario 433: racks=[2] npr=2 used=map[zone-0-rack-0-node-1:2 zone-0-rack-1-node-0:2] term=map[zone-0-rack-1-node-0:3] pool=map[zone-0-rack-0:true zone-0-rack-1:false] taint=map[zone-0-rack-0:false zone-0-rack-1:false] priority=false jobs=[{name:job0 jobTier:2 soft:true minMember:0 policies:[{tier:1 size:2 subGroups:3 minGroups:1 cpu:3 pool:[false false false] extra:[0 0 0] priority:[] mixed:true}] loose:0 minRes:false running:false leftover:false}]

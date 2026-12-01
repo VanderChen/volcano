@@ -1,0 +1,43 @@
+# Existing tests with the search options forced on (tools/go-test-with-options.sh <worktree> '<fields>' -count=1 ./pkg/scheduler/...).
+# Lists are the '--- FAIL' lines of forced.log without durations, sorted (forced-fails.txt in each directory).
+
+## P7a 9346a8e63, forced: deterministicTieBreak, rankVerify, fitBound, subGroupJobRank: 128 lines; against evidence/p6/forced-on-4.log (P6 tip, same fields):
+identical
+
+## P7b 5f04cf72e, same fields: 134 lines. Added to P7a:
+    --- FAIL: TestAllocateRankVerifyMatchesTryingAllHyperNodes/and_with_more_PodGroups_in_the_occupied_zone
+    --- FAIL: TestAllocateRankVerifyMatchesTryingAllHyperNodes/jobs_that_stay_out_of_an_occupied_zone_are_placed_in_a_rack_of_the_other_zone
+    --- FAIL: TestAllocateRankVerifyMatchesTryingAllHyperNodes/with_the_usable_region_as_well
+--- FAIL: TestAllocateSubJobWithJobNodeFilter
+--- FAIL: TestAllocateWithJobNodeFilter
+    --- FAIL: TestAllocateWithJobNodeFilter/the_score_of_a_rack_counts_the_nodes_the_job_can_use/rule=true
+Removed from P7a: 0
+
+## P8 43d226ca8, same fields plus queueNodeFilter: 156 lines. Added to P7b:
+--- FAIL: TestAllocateQueueNodeFilterCallCounts
+    --- FAIL: TestAllocateQueueNodeFilterCallCounts/queueNodeFilter=false
+--- FAIL: TestAllocateQueueNodeFilterInRanking
+    --- FAIL: TestAllocateQueueNodeFilterInRanking/a_rack_that_is_fuller_as_a_whole_and_emptier_where_the_queue_can_use_it/queueNodeFilter=false
+    --- FAIL: TestAllocateQueueNodeFilterInRanking/a_rack_that_is_fuller_as_a_whole_and_emptier_where_the_queue_can_use_it/queueNodeFilter=true
+    --- FAIL: TestAllocateQueueNodeFilterInRanking/resources_on_nodes_the_queue_cannot_use_do_not_count_for_the_total_of_a_rack/queueNodeFilter=false
+    --- FAIL: TestAllocateQueueNodeFilterInRanking/the_best-scored_rack_is_one_the_queue_cannot_use/queueNodeFilter=false
+    --- FAIL: TestAllocateQueueNodeFilterInRanking/the_fit_bound_counts_the_nodes_the_queue_can_use/queueNodeFilter=false
+    --- FAIL: TestAllocateQueueNodeFilterInRanking/the_rank_of_the_racks_counts_the_nodes_the_queue_can_use/queueNodeFilter=false
+--- FAIL: TestAllocateQueueNodeFilterNomination
+    --- FAIL: TestAllocateQueueNodeFilterNomination/a_nominated_node_the_queue_cannot_use_is_not_used/queueNodeFilter=false
+--- FAIL: TestAllocateQueueNodeFilterPlacementRecord
+    --- FAIL: TestAllocateQueueNodeFilterPlacementRecord/queueNodeFilter=false
+--- FAIL: TestAllocateQueueNodeFilterRanksRacksOfSubGroups
+    --- FAIL: TestAllocateQueueNodeFilterRanksRacksOfSubGroups/queueNodeFilter=false
+--- FAIL: TestAllocateQueueNodeFilterRanksZonesOfSubGroupJob
+    --- FAIL: TestAllocateQueueNodeFilterRanksZonesOfSubGroupJob/queueNodeFilter=false
+--- FAIL: TestAllocateQueueNodeFilterWithJobNodeFilter
+    --- FAIL: TestAllocateQueueNodeFilterWithJobNodeFilter/queueNodeFilter=false
+    --- FAIL: TestAllocateWithJobNodeFilter/a_trial_uses_the_nodes_that_neither_the_job_nor_its_queue_is_kept_off/rule=true
+    --- FAIL: TestAllocateWithJobNodeFilter/the_tasks_are_placed_on_the_nodes_that_the_job_and_its_queue_can_use/rule=true
+    --- FAIL: TestParseArgs/nor_does_a_third_one
+Removed from P7b: 0
+
+p7a: packages ok 57, failing: volcano.sh/volcano/pkg/scheduler/actions/allocate 
+p7b: packages ok 57, failing: volcano.sh/volcano/pkg/scheduler/actions/allocate 
+p8: packages ok 57, failing: volcano.sh/volcano/pkg/scheduler/actions/allocate 

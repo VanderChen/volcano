@@ -1,0 +1,110 @@
+feat(allocate): rank the HyperNodes and keep the first trial that works
+
+To place a job with a hard network topology, allocate tries the job in
+every candidate HyperNode of a tier, discards every trial, scores the
+candidates in which the trial worked and replays the trial of the best
+one. The work grows with the number of candidates although one of them
+is used, every task is allocated and released in every candidate, and a
+plugin that keeps state per allocation sees the replay after the trials
+of all other candidates.
+
+Add the allocate action argument hyperNodeRankVerifyEnable (default
+false). When it is on, the candidates of a tier are scored before any of
+them is tried, tried from the best score down, and the first trial that
+works is kept: its statement is the result, nothing is discarded or
+replayed. This applies to the HyperNodes of a subJob, and to the
+HyperNodes of a job without SubGroup policy. A job with SubGroups is
+still tried in every candidate of the job: its score there is the sum of
+the scores of its subJobs, which is known only after they were placed.
+
+The chosen HyperNode is the best-scored one in which the unit fits, as
+before:
+
+- A subJob scores the candidates of a tier together, a job without
+  SubGroup policy scores each candidate on its own, as the search that
+  tries all does.
+- Equally scored candidates are tried in random order, or in the order
+  of the deterministic tie-break when that is on. The random order is
+  even; the choice of the search that tries all among equally scored
+  candidates of a job follows the iteration of a map and is not.
+- A tier whose rank would not be the one of the search that tries all
+  is searched by trying all its candidates, as before. That is the case
+  when a plugin fails to score a candidate or scores it negative
+  infinity or NaN, and when a candidate of a job holds a smaller
+  HyperNode the job was not ranked and tried in: the search that tries
+  all scores a job in a candidate by the HyperNode its subJob is placed
+  in there, which is a smaller one when minResources of the PodGroup
+  keeps HyperNodes out for the job that have room for its tasks.
+
+Two differences in the choice remain.
+
+The search that tries all scores the candidates in which a subJob fits;
+the ranked search scores all candidates of the tier. That matters to
+network-topology-aware, which prefers the candidate in which the subJob
+already has tasks, but only among the candidates that share the highest
+resource score of those it is asked about. With a fuller candidate in
+which the subJob does not fit among them, the preference is not applied
+to the candidates below it. With candidates the subJob does not fit that
+share the score of the one it fits, the preference is applied where it
+was not; the score of the subJob rises, and a job with SubGroups, which
+is placed where its subJobs score highest in sum, can get another
+HyperNode.
+
+A nomination is tried only in the first candidate a unit is tried in,
+and a unit placed by it scores nothing there. For a job without SubGroup
+policy the first candidate is now the best-scored one, where it was the
+first one by name, and a job placed on its nominated nodes stays there,
+where any other candidate the job fits was preferred.
+
+What a failed search leaves behind is kept the same, because the
+messages about an unschedulable job are built from it. The search that
+tries all leaves the fit errors of the last candidate by name and, per
+task, the last transaction of the last candidate by name that placed the
+task; the ranked search restores both after a tier in which no candidate
+worked. What else is observable changes as follows:
+
+- In a tier that was ranked, the tasks a kept trial placed no longer
+  carry the last transaction of a trial that was discarded, so a job
+  that waits for resources to be released reports the nodes it is held
+  for.
+- When a job without SubGroup policy is placed in such a tier, no task
+  of it carries such a last transaction: the tasks that are left over
+  report why they do not fit the chosen HyperNode instead of the
+  reasons, or a node, of another candidate, and gang no longer counts
+  them as schedulable when the job waits.
+- The fit errors of a subJob that is placed are those of its kept trial,
+  so when a job with SubGroups then fits nowhere, the leftover tasks of
+  that subJob report them, and the message of the job no longer names a
+  task that was placed with that subJob.
+
+Stopping at the first candidate that works records no rejections for
+the candidates after it. When later searches of the unit can still use
+one of those, the job is marked uncacheable so that the unschedulable
+job cache does not hold it on an incomplete record. The rule for "can
+still use" is the one that decides which rejections are recorded and is
+now a function of its own, candidateStaysReachable.
+
+A job that fits no candidate is tried in all of them as before, and its
+candidates are scored in addition, one call per candidate for a job
+without SubGroup policy. BenchmarkAllocateWithHyperNodeSearch, one
+allocate execution, without the option and with it:
+
+  1024 nodes in 64 racks
+    20 jobs of 8 tasks, every rack fits         2825 ms    67 ms
+    8 jobs of 4 SubGroups, in one rack          2167 ms  1965 ms
+    20 jobs of 8 tasks, no rack fits              93 ms    98 ms
+  1024 nodes in 8 racks
+    20 jobs of 8 tasks, every rack fits         1031 ms   140 ms
+  64 nodes in 64 racks
+    8 jobs of 4 SubGroups, a rack each           471 ms    36 ms
+  4096 nodes in 32 racks
+    2 jobs of 1000 tasks, no rack fits            45 ms    57 ms
+
+allocateForSubJob gets the parameter needScore: a caller that ranked the
+HyperNode it searches in does not read the score, and a subJob is then
+not scored where it has a single candidate. The log line "Allocate
+subJob to hyperNode success" moves to the callers of adoptSubJobWinner;
+the ranked search omits the score of a candidate it did not score.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+Signed-off-by: Min Chen <<author email>>

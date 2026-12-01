@@ -1,0 +1,35 @@
+# P9c against P9a, both with subJobOrderRetryEnable, after the review fixes: P9a tree at 27416a6dd (= d942869d7), P9c tree at b28937b1a.
+# TestP9Dump of evidence/p9/harness/zz_p9_gen_test.go with P9_EXTRA_KEYS=subJobOrderRetryEnable, 6 argument sets, chunks of 160 scenarios (960 sessions per process), cap 16G.
+# Run: evidence/p9/harness/retry-dump.sh review-p9c-vs-p9a p9a prechecks (2026-11-30 06:24-06:27 UTC). Compared without the cache record and the callback counts,
+# which the prechecks are meant to change, and without the stale Pod.Spec.NodeName of tasks that are not allocated.
+retry-p9a-single-seed201: exit 0 3 chunks passed
+retry-prechecks-single-seed201: exit 0 3 chunks passed
+single seed 201 scenarios 0..159: placements, states, messages, nodes identical (960 sessions); tasks that wait with another stale node in their pod object 0; sessions with another cache record 60, with other callback counts 168; task attempts 23546 -> 17075
+single seed 201 scenarios 160..319: placements, states, messages, nodes identical (960 sessions); tasks that wait with another stale node in their pod object 0; sessions with another cache record 98, with other callback counts 192; task attempts 27882 -> 18883
+single seed 201 scenarios 320..479: placements, states, messages, nodes identical (960 sessions); tasks that wait with another stale node in their pod object 0; sessions with another cache record 92, with other callback counts 168; task attempts 25789 -> 16333
+retry-p9a-multi-seed202: exit 0 3 chunks passed
+retry-prechecks-multi-seed202: exit 0 3 chunks passed
+multi seed 202 scenarios 0..159: placements, states, messages, nodes identical (960 sessions); tasks that wait with another stale node in their pod object 0; sessions with another cache record 164, with other callback counts 282; task attempts 51137 -> 37404
+multi seed 202 scenarios 160..319: placements, states, messages, nodes identical (960 sessions); tasks that wait with another stale node in their pod object 0; sessions with another cache record 130, with other callback counts 288; task attempts 51044 -> 37356
+multi seed 202 scenarios 320..479: placements, states, messages, nodes identical (960 sessions); tasks that wait with another stale node in their pod object 0; sessions with another cache record 136, with other callback counts 342; task attempts 50027 -> 33443
+retry-p9a-strict-seed203: exit 0 3 chunks passed
+retry-prechecks-strict-seed203: exit 0 3 chunks passed
+strict seed 203 scenarios 0..159: placements, states, messages, nodes identical (960 sessions); tasks that wait with another stale node in their pod object 0; sessions with another cache record 66, with other callback counts 208; task attempts 23748 -> 16848
+strict seed 203 scenarios 160..319: placements, states, messages, nodes identical (960 sessions); tasks that wait with another stale node in their pod object 12; sessions with another cache record 64, with other callback counts 174; task attempts 21316 -> 15486
+strict seed 203 scenarios 320..479: placements, states, messages, nodes identical (960 sessions); tasks that wait with another stale node in their pod object 0; sessions with another cache record 58, with other callback counts 222; task attempts 26946 -> 17911
+retry-p9a-priority-seed204: exit 0 2 chunks passed
+retry-prechecks-priority-seed204: exit 0 2 chunks passed
+priority seed 204 scenarios 0..159: placements, states, messages, nodes DIFFERENT (960 sessions); tasks that wait with another stale node in their pod object 2; sessions with another cache record 198, with other callback counts 336; task attempts 50851 -> 29331
+priority seed 204 scenarios 160..319: placements, states, messages, nodes DIFFERENT (960 sessions); tasks that wait with another stale node in their pod object 96; sessions with another cache record 154, with other callback counts 318; task attempts 37039 -> 27304
+
+# Task attempts of all sessions: 389,325 -> 267,374 (-31%).
+
+# The two chunks marked DIFFERENT (priority plugin), compared again without the lines of the recorded HyperNode of the subJobs
+# and without the message texts (classes of the jobs, placements, task states and nodes, node resources are kept):
+priority seed 204 scenarios 0..159: classes, placements, task states and nodes, node resources identical
+priority seed 204 scenarios 160..319: classes, placements, task states and nodes, node resources identical
+# What differs: the recorded HyperNode of one subJob after a SECOND commit of a job in the session, in scenario 67 (2 sessions),
+# scenario 174 (6 sessions; the messages of its pods that are left quote that HyperNode) and scenario 309 (6 sessions).
+# The trial the retry keeps and the first commit are the same in both trees. Cause: a decision of a trial that was given up
+# is still in the Recorder and is applied at the later commit; it is in 1a520955f and needs no argument of the retry:
+# evidence/p9/recorder-stale-decision/README.md.

@@ -1,0 +1,24 @@
+# Existing tests with the search options forced on (tools/go-test-with-options.sh <worktree> '<fields>' -count=1 ./pkg/scheduler/...).
+# Lists are the '--- FAIL' lines of forced.log without durations, sorted (forced-fails.txt in each directory).
+# In every run 57 packages are ok and only actions/allocate fails.
+
+## P7a b636d0699, forced: deterministicTieBreak, rankVerify, fitBound, subGroupJobRank
+128 lines; compared with evidence/p6/forced-on-4.log (P6 tip, same fields), normalised the same way (p7a/forced-fails-p6.txt):
+identical
+
+## P7b f4a8f57d2, same fields: 132 lines. Added to P7a:
+    --- FAIL: TestAllocateRankVerifyMatchesTryingAllHyperNodes/jobs_that_stay_out_of_an_occupied_zone_are_placed_in_a_rack_of_the_other_zone
+    --- FAIL: TestAllocateRankVerifyMatchesTryingAllHyperNodes/with_the_usable_region_as_well
+--- FAIL: TestAllocateWithJobNodeFilter
+    --- FAIL: TestAllocateWithJobNodeFilter/the_score_of_a_rack_counts_the_nodes_the_job_can_use/rule=true
+Removed from P7a: 0
+
+## P8 890e098e9, same fields plus queueNodeFilter: 139 lines. Added to P7b:
+--- FAIL: TestAllocateQueueNodeFilterInRanking
+    --- FAIL: TestAllocateQueueNodeFilterInRanking/a_rack_that_is_fuller_as_a_whole_and_emptier_where_the_queue_can_use_it/queueNodeFilter=false
+    --- FAIL: TestAllocateQueueNodeFilterInRanking/a_rack_that_is_fuller_as_a_whole_and_emptier_where_the_queue_can_use_it/queueNodeFilter=true
+    --- FAIL: TestAllocateQueueNodeFilterInRanking/the_best-scored_rack_is_one_the_queue_cannot_use/queueNodeFilter=false
+--- FAIL: TestAllocateQueueNodeFilterRanksZonesOfSubGroupJob
+    --- FAIL: TestAllocateQueueNodeFilterRanksZonesOfSubGroupJob/queueNodeFilter=false
+    --- FAIL: TestParseArgs/nor_does_a_third_one
+Removed from P7b: 0

@@ -1,0 +1,56 @@
+# label=p004-proto-q6-q10-nm6 worktree=<workspace>/.015-beh-scratch/proto commit=2006640ed881e632119eedb9d3fac82819402301 dirty=9
+# env: <none>
+# overlay dirs: <workspace>/issues/features/004-topology-scheduling-refactor-reexamination-IP/probes/common <workspace>/issues/features/015-topology-filter-rank-verify-impl-IP/subagents/behavior-regression-analysis/scripts/../probes <workspace>/issues/features/015-topology-filter-rank-verify-impl-IP/subagents/behavior-regression-analysis/scripts/../probes-proto <workspace>/issues/features/004-topology-scheduling-refactor-reexamination-IP/probes/history <workspace>/issues/features/004-topology-scheduling-refactor-reexamination-IP/probes/prototype <workspace>/issues/features/004-topology-scheduling-refactor-reexamination-IP/probes/baseline-dra <workspace>/issues/features/004-topology-scheduling-refactor-reexamination-IP/probes/prototype-dra <workspace>/issues/features/004-topology-scheduling-refactor-reexamination-IP/probes/prototype-ext <workspace>/issues/features/004-topology-scheduling-refactor-reexamination-IP/probes/prototype2 <workspace>/issues/features/004-topology-scheduling-refactor-reexamination-IP/probes/prototype2-ext <workspace>/issues/features/004-topology-scheduling-refactor-reexamination-IP/probes/prototype3 <workspace>/issues/features/004-topology-scheduling-refactor-reexamination-IP/probes/prototype3-ext <workspace>/issues/features/004-topology-scheduling-refactor-reexamination-IP/probes/nomination <workspace>/issues/features/004-topology-scheduling-refactor-reexamination-IP/probes/nomination-proto <workspace>/issues/features/004-topology-scheduling-refactor-reexamination-IP/probes/budget
+# overlay extra files: <none>
+# cmd: go test -overlay <json> ./pkg/scheduler/actions/allocate/ -count=1 -run 'TestProtoQ6FailureAndUpperLayerPaths|TestProtoQ10FitBoundWithInitContainers|TestProtoNM6NominatedNodeInExcludedPartOfContainer|TestProtoQ4Trace' -v 
+# start: 2026-11-28T07:55:46Z
+=== RUN   TestProtoNM6NominatedNodeInExcludedPartOfContainer
+    zz_probe_nomination_proto_test.go:60: | variant | configuration | pods placed | nodes | pods in the excluded domain |
+    zz_probe_nomination_proto_test.go:61: |---|---|---|---|---|
+    zz_probe_nomination_proto_test.go:77: | HB1 reported bug: PAA tier 2 + prefill/decode SubGroups hard tier 1, 4 pods | exhaustive+detTies + usable region | 4/4 | myq-decode-2=z2-r00-n0 myq-decode-3=z2-r01-n0 myq-prefill-0=z1-r01-n0 myq-prefill-1=z1-r00-n0 | 0 |
+    zz_probe_nomination_proto_test.go:77: | HB1 reported bug: PAA tier 2 + prefill/decode SubGroups hard tier 1, 4 pods | ranked+fitBound + usable region | 4/4 | myq-decode-2=z2-r00-n0 myq-decode-3=z2-r01-n0 myq-prefill-0=z1-r01-n0 myq-prefill-1=z1-r00-n0 | 0 |
+    zz_probe_nomination_proto_test.go:77: | HB2 PAA tier 2, no SubGroup policy, 4 pods | exhaustive+detTies + usable region | 4/4 | myq-worker-0=z2-r01-n0 myq-worker-1=z2-r00-n0 myq-worker-2=z1-r01-n0 myq-worker-3=z1-r00-n0 | 0 |
+    zz_probe_nomination_proto_test.go:77: | HB2 PAA tier 2, no SubGroup policy, 4 pods | ranked+fitBound + usable region | 4/4 | myq-worker-0=z2-r01-n0 myq-worker-1=z2-r00-n0 myq-worker-2=z1-r01-n0 myq-worker-3=z1-r00-n0 | 0 |
+    zz_probe_nomination_proto_test.go:77: | HB3 job hard tier 3 + PAA tier 2 + prefill/decode SubGroups, 4 pods | exhaustive+detTies + usable region | 4/4 | myq-decode-2=z2-r00-n0 myq-decode-3=z2-r01-n0 myq-prefill-0=z1-r01-n0 myq-prefill-1=z1-r00-n0 | 0 |
+    zz_probe_nomination_proto_test.go:77: | HB3 job hard tier 3 + PAA tier 2 + prefill/decode SubGroups, 4 pods | ranked+fitBound + usable region | 4/4 | myq-decode-2=z2-r00-n0 myq-decode-3=z2-r01-n0 myq-prefill-0=z1-r01-n0 myq-prefill-1=z1-r00-n0 | 0 |
+    zz_probe_nomination_proto_test.go:77: | HB4 job hard tier 3 + PAA tier 2, no SubGroup policy, 4 pods | exhaustive+detTies + usable region | 4/4 | myq-worker-0=z2-r01-n0 myq-worker-1=z2-r00-n0 myq-worker-2=z1-r01-n0 myq-worker-3=z1-r00-n0 | 0 |
+    zz_probe_nomination_proto_test.go:77: | HB4 job hard tier 3 + PAA tier 2, no SubGroup policy, 4 pods | ranked+fitBound + usable region | 4/4 | myq-worker-0=z2-r01-n0 myq-worker-1=z2-r00-n0 myq-worker-2=z1-r01-n0 myq-worker-3=z1-r00-n0 | 0 |
+    zz_probe_nomination_proto_test.go:77: | HB5 PAA tier 2 + SubGroups of 2 pods hard tier 2, 4 pods | exhaustive+detTies + usable region | 4/4 | myq-worker-0=z1-r00-n0 myq-worker-1=z1-r01-n0 myq-worker-2=z2-r00-n0 myq-worker-3=z2-r01-n0 | 0 |
+    zz_probe_nomination_proto_test.go:77: | HB5 PAA tier 2 + SubGroups of 2 pods hard tier 2, 4 pods | ranked+fitBound + usable region | 4/4 | myq-worker-0=z1-r00-n0 myq-worker-1=z1-r01-n0 myq-worker-2=z2-r00-n0 myq-worker-3=z2-r01-n0 | 0 |
+    zz_probe_nomination_proto_test.go:77: | HB6 job soft tier 2 + PAA tier 2 + prefill/decode SubGroups, 4 pods | exhaustive+detTies + usable region | 4/4 | myq-decode-2=z2-r00-n0 myq-decode-3=z2-r01-n0 myq-prefill-0=z1-r01-n0 myq-prefill-1=z1-r00-n0 | 0 |
+    zz_probe_nomination_proto_test.go:77: | HB6 job soft tier 2 + PAA tier 2 + prefill/decode SubGroups, 4 pods | ranked+fitBound + usable region | 4/4 | myq-decode-2=z2-r00-n0 myq-decode-3=z2-r01-n0 myq-prefill-0=z1-r01-n0 myq-prefill-1=z1-r00-n0 | 0 |
+    zz_probe_nomination_proto_test.go:77: | HB1n reported bug, no common parent of A, B, C | exhaustive+detTies + usable region | 4/4 | myq-decode-2=z2-r00-n0 myq-decode-3=z2-r01-n0 myq-prefill-0=z1-r01-n0 myq-prefill-1=z1-r00-n0 | 0 |
+    zz_probe_nomination_proto_test.go:77: | HB1n reported bug, no common parent of A, B, C | ranked+fitBound + usable region | 4/4 | myq-decode-2=z2-r00-n0 myq-decode-3=z2-r01-n0 myq-prefill-0=z1-r01-n0 myq-prefill-1=z1-r00-n0 | 0 |
+    zz_probe_nomination_proto_test.go:77: | HB2n PAA tier 2, no SubGroup policy, no common parent of A, B, C | exhaustive+detTies + usable region | 4/4 | myq-worker-0=z2-r01-n0 myq-worker-1=z2-r00-n0 myq-worker-2=z1-r01-n0 myq-worker-3=z1-r00-n0 | 0 |
+    zz_probe_nomination_proto_test.go:77: | HB2n PAA tier 2, no SubGroup policy, no common parent of A, B, C | ranked+fitBound + usable region | 4/4 | myq-worker-0=z2-r01-n0 myq-worker-1=z2-r00-n0 myq-worker-2=z1-r01-n0 myq-worker-3=z1-r00-n0 | 0 |
+--- PASS: TestProtoNM6NominatedNodeInExcludedPartOfContainer (0.06s)
+=== RUN   TestProtoQ4Trace
+=== RUN   TestProtoQ4Trace/nothing_fits
+    zz_probe_prototype_test.go:193: subJob c1/job within z0-r02 layer 0: #1 z0-r02(tier 1) score=54.69 prunedByFitBound[resources fit at most 0 of 2 required pods];
+    zz_probe_prototype_test.go:193: subJob c1/job within z0-r00 layer 0: #1 z0-r00(tier 1) score=26.56 failedVerify[job-p00: In hyperNode z0-r00: 0/4 nodes are unavailable: 4 node(s) had untolerated taint(s).];
+    zz_probe_prototype_test.go:193: job c1/job within  layer 0: #1 z0-r02(tier 1) score=54.69 failedVerify[job-p00: resources fit at most 0 of 2 required pods]; #2 z0-r00(tier 1) score=26.56 failedVerify[job-p00: In hyperNode z0-r00: 0/4 nodes are unavailable: 4 node(s) had untolerated taint(s).]; #3 z0-r01(tier 1) score=0.00 failedVerify[gang minimum not reached];
+=== RUN   TestProtoQ4Trace/best_ranked_rack_fails_verification
+    zz_probe_prototype_test.go:218: subJob c1/job within z0-r04 layer 0: #1 z0-r04(tier 1) score=100.00 failedVerify[job-p00: In hyperNode z0-r04: 0/4 nodes are unavailable: 4 node(s) had untolerated taint(s).];
+    zz_probe_prototype_test.go:218: subJob c1/job within z0-r03 layer 0: #1 z0-r03(tier 1) score=87.50 selected;
+    zz_probe_prototype_test.go:218: job c1/job within  layer 0: #1 z0-r04(tier 1) score=100.00 failedVerify[job-p00: In hyperNode z0-r04: 0/4 nodes are unavailable: 4 node(s) had untolerated taint(s).]; #2 z0-r03(tier 1) score=87.50 selected; #3 z0-r02(tier 1) score=75.00 notEvaluated; #4 z0-r01(tier 1) score=62.50 notEvaluated; #5 z0-r00(tier 1) score=50.00 notEvaluated; #6 z0-r05(tier 1) score=50.00 notEvaluated;
+    zz_probe_prototype_test.go:224: counters: taskAttempts=5 predicate=11 nodeOrder=11 allocate=4 deallocate=0 hyperNodeOrderCalls=8
+--- PASS: TestProtoQ4Trace (0.00s)
+    --- PASS: TestProtoQ4Trace/nothing_fits (0.00s)
+    --- PASS: TestProtoQ4Trace/best_ranked_rack_fails_verification (0.00s)
+=== RUN   TestProtoQ10FitBoundWithInitContainers
+    zz_probe_prototype_test.go:263: with predicates: largest gang the exhaustive path places on four 3-CPU nodes (init 2 CPU, app 0.5 CPU) is below 5
+    zz_probe_prototype_test.go:263: without predicates: largest gang the exhaustive path places on four 3-CPU nodes (init 2 CPU, app 0.5 CPU) is below 5
+--- PASS: TestProtoQ10FitBoundWithInitContainers (0.04s)
+=== RUN   TestProtoQ6FailureAndUpperLayerPaths
+    zz_probe_prototype_test.go:305: | scenario | mode | task attempts | allocate | deallocate | placed |
+    zz_probe_prototype_test.go:306: |---|---|---|---|---|---|
+    zz_probe_prototype_test.go:348: | nothing fits: 16 fragmented racks, job 2x8cpu hard tier 1 | exhaustive+detTies | 16 | 0 | 0 | 0 |
+    zz_probe_prototype_test.go:348: | nothing fits: 16 fragmented racks, job 2x8cpu hard tier 1 | ranked | 16 | 0 | 0 | 0 |
+    zz_probe_prototype_test.go:348: | nothing fits: 16 fragmented racks, job 2x8cpu hard tier 1 | ranked+fitBound | 0 | 0 | 0 | 0 |
+    zz_probe_prototype_test.go:348: | fits only one tier up: 2 zones x 8 racks, job 4x8cpu hard tier 2 | exhaustive+detTies | 8 | 20 | 16 | 4 |
+    zz_probe_prototype_test.go:348: | fits only one tier up: 2 zones x 8 racks, job 4x8cpu hard tier 2 | ranked | 4 | 4 | 0 | 4 |
+    zz_probe_prototype_test.go:348: | fits only one tier up: 2 zones x 8 racks, job 4x8cpu hard tier 2 | ranked+fitBound | 4 | 4 | 0 | 4 |
+--- PASS: TestProtoQ6FailureAndUpperLayerPaths (0.02s)
+PASS
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	0.162s
+# end: 2026-11-28T07:55:52Z exit=0

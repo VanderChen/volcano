@@ -1,0 +1,129 @@
+unmutated: all tests matching 'TestTie|TestSelectBest|TestAllocateTie|TestParseArgs' pass
+
+### M1 the round is ignored in the tie key
+  fails: TestTieOrder
+  fails: TestTieOrder/a_unit_prefers_another_candidate_in_some_later_round
+  fails: TestSelectBestHyperNodeForJob
+  fails: TestSelectBestHyperNodeForJob/a_job_gets_another_tied_candidate_in_some_later_round
+  fails: TestSelectBestHyperNodeForSubJob
+  fails: TestSelectBestHyperNodeForSubJob/a_SubGroup_gets_another_tied_candidate_in_some_later_round_of_its_job
+  fails: TestAllocateTieBreakAdvancesRounds
+  fails: TestAllocateTieBreakAdvancesRounds/the_first_SubGroup_chooses_between_two_racks
+  fails: TestAllocateTieBreakAdvancesRounds/the_first_task_chooses_between_two_nodes
+
+### M2 the unit is ignored in the tie key
+  fails: TestTieOrder
+  fails: TestTieOrder/units_differ_in_the_candidate_they_prefer
+  fails: TestSelectBestHyperNodeForJob
+  fails: TestSelectBestHyperNodeForJob/jobs_differ_in_the_tied_candidate_they_get
+  fails: TestSelectBestHyperNodeForSubJob
+  fails: TestSelectBestHyperNodeForSubJob/SubGroups_of_one_job_differ_in_the_tied_candidate_they_get
+  fails: TestAllocateTieBreakSpreadsTasks
+  fails: TestAllocateTieBreakSpreadsTasks/jobs_of_one_task_each_choose_among_tied_nodes
+  fails: TestAllocateTieBreakSpreadsTasks/tasks_of_one_job_choose_among_tied_nodes
+  fails: TestAllocateTieBreakAdvancesRounds
+  fails: TestAllocateTieBreakAdvancesRounds/the_first_task_chooses_between_two_nodes
+
+### M3 the separator between unit and candidate is dropped
+  fails: TestTieOrder
+  fails: TestTieOrder/the_unit_and_the_candidate_are_told_apart
+
+### M4 selectBestByTieKey prefers the last of the tie order
+  fails: TestSelectBestByTieKey
+  fails: TestSelectBestByTieKey/the_first_candidate_of_the_tie_order_wins_among_the_highest_scores
+  fails: TestSelectBestByTieKey/the_result_does_not_depend_on_the_order_of_the_candidates
+
+### M5 the round never advances
+  fails: TestTieRounds
+  fails: TestTieRounds/every_further_cycle_advances_the_round
+  fails: TestTieRoundsPrune
+  fails: TestAllocateTieBreakAdvancesRounds
+  fails: TestAllocateTieBreakAdvancesRounds/the_first_SubGroup_chooses_between_two_racks
+  fails: TestAllocateTieBreakAdvancesRounds/the_first_task_chooses_between_two_nodes
+  fails: TestAllocateTieRoundsLifecycle
+  fails: TestAllocateTieRoundsLifecycle/the_next_cycle_advances_the_round
+
+### M6 a recreated PodGroup keeps the round
+  fails: TestTieRounds
+  fails: TestTieRounds/a_job_created_again_under_the_same_name_starts_over
+
+### M7 the job level keeps the random choice
+  fails: TestSelectBestHyperNodeForJob
+  fails: TestSelectBestHyperNodeForJob/the_same_job_and_round_get_the_same_tied_candidate
+  fails: TestAllocateTieBreak
+  fails: TestAllocateTieBreak/racks_tie_as_the_HyperNode_of_a_job/deterministic=true
+
+### M8 the SubJob level keeps the random choice
+  fails: TestSelectBestHyperNodeForSubJob
+  fails: TestSelectBestHyperNodeForSubJob/the_same_SubGroup_and_round_get_the_same_tied_candidate
+  fails: TestAllocateTieBreak
+  fails: TestAllocateTieBreak/racks_tie_as_the_HyperNode_of_a_SubGroup/deterministic=true
+
+### M9 the node level keeps the random choice
+  fails: TestAllocateTieBreak
+  fails: TestAllocateTieBreak/nodes_tie_for_a_task/deterministic=true
+
+### M10 the options are not reset when their key is removed
+  fails: TestParseArgs
+  fails: TestParseArgs/a_search_option_whose_key_is_removed_returns_to_its_default
+  fails: TestParseArgs/a_search_option_whose_value_is_not_a_boolean_returns_to_its_default
+  fails: TestAllocateTieRoundsLifecycle
+  fails: TestAllocateTieRoundsLifecycle/turning_the_option_off_drops_the_rounds
+
+### M11 the rounds are kept when the option is off
+  fails: TestAllocateTieRoundsLifecycle
+  fails: TestAllocateTieRoundsLifecycle/turning_the_option_off_drops_the_rounds
+
+### M12 jobs that are gone are never forgotten
+  fails: TestAllocateTieRoundsLifecycle
+  fails: TestAllocateTieRoundsLifecycle/a_job_that_is_gone_is_forgotten
+
+### M13 the round of a job is not begun when it is tried
+  fails: TestAllocateTieBreakAdvancesRounds
+  fails: TestAllocateTieBreakAdvancesRounds/the_first_SubGroup_chooses_between_two_racks
+  fails: TestAllocateTieBreakAdvancesRounds/the_first_task_chooses_between_two_nodes
+  fails: TestAllocateTieRoundsLifecycle
+  fails: TestAllocateTieRoundsLifecycle/the_first_cycle_tries_the_job_in_round_zero
+
+### M14 the node level uses the job as the unit (review P2-CR-2)
+  fails: TestAllocateTieBreakSpreadsTasks
+  fails: TestAllocateTieBreakSpreadsTasks/tasks_of_one_job_choose_among_tied_nodes
+
+### M15 the SubJob level uses the job as the unit (review P2-CR-2)
+  fails: TestSelectBestHyperNodeForSubJob
+  fails: TestSelectBestHyperNodeForSubJob/SubGroups_of_one_job_differ_in_the_tied_candidate_they_get
+
+### M16 the job level ignores the round (review P2-CR-2)
+  fails: TestSelectBestHyperNodeForJob
+  fails: TestSelectBestHyperNodeForJob/a_job_gets_another_tied_candidate_in_some_later_round
+
+### M17 the job level ignores the job (review P2-CR-2)
+  fails: TestSelectBestHyperNodeForJob
+  fails: TestSelectBestHyperNodeForJob/jobs_differ_in_the_tied_candidate_they_get
+
+### M18 the job level accepts a candidate that scores negative infinity (review P2-CR-3)
+  fails: TestSelectBestHyperNodeForJob
+  fails: TestSelectBestHyperNodeForJob/a_candidate_that_scores_negative_infinity_is_not_a_solution/deterministic=true
+
+### M19 the SubJob level ignores the round
+  fails: TestSelectBestHyperNodeForSubJob
+  fails: TestSelectBestHyperNodeForSubJob/a_SubGroup_gets_another_tied_candidate_in_some_later_round_of_its_job
+  fails: TestAllocateTieBreakAdvancesRounds
+  fails: TestAllocateTieBreakAdvancesRounds/the_first_SubGroup_chooses_between_two_racks
+
+### M20 the node level ignores the round
+  fails: TestAllocateTieBreakAdvancesRounds
+  fails: TestAllocateTieBreakAdvancesRounds/the_first_task_chooses_between_two_nodes
+
+### M21 a value that is not a boolean keeps the previous value of the option
+  fails: TestParseArgs
+  fails: TestParseArgs/a_search_option_whose_value_is_not_a_boolean_returns_to_its_default
+
+### M22 the job level lets a lower-scored candidate win a tie-key comparison (recheck P2-CR-4)
+  fails: TestSelectBestHyperNodeForJob
+  fails: TestSelectBestHyperNodeForJob/the_highest_score_wins_without_a_tie/deterministic=true
+  fails: TestSelectBestHyperNodeForJob/one_of_the_candidates_with_the_highest_score_wins/deterministic=true
+  fails: TestSelectBestHyperNodeForJob/a_job_gets_another_tied_candidate_in_some_later_round
+
+restored: all tests pass
+exit status: 0

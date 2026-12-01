@@ -1,0 +1,27 @@
+goos: linux
+goarch: amd64
+pkg: volcano.sh/volcano/pkg/scheduler/actions/allocate
+cpu: AMD EPYC 9474F 48-Core Processor               
+                                                         │   base.txt   │               on.txt               │
+                                                         │    sec/op    │    sec/op     vs base              │
+AllocateWithoutTopologyTracking/nodes=100/tasks=100-32     19.20m ± 10%   18.94m ± 10%       ~ (p=0.798 n=8)
+AllocateWithoutTopologyTracking/nodes=1000/tasks=100-32    59.88m ±  3%   59.17m ±  2%       ~ (p=0.574 n=8)
+AllocateWithoutTopologyTracking/nodes=1000/tasks=1000-32   606.9m ±  2%   611.5m ±  2%       ~ (p=0.798 n=8)
+AllocateWithoutTopologyTracking/nodes=5000/tasks=1000-32   811.3m ±  1%   811.8m ±  1%       ~ (p=0.878 n=8)
+geomean                                                    154.2m         153.6m        -0.44%
+
+                                                         │   base.txt   │               on.txt               │
+                                                         │     B/op     │     B/op      vs base              │
+AllocateWithoutTopologyTracking/nodes=100/tasks=100-32     7.308Mi ± 0%   7.309Mi ± 0%       ~ (p=0.798 n=8)
+AllocateWithoutTopologyTracking/nodes=1000/tasks=100-32    28.54Mi ± 0%   28.53Mi ± 0%       ~ (p=0.195 n=8)
+AllocateWithoutTopologyTracking/nodes=1000/tasks=1000-32   285.4Mi ± 0%   285.4Mi ± 0%       ~ (p=0.382 n=8)
+AllocateWithoutTopologyTracking/nodes=5000/tasks=1000-32   455.5Mi ± 0%   455.5Mi ± 0%       ~ (p=0.959 n=8)
+geomean                                                    72.16Mi        72.16Mi       -0.00%
+
+                                                         │  base.txt   │              on.txt               │
+                                                         │  allocs/op  │  allocs/op   vs base              │
+AllocateWithoutTopologyTracking/nodes=100/tasks=100-32     99.09k ± 0%   99.11k ± 0%       ~ (p=0.342 n=8)
+AllocateWithoutTopologyTracking/nodes=1000/tasks=100-32    358.6k ± 0%   358.5k ± 0%       ~ (p=0.130 n=8)
+AllocateWithoutTopologyTracking/nodes=1000/tasks=1000-32   3.606M ± 0%   3.606M ± 0%       ~ (p=0.574 n=8)
+AllocateWithoutTopologyTracking/nodes=5000/tasks=1000-32   4.251M ± 0%   4.251M ± 0%       ~ (p=0.721 n=8)
+geomean                                                    859.1k        859.0k       -0.00%

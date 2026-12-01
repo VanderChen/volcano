@@ -1,0 +1,105 @@
+# Experiment G2 (behaviour and regression review): a variant of the rule of P9b, measured and NOT adopted.
+# Scratch only: nothing of it is in a commit. The patch against the P9b tip e39182339 is variant-bisection.patch.
+#
+# The variant. P9b doubles the promoted subJobs of a kind when another subJob of the kind is blocked (h -> min(2h, m)), so the sizes
+# between h and 2h are never tried. In the variant, when the step that doubled ends the retry in the candidate - the order with the
+# doubled set is taken for tried and what follows ends the retry, or the trial with the doubled set fails and the next step ends it
+# (step bound, promoted subJob blocked again, nothing blocked) - the retry goes back to the state before that step and tries the sizes
+# between h and the doubled size by bisection: the step is made again with (h + doubled) / 2 promoted subJobs of the kind; when that
+# trial has another subJob of the kind blocked the lower half is given up, otherwise the upper half; an order that was tried is not
+# tried again. When no size is left the candidate ends with the reason it had. A bisection adds at most ceil(log2(2h - h)) trials to a
+# candidate, beyond the step bound D.
+#
+# What was measured (one process after the other, cap 16G, at most 960 sessions per process; 14:42-14:54 UTC; scripts:
+# evidence/p9b/harness/variant.sh, variant-analyse.py):
+#
+# 1. The retry tests of P9b with the variant: every test of TestAllocateOrderRetry* passes except the three rows "three of four SubGroups
+#    of a kind are not tried first" of TestAllocateOrderRetrySkipsSizesOfAKind (T5), in which the variant places the job.
+#
+# 2. The analyst's family 'kinds' (its harness, evidence/p9/regression-review/zz_p9regr_test.go: a job has two policies whose SubGroups
+#    have the same pods; 10 seeds x 240 scenarios x 4 sets of arguments = 9,600 sessions per tree), with the argument, for P9c
+#    (c3bef561a), P9b (e39182339) and the variant. My runs give the analyst's baseline exactly (P9c 188, P9b 152, 36 lost, 4 gained).
+
+# p9c
+       1802  candidates with trials
+        188  job-sessions placed by the retry
+          8  max retries in a candidate
+       9600  sessions
+     340468  task attempts
+       5000  trials of the retry
+          0  violations
+# p9b
+       1044  candidates with trials
+        152  job-sessions placed by the retry
+          7  max retries in a candidate
+       9600  sessions
+     304274  task attempts
+       2088  trials of the retry
+          0  violations
+# variant
+       1040  candidates with trials
+        156  job-sessions placed by the retry
+          7  max retries in a candidate
+       9600  sessions
+     304313  task attempts
+       2088  trials of the retry
+          0  violations
+# pairs (job-sessions)
+          4  p9b places, p9c does not
+          4  p9c and p9b: placed on other nodes
+          4  p9c and variant: placed on other nodes
+         36  p9c places, p9b does not
+         32  p9c places, variant does not
+          4  variant places, p9b does not
+          4  variant places, p9c does not
+
+#    job-sessions that P9c's retry places and the tree does not: P9b 36, variant 32. The 4 that the variant recovers are the 4 of the
+#    doubling (seed 8, scenario 79, job1, in the 4 sets: the rack ends {5, succeeded} instead of rack and zone {4, step_bound}).
+#    The 32 that remain are of the other mechanism (jobs of one kind: orders that differ only within a kind are tried once; the retry
+#    ends with promoted_subgroup_blocked_again and no trial), which a bisection does not touch.
+#    Nothing that P9b places is lost by the variant (no row "p9b places, variant does not").
+#    Where the variant makes other trials than P9b (16 sessions = 4 scenarios x 4 sets):
+         64  fewer task attempts
+         12  fewer trials
+        103  more task attempts
+         12  more trials
+         16  sessions in which the variant makes other trials
+    s2 scenario 211 [tie]: trials 4 -> 5, task attempts 94 -> 106; p9b [('zone-0', 4, 'step_bound')] | variant [('zone-0', 5, 'step_bound')]
+    s2 scenario 211 [tie+rank+fit]: trials 4 -> 5, task attempts 60 -> 67; p9b [('zone-0', 4, 'step_bound')] | variant [('zone-0', 5, 'step_bound')]
+    s2 scenario 211 [tie+rank+fit+sg]: trials 4 -> 5, task attempts 60 -> 67; p9b [('zone-0', 4, 'step_bound')] | variant [('zone-0', 5, 'step_bound')]
+    s2 scenario 211 [all]: trials 4 -> 5, task attempts 60 -> 67; p9b [('zone-0', 4, 'step_bound')] | variant [('zone-0', 5, 'step_bound')]
+    s6 scenario 106 [tie]: trials 3 -> 4, task attempts 48 -> 57; p9b [('zone-0', 3, 'step_bound')] | variant [('zone-0', 4, 'step_bound')]
+    s6 scenario 106 [tie+rank+fit]: trials 3 -> 4, task attempts 37 -> 46; p9b [('zone-0', 3, 'step_bound')] | variant [('zone-0', 4, 'step_bound')]
+    s6 scenario 106 [tie+rank+fit+sg]: trials 3 -> 4, task attempts 37 -> 46; p9b [('zone-0', 3, 'step_bound')] | variant [('zone-0', 4, 'step_bound')]
+    s6 scenario 106 [all]: trials 3 -> 4, task attempts 37 -> 46; p9b [('zone-0', 3, 'step_bound')] | variant [('zone-0', 4, 'step_bound')]
+    s8 scenario 79 [tie]: trials 8 -> 5, task attempts 88 -> 66; p9b [('zone-0-rack-0', 4, 'step_bound'), ('zone-0', 4, 'step_bound')] | variant [('zone-0-rack-0', 5, 'succeeded')]
+    s8 scenario 79 [tie+rank+fit]: trials 8 -> 5, task attempts 71 -> 57; p9b [('zone-0-rack-0', 4, 'step_bound'), ('zone-0', 4, 'step_bound')] | variant [('zone-0-rack-0', 5, 'succeeded')]
+    s8 scenario 79 [tie+rank+fit+sg]: trials 8 -> 5, task attempts 71 -> 57; p9b [('zone-0-rack-0', 4, 'step_bound'), ('zone-0', 4, 'step_bound')] | variant [('zone-0-rack-0', 5, 'succeeded')]
+    s8 scenario 79 [all]: trials 8 -> 5, task attempts 71 -> 57; p9b [('zone-0-rack-0', 4, 'step_bound'), ('zone-0', 4, 'step_bound')] | variant [('zone-0-rack-0', 5, 'succeeded')]
+    s9 scenario 144 [tie]: trials 4 -> 5, task attempts 80 -> 90; p9b [('zone-0', 4, 'step_bound')] | variant [('zone-0', 5, 'step_bound')]
+    s9 scenario 144 [tie+rank+fit]: trials 4 -> 5, task attempts 65 -> 73; p9b [('zone-0', 4, 'step_bound')] | variant [('zone-0', 5, 'step_bound')]
+    s9 scenario 144 [tie+rank+fit+sg]: trials 4 -> 5, task attempts 63 -> 71; p9b [('zone-0', 4, 'step_bound')] | variant [('zone-0', 5, 'step_bound')]
+    s9 scenario 144 [all]: trials 4 -> 5, task attempts 63 -> 71; p9b [('zone-0', 4, 'step_bound')] | variant [('zone-0', 5, 'step_bound')]
+#    In three scenarios the bisection costs one trial more that fails (+12 trials, +103 task attempts in 12 sessions); in the fourth it
+#    places the job in the rack at the fifth trial and saves the four trials of the zone (-12 trials, -64 task attempts in 4 sessions).
+#    In all: trials of the retry 2,088 -> 2,088, task attempts 304,274 -> 304,313 (+0.013%); at most 7 retries in a candidate in both.
+#
+# 3. My families, the variant against P9b with the retry on in both (scripts/retry-dump.sh variant-vs-p9b p9b bisect with
+#    P9_WITH_KINDS=1 P9_WITH_NOMINATED=1; 7,520 scenarios x 6 sets = 45,120 sessions): placements, task states, messages and node
+#    resources identical in all 47 chunks. The bisection is entered in 6 sessions of the family 'kinds' (+60 task attempts) and
+#    changes no outcome there: my families have no job that is lost by the doubling (P9b against P9c: p9b-against-p9c-final.txt).
+
+  the families of P9a and P9c (single, multi, strict, priority): 11 chunks, 11 identical, 10560 sessions; another cache record 0; other callback counts 0; task attempts 261844 -> 261844 (0.0% fewer)
+  nominated: 9 chunks, 9 identical, 8640 sessions; another cache record 0; other callback counts 0; task attempts 214879 -> 214879 (0.0% fewer)
+  kinds: 9 chunks, 9 identical, 8640 sessions; another cache record 0; other callback counts 6; task attempts 260790 -> 260850 (-0.0% fewer)
+  mixed: 9 chunks, 9 identical, 8640 sessions; another cache record 0; other callback counts 0; task attempts 300810 -> 300810 (0.0% fewer)
+  shuffled: 9 chunks, 9 identical, 8640 sessions; another cache record 0; other callback counts 0; task attempts 315940 -> 315940 (0.0% fewer)
+
+# Summary. In the scenarios measured the bisection recovers every job that the doubling loses (4 of 4 job-sessions; 4 of the 36 that
+# P9b loses against P9c in the analyst's family), loses nothing that P9b places, and costs one failed trial in 3 of 2,400 scenarios
+# (+0.013% task attempts there, +0.02% in my family 'kinds', nothing elsewhere). It does not address the larger part of the known limit
+# (32 of 36: SubGroups of one kind whose pods differ in size, tried once). The committed rule stays the design's (G2).
+# Not examined: jobs with kinds of 8 or more SubGroups, where a bisection takes up to 2 or 3 trials per doubling (none of the families
+# has such a job that ends on a doubling); whether the direction of the bisection (another subJob of the kind blocked -> more of the
+# kind first, anything else -> fewer) is the best reading of a failed trial; the interaction with the step bound in the log and the
+# metric (the variant logs the bisections as a key of its own).

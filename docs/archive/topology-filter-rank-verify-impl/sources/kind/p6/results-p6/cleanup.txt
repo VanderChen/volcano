@@ -1,0 +1,3 @@
+kind get clusters: No kind clusters found. 
+images of the phase: 
+kubeconfig of the cluster: removed

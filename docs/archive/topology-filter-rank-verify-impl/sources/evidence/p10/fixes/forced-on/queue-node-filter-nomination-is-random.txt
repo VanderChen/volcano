@@ -1,0 +1,6 @@
+== base a3f12ac8e: forced rankVerify+subGroupJobRank, -count=40 of the subtest
+     21     --- FAIL: TestAllocateQueueNodeFilterNomination/a_nomination_that_places_one_of_the_tasks_is_given_up,_and_the_rack_is_searched/queueNodeFilter=false
+      1 FAIL	volcano.sh/volcano/pkg/scheduler/actions/allocate	0.223s
+== gates aeb09db84: forced rankVerify+subGroupJobRank, -count=40 of the subtest
+     19     --- FAIL: TestAllocateQueueNodeFilterNomination/a_nomination_that_places_one_of_the_tasks_is_given_up,_and_the_rack_is_searched/queueNodeFilter=false
+      1 FAIL	volcano.sh/volcano/pkg/scheduler/actions/allocate	0.223s

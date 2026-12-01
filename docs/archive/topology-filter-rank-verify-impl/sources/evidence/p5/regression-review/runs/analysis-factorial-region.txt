@@ -1,0 +1,44 @@
+tag factreg, 2 family/seed pairs: anti:5 anti:6
+     960  a. off path, sets without tie-break: sessions (not comparable)
+     960  a. off path, tie-break sets: sessions compared
+     960  a. off path: sessions whose log differs in bytes (the key hyperNodeDecisionRecord=false)
+     960  b. argument without rankVerify: sessions
+     480  b. tie-break sets compared
+      32  c. ... of which in the PodGroup event: 1
+     960  c. argument with rankVerify: sessions
+     988  c. counts compared with the HyperNode summary
+      32  c. placed (ready) jobs with a summary of a second search
+     988  c. summaries
+     480  c. tie-break sets compared
+     464  c. unplaced jobs with a summary
+    1920  sessions per arm
+--- jobs by class (tie-break, rankVerify, class): base-off / p5-off / p5-on
+    tie=False rank=False bound   :     366     365     365
+    tie=False rank=False nothing :     464     464     461
+    tie=False rank=False waiting :      18      19      22
+    tie=False rank=True  bound   :     365     365     366
+    tie=False rank=True  nothing :     463     465     460
+    tie=False rank=True  waiting :      20      18      22
+    tie=True  rank=False bound   :     368     368     368
+    tie=True  rank=False nothing :     464     464     464
+    tie=True  rank=False waiting :      16      16      16
+    tie=True  rank=True  bound   :     368     368     368
+    tie=True  rank=True  nothing :     464     464     464
+    tie=True  rank=True  waiting :      16      16      16
+--- task attempts (tie-break, rankVerify): base-off / p5-off / p5-on
+    tie=False rank=False:     24874     25157     25066
+    tie=False rank=True :     19991     19878     19977
+    tie=True  rank=False:     24680     24680     24680
+    tie=True  rank=True :     19616     19616     19616
+--- log lines the argument adds at verbosity 3 (rankVerify, kind)
+    rank=False ignored     : 1920
+    rank=True  selected    : 1092
+--- summaries by kind and class of the job
+    no hyperNode is available    nothing : 192
+    no placement exists          bound   : 16
+    no placement exists          nothing : 80
+    no placement found           bound   : 48
+    no placement found           nothing : 652
+--- "no placement exists" against the other argument sets and trees
+    jobs that report it: 288
+    contradicted by a placement in another set or tree with the other jobs placed the same: 0

@@ -1,0 +1,32 @@
+# Scheduler configuration of the task 015 benchmark: the chart's default tiers
+# plus network-topology-aware, which the default configuration does not enable.
+# No allocate arguments: every switch of task 015 is off.
+#
+# The benchmark framework installs the chart with
+# basic.scheduler_config_file=volcano-scheduler-configmap, so the scheduler
+# reads the file /volcano.scheduler/volcano-scheduler-configmap and the chart
+# leaves the ConfigMap empty: the scheduler then runs its built-in default
+# configuration. The data key below must therefore carry that file name.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: volcano-scheduler-configmap
+  namespace: volcano-system
+data:
+  volcano-scheduler-configmap: |
+    actions: "enqueue, allocate, backfill"
+    tiers:
+    - plugins:
+      - name: priority
+      - name: gang
+        enablePreemptable: false
+      - name: conformance
+    - plugins:
+      - name: overcommit
+      - name: drf
+        enablePreemptable: false
+      - name: predicates
+      - name: proportion
+      - name: nodeorder
+      - name: binpack
+      - name: network-topology-aware

@@ -1,0 +1,32 @@
+Case c14 (zz_p5regr_cases_test.go, "c14-behind-a-job-that-waits"), 9b972fccd, 20 consecutive sessions on one scheduler cache; NOTHING changes in the cluster.
+1 zone, 2 racks of 2 nodes of 8 CPUs, all full; in rack 0 a pod of 4 CPUs terminates, in rack 1 a pod of 8 CPUs.
+job0: one pod of 4 CPUs, hard in a rack: can only wait, in either rack (they score the same for it).
+job1: two pods of 2 CPUs that select nodes no rack has, hard in a rack: searched after job0, never placed.
+
+== without the unschedulable job cache
+   argument set                     | PodGroup updates of job1 off / on | pod updates of job1 off / on | PodGroup updates of job0 off / on | pod updates of job0 off / on | summaries of job1 (on): sessions
+   tie+rank                         |   1 /  11 |   2 /   2 |   1 /   1 |  11 /  11 | ABBBAABBAABABAABBBBA  no placement found, tier-1: 1 failed verification, 1 skipped by resources: 9; no placement found, tier-1: 2 failed verification: 11
+   tie+rank+fit                     |   1 /  11 |   2 /   2 |   1 /   1 |  11 /  11 | ABBBAABBAABABAABBBBA  no placement found, tier-1: 1 failed verification, 1 skipped by resources: 9; no placement found, tier-1: 2 failed verification: 11
+   rank                             |   1 /  14 |   2 /   2 |   1 /   1 |  13 /  14 | BBBBAAABABABABABABBA  no placement found, tier-1: 2 failed verification: 11; no placement found, tier-1: 1 failed verification, 1 skipped by resources: 9
+   rank+fit                         |   1 /  10 |   2 /   2 |   1 /   1 |  10 /  10 | AABABBBBBABABBBAABBB  no placement found, tier-1: 1 failed verification, 1 skipped by resources: 7; no placement found, tier-1: 2 failed verification: 13
+   tie+rank+fit+sg+queue+retry      |   1 /  11 |   2 /   2 |   1 /   1 |  11 /  11 | ABBBAABBAABABAABBBBA  no placement found, tier-1: 1 failed verification, 1 skipped by resources: 9; no placement found, tier-1: 2 failed verification: 11
+   rank+fit+sg+queue+retry          |   1 /  13 |   2 /   2 |   1 /   1 |   9 /  13 | ABABAABAABAAABAABAAA  no placement found, tier-1: 1 failed verification, 1 skipped by resources: 14; no placement found, tier-1: 2 failed verification: 6
+   tie+rank+retry                   |   1 /  11 |   2 /   2 |   1 /   1 |  11 /  11 | ABBBAABBAABABAABBBBA  no placement found, tier-1: 1 failed verification, 1 skipped by resources: 9; no placement found, tier-1: 2 failed verification: 11
+   tie+rank+fit+sg                  |   1 /  11 |   2 /   2 |   1 /   1 |  11 /  11 | ABBBAABBAABABAABBBBA  no placement found, tier-1: 1 failed verification, 1 skipped by resources: 9; no placement found, tier-1: 2 failed verification: 11
+== with the unschedulable job cache
+   argument set                     | PodGroup updates of job1 off / on | pod updates of job1 off / on | PodGroup updates of job0 off / on | pod updates of job0 off / on | summaries of job1 (on): sessions
+   tie+rank                         |   2 /   2 |   4 /   4 |   1 /   1 |  11 /  11 | A-------------------  no placement found, tier-1: 1 failed verification, 1 skipped by resources: 1; (none): 19
+   tie+rank+fit                     |   2 /   2 |   4 /   4 |   1 /   1 |  11 /  11 | A-------------------  no placement found, tier-1: 1 failed verification, 1 skipped by resources: 1; (none): 19
+   rank                             |   2 /   2 |   4 /   4 |   1 /   1 |  12 /  11 | A-------------------  no placement found, tier-1: 1 failed verification, 1 skipped by resources: 1; (none): 19
+   rank+fit                         |   2 /   2 |   4 /   4 |   1 /   1 |   6 /  10 | A-------------------  no placement found, tier-1: 1 failed verification, 1 skipped by resources: 1; (none): 19
+   tie+rank+fit+sg+queue+retry      |   2 /   2 |   4 /   4 |   1 /   1 |  11 /  11 | A-------------------  no placement found, tier-1: 1 failed verification, 1 skipped by resources: 1; (none): 19
+   rank+fit+sg+queue+retry          |   2 /   2 |   4 /   4 |   1 /   1 |  12 /   8 | B-------------------  no placement found, tier-1: 2 failed verification: 1; (none): 19
+   tie+rank+retry                   |   2 /   2 |   4 /   4 |   1 /   1 |  11 /  11 | A-------------------  no placement found, tier-1: 1 failed verification, 1 skipped by resources: 1; (none): 19
+   tie+rank+fit+sg                  |   2 /   2 |   4 /   4 |   1 /   1 |  11 /  11 | A-------------------  no placement found, tier-1: 1 failed verification, 1 skipped by resources: 1; (none): 19
+
+A = "no placement found, tier-1: 1 failed verification, 1 skipped by resources" (job0 waits in rack 0); B = "no placement found, tier-1: 2 failed verification" (job0 waits in rack 1); - = no summary (job not searched)
+
+PodGroup condition of job1, set tie+rank+fit:
+  off, every session : pod group is not ready, 2 Pending, 2 minAvailable; Pending: 2 Unschedulable. HyperNode: 2/4 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 2/2; Node: job1-loose-0: In hyperNode zone-0-rack-1: 0/2 nodes are unavailable: 1 Insufficient cpu, 1 node(s) didn't match Pod's node affinity/selector.
+  on, session 1      : pod group is not ready, 2 Pending, 2 minAvailable; Pending: 2 Unschedulable. HyperNode: 2/4 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 2/2; Search: no placement found, tier-1: 1 failed verification, 1 skipped by resources; Node: job1-loose-0: In hyperNode zone-0-rack-1: 0/2 nodes are unavailable: 1 Insufficient cpu, 1 node(s) didn't match Pod's node affinity/selector.
+  on, session 2      : pod group is not ready, 2 Pending, 2 minAvailable; Pending: 2 Unschedulable. HyperNode: 2/4 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 2/2; Search: no placement found, tier-1: 2 failed verification; Node: job1-loose-0: In hyperNode zone-0-rack-1: 0/2 nodes are unavailable: 1 Insufficient cpu, 1 node(s) didn't match Pod's node affinity/selector.

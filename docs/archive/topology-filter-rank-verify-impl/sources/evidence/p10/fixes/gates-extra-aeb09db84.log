@@ -1,0 +1,40 @@
+== commit 862a61abb fix(allocate): keep a waiting job when its second trial fails
+gofmt -l pkg/ cmd/: []
+ok  	volcano.sh/volcano/pkg/scheduler/metrics	0.047s
+ok  	volcano.sh/volcano/pkg/scheduler/metrics/source	0.023s
+?   	volcano.sh/volcano/pkg/scheduler/conf	[no test files]
+ok  	volcano.sh/volcano/pkg/scheduler/cache	2.466s
+== commit 1ed75cd9b refactor(allocate): keep no decision record after a search
+gofmt -l pkg/ cmd/: []
+ok  	volcano.sh/volcano/pkg/scheduler/metrics	0.050s
+ok  	volcano.sh/volcano/pkg/scheduler/metrics/source	0.029s
+?   	volcano.sh/volcano/pkg/scheduler/conf	[no test files]
+ok  	volcano.sh/volcano/pkg/scheduler/cache	2.461s
+== commit c98f11d21 refactor(group-topology-affinity): pass the purpose via the wrappers
+gofmt -l pkg/ cmd/: []
+ok  	volcano.sh/volcano/pkg/scheduler/metrics	0.049s
+ok  	volcano.sh/volcano/pkg/scheduler/metrics/source	0.027s
+?   	volcano.sh/volcano/pkg/scheduler/conf	[no test files]
+ok  	volcano.sh/volcano/pkg/scheduler/cache	2.460s
+== commit c10def4fe docs: correct the notes on the arguments of the allocate action
+gofmt -l pkg/ cmd/: []
+ok  	volcano.sh/volcano/pkg/scheduler/metrics	0.049s
+ok  	volcano.sh/volcano/pkg/scheduler/metrics/source	0.029s
+?   	volcano.sh/volcano/pkg/scheduler/conf	[no test files]
+ok  	volcano.sh/volcano/pkg/scheduler/cache	2.467s
+== commit aeb09db84 test(allocate): toggle every search option on one action
+gofmt -l pkg/ cmd/: []
+ok  	volcano.sh/volcano/pkg/scheduler/metrics	0.050s
+ok  	volcano.sh/volcano/pkg/scheduler/metrics/source	0.026s
+?   	volcano.sh/volcano/pkg/scheduler/conf	[no test files]
+ok  	volcano.sh/volcano/pkg/scheduler/cache	2.469s
+== head aeb09db84: go build ./...
+# volcano.sh/volcano/example/custom-plugin
+runtime.main_main·f: function main is undeclared in the main package
+go build ./... exit 1
+== base a3f12ac8e: go build ./... (the same failure: example/custom-plugin is built as a plugin, not by go build)
+# volcano.sh/volcano/example/custom-plugin
+runtime.main_main·f: function main is undeclared in the main package
+go build ./... on the base exit 1
+== head aeb09db84: go build ./pkg/... ./cmd/...
+go build ./pkg/... ./cmd/... exit 0

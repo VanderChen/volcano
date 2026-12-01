@@ -1,0 +1,31 @@
+== 13:16:53 gates P9a 1a520955f..188a426f9
+exit 0
+== 13:25:47 extra gates P9a
+exit 0
+== 13:26:09 gates P9c 188a426f9..c3bef561a
+exit 0
+== 13:33:10 extra gates P9c
+exit 0
+== 13:33:29 gates P9b c3bef561a..e39182339
+exit 0
+== 13:44:13 extra gates P9b
+exit 0
+== 13:47:18 forced-on P9a
+p9a-1: 57 ok, 3 FAIL packages, 187 failing tests and subtests
+p9a-2: 57 ok, 3 FAIL packages, 237 failing tests and subtests
+p9a-3: 57 ok, 3 FAIL packages, 343 failing tests and subtests
+p9a-4: 57 ok, 3 FAIL packages, 183 failing tests and subtests
+exit 0
+== 13:52:54 forced-on P9c
+p9c-1: 57 ok, 3 FAIL packages, 187 failing tests and subtests
+p9c-2: 57 ok, 3 FAIL packages, 237 failing tests and subtests
+p9c-3: 57 ok, 3 FAIL packages, 341 failing tests and subtests
+p9c-4: 57 ok, 3 FAIL packages, 184 failing tests and subtests
+exit 0
+== 13:58:27 forced-on P9b
+p9b-1: 57 ok, 3 FAIL packages, 178 failing tests and subtests
+p9b-2: 57 ok, 3 FAIL packages, 228 failing tests and subtests
+p9b-3: 57 ok, 3 FAIL packages, 332 failing tests and subtests
+p9b-4: 57 ok, 3 FAIL packages, 184 failing tests and subtests
+exit 0
+== 14:04:03 done

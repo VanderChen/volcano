@@ -1,0 +1,13 @@
+# after the rebase (on 0edb15aad) -> after the review fixes
+0a88f7935 -> 6e7eea7fc refactor(allocate): read the nodes of HyperNodes through a node view
+b636d0699 -> 9346a8e63 feat(network-topology-aware): score a HyperNode by the nodes it is given
+6632da770 -> f84fb0691 feat(api,framework): let plugins narrow the nodes a job can use
+872a1a593 -> c61870b09 feat(allocate): place a job on the nodes of a HyperNode it can use
+27eebaae4 -> c67c319ff feat(group-topology-affinity): add the usable region of required anti-affinity
+93203d74e -> b68de6227 test(allocate): place jobs with required anti-affinity across free domains
+04515f708 -> b4b67f293 feat(allocate): record a job where its tasks are in a HyperNode it uses in part
+f4a8f57d2 -> 5f04cf72e docs: describe the usable region of required PodGroup anti-affinity
+e5cba147e -> 40bea3316 feat(allocate): add an option to compare HyperNodes by the nodes the queue can use
+890e098e9 -> 43d226ca8 docs: describe hyperNodeQueueNodeFilterEnable
+
+branch tips: p7a 9346a8e63, p7b 5f04cf72e, p8 43d226ca8

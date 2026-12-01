@@ -1,0 +1,7 @@
+# env: VC_PROBE_RANK_THEN_VERIFY=1 VC_PROBE_SUBGROUP_JOB_TOPK=1 (prototype + scripts/proto-p6-env.patch)
+# cmd: go test ./pkg/scheduler/actions/... ./pkg/scheduler/plugins/network-topology-aware/... -count=1 -coverpkg=<allocate> -coverprofile=...; all packages ok
+volcano.sh/volcano/pkg/scheduler/actions/allocate/allocate.go:577:          allocateForJob 87.0%
+volcano.sh/volcano/pkg/scheduler/actions/allocate/allocate.go:917:          selectBestHyperNodeForJob 88.9%
+volcano.sh/volcano/pkg/scheduler/actions/allocate/rank_verify.go:469:       verifyRankedForSubJob 73.0%
+volcano.sh/volcano/pkg/scheduler/actions/allocate/rank_verify.go:569:       verifyRankedForJob 91.2%
+volcano.sh/volcano/pkg/scheduler/actions/allocate/rank_verify.go:677:       preRankForSubGroupJob 91.7%

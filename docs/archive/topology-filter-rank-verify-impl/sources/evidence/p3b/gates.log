@@ -1,0 +1,13 @@
+== head 3709b7ba2 (race, lint and verify below were run on 8827049b4, which has the same non-test code; race+shuffle of allocate and framework and lint were rerun on 3709b7ba2)
+== go test -race -count=1 ./pkg/scheduler/...
+     58 ok
+== go test -race -shuffle=on -count=1 allocate framework
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	45.113s
+ok  	volcano.sh/volcano/pkg/scheduler/framework	1.207s
+== lint
+level=info msg="Execution took 5.925700488s"
+SUCCESS: golangci-lint verified.
+== verify
+diffing hack/../pkg against freshly generated codegen
+hack/../pkg up to date.
+#hack/verify-vendor-licenses.sh

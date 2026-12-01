@@ -1,0 +1,83 @@
+# label=a-proto-off worktree=<workspace>/.015-beh-scratch/proto commit=2006640ed881e632119eedb9d3fac82819402301 dirty=9
+# env: <none>
+# cmd: go test ./pkg/scheduler/... -count=1 -p 12
+# start: 2026-11-28T07:40:21Z go=go version go1.27.3 linux/amd64
+go: downloading github.com/agiledragon/gomonkey/v2 v2.14.4
+ok  	volcano.sh/volcano/pkg/scheduler	0.069s
+?   	volcano.sh/volcano/pkg/scheduler/actions	[no test files]
+ok  	volcano.sh/volcano/pkg/scheduler/actions/allocate	33.486s
+ok  	volcano.sh/volcano/pkg/scheduler/actions/backfill	1.480s
+ok  	volcano.sh/volcano/pkg/scheduler/actions/enqueue	1.832s
+ok  	volcano.sh/volcano/pkg/scheduler/actions/gangpreempt	0.068s
+ok  	volcano.sh/volcano/pkg/scheduler/actions/gangreclaim	0.035s
+ok  	volcano.sh/volcano/pkg/scheduler/actions/preempt	12.251s
+ok  	volcano.sh/volcano/pkg/scheduler/actions/reclaim	4.328s
+ok  	volcano.sh/volcano/pkg/scheduler/actions/shuffle	0.418s
+ok  	volcano.sh/volcano/pkg/scheduler/actions/utils	1.454s
+ok  	volcano.sh/volcano/pkg/scheduler/api	0.125s
+?   	volcano.sh/volcano/pkg/scheduler/api/devices	[no test files]
+ok  	volcano.sh/volcano/pkg/scheduler/api/devices/ascend/hami	0.016s
+?   	volcano.sh/volcano/pkg/scheduler/api/devices/ascend/mindcluster/ascend310p/vnpu	[no test files]
+ok  	volcano.sh/volcano/pkg/scheduler/api/devices/config	0.010s
+ok  	volcano.sh/volcano/pkg/scheduler/api/devices/nvidia/gpushare	0.014s
+ok  	volcano.sh/volcano/pkg/scheduler/api/devices/nvidia/vgpu	0.020s
+ok  	volcano.sh/volcano/pkg/scheduler/api/helpers	0.021s
+ok  	volcano.sh/volcano/pkg/scheduler/cache	2.471s
+?   	volcano.sh/volcano/pkg/scheduler/conf	[no test files]
+ok  	volcano.sh/volcano/pkg/scheduler/framework	0.069s
+?   	volcano.sh/volcano/pkg/scheduler/framework/mock_gen	[no test files]
+?   	volcano.sh/volcano/pkg/scheduler/gate	[no test files]
+ok  	volcano.sh/volcano/pkg/scheduler/metrics	0.060s
+ok  	volcano.sh/volcano/pkg/scheduler/metrics/source	0.044s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins	0.054s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/binpack	0.090s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/capacity	17.821s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/capacity/hintprovider	0.027s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/cdp	0.033s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/conformance	0.041s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/deviceshare	0.030s
+?   	volcano.sh/volcano/pkg/scheduler/plugins/deviceshare/devices/ascend/310p/vnpu	[no test files]
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/drf	0.074s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/extender	0.126s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/fairshare	0.786s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/gang	0.034s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/group-topology-affinity	0.058s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/network-topology-aware	0.193s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/nodegroup	0.115s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/nodeorder	3.064s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/numaaware	0.051s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/numaaware/policy	0.051s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/numaaware/provider/cpumanager	0.022s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/overcommit	0.069s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/pdb	0.039s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/predicates	2.271s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/predicates/hintprovider	0.026s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/priority	0.752s
+--- FAIL: TestProportion (9.02s)
+    proportion_test.go:274: ListenAndServe() err = listen tcp :8081: bind: address already in use
+    proportion_test.go:191: pod-deallocate: [Event] Normal Scheduled pod group is ready
+    proportion_test.go:191: pod-deallocate: [Event] Normal Scheduled pod group is ready
+    proportion_test.go:191: pod-deallocate: [Event] Normal Scheduled pod group is ready
+    proportion_test.go:282: TestProportion successful
+FAIL
+FAIL	volcano.sh/volcano/pkg/scheduler/plugins/proportion	11.630s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/proportion/hintprovider	0.026s
+?   	volcano.sh/volcano/pkg/scheduler/plugins/rescheduling	[no test files]
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/resource-strategy-fit	0.807s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/resourcequota	0.394s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/sla	0.044s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/task-topology	0.026s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/tdm	7.262s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/usage	0.050s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/util	0.019s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/util/hintutil	0.020s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/util/k8s	0.029s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/util/nodelock	0.013s
+ok  	volcano.sh/volcano/pkg/scheduler/plugins/util/nodescore	0.022s
+?   	volcano.sh/volcano/pkg/scheduler/plugins/util/resourcefit	[no test files]
+ok  	volcano.sh/volcano/pkg/scheduler/unschedulable	0.023s
+?   	volcano.sh/volcano/pkg/scheduler/uthelper	[no test files]
+ok  	volcano.sh/volcano/pkg/scheduler/util	0.027s
+?   	volcano.sh/volcano/pkg/scheduler/util/assert	[no test files]
+FAIL
+# end: 2026-11-28T07:41:21Z exit=1

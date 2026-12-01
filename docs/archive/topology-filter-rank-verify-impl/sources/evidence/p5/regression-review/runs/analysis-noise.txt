@@ -1,0 +1,7 @@
+Two runs of the SAME arm (9b972fccd without the argument), families tight and sub, seed 21, G1, 30 scenarios each: totals over 20 sessions
+  sets with ties at random   off, first run   {'PodGroup updates': 615, 'pod updates': 2958, 'sessions': 3600}
+  sets with ties at random   off, second run  {'PodGroup updates': 625, 'pod updates': 3059, 'sessions': 3600}
+  sets with ties at random   on               {'PodGroup updates': 624, 'pod updates': 3085, 'sessions': 3600}
+  tie-break sets             off, first run   {'PodGroup updates': 1021, 'pod updates': 4969, 'sessions': 6000}
+  tie-break sets             off, second run  {'PodGroup updates': 1021, 'pod updates': 4969, 'sessions': 6000}
+  tie-break sets             on               {'PodGroup updates': 1026, 'pod updates': 4969, 'sessions': 6000}
