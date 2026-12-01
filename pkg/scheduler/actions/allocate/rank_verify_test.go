@@ -1860,6 +1860,15 @@ func TestAllocateRankVerifySubGroupJobTriedAgain(t *testing.T) {
 					// node only when its task is bound to it.
 					placed := sets.New[api.SubJobID]()
 					for _, task := range job.Tasks {
+						subJob := job.SubJobs[job.TaskToSubJob[task.UID]]
+						require.NotNil(t, subJob, "SubJob of %s", task.Name)
+						assert.Same(t, task, subJob.Tasks[task.UID], "SubJob task %s", task.Name)
+						assert.Same(t, task, subJob.TaskStatusIndex[task.Status][task.UID], "SubJob status of %s", task.Name)
+						for status, indexed := range subJob.TaskStatusIndex {
+							if status != task.Status {
+								assert.NotContains(t, indexed, task.UID, "stale SubJob status %v of %s", status, task.Name)
+							}
+						}
 						if task.Status != api.Allocated && task.Status != api.Pipelined {
 							continue
 						}
