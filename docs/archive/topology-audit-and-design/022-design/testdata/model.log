@@ -1,0 +1,10 @@
+ 18:26:45 up 12 days, 16:32,  3 users,  load average: 0.69, 0.82, 1.17
+32
+               total        used        free      shared  buff/cache   available
+Mem:             125           5          23           0          98         120
+Swap:              0           0           0
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/sda        504G  170G  309G  36% /
+e09496209a3126594a315c0d83649304c62e9529d65b8d82b3824859384adc77  <workspace>/issues/features/022-volcano-topology-architecture-IP/evidence/design_model.py
+uv 0.13.7 (x86_64-unknown-linux-gnu)
+exit=0

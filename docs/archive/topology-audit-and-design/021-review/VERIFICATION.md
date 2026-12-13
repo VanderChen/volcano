@@ -90,7 +90,7 @@ jq -s -f "$input/alignment.jq" "$sample"/order/*.jsonl \
 [实验脚本](testdata/kind5/script.sh) 记录了实际创建、安装、调度与清理命令。它会创建独立网络、导入镜像，并在 inotify 上限为 128 时临时调至 256，在退出时恢复。仅应在获准调整该项配置、满足资源条件的隔离验证主机上复现。脚本来自当时的实验，归档分支不会自动运行它。
 
 - 基于 `17de98e05` 的源码构建 `CGO_ENABLED=0 GOOS=linux GOARCH=amd64 GOFLAGS=-p=4 GOMAXPROCS=2 go build -o vc-scheduler ./cmd/scheduler`。将上游 `2006640ed881e632119eedb9d3fac82819402301` 对应的 scheduler、controller-manager、webhook-manager 三个镜像一起导出为 `base.tar`。准备 linux/amd64 的 BusyBox 1.36、Helm 及脚本指定的 Kind 节点镜像。
-- 建立空的 `/tmp/volcano-review021.XXXXXXXX` 临时目录，把二进制、镜像包与 `helm` 放在根目录。将被审版本的 `installer/helm/chart/volcano` 放到 `chart/`，复制 [模板与清单](testdata/baseline/kind/) 的内容到临时根目录。执行 `sha256sum helm base.tar vc-scheduler > SHA256SUMS`，并新建空的 `kind5/`。归档不包含二进制、镜像包和主机访问配置。
+- 建立空的 `/tmp/volcano-review021.XXXXXXXX` 临时目录，把二进制、镜像包与 `helm` 放在根目录。将被审版本的 `installer/helm/chart/volcano` 放到 `chart/`，复制 [模板与清单](testdata/baseline/kind/) 的内容到临时根目录，再将 [启动脚本](testdata/kind5/script.sh) 复制为临时根目录下的 `script.sh`。执行 `sha256sum helm base.tar vc-scheduler > SHA256SUMS`，并新建空的 `kind5/`。归档不包含二进制、镜像包和主机访问配置。
 - 在该临时目录中运行已核对的脚本，参数为 `kind5`。当时用 `systemd-run --scope -q -p MemoryMax=16G -p MemorySwapMax=0 -- timeout -k 75s 760s env GOFLAGS=-p=4 GOMAXPROCS=8 bash ./script.sh kind5` 限制资源。脚本会按新建集群的节点名重新生成树和工作负载，避免复用旧的 nodeName。
 
 每种配置依次应用 [base](testdata/kind5/base-config.yaml)、[off](testdata/kind5/off-config.yaml)、[rank](testdata/kind5/rank-config.yaml)、[all](testdata/kind5/all-config.yaml)。[节点](testdata/kind5/nodes.json)、[HyperNode](testdata/kind5/tree.yaml)、[对端](testdata/kind5/peer.yaml)、[部分运行的作业](testdata/kind5/recovery.yaml) 和另四种清单、Pod、PodGroup、事件及调度器日志都在 [kind5](testdata/kind5/)。本轮未重启正在运行的业务，未进行真实硬件性能或运行时删层演练。每项结果与观察时长见 [评审第 3 节](REVIEW.md#L121)。

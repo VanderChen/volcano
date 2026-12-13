@@ -1,0 +1,21 @@
+ 18:26:37 up 12 days, 16:32,  3 users,  load average: 0.30, 0.75, 1.15
+32
+               total        used        free      shared  buff/cache   available
+Mem:             125           5          23           0          98         120
+Swap:              0           0           0
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/sda        504G  170G  309G  36% /
+752d98d55214978d42089fe34a50edd49492bfae5a4a6aba45743aab5c1a1189  <workspace>/issues/features/022-volcano-topology-architecture-IP/evidence/design_model.py
+uv 0.13.7 (x86_64-unknown-linux-gnu)
+Traceback (most recent call last):
+  File "<workspace>/issues/features/022-volcano-topology-architecture-IP/evidence/design_model.py", line 250, in <module>
+    print(json.dumps(dict(scores=score_cases(), witnesses=witnesses(),
+                                 ^^^^^^^^^^^^^
+  File "<workspace>/issues/features/022-volcano-topology-architecture-IP/evidence/design_model.py", line 101, in score_cases
+    expected, count = run_one(rows, compiled, mask)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<workspace>/issues/features/022-volcano-topology-architecture-IP/evidence/design_model.py", line 84, in run_one
+    assert actual == expected, (rows, mask, actual, expected)
+           ^^^^^^^^^^^^^^^^^^
+AssertionError: (((0, 0, 0), (0, 0, 1), (1, 0, 0), (1, 2, 0)), 3, (0, 0), (1, 1))
+exit=1

@@ -1,0 +1,82 @@
+{
+  "scores": [
+    {
+      "h": 1,
+      "cases": 36,
+      "probes": 36,
+      "max": 1,
+      "one_probe": 36,
+      "naive_wrong_winner": 0,
+      "naive_only_wrong_value": 0,
+      "discrepancies": 0
+    },
+    {
+      "h": 2,
+      "cases": 1296,
+      "probes": 2106,
+      "max": 2,
+      "one_probe": 486,
+      "naive_wrong_winner": 0,
+      "naive_only_wrong_value": 108,
+      "discrepancies": 0
+    },
+    {
+      "h": 3,
+      "cases": 46656,
+      "probes": 98912,
+      "max": 3,
+      "one_probe": 12996,
+      "naive_wrong_winner": 720,
+      "naive_only_wrong_value": 5364,
+      "discrepancies": 0
+    },
+    {
+      "h": 4,
+      "cases": 1679616,
+      "probes": 4293472,
+      "max": 4,
+      "one_probe": 296312,
+      "naive_wrong_winner": 56616,
+      "naive_only_wrong_value": 236352,
+      "discrepancies": 0
+    }
+  ],
+  "witnesses": {
+    "kind_A_score": 205,
+    "C_changes_winner": true,
+    "C_changes_parent": true
+  },
+  "repair": [
+    {
+      "groups": 2,
+      "cases": 5292,
+      "feasible": 1850,
+      "baseline": 1688,
+      "after": 1850,
+      "rescued": 162,
+      "missed": 0,
+      "new_losses": 0,
+      "illegal": 0,
+      "max_extra_attempts": 2
+    },
+    {
+      "groups": 3,
+      "cases": 74088,
+      "feasible": 10896,
+      "baseline": 8398,
+      "after": 10548,
+      "rescued": 2150,
+      "missed": 348,
+      "new_losses": 0,
+      "illegal": 0,
+      "max_extra_attempts": 4
+    }
+  ],
+  "transaction": {
+    "inputs": 9180,
+    "injected_faults": 36807,
+    "old_batch_over_limit": 3221,
+    "invalid_accepts": 0,
+    "leaked_prefixes": 0
+  }
+}
