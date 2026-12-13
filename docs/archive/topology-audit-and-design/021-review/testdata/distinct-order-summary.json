@@ -1,0 +1,140 @@
+[
+  {
+    "set": "1-1200",
+    "all": {
+      "sample": 134,
+      "feasible": 129,
+      "failed": 8,
+      "missed": 3,
+      "missedDescending": 0,
+      "rescued": [
+        709,
+        836,
+        1060
+      ],
+      "lost": [],
+      "stillMissed": [],
+      "moved": 63,
+      "wider": 4,
+      "narrower": 4
+    },
+    "topology": {
+      "sample": 83,
+      "feasible": 78,
+      "failed": 7,
+      "missed": 2,
+      "missedDescending": 0,
+      "rescued": [
+        709,
+        1060
+      ],
+      "lost": [],
+      "stillMissed": [],
+      "moved": 28,
+      "wider": 0,
+      "narrower": 1
+    },
+    "plain": {
+      "sample": 51,
+      "feasible": 51,
+      "failed": 1,
+      "missed": 1,
+      "missedDescending": 0,
+      "rescued": [
+        836
+      ],
+      "lost": [],
+      "stillMissed": [],
+      "moved": 35,
+      "wider": 4,
+      "narrower": 3
+    }
+  },
+  {
+    "set": "1201-6000",
+    "all": {
+      "sample": 558,
+      "feasible": 532,
+      "failed": 37,
+      "missed": 11,
+      "missedDescending": 16,
+      "rescued": [
+        4040,
+        4760,
+        5069
+      ],
+      "lost": [
+        1855,
+        2850,
+        2952,
+        3053,
+        3888,
+        4498,
+        4844,
+        5600
+      ],
+      "stillMissed": [
+        2714,
+        2716,
+        3920,
+        4060,
+        4819,
+        5446,
+        5878,
+        5928
+      ],
+      "moved": 252,
+      "wider": 23,
+      "narrower": 20
+    },
+    "topology": {
+      "sample": 371,
+      "feasible": 348,
+      "failed": 31,
+      "missed": 8,
+      "missedDescending": 13,
+      "rescued": [
+        4040,
+        4760,
+        5069
+      ],
+      "lost": [
+        1855,
+        2850,
+        2952,
+        3053,
+        3888,
+        4498,
+        4844,
+        5600
+      ],
+      "stillMissed": [
+        2714,
+        3920,
+        4819,
+        5446,
+        5878
+      ],
+      "moved": 127,
+      "wider": 9,
+      "narrower": 5
+    },
+    "plain": {
+      "sample": 187,
+      "feasible": 184,
+      "failed": 6,
+      "missed": 3,
+      "missedDescending": 3,
+      "rescued": [],
+      "lost": [],
+      "stillMissed": [
+        2716,
+        4060,
+        5928
+      ],
+      "moved": 125,
+      "wider": 14,
+      "narrower": 15
+    }
+  }
+]

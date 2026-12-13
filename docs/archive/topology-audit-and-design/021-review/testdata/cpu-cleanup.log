@@ -1,0 +1,76 @@
+kind5/all-config.yaml: OK
+kind5/all-hard-events.json: OK
+kind5/all-hard-groups.json: OK
+kind5/all-hard-pods.txt: OK
+kind5/all-hard.log: OK
+kind5/all-image.txt: OK
+kind5/all-missing-events.json: OK
+kind5/all-missing-groups.json: OK
+kind5/all-missing-pods.txt: OK
+kind5/all-missing.log: OK
+kind5/all-recovery-events.json: OK
+kind5/all-recovery-groups.json: OK
+kind5/all-recovery-pods.txt: OK
+kind5/all-recovery.log: OK
+kind5/all-rule-events.json: OK
+kind5/all-rule-groups.json: OK
+kind5/all-rule-pods.txt: OK
+kind5/all-rule.log: OK
+kind5/all-span-events.json: OK
+kind5/all-span-groups.json: OK
+kind5/all-span-pods.txt: OK
+kind5/all-span.log: OK
+kind5/base-config.yaml: OK
+kind5/base-image.txt: OK
+kind5/base-recovery-events.json: OK
+kind5/base-recovery-groups.json: OK
+kind5/base-recovery-pods.txt: OK
+kind5/base-recovery.log: OK
+kind5/hard.yaml: OK
+kind5/kind.yaml: OK
+kind5/missing.yaml: OK
+kind5/nodes.json: OK
+kind5/off-config.yaml: OK
+kind5/off-hard-events.json: OK
+kind5/off-hard-groups.json: OK
+kind5/off-hard-pods.txt: OK
+kind5/off-hard.log: OK
+kind5/off-image.txt: OK
+kind5/off-missing-events.json: OK
+kind5/off-missing-groups.json: OK
+kind5/off-missing-pods.txt: OK
+kind5/off-missing.log: OK
+kind5/off-recovery-events.json: OK
+kind5/off-recovery-groups.json: OK
+kind5/off-recovery-pods.txt: OK
+kind5/off-recovery.log: OK
+kind5/off-rule-events.json: OK
+kind5/off-rule-groups.json: OK
+kind5/off-rule-pods.txt: OK
+kind5/off-rule.log: OK
+kind5/off-span-events.json: OK
+kind5/off-span-groups.json: OK
+kind5/off-span-pods.txt: OK
+kind5/off-span.log: OK
+kind5/peer.yaml: OK
+kind5/rank-config.yaml: OK
+kind5/rank-image.txt: OK
+kind5/rank-recovery-events.json: OK
+kind5/rank-recovery-groups.json: OK
+kind5/rank-recovery-pods.txt: OK
+kind5/rank-recovery.log: OK
+kind5/recovery.yaml: OK
+kind5/rule.yaml: OK
+kind5/span.yaml: OK
+kind5/tree.yaml: OK
+helm: OK
+base.tar: OK
+vc-scheduler: OK
+021 temp dir removed; no 021 clusters/images/networks found
+fs.inotify.max_user_instances = 128
+ 18:08:37 up 17 days, 13:38,  1 user,  load average: 0.17, 0.37, 0.18
+               total        used        free      shared  buff/cache   available
+Mem:              31           0          28           0           2          30
+Swap:              0           0           0
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/sda        323G   20G  287G   7% /

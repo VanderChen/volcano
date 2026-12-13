@@ -1,0 +1,963 @@
+I1212 18:05:37.686530       1 flags.go:57] FLAG: --add-dir-header="false"
+I1212 18:05:37.686736       1 flags.go:57] FLAG: --alsologtostderr="false"
+I1212 18:05:37.686743       1 flags.go:57] FLAG: --alsologtostderrthreshold="0"
+I1212 18:05:37.686746       1 flags.go:57] FLAG: --ca-cert-file=""
+I1212 18:05:37.686751       1 flags.go:57] FLAG: --cache-dump-dir="/tmp"
+I1212 18:05:37.686752       1 flags.go:57] FLAG: --cache-dumper="true"
+I1212 18:05:37.686765       1 flags.go:57] FLAG: --csi-storage="true"
+I1212 18:05:37.686775       1 flags.go:57] FLAG: --default-queue="default"
+I1212 18:05:37.686783       1 flags.go:57] FLAG: --disable-default-scheduler-config="false"
+I1212 18:05:37.686786       1 flags.go:57] FLAG: --enable-healthz="true"
+I1212 18:05:37.686794       1 flags.go:57] FLAG: --enable-metrics="true"
+I1212 18:05:37.686803       1 flags.go:57] FLAG: --enable-pprof="false"
+I1212 18:05:37.686805       1 flags.go:57] FLAG: --feature-gates=""
+I1212 18:05:37.686810       1 flags.go:57] FLAG: --gate-removal-worker-num="5"
+I1212 18:05:37.686813       1 flags.go:57] FLAG: --healthz-address=":11251"
+I1212 18:05:37.686815       1 flags.go:57] FLAG: --ignored-provisioners="[]"
+I1212 18:05:37.686829       1 flags.go:57] FLAG: --job-updater-worker-num="16"
+I1212 18:05:37.686833       1 flags.go:57] FLAG: --kube-api-burst="2000"
+I1212 18:05:37.686835       1 flags.go:57] FLAG: --kube-api-qps="2000"
+I1212 18:05:37.686839       1 flags.go:57] FLAG: --kubeconfig=""
+I1212 18:05:37.686841       1 flags.go:57] FLAG: --leader-elect="false"
+I1212 18:05:37.686847       1 flags.go:57] FLAG: --leader-elect-lease-duration="15s"
+I1212 18:05:37.686859       1 flags.go:57] FLAG: --leader-elect-renew-deadline="10s"
+I1212 18:05:37.686865       1 flags.go:57] FLAG: --leader-elect-resource-lock="leases"
+I1212 18:05:37.686867       1 flags.go:57] FLAG: --leader-elect-resource-name="volcano"
+I1212 18:05:37.686869       1 flags.go:57] FLAG: --leader-elect-resource-namespace="volcano-system"
+I1212 18:05:37.686871       1 flags.go:57] FLAG: --leader-elect-retry-period="2s"
+I1212 18:05:37.686873       1 flags.go:57] FLAG: --legacy-stderr-threshold-behavior="false"
+I1212 18:05:37.686875       1 flags.go:57] FLAG: --listen-address=":8080"
+I1212 18:05:37.686877       1 flags.go:57] FLAG: --lock-object-namespace=""
+I1212 18:05:37.686879       1 flags.go:57] FLAG: --log-backtrace-at=":0"
+I1212 18:05:37.686903       1 flags.go:57] FLAG: --log-dir=""
+I1212 18:05:37.686909       1 flags.go:57] FLAG: --log-file=""
+I1212 18:05:37.686927       1 flags.go:57] FLAG: --log-file-max-size="1800"
+I1212 18:05:37.687088       1 flags.go:57] FLAG: --log-flush-frequency="5s"
+I1212 18:05:37.687102       1 flags.go:57] FLAG: --logtostderr="true"
+I1212 18:05:37.687108       1 flags.go:57] FLAG: --master=""
+I1212 18:05:37.687111       1 flags.go:57] FLAG: --minimum-feasible-nodes="100"
+I1212 18:05:37.687114       1 flags.go:57] FLAG: --minimum-percentage-nodes-to-find="5"
+I1212 18:05:37.687115       1 flags.go:57] FLAG: --node-selector="[]"
+I1212 18:05:37.687127       1 flags.go:57] FLAG: --node-worker-threads="20"
+I1212 18:05:37.687190       1 flags.go:57] FLAG: --one-output="false"
+I1212 18:05:37.687195       1 flags.go:57] FLAG: --percentage-nodes-to-find="0"
+I1212 18:05:37.687198       1 flags.go:57] FLAG: --plugins-dir=""
+I1212 18:05:37.687201       1 flags.go:57] FLAG: --priority-class="true"
+I1212 18:05:37.687203       1 flags.go:57] FLAG: --resource-sync-timeout="1m0s"
+I1212 18:05:37.687205       1 flags.go:57] FLAG: --resync-period="0s"
+I1212 18:05:37.687207       1 flags.go:57] FLAG: --schedule-period="1s"
+I1212 18:05:37.687209       1 flags.go:57] FLAG: --scheduler-conf="/volcano.scheduler/volcano-scheduler.conf"
+I1212 18:05:37.687211       1 flags.go:57] FLAG: --scheduler-name="[volcano]"
+I1212 18:05:37.687227       1 flags.go:57] FLAG: --scheduler-sharding-mode="none"
+I1212 18:05:37.687229       1 flags.go:57] FLAG: --scheduler-sharding-name="volcano"
+I1212 18:05:37.687284       1 flags.go:57] FLAG: --skip-headers="false"
+I1212 18:05:37.687292       1 flags.go:57] FLAG: --skip-log-headers="false"
+I1212 18:05:37.687294       1 flags.go:57] FLAG: --stderrthreshold="0"
+I1212 18:05:37.687296       1 flags.go:57] FLAG: --task-updater-worker-num="16"
+I1212 18:05:37.687298       1 flags.go:57] FLAG: --tls-cert-file=""
+I1212 18:05:37.687300       1 flags.go:57] FLAG: --tls-private-key-file=""
+I1212 18:05:37.687302       1 flags.go:57] FLAG: --unschedulable-job-cache-debug-metrics="false"
+I1212 18:05:37.687304       1 flags.go:57] FLAG: --unschedulable-job-cache-max-skip-duration="5m0s"
+I1212 18:05:37.687309       1 flags.go:57] FLAG: --v="4"
+I1212 18:05:37.687311       1 flags.go:57] FLAG: --version="false"
+I1212 18:05:37.687313       1 flags.go:57] FLAG: --vmodule=""
+I1212 18:05:37.687717       1 maxprocs.go:48] maxprocs: Leaving GOMAXPROCS=16: CPU quota undefined
+W1212 18:05:37.687814       1 client_config.go:683] Neither --kubeconfig nor --master was specified.  Using the inClusterConfig.  This might not work.
+I1212 18:05:37.692629       1 registry.go:397] setting kube:feature gate emulation version to 1.37, min compatibility version to 1.36
+I1212 18:05:37.692759       1 feature_gate.go:477] "Updated" featureGates={}
+I1212 18:05:37.693197       1 cache.go:593] Creating default queue and root queue
+I1212 18:05:37.695798       1 cache.go:507] Queue root already exists, skip creating.
+I1212 18:05:37.697734       1 cache.go:507] Queue default already exists, skip creating.
+I1212 18:05:37.697858       1 cache.go:657] no registered bind method, new a default one
+I1212 18:05:37.699607       1 scheduler.go:179] Start loadSchedulerConf ...
+I1212 18:05:37.699752       1 scheduler.go:172] Successfully loaded Scheduler conf as follows:
+I1212 18:05:37.699761       1 scheduler.go:174] actions: "enqueue, allocate, backfill"
+I1212 18:05:37.699767       1 scheduler.go:174] tiers:
+I1212 18:05:37.699771       1 scheduler.go:174] - plugins:
+I1212 18:05:37.699773       1 scheduler.go:174]   - name: priority
+I1212 18:05:37.699775       1 scheduler.go:174]   - name: gang
+I1212 18:05:37.699777       1 scheduler.go:174]   - name: conformance
+I1212 18:05:37.699778       1 scheduler.go:174] - plugins:
+I1212 18:05:37.699780       1 scheduler.go:174]   - name: overcommit
+I1212 18:05:37.699782       1 scheduler.go:174]   - name: drf
+I1212 18:05:37.699784       1 scheduler.go:174]   - name: predicates
+I1212 18:05:37.699785       1 scheduler.go:174]   - name: proportion
+I1212 18:05:37.699787       1 scheduler.go:174]   - name: nodeorder
+I1212 18:05:37.699906       1 scheduler.go:172] Successfully loaded Scheduler conf as follows:
+I1212 18:05:37.699920       1 scheduler.go:174] actions: "enqueue, allocate, backfill"
+I1212 18:05:37.699929       1 scheduler.go:174] configurations:
+I1212 18:05:37.699932       1 scheduler.go:174] - name: allocate
+I1212 18:05:37.699934       1 scheduler.go:174]   arguments: {}
+I1212 18:05:37.699935       1 scheduler.go:174] tiers:
+I1212 18:05:37.699937       1 scheduler.go:174] - plugins:
+I1212 18:05:37.699939       1 scheduler.go:174]   - name: priority
+I1212 18:05:37.699940       1 scheduler.go:174]   - name: gang
+I1212 18:05:37.699942       1 scheduler.go:174]     enablePreemptable: false
+I1212 18:05:37.699943       1 scheduler.go:174] - plugins:
+I1212 18:05:37.699945       1 scheduler.go:174]   - name: predicates
+I1212 18:05:37.699946       1 scheduler.go:174]   - name: network-topology-aware
+I1212 18:05:37.699948       1 scheduler.go:174]     arguments:
+I1212 18:05:37.699950       1 scheduler.go:174]       hypernode.binpack.resources: vc015.volcano.sh/slot
+I1212 18:05:37.699951       1 scheduler.go:174]       hypernode.binpack.resources.vc015.volcano.sh/slot: 10
+I1212 18:05:37.699953       1 scheduler.go:174]   - name: group-topology-affinity
+I1212 18:05:37.699954       1 scheduler.go:174]     arguments: {}
+I1212 18:05:37.700159       1 reflector.go:425] "Starting reflector" type="*v1.ResourceSlice" resyncPeriod="0s" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1212 18:05:37.700212       1 reflector.go:472] "Listing and watching" type="*v1.ResourceSlice" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1212 18:05:37.700279       1 reflector.go:425] "Starting reflector" type="*v1.StorageClass" resyncPeriod="0s" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1212 18:05:37.700303       1 reflector.go:472] "Listing and watching" type="*v1.StorageClass" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1212 18:05:37.700336       1 reflector.go:425] "Starting reflector" type="*v1.Pod" resyncPeriod="0s" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1212 18:05:37.700286       1 reflector.go:425] "Starting reflector" type="*v1.PodDisruptionBudget" resyncPeriod="0s" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1212 18:05:37.700372       1 reflector.go:472] "Listing and watching" type="*v1.Pod" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1212 18:05:37.700381       1 reflector.go:472] "Listing and watching" type="*v1.PodDisruptionBudget" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1212 18:05:37.700171       1 reflector.go:425] "Starting reflector" type="*v1.DeviceClass" resyncPeriod="0s" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1212 18:05:37.700496       1 reflector.go:472] "Listing and watching" type="*v1.DeviceClass" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1212 18:05:37.700532       1 reflector.go:425] "Starting reflector" type="*v1.VolumeAttachment" resyncPeriod="0s" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1212 18:05:37.700554       1 reflector.go:472] "Listing and watching" type="*v1.VolumeAttachment" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1212 18:05:37.700229       1 reflector.go:425] "Starting reflector" type="*v1.StatefulSet" resyncPeriod="0s" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1212 18:05:37.700588       1 reflector.go:472] "Listing and watching" type="*v1.StatefulSet" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1212 18:05:37.700689       1 reflector.go:425] "Starting reflector" type="*v1.PersistentVolume" resyncPeriod="0s" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1212 18:05:37.700695       1 reflector.go:472] "Listing and watching" type="*v1.PersistentVolume" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1212 18:05:37.700666       1 reflector.go:425] "Starting reflector" type="*v1.ResourceQuota" resyncPeriod="0s" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1212 18:05:37.700715       1 reflector.go:472] "Listing and watching" type="*v1.ResourceQuota" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1212 18:05:37.700874       1 reflector.go:425] "Starting reflector" type="*v1.Node" resyncPeriod="0s" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1212 18:05:37.700894       1 reflector.go:472] "Listing and watching" type="*v1.Node" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1212 18:05:37.701002       1 reflector.go:425] "Starting reflector" type="*v1.PersistentVolumeClaim" resyncPeriod="0s" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1212 18:05:37.701899       1 reflector.go:472] "Listing and watching" type="*v1.PersistentVolumeClaim" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1212 18:05:37.700217       1 reflector.go:425] "Starting reflector" type="*v1.ReplicationController" resyncPeriod="0s" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1212 18:05:37.700160       1 reflector.go:425] "Starting reflector" type="*v1.ReplicaSet" resyncPeriod="0s" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1212 18:05:37.702940       1 reflector.go:472] "Listing and watching" type="*v1.ReplicaSet" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1212 18:05:37.704071       1 reflector.go:425] "Starting reflector" type="*v1.CSINode" resyncPeriod="0s" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1212 18:05:37.705021       1 reflector.go:472] "Listing and watching" type="*v1.CSINode" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1212 18:05:37.704266       1 reflector.go:425] "Starting reflector" type="*v1beta1.Queue" resyncPeriod="0s" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1212 18:05:37.705116       1 reflector.go:472] "Listing and watching" type="*v1beta1.Queue" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1212 18:05:37.704316       1 reflector.go:425] "Starting reflector" type="*v1.PriorityClass" resyncPeriod="0s" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1212 18:05:37.705189       1 reflector.go:472] "Listing and watching" type="*v1.PriorityClass" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1212 18:05:37.704382       1 reflector.go:425] "Starting reflector" type="*v1.Namespace" resyncPeriod="0s" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1212 18:05:37.704426       1 reflector.go:425] "Starting reflector" type="*v1.ResourceClaim" resyncPeriod="0s" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1212 18:05:37.705469       1 reflector.go:472] "Listing and watching" type="*v1.ResourceClaim" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1212 18:05:37.704496       1 reflector.go:472] "Listing and watching" type="*v1.ReplicationController" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1212 18:05:37.705384       1 reflector.go:472] "Listing and watching" type="*v1.Namespace" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1212 18:05:37.704536       1 reflector.go:425] "Starting reflector" type="*v1beta1.PodGroup" resyncPeriod="0s" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1212 18:05:37.705689       1 reflector.go:472] "Listing and watching" type="*v1beta1.PodGroup" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1212 18:05:37.704574       1 reflector.go:425] "Starting reflector" type="*v1alpha1.HyperNode" resyncPeriod="0s" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1212 18:05:37.705760       1 reflector.go:472] "Listing and watching" type="*v1alpha1.HyperNode" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1212 18:05:37.704862       1 reflector.go:425] "Starting reflector" type="*v1.DeviceTaintRule" resyncPeriod="0s" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1212 18:05:37.705858       1 reflector.go:472] "Listing and watching" type="*v1.DeviceTaintRule" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1212 18:05:37.705723       1 reflector.go:1080] "Exiting watch because received the bookmark that marks the end of initial events stream" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343" totalItems=1 duration="4.867092ms"
+I1212 18:05:37.705966       1 reflector.go:507] "Caches populated" type="*v1.StatefulSet" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1212 18:05:37.702526       1 reflector.go:425] "Starting reflector" type="*v1.CSIDriver" resyncPeriod="0s" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1212 18:05:37.706111       1 reflector.go:472] "Listing and watching" type="*v1.CSIDriver" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1212 18:05:37.707015       1 reflector.go:1080] "Exiting watch because received the bookmark that marks the end of initial events stream" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343" totalItems=1 duration="4.211955ms"
+I1212 18:05:37.707043       1 reflector.go:507] "Caches populated" type="*v1.PodDisruptionBudget" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1212 18:05:37.707188       1 reflector.go:425] "Starting reflector" type="*v1.CSIStorageCapacity" resyncPeriod="0s" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1212 18:05:37.707202       1 reflector.go:472] "Listing and watching" type="*v1.CSIStorageCapacity" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1212 18:05:37.707277       1 reflector.go:425] "Starting reflector" type="*v1alpha1.Numatopology" resyncPeriod="0s" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1212 18:05:37.707287       1 reflector.go:472] "Listing and watching" type="*v1alpha1.Numatopology" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1212 18:05:37.707567       1 reflector.go:425] "Starting reflector" type="*v1.Service" resyncPeriod="0s" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1212 18:05:37.708474       1 reflector.go:472] "Listing and watching" type="*v1.Service" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1212 18:05:37.707713       1 reflector.go:1080] "Exiting watch because received the bookmark that marks the end of initial events stream" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343" totalItems=1 duration="6.974796ms"
+I1212 18:05:37.708592       1 reflector.go:507] "Caches populated" type="*v1.PersistentVolume" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1212 18:05:37.708586       1 reflector.go:1080] "Exiting watch because received the bookmark that marks the end of initial events stream" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343" totalItems=1 duration="8.013181ms"
+I1212 18:05:37.708007       1 reflector.go:1080] "Exiting watch because received the bookmark that marks the end of initial events stream" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343" totalItems=1 duration="7.253536ms"
+I1212 18:05:37.708615       1 reflector.go:507] "Caches populated" type="*v1.ResourceQuota" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1212 18:05:37.708627       1 reflector.go:507] "Caches populated" type="*v1.DeviceClass" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1212 18:05:37.708160       1 reflector.go:1080] "Exiting watch because received the bookmark that marks the end of initial events stream" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343" totalItems=1 duration="7.867975ms"
+I1212 18:05:37.708664       1 reflector.go:507] "Caches populated" type="*v1.ResourceSlice" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1212 18:05:37.708160       1 reflector.go:1080] "Exiting watch because received the bookmark that marks the end of initial events stream" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343" totalItems=1 duration="7.566506ms"
+I1212 18:05:37.708689       1 reflector.go:507] "Caches populated" type="*v1.VolumeAttachment" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1212 18:05:37.708262       1 reflector.go:1080] "Exiting watch because received the bookmark that marks the end of initial events stream" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343" totalItems=5 duration="7.295714ms"
+I1212 18:05:37.708702       1 reflector.go:507] "Caches populated" type="*v1.Node" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1212 18:05:37.710374       1 reflector.go:1080] "Exiting watch because received the bookmark that marks the end of initial events stream" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343" totalItems=2 duration="10.006867ms"
+I1212 18:05:37.710420       1 reflector.go:507] "Caches populated" type="*v1.StorageClass" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1212 18:05:37.711018       1 reflector.go:1080] "Exiting watch because received the bookmark that marks the end of initial events stream" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343" totalItems=1 duration="4.609721ms"
+I1212 18:05:37.711151       1 reflector.go:507] "Caches populated" type="*v1.CSIDriver" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1212 18:05:37.711363       1 reflector.go:1080] "Exiting watch because received the bookmark that marks the end of initial events stream" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343" totalItems=1 duration="4.041369ms"
+I1212 18:05:37.711414       1 reflector.go:507] "Caches populated" type="*v1alpha1.Numatopology" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1212 18:05:37.711927       1 reflector.go:1080] "Exiting watch because received the bookmark that marks the end of initial events stream" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343" totalItems=5 duration="6.825991ms"
+I1212 18:05:37.711946       1 reflector.go:507] "Caches populated" type="*v1.CSINode" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1212 18:05:37.711949       1 reflector.go:1080] "Exiting watch because received the bookmark that marks the end of initial events stream" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343" totalItems=1 duration="6.428483ms"
+I1212 18:05:37.711967       1 reflector.go:507] "Caches populated" type="*v1.ResourceClaim" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1212 18:05:37.712032       1 reflector.go:1080] "Exiting watch because received the bookmark that marks the end of initial events stream" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343" totalItems=1 duration="6.430713ms"
+I1212 18:05:37.712032       1 reflector.go:1080] "Exiting watch because received the bookmark that marks the end of initial events stream" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343" totalItems=1 duration="4.782817ms"
+I1212 18:05:37.712049       1 reflector.go:507] "Caches populated" type="*v1.ReplicationController" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1212 18:05:37.712065       1 reflector.go:507] "Caches populated" type="*v1.CSIStorageCapacity" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1212 18:05:37.712106       1 reflector.go:1080] "Exiting watch because received the bookmark that marks the end of initial events stream" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343" totalItems=3 duration="6.954626ms"
+I1212 18:05:37.712109       1 reflector.go:1080] "Exiting watch because received the bookmark that marks the end of initial events stream" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343" totalItems=1 duration="6.209269ms"
+I1212 18:05:37.712121       1 reflector.go:507] "Caches populated" type="*v1beta1.Queue" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1212 18:05:37.712125       1 reflector.go:507] "Caches populated" type="*v1.DeviceTaintRule" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1212 18:05:37.712358       1 event_handlers.go:1217] Add Queue(default) into cache, spec(v1beta1.QueueSpec{Weight:1, Capability:v1.ResourceList(nil), Reclaimable:(*bool)(0x1c60e880cf4c), ExtendClusters:[]v1beta1.Cluster(nil), Guarantee:v1beta1.Guarantee{Resource:v1.ResourceList(nil)}, Affinity:(*v1beta1.Affinity)(nil), Type:"", Parent:"root", Deserved:v1.ResourceList(nil), Priority:0, DequeueStrategy:"traverse", AllowedNamespaces:[]string(nil)})
+I1212 18:05:37.712415       1 event_handlers.go:1217] Add Queue(root) into cache, spec(v1beta1.QueueSpec{Weight:1, Capability:v1.ResourceList(nil), Reclaimable:(*bool)(0x1c60e880d030), ExtendClusters:[]v1beta1.Cluster(nil), Guarantee:v1beta1.Guarantee{Resource:v1.ResourceList(nil)}, Affinity:(*v1beta1.Affinity)(nil), Type:"", Parent:"", Deserved:v1.ResourceList(nil), Priority:0, DequeueStrategy:"traverse", AllowedNamespaces:[]string(nil)})
+I1212 18:05:37.712539       1 reflector.go:1080] "Exiting watch because received the bookmark that marks the end of initial events stream" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343" totalItems=1 duration="8.840115ms"
+I1212 18:05:37.712562       1 reflector.go:507] "Caches populated" type="*v1.PersistentVolumeClaim" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1212 18:05:37.712802       1 reflector.go:1080] "Exiting watch because received the bookmark that marks the end of initial events stream" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343" totalItems=7 duration="7.164059ms"
+I1212 18:05:37.712825       1 reflector.go:507] "Caches populated" type="*v1.Namespace" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1212 18:05:37.712891       1 reflector.go:1080] "Exiting watch because received the bookmark that marks the end of initial events stream" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343" totalItems=3 duration="7.170928ms"
+I1212 18:05:37.712978       1 reflector.go:507] "Caches populated" type="*v1beta1.PodGroup" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1212 18:05:37.712983       1 reflector.go:1080] "Exiting watch because received the bookmark that marks the end of initial events stream" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343" totalItems=5 duration="7.174698ms"
+I1212 18:05:37.713191       1 reflector.go:507] "Caches populated" type="*v1alpha1.HyperNode" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1212 18:05:37.713141       1 util.go:131] schedulerPodName  is responsible to PodGroup default/anchor
+I1212 18:05:37.713614       1 reflector.go:1080] "Exiting watch because received the bookmark that marks the end of initial events stream" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343" totalItems=6 duration="5.070407ms"
+I1212 18:05:37.713660       1 reflector.go:507] "Caches populated" type="*v1.Service" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1212 18:05:37.713670       1 reflector.go:1080] "Exiting watch because received the bookmark that marks the end of initial events stream" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343" totalItems=3 duration="8.425328ms"
+I1212 18:05:37.713702       1 reflector.go:507] "Caches populated" type="*v1.PriorityClass" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1212 18:05:37.713732       1 event_handlers.go:1097] Add PodGroup(anchor) into cache, spec(v1beta1.PodGroupSpec{MinMember:1, MinTaskMember:map[string]int32(nil), Queue:"default", PriorityClassName:"", MinResources:(*v1.ResourceList)(nil), NetworkTopology:(*v1beta1.NetworkTopologySpec)(nil), SubGroupPolicy:[]v1beta1.SubGroupPolicySpec(nil), TopologyAffinity:(*v1beta1.TopologyAffinitySpec)(nil)})
+I1212 18:05:37.713795       1 util.go:131] schedulerPodName  is responsible to PodGroup default/recovery
+I1212 18:05:37.713854       1 event_handlers.go:1097] Add PodGroup(recovery) into cache, spec(v1beta1.PodGroupSpec{MinMember:4, MinTaskMember:map[string]int32(nil), Queue:"default", PriorityClassName:"", MinResources:(*v1.ResourceList)(nil), NetworkTopology:(*v1beta1.NetworkTopologySpec)(0x1c60e8f2dbf0), SubGroupPolicy:[]v1beta1.SubGroupPolicySpec{v1beta1.SubGroupPolicySpec{Name:"worker", NetworkTopology:(*v1beta1.NetworkTopologySpec)(0x1c60e8f2dc50), SubGroupSize:(*int32)(0x1c60e8c217d4), MinSubGroups:(*int32)(0x1c60e8c217b8), LabelSelector:(*v1.LabelSelector)(0x1c60e82fc840), MatchLabelKeys:[]string{"group"}}}, TopologyAffinity:(*v1beta1.TopologyAffinitySpec)(0x1c60e860c2a8)})
+I1212 18:05:37.713801       1 reflector.go:1080] "Exiting watch because received the bookmark that marks the end of initial events stream" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343" totalItems=8 duration="10.82208ms"
+I1212 18:05:37.714119       1 reflector.go:507] "Caches populated" type="*v1.ReplicaSet" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1212 18:05:37.783651       1 reflector.go:1080] "Exiting watch because received the bookmark that marks the end of initial events stream" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343" totalItems=27 duration="83.141198ms"
+I1212 18:05:37.783707       1 reflector.go:507] "Caches populated" type="*v1.Pod" reflector="pkg/mod/k8s.io/client-go@v0.37.2/tools/cache/reflector.go:343"
+I1212 18:05:37.783843       1 util.go:93] schedulerPodName  is responsible to Pod default/x-running
+I1212 18:05:37.783888       1 cache.go:998] Start metrics collection, metricsConf is map[]
+I1212 18:05:37.783908       1 cache.go:1003] The interval for querying metrics data is 30s
+I1212 18:05:37.783953       1 util.go:109] schedulerPodName  is responsible to Node vc-021-ikhybg-worker2
+I1212 18:05:37.783959       1 cache.go:1006] scheduler wait for handlers sync
+I1212 18:05:37.783965       1 util.go:109] schedulerPodName  is responsible to Node vc-021-ikhybg-control-plane
+I1212 18:05:37.783957       1 util.go:109] schedulerPodName  is responsible to Node vc-021-ikhybg-worker3
+W1212 18:05:37.783996       1 node_info.go:373] received argument of nil node, no need to set other resources for 
+W1212 18:05:37.784010       1 node_info.go:263] the argument node is null.
+I1212 18:05:37.783942       1 util.go:109] schedulerPodName  is responsible to Node vc-021-ikhybg-worker
+I1212 18:05:37.784045       1 cache.go:1958] The metrics type is not set in the volcano scheduler configmap file. As a result, the CPU and memory load information of the node is not collected.
+I1212 18:05:37.784048       1 sub_job_info.go:196] Pod default/x-running labels group=0,role=x,sample=recovery,worker=yes match selector "worker=yes"
+I1212 18:05:37.784072       1 event_handlers.go:962] "No need to update hyperNode cache when node added or deleted"
+I1212 18:05:37.784072       1 sub_job_info.go:216] Pod default/x-running matched MatchLabelKeys [group] with values [0]
+I1212 18:05:37.784091       1 event_handlers.go:962] "No need to update hyperNode cache when node added or deleted"
+I1212 18:05:37.784105       1 event_handlers.go:577] Added pod <default/x-running> into cache.
+I1212 18:05:37.784111       1 event_handlers.go:962] "No need to update hyperNode cache when node added or deleted"
+I1212 18:05:37.784115       1 util.go:109] schedulerPodName  is responsible to Node vc-021-ikhybg-worker
+I1212 18:05:37.784123       1 event_handlers.go:962] "No need to update hyperNode cache when node added or deleted"
+I1212 18:05:37.784217       1 hyper_node_info.go:497] "Successfully built RealNodesSet with members" name="rack-a" nodeSets={"vc-021-ikhybg-worker":{}}
+I1212 18:05:37.784251       1 hyper_node_info.go:497] "Successfully built RealNodesSet with members" name="rack-b" nodeSets={"vc-021-ikhybg-worker2":{}}
+I1212 18:05:37.784263       1 hyper_node_info.go:497] "Successfully built RealNodesSet with members" name="rack-c" nodeSets={"vc-021-ikhybg-worker3":{}}
+I1212 18:05:37.784309       1 hyper_node_info.go:497] "Successfully built RealNodesSet with members" name="zone-z" nodeSets={"vc-021-ikhybg-worker":{},"vc-021-ikhybg-worker2":{},"vc-021-ikhybg-worker3":{}}
+I1212 18:05:37.784363       1 event_handlers.go:75] Pod kube-system/kindnet-9jqzg is not scheduled by volcano, skip creating PodGroup and Job for it in cache.
+I1212 18:05:37.784378       1 event_handlers.go:577] Added pod <kube-system/kindnet-9jqzg> into cache.
+I1212 18:05:37.784385       1 util.go:109] schedulerPodName  is responsible to Node vc-021-ikhybg-control-plane
+I1212 18:05:37.784417       1 event_handlers.go:75] Pod kube-system/kube-proxy-75lnc is not scheduled by volcano, skip creating PodGroup and Job for it in cache.
+I1212 18:05:37.784430       1 event_handlers.go:577] Added pod <kube-system/kube-proxy-75lnc> into cache.
+I1212 18:05:37.784436       1 util.go:109] schedulerPodName  is responsible to Node vc-021-ikhybg-control-plane
+I1212 18:05:37.784455       1 event_handlers.go:75] Pod kube-system/kube-scheduler-vc-021-ikhybg-control-plane is not scheduled by volcano, skip creating PodGroup and Job for it in cache.
+I1212 18:05:37.784468       1 event_handlers.go:577] Added pod <kube-system/kube-scheduler-vc-021-ikhybg-control-plane> into cache.
+I1212 18:05:37.784493       1 util.go:109] schedulerPodName  is responsible to Node vc-021-ikhybg-worker3
+I1212 18:05:37.784516       1 event_handlers.go:243] Pod <volcano-system/volcano-admission-init-qbr6m> is in status Succeeded.
+I1212 18:05:37.784523       1 event_handlers.go:75] Pod volcano-system/volcano-admission-init-qbr6m is not scheduled by volcano, skip creating PodGroup and Job for it in cache.
+I1212 18:05:37.784527       1 event_handlers.go:577] Added pod <volcano-system/volcano-admission-init-qbr6m> into cache.
+I1212 18:05:37.784544       1 util.go:109] schedulerPodName  is responsible to Node vc-021-ikhybg-worker
+I1212 18:05:37.784561       1 event_handlers.go:75] Pod volcano-system/volcano-controllers-cb6db7d75-s4687 is not scheduled by volcano, skip creating PodGroup and Job for it in cache.
+I1212 18:05:37.784574       1 event_handlers.go:577] Added pod <volcano-system/volcano-controllers-cb6db7d75-s4687> into cache.
+I1212 18:05:37.784588       1 util.go:109] schedulerPodName  is responsible to Node vc-021-ikhybg-worker3
+I1212 18:05:37.784616       1 event_handlers.go:75] Pod kube-system/kindnet-sgcmk is not scheduled by volcano, skip creating PodGroup and Job for it in cache.
+I1212 18:05:37.784629       1 event_handlers.go:577] Added pod <kube-system/kindnet-sgcmk> into cache.
+I1212 18:05:37.784644       1 util.go:93] schedulerPodName  is responsible to Pod default/anchor
+I1212 18:05:37.784708       1 event_handlers.go:577] Added pod <default/anchor> into cache.
+I1212 18:05:37.784727       1 util.go:109] schedulerPodName  is responsible to Node vc-021-ikhybg-worker2
+I1212 18:05:37.784755       1 event_handlers.go:75] Pod default/occupant-b is not scheduled by volcano, skip creating PodGroup and Job for it in cache.
+I1212 18:05:37.784768       1 event_handlers.go:577] Added pod <default/occupant-b> into cache.
+I1212 18:05:37.784783       1 util.go:109] schedulerPodName  is responsible to Node vc-021-ikhybg-worker3
+I1212 18:05:37.784814       1 event_handlers.go:75] Pod default/occupant-c is not scheduled by volcano, skip creating PodGroup and Job for it in cache.
+I1212 18:05:37.784826       1 event_handlers.go:577] Added pod <default/occupant-c> into cache.
+I1212 18:05:37.784841       1 util.go:93] schedulerPodName  is responsible to Pod default/y-0
+I1212 18:05:37.784870       1 sub_job_info.go:196] Pod default/y-0 labels group=1,role=y,sample=recovery,worker=yes match selector "worker=yes"
+I1212 18:05:37.784888       1 sub_job_info.go:216] Pod default/y-0 matched MatchLabelKeys [group] with values [1]
+I1212 18:05:37.784920       1 event_handlers.go:577] Added pod <default/y-0> into cache.
+I1212 18:05:37.784937       1 util.go:109] schedulerPodName  is responsible to Node vc-021-ikhybg-control-plane
+I1212 18:05:37.784963       1 event_handlers.go:75] Pod kube-system/coredns-559f6c778d-7c8tx is not scheduled by volcano, skip creating PodGroup and Job for it in cache.
+I1212 18:05:37.784977       1 event_handlers.go:577] Added pod <kube-system/coredns-559f6c778d-7c8tx> into cache.
+I1212 18:05:37.784993       1 util.go:109] schedulerPodName  is responsible to Node vc-021-ikhybg-control-plane
+I1212 18:05:37.785015       1 event_handlers.go:75] Pod kube-system/coredns-559f6c778d-v9z4f is not scheduled by volcano, skip creating PodGroup and Job for it in cache.
+I1212 18:05:37.785021       1 event_handlers.go:577] Added pod <kube-system/coredns-559f6c778d-v9z4f> into cache.
+I1212 18:05:37.785033       1 util.go:109] schedulerPodName  is responsible to Node vc-021-ikhybg-control-plane
+I1212 18:05:37.785056       1 event_handlers.go:75] Pod kube-system/etcd-vc-021-ikhybg-control-plane is not scheduled by volcano, skip creating PodGroup and Job for it in cache.
+I1212 18:05:37.785069       1 event_handlers.go:577] Added pod <kube-system/etcd-vc-021-ikhybg-control-plane> into cache.
+I1212 18:05:37.785080       1 util.go:93] schedulerPodName  is responsible to Pod default/x-restored
+I1212 18:05:37.785108       1 sub_job_info.go:196] Pod default/x-restored labels component=leader,group=0,role=x,sample=recovery,worker=yes match selector "worker=yes"
+I1212 18:05:37.785127       1 sub_job_info.go:216] Pod default/x-restored matched MatchLabelKeys [group] with values [0]
+I1212 18:05:37.785142       1 event_handlers.go:577] Added pod <default/x-restored> into cache.
+I1212 18:05:37.785154       1 util.go:93] schedulerPodName  is responsible to Pod default/y-1
+I1212 18:05:37.785182       1 sub_job_info.go:196] Pod default/y-1 labels group=1,role=y,sample=recovery,worker=yes match selector "worker=yes"
+I1212 18:05:37.785200       1 sub_job_info.go:216] Pod default/y-1 matched MatchLabelKeys [group] with values [1]
+I1212 18:05:37.785211       1 event_handlers.go:577] Added pod <default/y-1> into cache.
+I1212 18:05:37.785221       1 util.go:109] schedulerPodName  is responsible to Node vc-021-ikhybg-control-plane
+I1212 18:05:37.785248       1 event_handlers.go:75] Pod kube-system/kube-apiserver-vc-021-ikhybg-control-plane is not scheduled by volcano, skip creating PodGroup and Job for it in cache.
+I1212 18:05:37.785262       1 event_handlers.go:577] Added pod <kube-system/kube-apiserver-vc-021-ikhybg-control-plane> into cache.
+I1212 18:05:37.785276       1 util.go:109] schedulerPodName  is responsible to Node vc-021-ikhybg-worker2
+I1212 18:05:37.785299       1 event_handlers.go:75] Pod kube-system/kube-proxy-dhp8f is not scheduled by volcano, skip creating PodGroup and Job for it in cache.
+I1212 18:05:37.785311       1 event_handlers.go:577] Added pod <kube-system/kube-proxy-dhp8f> into cache.
+I1212 18:05:37.785326       1 util.go:109] schedulerPodName  is responsible to Node vc-021-ikhybg-worker
+I1212 18:05:37.785361       1 event_handlers.go:75] Pod kube-system/kube-proxy-fxqmm is not scheduled by volcano, skip creating PodGroup and Job for it in cache.
+I1212 18:05:37.785424       1 event_handlers.go:577] Added pod <kube-system/kube-proxy-fxqmm> into cache.
+I1212 18:05:37.785443       1 util.go:109] schedulerPodName  is responsible to Node vc-021-ikhybg-worker3
+I1212 18:05:37.785459       1 event_handlers.go:75] Pod kube-system/kube-proxy-rjgp2 is not scheduled by volcano, skip creating PodGroup and Job for it in cache.
+I1212 18:05:37.785463       1 event_handlers.go:577] Added pod <kube-system/kube-proxy-rjgp2> into cache.
+I1212 18:05:37.785469       1 util.go:109] schedulerPodName  is responsible to Node vc-021-ikhybg-control-plane
+I1212 18:05:37.785477       1 event_handlers.go:75] Pod local-path-storage/local-path-provisioner-75f7fc7dc5-62x7s is not scheduled by volcano, skip creating PodGroup and Job for it in cache.
+I1212 18:05:37.785480       1 event_handlers.go:577] Added pod <local-path-storage/local-path-provisioner-75f7fc7dc5-62x7s> into cache.
+I1212 18:05:37.785488       1 util.go:109] schedulerPodName  is responsible to Node vc-021-ikhybg-worker3
+I1212 18:05:37.785513       1 event_handlers.go:75] Pod volcano-system/volcano-scheduler-5bbd9cf675-c945n is not scheduled by volcano, skip creating PodGroup and Job for it in cache.
+I1212 18:05:37.785519       1 event_handlers.go:577] Added pod <volcano-system/volcano-scheduler-5bbd9cf675-c945n> into cache.
+I1212 18:05:37.785524       1 util.go:109] schedulerPodName  is responsible to Node vc-021-ikhybg-worker2
+I1212 18:05:37.785547       1 event_handlers.go:75] Pod kube-system/kindnet-zptch is not scheduled by volcano, skip creating PodGroup and Job for it in cache.
+I1212 18:05:37.785558       1 event_handlers.go:577] Added pod <kube-system/kindnet-zptch> into cache.
+I1212 18:05:37.785571       1 util.go:109] schedulerPodName  is responsible to Node vc-021-ikhybg-control-plane
+I1212 18:05:37.785601       1 event_handlers.go:75] Pod kube-system/kindnet-cbqd2 is not scheduled by volcano, skip creating PodGroup and Job for it in cache.
+I1212 18:05:37.785613       1 event_handlers.go:577] Added pod <kube-system/kindnet-cbqd2> into cache.
+I1212 18:05:37.785627       1 util.go:109] schedulerPodName  is responsible to Node vc-021-ikhybg-control-plane
+I1212 18:05:37.785653       1 event_handlers.go:75] Pod kube-system/kube-controller-manager-vc-021-ikhybg-control-plane is not scheduled by volcano, skip creating PodGroup and Job for it in cache.
+I1212 18:05:37.785662       1 event_handlers.go:577] Added pod <kube-system/kube-controller-manager-vc-021-ikhybg-control-plane> into cache.
+I1212 18:05:37.785679       1 util.go:109] schedulerPodName  is responsible to Node vc-021-ikhybg-worker2
+I1212 18:05:37.785694       1 event_handlers.go:75] Pod volcano-system/volcano-admission-7bd75f7f4d-sn76b is not scheduled by volcano, skip creating PodGroup and Job for it in cache.
+I1212 18:05:37.785705       1 event_handlers.go:577] Added pod <volcano-system/volcano-admission-7bd75f7f4d-sn76b> into cache.
+I1212 18:05:37.884956       1 cache.go:1008] scheduler finished handlers sync
+I1212 18:05:37.884981       1 scheduler.go:128] Scheduler completes Initialization and start to run
+I1212 18:05:37.885062       1 scheduler.go:139] Start scheduling ...
+I1212 18:05:37.885480       1 cache.go:1700] The priority of job <default/recovery> is </0>
+I1212 18:05:37.885480       1 cache.go:1700] The priority of job <default/anchor> is </0>
+I1212 18:05:37.885579       1 sub_job_info.go:196] Pod default/x-running labels group=0,role=x,sample=recovery,worker=yes match selector "worker=yes"
+I1212 18:05:37.885601       1 sub_job_info.go:216] Pod default/x-running matched MatchLabelKeys [group] with values [0]
+I1212 18:05:37.885630       1 sub_job_info.go:196] Pod default/y-0 labels group=1,role=y,sample=recovery,worker=yes match selector "worker=yes"
+I1212 18:05:37.885648       1 sub_job_info.go:216] Pod default/y-0 matched MatchLabelKeys [group] with values [1]
+I1212 18:05:37.885666       1 sub_job_info.go:196] Pod default/x-restored labels component=leader,group=0,role=x,sample=recovery,worker=yes match selector "worker=yes"
+I1212 18:05:37.885678       1 sub_job_info.go:216] Pod default/x-restored matched MatchLabelKeys [group] with values [0]
+I1212 18:05:37.885693       1 sub_job_info.go:196] Pod default/y-1 labels group=1,role=y,sample=recovery,worker=yes match selector "worker=yes"
+I1212 18:05:37.885704       1 sub_job_info.go:216] Pod default/y-1 matched MatchLabelKeys [group] with values [1]
+I1212 18:05:37.885766       1 cache.go:1736] "SnapShot for scheduling" jobNum=2 QueueNum=2 NodeNum=4
+I1212 18:05:37.885848       1 cache.go:1739] "HyperNode snapShot for scheduling" tiers={"1":{"rack-a":{},"rack-b":{},"rack-c":{}},"2":{"zone-z":{}}} realNodesSet={"rack-a":{"vc-021-ikhybg-worker":{}},"rack-b":{"vc-021-ikhybg-worker2":{}},"rack-c":{"vc-021-ikhybg-worker3":{}},"zone-z":{"vc-021-ikhybg-worker":{},"vc-021-ikhybg-worker2":{},"vc-021-ikhybg-worker3":{}}} hyperNodesReadyToSchedule=true
+I1212 18:05:37.885913       1 session.go:1071] Start adjusting jobs' network topology spec according to hyperNodeTierNameMap map[rack:1 zone:2]
+I1212 18:05:37.885939       1 session.go:1114] Finish adjusting jobs' network topology spec according to hyperNodeTierNameMap map[rack:1 zone:2]
+I1212 18:05:37.885972       1 session.go:425] "Reconciled subJob allocated HyperNode after topology change" job="default/recovery" subJob="default/recovery/worker-0" old="" new="rack-a" hyperNodeGeneration=4
+I1212 18:05:37.885992       1 session.go:453] "Reconciled job allocated HyperNode after topology change" job="default/recovery" old="" new="rack-a" hyperNodeGeneration=4
+I1212 18:05:37.886004       1 session.go:322] Open Session 2d866ab0-e187-4649-b47c-25f53bd953e2 with <2> Job and <2> Queues. HyperNodesReadyToSchedule: true
+I1212 18:05:37.887583       1 session.go:425] "Reconciled subJob allocated HyperNode after topology change" job="default/anchor" subJob="default/anchor" old="" new="rack-a" hyperNodeGeneration=4
+I1212 18:05:37.887603       1 session.go:453] "Reconciled job allocated HyperNode after topology change" job="default/anchor" old="" new="rack-a" hyperNodeGeneration=4
+I1212 18:05:37.887641       1 job_info.go:1242] job anchor/default actual: map[:1], ji.TaskMinAvailable: map[]
+I1212 18:05:37.887666       1 job_info.go:1242] job recovery/default actual: map[:4], ji.TaskMinAvailable: map[]
+I1212 18:05:37.887695       1 enqueue.go:86] Try to enqueue PodGroup to 1 Queues
+I1212 18:05:37.887722       1 allocate.go:1765] HyperNode tiers in session 2d866ab0-e187-4649-b47c-25f53bd953e2: tierCount=3 total=5; tier-3(tier=3): 1; zone(tier=2): 1; rack(tier=1): 3
+I1212 18:05:37.887732       1 job_info.go:1242] job anchor/default actual: map[:1], ji.TaskMinAvailable: map[]
+I1212 18:05:37.887742       1 job_info.go:1242] job recovery/default actual: map[:4], ji.TaskMinAvailable: map[]
+I1212 18:05:37.887770       1 priority.go:95] Priority SubJobOrderFn: <default/recovery/worker-0> priority: 0, <default/recovery/worker-1> priority: 0
+I1212 18:05:37.887792       1 gang.go:176] Gang SubJobOrderFn: <default/recovery/worker-0> is ready: false, <default/recovery/worker-1> is ready: false
+I1212 18:05:37.887802       1 priority.go:54] Priority TaskOrder: <default/y-1> priority is 0, <default/y-0> priority is 0
+I1212 18:05:37.887813       1 priority.go:95] Priority SubJobOrderFn: <default/recovery/worker-1> priority: 0, <default/recovery/worker-0> priority: 0
+I1212 18:05:37.887820       1 gang.go:176] Gang SubJobOrderFn: <default/recovery/worker-1> is ready: false, <default/recovery/worker-0> is ready: false
+I1212 18:05:37.887827       1 allocate.go:369] Added Job <default/recovery> into Queue <default> in regular phase
+I1212 18:05:37.887834       1 allocate.go:274] Try to allocate resource: 0 Queues with nominated jobs, 1 Queues with regular jobs
+I1212 18:05:37.887840       1 allocate.go:475] "Allocating jobs without NominatedHyperNode" queues=1
+I1212 18:05:37.887850       1 allocate.go:523] "Try to allocate resource for job contains hard topology or subjob policy" queue="default" job="default/recovery" allocatedHyperNode="rack-a" subJobNum=2
+I1212 18:05:37.887897       1 allocate.go:633] "HyperNode screening for job" job="default/recovery" screeningSummary="4/5 hyperNodes available: tier-3 0/1 (1 networkTopology); zone 1/1; rack 3/3"
+I1212 18:05:37.887915       1 allocate.go:852] "Try to allocate resource for job in hyperNode" job="default/recovery" hyperNode="rack-a"
+I1212 18:05:37.887925       1 allocate.go:912] "Try to allocate resource for subJob" job="default/recovery" subJob="default/recovery/worker-0" allocatedHyperNode="rack-a" nominatedHyperNode="" taskNum=1
+I1212 18:05:37.887942       1 allocate.go:1101] "Try to allocate resource for tasks in subJob" job="default/recovery" subJob="default/recovery/worker-0" taskNum=1 hyperNode="rack-a"
+I1212 18:05:37.887960       1 allocate.go:1460] There are <1> nodes for Job <default/recovery>
+I1212 18:05:37.888027       1 predicate_helper.go:92] Considering Task <default/x-restored> on node <vc-021-ikhybg-worker>: <cpu 0.00, memory 0.00, pods 1.00, vc015.volcano.sh/slot 1000.00> vs. <cpu 15900.00, memory 33598664704.00, ephemeral-storage 346058600448000.00, hugepages-1Gi 0.00, hugepages-2Mi 0.00, pods 105.00, vc015.volcano.sh/slot 4000.00>
+I1212 18:05:37.888090       1 allocate.go:1714] Binding Task <default/x-restored> to node <vc-021-ikhybg-worker>
+I1212 18:05:37.888115       1 sub_job_info.go:196] Pod default/x-restored labels component=leader,group=0,role=x,sample=recovery,worker=yes match selector "worker=yes"
+I1212 18:05:37.888130       1 sub_job_info.go:216] Pod default/x-restored matched MatchLabelKeys [group] with values [0]
+I1212 18:05:37.888145       1 statement.go:289] After allocated Task <default/x-restored> to Node <vc-021-ikhybg-worker>: idle <cpu 15900.00, memory 33598664704.00, ephemeral-storage 346058600448000.00, hugepages-1Gi 0.00, hugepages-2Mi 0.00, pods 104.00, vc015.volcano.sh/slot 3000.00>, used <cpu 100.00, memory 52428800.00, pods 6.00, vc015.volcano.sh/slot 5000.00>, releasing <cpu 0.00, memory 0.00>
+I1212 18:05:37.888174       1 predicates.go:839] predicates, allocate vc-021-ikhybg-worker
+I1212 18:05:37.888222       1 predicates.go:886] predicates, update pod default/x-restored allocate to node [vc-021-ikhybg-worker]
+I1212 18:05:37.888236       1 statement.go:319] Allocating operations ...
+I1212 18:05:37.888254       1 allocate.go:1558] "SubJob ready, return statement" job="default/recovery" subJob="default/recovery/worker-0"
+I1212 18:05:37.888275       1 statement.go:502] Save operations: task x-restored allocate from node vc-021-ikhybg-worker 
+I1212 18:05:37.888283       1 statement.go:378] Discarding operations ...
+I1212 18:05:37.888292       1 sub_job_info.go:196] Pod default/x-restored labels component=leader,group=0,role=x,sample=recovery,worker=yes match selector "worker=yes"
+I1212 18:05:37.888300       1 sub_job_info.go:216] Pod default/x-restored matched MatchLabelKeys [group] with values [0]
+I1212 18:05:37.888305       1 statement.go:359] Remove Task <x-restored> on node <vc-021-ikhybg-worker>
+I1212 18:05:37.888310       1 predicates.go:232] predicates, deallocate vc-021-ikhybg-worker
+I1212 18:05:37.888327       1 predicates.go:280] predicates, update pod default/x-restored deallocate from node [vc-021-ikhybg-worker]
+I1212 18:05:37.888350       1 network_topology_aware.go:412] networkTopologyAware hyperNode score is: map[rack-a:75]
+I1212 18:05:37.888373       1 statement.go:502] Recover operations: 
+I1212 18:05:37.888382       1 sub_job_info.go:196] Pod default/x-restored labels component=leader,group=0,role=x,sample=recovery,worker=yes match selector "worker=yes"
+I1212 18:05:37.888391       1 sub_job_info.go:216] Pod default/x-restored matched MatchLabelKeys [group] with values [0]
+I1212 18:05:37.888426       1 statement.go:289] After allocated Task <default/x-restored> to Node <vc-021-ikhybg-worker>: idle <cpu 15900.00, memory 33598664704.00, ephemeral-storage 346058600448000.00, hugepages-1Gi 0.00, hugepages-2Mi 0.00, pods 104.00, vc015.volcano.sh/slot 3000.00>, used <cpu 100.00, memory 52428800.00, pods 6.00, vc015.volcano.sh/slot 5000.00>, releasing <cpu 0.00, memory 0.00>
+I1212 18:05:37.888443       1 predicates.go:839] predicates, allocate vc-021-ikhybg-worker
+I1212 18:05:37.888468       1 predicates.go:886] predicates, update pod default/x-restored allocate to node [vc-021-ikhybg-worker]
+I1212 18:05:37.888474       1 statement.go:319] Allocating operations ...
+I1212 18:05:37.888493       1 allocate.go:1010] "Allocate subJob to hyperNode success" subJob="default/recovery/worker-0" hyperNode="rack-a" score=155 newAllocatedHyperNode="rack-a"
+I1212 18:05:37.888504       1 job_info.go:1385] Job default/recovery SubJob not ready, reason: the number of allocated subGroups 1 is less than the number of subGroups 2 with the minSubGroups attribute in subGroupPolicy default/recovery/worker.
+I1212 18:05:37.888510       1 allocate.go:912] "Try to allocate resource for subJob" job="default/recovery" subJob="default/recovery/worker-1" allocatedHyperNode="" nominatedHyperNode="" taskNum=2
+I1212 18:05:37.888540       1 allocate.go:938] "No hyperNode gradient for subJob" job="default/recovery" subJob="default/recovery/worker-1" fitError="4/5 hyperNodes available: tier-3 0/1 (1 networkTopology); zone 1/1; rack 3/3; subJob default/recovery/worker-1: 0/5 hyperNodes available (minResource: cpu 0.00, memory 0.00, pods 2.00, vc015.volcano.sh/slot 4000.00): tier-3 0/1 (1 networkTopology); zone 0/1 (1 networkTopology); rack 0/3 (2 networkTopology, 1 minResource)"
+I1212 18:05:37.888549       1 statement.go:502] Save operations: task x-restored allocate from node vc-021-ikhybg-worker 
+I1212 18:05:37.888555       1 job_info.go:1385] Job default/recovery SubJob not ready, reason: the number of allocated subGroups 1 is less than the number of subGroups 2 with the minSubGroups attribute in subGroupPolicy default/recovery/worker.
+I1212 18:05:37.888559       1 job_info.go:1395] Job default/recovery SubJob not pipelined, reason: the number of allocated subGroups 1 is less than the number of subGroups 2 with the minSubGroups attribute in subGroupPolicy default/recovery/worker.
+I1212 18:05:37.888562       1 statement.go:378] Discarding operations ...
+I1212 18:05:37.888570       1 sub_job_info.go:196] Pod default/x-restored labels component=leader,group=0,role=x,sample=recovery,worker=yes match selector "worker=yes"
+I1212 18:05:37.888576       1 sub_job_info.go:216] Pod default/x-restored matched MatchLabelKeys [group] with values [0]
+I1212 18:05:37.888580       1 statement.go:359] Remove Task <x-restored> on node <vc-021-ikhybg-worker>
+I1212 18:05:37.888584       1 predicates.go:232] predicates, deallocate vc-021-ikhybg-worker
+I1212 18:05:37.888589       1 predicates.go:280] predicates, update pod default/x-restored deallocate from node [vc-021-ikhybg-worker]
+I1212 18:05:37.888595       1 allocate.go:852] "Try to allocate resource for job in hyperNode" job="default/recovery" hyperNode="rack-b"
+I1212 18:05:37.888600       1 allocate.go:912] "Try to allocate resource for subJob" job="default/recovery" subJob="default/recovery/worker-0" allocatedHyperNode="rack-a" nominatedHyperNode="" taskNum=1
+I1212 18:05:37.888610       1 allocate.go:1101] "Try to allocate resource for tasks in subJob" job="default/recovery" subJob="default/recovery/worker-0" taskNum=1 hyperNode="rack-b"
+I1212 18:05:37.888622       1 allocate.go:1460] There are <1> nodes for Job <default/recovery>
+I1212 18:05:37.888651       1 predicate_helper.go:92] Considering Task <default/x-restored> on node <vc-021-ikhybg-worker2>: <cpu 0.00, memory 0.00, pods 1.00, vc015.volcano.sh/slot 1000.00> vs. <cpu 15900.00, memory 33598664704.00, ephemeral-storage 346058600448000.00, hugepages-1Gi 0.00, hugepages-2Mi 0.00, pods 106.00, vc015.volcano.sh/slot 4000.00>
+I1212 18:05:37.888692       1 allocate.go:1714] Binding Task <default/x-restored> to node <vc-021-ikhybg-worker2>
+I1212 18:05:37.888702       1 sub_job_info.go:196] Pod default/x-restored labels component=leader,group=0,role=x,sample=recovery,worker=yes match selector "worker=yes"
+I1212 18:05:37.888707       1 sub_job_info.go:216] Pod default/x-restored matched MatchLabelKeys [group] with values [0]
+I1212 18:05:37.888715       1 statement.go:289] After allocated Task <default/x-restored> to Node <vc-021-ikhybg-worker2>: idle <cpu 15900.00, memory 33598664704.00, ephemeral-storage 346058600448000.00, hugepages-1Gi 0.00, hugepages-2Mi 0.00, pods 105.00, vc015.volcano.sh/slot 3000.00>, used <cpu 100.00, memory 52428800.00, pods 5.00, vc015.volcano.sh/slot 5000.00>, releasing <cpu 0.00, memory 0.00>
+I1212 18:05:37.888724       1 predicates.go:839] predicates, allocate vc-021-ikhybg-worker2
+I1212 18:05:37.888747       1 predicates.go:886] predicates, update pod default/x-restored allocate to node [vc-021-ikhybg-worker2]
+I1212 18:05:37.888752       1 statement.go:319] Allocating operations ...
+I1212 18:05:37.888762       1 allocate.go:1558] "SubJob ready, return statement" job="default/recovery" subJob="default/recovery/worker-0"
+I1212 18:05:37.888765       1 statement.go:502] Save operations: task x-restored allocate from node vc-021-ikhybg-worker2 
+I1212 18:05:37.888768       1 statement.go:378] Discarding operations ...
+I1212 18:05:37.888776       1 sub_job_info.go:196] Pod default/x-restored labels component=leader,group=0,role=x,sample=recovery,worker=yes match selector "worker=yes"
+I1212 18:05:37.888780       1 sub_job_info.go:216] Pod default/x-restored matched MatchLabelKeys [group] with values [0]
+I1212 18:05:37.888783       1 statement.go:359] Remove Task <x-restored> on node <vc-021-ikhybg-worker2>
+I1212 18:05:37.888786       1 predicates.go:232] predicates, deallocate vc-021-ikhybg-worker2
+I1212 18:05:37.888791       1 predicates.go:280] predicates, update pod default/x-restored deallocate from node [vc-021-ikhybg-worker2]
+I1212 18:05:37.888800       1 network_topology_aware.go:412] networkTopologyAware hyperNode score is: map[rack-b:75]
+I1212 18:05:37.888812       1 statement.go:502] Recover operations: 
+I1212 18:05:37.888816       1 sub_job_info.go:196] Pod default/x-restored labels component=leader,group=0,role=x,sample=recovery,worker=yes match selector "worker=yes"
+I1212 18:05:37.888819       1 sub_job_info.go:216] Pod default/x-restored matched MatchLabelKeys [group] with values [0]
+I1212 18:05:37.888824       1 statement.go:289] After allocated Task <default/x-restored> to Node <vc-021-ikhybg-worker2>: idle <cpu 15900.00, memory 33598664704.00, ephemeral-storage 346058600448000.00, hugepages-1Gi 0.00, hugepages-2Mi 0.00, pods 105.00, vc015.volcano.sh/slot 3000.00>, used <cpu 100.00, memory 52428800.00, pods 5.00, vc015.volcano.sh/slot 5000.00>, releasing <cpu 0.00, memory 0.00>
+I1212 18:05:37.888831       1 predicates.go:839] predicates, allocate vc-021-ikhybg-worker2
+I1212 18:05:37.888845       1 predicates.go:886] predicates, update pod default/x-restored allocate to node [vc-021-ikhybg-worker2]
+I1212 18:05:37.888848       1 statement.go:319] Allocating operations ...
+I1212 18:05:37.888858       1 allocate.go:1010] "Allocate subJob to hyperNode success" subJob="default/recovery/worker-0" hyperNode="rack-b" score=175 newAllocatedHyperNode="zone-z"
+I1212 18:05:37.888865       1 job_info.go:1385] Job default/recovery SubJob not ready, reason: the number of allocated subGroups 1 is less than the number of subGroups 2 with the minSubGroups attribute in subGroupPolicy default/recovery/worker.
+I1212 18:05:37.888870       1 allocate.go:912] "Try to allocate resource for subJob" job="default/recovery" subJob="default/recovery/worker-1" allocatedHyperNode="" nominatedHyperNode="" taskNum=2
+I1212 18:05:37.888895       1 allocate.go:938] "No hyperNode gradient for subJob" job="default/recovery" subJob="default/recovery/worker-1" fitError="4/5 hyperNodes available: tier-3 0/1 (1 networkTopology); zone 1/1; rack 3/3; subJob default/recovery/worker-1: 0/5 hyperNodes available (minResource: cpu 0.00, memory 0.00, pods 2.00, vc015.volcano.sh/slot 4000.00): tier-3 0/1 (1 networkTopology); zone 0/1 (1 networkTopology); rack 0/3 (2 networkTopology, 1 minResource)"
+I1212 18:05:37.888898       1 statement.go:502] Save operations: task x-restored allocate from node vc-021-ikhybg-worker2 
+I1212 18:05:37.888903       1 job_info.go:1385] Job default/recovery SubJob not ready, reason: the number of allocated subGroups 1 is less than the number of subGroups 2 with the minSubGroups attribute in subGroupPolicy default/recovery/worker.
+I1212 18:05:37.888907       1 job_info.go:1395] Job default/recovery SubJob not pipelined, reason: the number of allocated subGroups 1 is less than the number of subGroups 2 with the minSubGroups attribute in subGroupPolicy default/recovery/worker.
+I1212 18:05:37.888909       1 statement.go:378] Discarding operations ...
+I1212 18:05:37.888912       1 sub_job_info.go:196] Pod default/x-restored labels component=leader,group=0,role=x,sample=recovery,worker=yes match selector "worker=yes"
+I1212 18:05:37.888917       1 sub_job_info.go:216] Pod default/x-restored matched MatchLabelKeys [group] with values [0]
+I1212 18:05:37.888920       1 statement.go:359] Remove Task <x-restored> on node <vc-021-ikhybg-worker2>
+I1212 18:05:37.888922       1 predicates.go:232] predicates, deallocate vc-021-ikhybg-worker2
+I1212 18:05:37.888925       1 predicates.go:280] predicates, update pod default/x-restored deallocate from node [vc-021-ikhybg-worker2]
+I1212 18:05:37.888930       1 allocate.go:852] "Try to allocate resource for job in hyperNode" job="default/recovery" hyperNode="rack-c"
+I1212 18:05:37.888934       1 allocate.go:912] "Try to allocate resource for subJob" job="default/recovery" subJob="default/recovery/worker-0" allocatedHyperNode="rack-a" nominatedHyperNode="" taskNum=1
+I1212 18:05:37.888942       1 allocate.go:1101] "Try to allocate resource for tasks in subJob" job="default/recovery" subJob="default/recovery/worker-0" taskNum=1 hyperNode="rack-c"
+I1212 18:05:37.888949       1 allocate.go:1460] There are <1> nodes for Job <default/recovery>
+I1212 18:05:37.888975       1 predicate_helper.go:92] Considering Task <default/x-restored> on node <vc-021-ikhybg-worker3>: <cpu 0.00, memory 0.00, pods 1.00, vc015.volcano.sh/slot 1000.00> vs. <cpu 15900.00, memory 33598664704.00, ephemeral-storage 346058600448000.00, hugepages-1Gi 0.00, hugepages-2Mi 0.00, pods 106.00, vc015.volcano.sh/slot 3000.00>
+I1212 18:05:37.889031       1 statement.go:378] Discarding operations ...
+I1212 18:05:37.889049       1 allocate.go:912] "Try to allocate resource for subJob" job="default/recovery" subJob="default/recovery/worker-1" allocatedHyperNode="" nominatedHyperNode="" taskNum=2
+I1212 18:05:37.889101       1 allocate.go:938] "No hyperNode gradient for subJob" job="default/recovery" subJob="default/recovery/worker-1" fitError="4/5 hyperNodes available: tier-3 0/1 (1 networkTopology); zone 1/1; rack 3/3; subJob default/recovery/worker-1: 0/5 hyperNodes available (minResource: cpu 0.00, memory 0.00, pods 2.00, vc015.volcano.sh/slot 4000.00): tier-3 0/1 (1 networkTopology); zone 0/1 (1 networkTopology); rack 0/3 (2 networkTopology, 1 minResource)"
+I1212 18:05:37.889141       1 allocate.go:852] "Try to allocate resource for job in hyperNode" job="default/recovery" hyperNode="zone-z"
+I1212 18:05:37.889173       1 allocate.go:912] "Try to allocate resource for subJob" job="default/recovery" subJob="default/recovery/worker-0" allocatedHyperNode="rack-a" nominatedHyperNode="" taskNum=1
+I1212 18:05:37.889203       1 allocate.go:1101] "Try to allocate resource for tasks in subJob" job="default/recovery" subJob="default/recovery/worker-0" taskNum=1 hyperNode="rack-a"
+I1212 18:05:37.889222       1 allocate.go:1460] There are <1> nodes for Job <default/recovery>
+I1212 18:05:37.889273       1 predicate_helper.go:92] Considering Task <default/x-restored> on node <vc-021-ikhybg-worker>: <cpu 0.00, memory 0.00, pods 1.00, vc015.volcano.sh/slot 1000.00> vs. <cpu 15900.00, memory 33598664704.00, ephemeral-storage 346058600448000.00, hugepages-1Gi 0.00, hugepages-2Mi 0.00, pods 105.00, vc015.volcano.sh/slot 4000.00>
+I1212 18:05:37.889337       1 allocate.go:1714] Binding Task <default/x-restored> to node <vc-021-ikhybg-worker>
+I1212 18:05:37.889456       1 sub_job_info.go:196] Pod default/x-restored labels component=leader,group=0,role=x,sample=recovery,worker=yes match selector "worker=yes"
+I1212 18:05:37.889474       1 sub_job_info.go:216] Pod default/x-restored matched MatchLabelKeys [group] with values [0]
+I1212 18:05:37.889496       1 statement.go:289] After allocated Task <default/x-restored> to Node <vc-021-ikhybg-worker>: idle <cpu 15900.00, memory 33598664704.00, ephemeral-storage 346058600448000.00, hugepages-1Gi 0.00, hugepages-2Mi 0.00, pods 104.00, vc015.volcano.sh/slot 3000.00>, used <cpu 100.00, memory 52428800.00, pods 6.00, vc015.volcano.sh/slot 5000.00>, releasing <cpu 0.00, memory 0.00>
+I1212 18:05:37.889510       1 predicates.go:839] predicates, allocate vc-021-ikhybg-worker
+I1212 18:05:37.889535       1 predicates.go:886] predicates, update pod default/x-restored allocate to node [vc-021-ikhybg-worker]
+I1212 18:05:37.889540       1 statement.go:319] Allocating operations ...
+I1212 18:05:37.889552       1 allocate.go:1558] "SubJob ready, return statement" job="default/recovery" subJob="default/recovery/worker-0"
+I1212 18:05:37.889555       1 statement.go:502] Save operations: task x-restored allocate from node vc-021-ikhybg-worker 
+I1212 18:05:37.889559       1 statement.go:378] Discarding operations ...
+I1212 18:05:37.889566       1 sub_job_info.go:196] Pod default/x-restored labels component=leader,group=0,role=x,sample=recovery,worker=yes match selector "worker=yes"
+I1212 18:05:37.889572       1 sub_job_info.go:216] Pod default/x-restored matched MatchLabelKeys [group] with values [0]
+I1212 18:05:37.889575       1 statement.go:359] Remove Task <x-restored> on node <vc-021-ikhybg-worker>
+I1212 18:05:37.889578       1 predicates.go:232] predicates, deallocate vc-021-ikhybg-worker
+I1212 18:05:37.889582       1 predicates.go:280] predicates, update pod default/x-restored deallocate from node [vc-021-ikhybg-worker]
+I1212 18:05:37.889599       1 allocate.go:1101] "Try to allocate resource for tasks in subJob" job="default/recovery" subJob="default/recovery/worker-0" taskNum=1 hyperNode="rack-b"
+I1212 18:05:37.889610       1 allocate.go:1460] There are <1> nodes for Job <default/recovery>
+I1212 18:05:37.889643       1 predicate_helper.go:92] Considering Task <default/x-restored> on node <vc-021-ikhybg-worker2>: <cpu 0.00, memory 0.00, pods 1.00, vc015.volcano.sh/slot 1000.00> vs. <cpu 15900.00, memory 33598664704.00, ephemeral-storage 346058600448000.00, hugepages-1Gi 0.00, hugepages-2Mi 0.00, pods 106.00, vc015.volcano.sh/slot 4000.00>
+I1212 18:05:37.889681       1 allocate.go:1714] Binding Task <default/x-restored> to node <vc-021-ikhybg-worker2>
+I1212 18:05:37.889694       1 sub_job_info.go:196] Pod default/x-restored labels component=leader,group=0,role=x,sample=recovery,worker=yes match selector "worker=yes"
+I1212 18:05:37.889700       1 sub_job_info.go:216] Pod default/x-restored matched MatchLabelKeys [group] with values [0]
+I1212 18:05:37.889709       1 statement.go:289] After allocated Task <default/x-restored> to Node <vc-021-ikhybg-worker2>: idle <cpu 15900.00, memory 33598664704.00, ephemeral-storage 346058600448000.00, hugepages-1Gi 0.00, hugepages-2Mi 0.00, pods 105.00, vc015.volcano.sh/slot 3000.00>, used <cpu 100.00, memory 52428800.00, pods 5.00, vc015.volcano.sh/slot 5000.00>, releasing <cpu 0.00, memory 0.00>
+I1212 18:05:37.889719       1 predicates.go:839] predicates, allocate vc-021-ikhybg-worker2
+I1212 18:05:37.889742       1 predicates.go:886] predicates, update pod default/x-restored allocate to node [vc-021-ikhybg-worker2]
+I1212 18:05:37.889746       1 statement.go:319] Allocating operations ...
+I1212 18:05:37.889756       1 allocate.go:1558] "SubJob ready, return statement" job="default/recovery" subJob="default/recovery/worker-0"
+I1212 18:05:37.889759       1 statement.go:502] Save operations: task x-restored allocate from node vc-021-ikhybg-worker2 
+I1212 18:05:37.889764       1 statement.go:378] Discarding operations ...
+I1212 18:05:37.889770       1 sub_job_info.go:196] Pod default/x-restored labels component=leader,group=0,role=x,sample=recovery,worker=yes match selector "worker=yes"
+I1212 18:05:37.889774       1 sub_job_info.go:216] Pod default/x-restored matched MatchLabelKeys [group] with values [0]
+I1212 18:05:37.889777       1 statement.go:359] Remove Task <x-restored> on node <vc-021-ikhybg-worker2>
+I1212 18:05:37.889780       1 predicates.go:232] predicates, deallocate vc-021-ikhybg-worker2
+I1212 18:05:37.889785       1 predicates.go:280] predicates, update pod default/x-restored deallocate from node [vc-021-ikhybg-worker2]
+I1212 18:05:37.889791       1 allocate.go:1101] "Try to allocate resource for tasks in subJob" job="default/recovery" subJob="default/recovery/worker-0" taskNum=1 hyperNode="rack-c"
+I1212 18:05:37.889797       1 allocate.go:1460] There are <1> nodes for Job <default/recovery>
+I1212 18:05:37.889824       1 predicate_helper.go:92] Considering Task <default/x-restored> on node <vc-021-ikhybg-worker3>: <cpu 0.00, memory 0.00, pods 1.00, vc015.volcano.sh/slot 1000.00> vs. <cpu 15900.00, memory 33598664704.00, ephemeral-storage 346058600448000.00, hugepages-1Gi 0.00, hugepages-2Mi 0.00, pods 106.00, vc015.volcano.sh/slot 3000.00>
+I1212 18:05:37.889868       1 statement.go:378] Discarding operations ...
+I1212 18:05:37.889881       1 network_topology_aware.go:412] networkTopologyAware hyperNode score is: map[rack-a:125 rack-b:75]
+I1212 18:05:37.889900       1 statement.go:502] Recover operations: 
+I1212 18:05:37.889908       1 sub_job_info.go:196] Pod default/x-restored labels component=leader,group=0,role=x,sample=recovery,worker=yes match selector "worker=yes"
+I1212 18:05:37.889914       1 sub_job_info.go:216] Pod default/x-restored matched MatchLabelKeys [group] with values [0]
+I1212 18:05:37.889922       1 statement.go:289] After allocated Task <default/x-restored> to Node <vc-021-ikhybg-worker>: idle <cpu 15900.00, memory 33598664704.00, ephemeral-storage 346058600448000.00, hugepages-1Gi 0.00, hugepages-2Mi 0.00, pods 104.00, vc015.volcano.sh/slot 3000.00>, used <cpu 100.00, memory 52428800.00, pods 6.00, vc015.volcano.sh/slot 5000.00>, releasing <cpu 0.00, memory 0.00>
+I1212 18:05:37.889933       1 predicates.go:839] predicates, allocate vc-021-ikhybg-worker
+I1212 18:05:37.889956       1 predicates.go:886] predicates, update pod default/x-restored allocate to node [vc-021-ikhybg-worker]
+I1212 18:05:37.889961       1 statement.go:319] Allocating operations ...
+I1212 18:05:37.889974       1 allocate.go:1010] "Allocate subJob to hyperNode success" subJob="default/recovery/worker-0" hyperNode="rack-a" score=205 newAllocatedHyperNode="rack-a"
+I1212 18:05:37.889980       1 job_info.go:1385] Job default/recovery SubJob not ready, reason: the number of allocated subGroups 1 is less than the number of subGroups 2 with the minSubGroups attribute in subGroupPolicy default/recovery/worker.
+I1212 18:05:37.889985       1 allocate.go:912] "Try to allocate resource for subJob" job="default/recovery" subJob="default/recovery/worker-1" allocatedHyperNode="" nominatedHyperNode="" taskNum=2
+I1212 18:05:37.890011       1 allocate.go:1101] "Try to allocate resource for tasks in subJob" job="default/recovery" subJob="default/recovery/worker-1" taskNum=2 hyperNode="rack-b"
+I1212 18:05:37.890017       1 allocate.go:1460] There are <1> nodes for Job <default/recovery>
+I1212 18:05:37.890097       1 predicate_helper.go:92] Considering Task <default/y-1> on node <vc-021-ikhybg-worker2>: <cpu 0.00, memory 0.00, pods 1.00, vc015.volcano.sh/slot 2000.00> vs. <cpu 15900.00, memory 33598664704.00, ephemeral-storage 346058600448000.00, hugepages-1Gi 0.00, hugepages-2Mi 0.00, pods 106.00, vc015.volcano.sh/slot 4000.00>
+I1212 18:05:37.890153       1 allocate.go:1714] Binding Task <default/y-1> to node <vc-021-ikhybg-worker2>
+I1212 18:05:37.890172       1 sub_job_info.go:196] Pod default/y-1 labels group=1,role=y,sample=recovery,worker=yes match selector "worker=yes"
+I1212 18:05:37.890190       1 sub_job_info.go:216] Pod default/y-1 matched MatchLabelKeys [group] with values [1]
+I1212 18:05:37.890210       1 statement.go:289] After allocated Task <default/y-1> to Node <vc-021-ikhybg-worker2>: idle <cpu 15900.00, memory 33598664704.00, ephemeral-storage 346058600448000.00, hugepages-1Gi 0.00, hugepages-2Mi 0.00, pods 105.00, vc015.volcano.sh/slot 2000.00>, used <cpu 100.00, memory 52428800.00, pods 5.00, vc015.volcano.sh/slot 6000.00>, releasing <cpu 0.00, memory 0.00>
+I1212 18:05:37.890224       1 predicates.go:839] predicates, allocate vc-021-ikhybg-worker2
+I1212 18:05:37.890262       1 predicates.go:886] predicates, update pod default/y-1 allocate to node [vc-021-ikhybg-worker2]
+I1212 18:05:37.890274       1 statement.go:319] Allocating operations ...
+I1212 18:05:37.890286       1 allocate.go:1460] There are <1> nodes for Job <default/recovery>
+I1212 18:05:37.890366       1 predicate_helper.go:92] Considering Task <default/y-0> on node <vc-021-ikhybg-worker2>: <cpu 0.00, memory 0.00, pods 1.00, vc015.volcano.sh/slot 2000.00> vs. <cpu 15900.00, memory 33598664704.00, ephemeral-storage 346058600448000.00, hugepages-1Gi 0.00, hugepages-2Mi 0.00, pods 105.00, vc015.volcano.sh/slot 2000.00>
+I1212 18:05:37.890451       1 allocate.go:1714] Binding Task <default/y-0> to node <vc-021-ikhybg-worker2>
+I1212 18:05:37.890475       1 sub_job_info.go:196] Pod default/y-0 labels group=1,role=y,sample=recovery,worker=yes match selector "worker=yes"
+I1212 18:05:37.890493       1 sub_job_info.go:216] Pod default/y-0 matched MatchLabelKeys [group] with values [1]
+I1212 18:05:37.890506       1 statement.go:289] After allocated Task <default/y-0> to Node <vc-021-ikhybg-worker2>: idle <cpu 15900.00, memory 33598664704.00, ephemeral-storage 346058600448000.00, hugepages-1Gi 0.00, hugepages-2Mi 0.00, pods 104.00, vc015.volcano.sh/slot 0.00>, used <cpu 100.00, memory 52428800.00, pods 6.00, vc015.volcano.sh/slot 8000.00>, releasing <cpu 0.00, memory 0.00>
+I1212 18:05:37.890525       1 predicates.go:839] predicates, allocate vc-021-ikhybg-worker2
+I1212 18:05:37.890568       1 predicates.go:886] predicates, update pod default/y-0 allocate to node [vc-021-ikhybg-worker2]
+I1212 18:05:37.890586       1 statement.go:319] Allocating operations ...
+I1212 18:05:37.890599       1 allocate.go:1558] "SubJob ready, return statement" job="default/recovery" subJob="default/recovery/worker-1"
+I1212 18:05:37.890605       1 statement.go:502] Save operations: task y-1 allocate from node vc-021-ikhybg-worker2 task y-0 allocate from node vc-021-ikhybg-worker2 
+I1212 18:05:37.890610       1 statement.go:378] Discarding operations ...
+I1212 18:05:37.890618       1 sub_job_info.go:196] Pod default/y-0 labels group=1,role=y,sample=recovery,worker=yes match selector "worker=yes"
+I1212 18:05:37.890624       1 sub_job_info.go:216] Pod default/y-0 matched MatchLabelKeys [group] with values [1]
+I1212 18:05:37.890629       1 statement.go:359] Remove Task <y-0> on node <vc-021-ikhybg-worker2>
+I1212 18:05:37.890632       1 predicates.go:232] predicates, deallocate vc-021-ikhybg-worker2
+I1212 18:05:37.890638       1 predicates.go:280] predicates, update pod default/y-0 deallocate from node [vc-021-ikhybg-worker2]
+I1212 18:05:37.890644       1 sub_job_info.go:196] Pod default/y-1 labels group=1,role=y,sample=recovery,worker=yes match selector "worker=yes"
+I1212 18:05:37.890654       1 sub_job_info.go:216] Pod default/y-1 matched MatchLabelKeys [group] with values [1]
+I1212 18:05:37.890662       1 statement.go:359] Remove Task <y-1> on node <vc-021-ikhybg-worker2>
+I1212 18:05:37.890667       1 predicates.go:232] predicates, deallocate vc-021-ikhybg-worker2
+I1212 18:05:37.890673       1 predicates.go:280] predicates, update pod default/y-1 deallocate from node [vc-021-ikhybg-worker2]
+I1212 18:05:37.890683       1 network_topology_aware.go:412] networkTopologyAware hyperNode score is: map[rack-b:100]
+I1212 18:05:37.890700       1 statement.go:502] Recover operations: 
+I1212 18:05:37.890711       1 sub_job_info.go:196] Pod default/y-1 labels group=1,role=y,sample=recovery,worker=yes match selector "worker=yes"
+I1212 18:05:37.890723       1 sub_job_info.go:216] Pod default/y-1 matched MatchLabelKeys [group] with values [1]
+I1212 18:05:37.890741       1 statement.go:289] After allocated Task <default/y-1> to Node <vc-021-ikhybg-worker2>: idle <cpu 15900.00, memory 33598664704.00, ephemeral-storage 346058600448000.00, hugepages-1Gi 0.00, hugepages-2Mi 0.00, pods 105.00, vc015.volcano.sh/slot 2000.00>, used <cpu 100.00, memory 52428800.00, pods 5.00, vc015.volcano.sh/slot 6000.00>, releasing <cpu 0.00, memory 0.00>
+I1212 18:05:37.890759       1 predicates.go:839] predicates, allocate vc-021-ikhybg-worker2
+I1212 18:05:37.890788       1 predicates.go:886] predicates, update pod default/y-1 allocate to node [vc-021-ikhybg-worker2]
+I1212 18:05:37.890799       1 statement.go:319] Allocating operations ...
+I1212 18:05:37.890810       1 sub_job_info.go:196] Pod default/y-0 labels group=1,role=y,sample=recovery,worker=yes match selector "worker=yes"
+I1212 18:05:37.890823       1 sub_job_info.go:216] Pod default/y-0 matched MatchLabelKeys [group] with values [1]
+I1212 18:05:37.890840       1 statement.go:289] After allocated Task <default/y-0> to Node <vc-021-ikhybg-worker2>: idle <cpu 15900.00, memory 33598664704.00, ephemeral-storage 346058600448000.00, hugepages-1Gi 0.00, hugepages-2Mi 0.00, pods 104.00, vc015.volcano.sh/slot 0.00>, used <cpu 100.00, memory 52428800.00, pods 6.00, vc015.volcano.sh/slot 8000.00>, releasing <cpu 0.00, memory 0.00>
+I1212 18:05:37.890857       1 predicates.go:839] predicates, allocate vc-021-ikhybg-worker2
+I1212 18:05:37.890891       1 predicates.go:886] predicates, update pod default/y-0 allocate to node [vc-021-ikhybg-worker2]
+I1212 18:05:37.890912       1 statement.go:319] Allocating operations ...
+I1212 18:05:37.890934       1 allocate.go:1010] "Allocate subJob to hyperNode success" subJob="default/recovery/worker-1" hyperNode="rack-b" score=200 newAllocatedHyperNode="rack-b"
+I1212 18:05:37.890956       1 statement.go:502] Save operations: task x-restored allocate from node vc-021-ikhybg-worker 
+I1212 18:05:37.890965       1 statement.go:502] Save operations: task y-1 allocate from node vc-021-ikhybg-worker2 task y-0 allocate from node vc-021-ikhybg-worker2 
+I1212 18:05:37.890995       1 statement.go:378] Discarding operations ...
+I1212 18:05:37.891015       1 sub_job_info.go:196] Pod default/x-restored labels component=leader,group=0,role=x,sample=recovery,worker=yes match selector "worker=yes"
+I1212 18:05:37.891033       1 sub_job_info.go:216] Pod default/x-restored matched MatchLabelKeys [group] with values [0]
+I1212 18:05:37.891047       1 statement.go:359] Remove Task <x-restored> on node <vc-021-ikhybg-worker>
+I1212 18:05:37.891057       1 predicates.go:232] predicates, deallocate vc-021-ikhybg-worker
+I1212 18:05:37.891076       1 predicates.go:280] predicates, update pod default/x-restored deallocate from node [vc-021-ikhybg-worker]
+I1212 18:05:37.891088       1 statement.go:378] Discarding operations ...
+I1212 18:05:37.891103       1 sub_job_info.go:196] Pod default/y-0 labels group=1,role=y,sample=recovery,worker=yes match selector "worker=yes"
+I1212 18:05:37.891118       1 sub_job_info.go:216] Pod default/y-0 matched MatchLabelKeys [group] with values [1]
+I1212 18:05:37.891129       1 statement.go:359] Remove Task <y-0> on node <vc-021-ikhybg-worker2>
+I1212 18:05:37.891138       1 predicates.go:232] predicates, deallocate vc-021-ikhybg-worker2
+I1212 18:05:37.891155       1 predicates.go:280] predicates, update pod default/y-0 deallocate from node [vc-021-ikhybg-worker2]
+I1212 18:05:37.891181       1 sub_job_info.go:196] Pod default/y-1 labels group=1,role=y,sample=recovery,worker=yes match selector "worker=yes"
+I1212 18:05:37.891198       1 sub_job_info.go:216] Pod default/y-1 matched MatchLabelKeys [group] with values [1]
+I1212 18:05:37.891208       1 statement.go:359] Remove Task <y-1> on node <vc-021-ikhybg-worker2>
+I1212 18:05:37.891225       1 predicates.go:232] predicates, deallocate vc-021-ikhybg-worker2
+I1212 18:05:37.891238       1 predicates.go:280] predicates, update pod default/y-1 deallocate from node [vc-021-ikhybg-worker2]
+I1212 18:05:37.891251       1 statement.go:502] Recover operations: 
+I1212 18:05:37.891272       1 sub_job_info.go:196] Pod default/x-restored labels component=leader,group=0,role=x,sample=recovery,worker=yes match selector "worker=yes"
+I1212 18:05:37.891282       1 sub_job_info.go:216] Pod default/x-restored matched MatchLabelKeys [group] with values [0]
+I1212 18:05:37.891293       1 statement.go:289] After allocated Task <default/x-restored> to Node <vc-021-ikhybg-worker>: idle <cpu 15900.00, memory 33598664704.00, ephemeral-storage 346058600448000.00, hugepages-1Gi 0.00, hugepages-2Mi 0.00, pods 104.00, vc015.volcano.sh/slot 3000.00>, used <cpu 100.00, memory 52428800.00, pods 6.00, vc015.volcano.sh/slot 5000.00>, releasing <cpu 0.00, memory 0.00>
+I1212 18:05:37.891322       1 predicates.go:839] predicates, allocate vc-021-ikhybg-worker
+I1212 18:05:37.891364       1 predicates.go:886] predicates, update pod default/x-restored allocate to node [vc-021-ikhybg-worker]
+I1212 18:05:37.891380       1 statement.go:319] Allocating operations ...
+I1212 18:05:37.891411       1 sub_job_info.go:196] Pod default/y-1 labels group=1,role=y,sample=recovery,worker=yes match selector "worker=yes"
+I1212 18:05:37.891430       1 sub_job_info.go:216] Pod default/y-1 matched MatchLabelKeys [group] with values [1]
+I1212 18:05:37.891444       1 statement.go:289] After allocated Task <default/y-1> to Node <vc-021-ikhybg-worker2>: idle <cpu 15900.00, memory 33598664704.00, ephemeral-storage 346058600448000.00, hugepages-1Gi 0.00, hugepages-2Mi 0.00, pods 105.00, vc015.volcano.sh/slot 2000.00>, used <cpu 100.00, memory 52428800.00, pods 5.00, vc015.volcano.sh/slot 6000.00>, releasing <cpu 0.00, memory 0.00>
+I1212 18:05:37.891465       1 predicates.go:839] predicates, allocate vc-021-ikhybg-worker2
+I1212 18:05:37.891502       1 predicates.go:886] predicates, update pod default/y-1 allocate to node [vc-021-ikhybg-worker2]
+I1212 18:05:37.891519       1 statement.go:319] Allocating operations ...
+I1212 18:05:37.891530       1 sub_job_info.go:196] Pod default/y-0 labels group=1,role=y,sample=recovery,worker=yes match selector "worker=yes"
+I1212 18:05:37.891543       1 sub_job_info.go:216] Pod default/y-0 matched MatchLabelKeys [group] with values [1]
+I1212 18:05:37.891555       1 statement.go:289] After allocated Task <default/y-0> to Node <vc-021-ikhybg-worker2>: idle <cpu 15900.00, memory 33598664704.00, ephemeral-storage 346058600448000.00, hugepages-1Gi 0.00, hugepages-2Mi 0.00, pods 104.00, vc015.volcano.sh/slot 0.00>, used <cpu 100.00, memory 52428800.00, pods 6.00, vc015.volcano.sh/slot 8000.00>, releasing <cpu 0.00, memory 0.00>
+I1212 18:05:37.891571       1 predicates.go:839] predicates, allocate vc-021-ikhybg-worker2
+I1212 18:05:37.891600       1 predicates.go:886] predicates, update pod default/y-0 allocate to node [vc-021-ikhybg-worker2]
+I1212 18:05:37.891611       1 statement.go:319] Allocating operations ...
+I1212 18:05:37.891622       1 allocate.go:778] "Allocate job to hyperNode success" job="default/recovery" hyperNode="zone-z"
+I1212 18:05:37.891637       1 statement.go:405] Committing operations ...
+I1212 18:05:37.891662       1 sub_job_info.go:196] Pod default/x-restored labels component=leader,group=0,role=x,sample=recovery,worker=yes match selector "worker=yes"
+I1212 18:05:37.891678       1 sub_job_info.go:216] Pod default/x-restored matched MatchLabelKeys [group] with values [0]
+I1212 18:05:37.891718       1 sub_job_info.go:196] Pod default/x-restored labels component=leader,group=0,role=x,sample=recovery,worker=yes match selector "worker=yes"
+I1212 18:05:37.891735       1 sub_job_info.go:216] Pod default/x-restored matched MatchLabelKeys [group] with values [0]
+I1212 18:05:37.891773       1 sub_job_info.go:196] Pod default/y-1 labels group=1,role=y,sample=recovery,worker=yes match selector "worker=yes"
+I1212 18:05:37.891790       1 sub_job_info.go:216] Pod default/y-1 matched MatchLabelKeys [group] with values [1]
+I1212 18:05:37.891828       1 sub_job_info.go:196] Pod default/y-1 labels group=1,role=y,sample=recovery,worker=yes match selector "worker=yes"
+I1212 18:05:37.891845       1 sub_job_info.go:216] Pod default/y-1 matched MatchLabelKeys [group] with values [1]
+I1212 18:05:37.891870       1 sub_job_info.go:196] Pod default/y-0 labels group=1,role=y,sample=recovery,worker=yes match selector "worker=yes"
+I1212 18:05:37.891887       1 sub_job_info.go:216] Pod default/y-0 matched MatchLabelKeys [group] with values [1]
+I1212 18:05:37.891912       1 sub_job_info.go:196] Pod default/y-0 labels group=1,role=y,sample=recovery,worker=yes match selector "worker=yes"
+I1212 18:05:37.891930       1 sub_job_info.go:216] Pod default/y-0 matched MatchLabelKeys [group] with values [1]
+I1212 18:05:37.891953       1 recorder.go:128] "update allocated hyperNode for job" job="default/recovery" old="rack-a" new="zone-z"
+I1212 18:05:37.891975       1 recorder.go:142] "update allocated hyperNode for subJob" subJob="default/recovery/worker-1" old="" new="rack-b"
+I1212 18:05:37.891989       1 allocate.go:507] Can not find jobs for queue default.
+I1212 18:05:37.892041       1 job_info.go:1242] job anchor/default actual: map[:1], ji.TaskMinAvailable: map[]
+I1212 18:05:37.892061       1 job_info.go:1242] job recovery/default actual: map[:4], ji.TaskMinAvailable: map[]
+I1212 18:05:37.899882       1 session.go:569] Close Session 2d866ab0-e187-4649-b47c-25f53bd953e2
+I1212 18:05:37.899899       1 scheduler.go:167] End scheduling ...
+I1212 18:05:37.900972       1 util.go:131] schedulerPodName  is responsible to PodGroup default/recovery
+I1212 18:05:37.901010       1 util.go:131] schedulerPodName  is responsible to PodGroup default/recovery
+I1212 18:05:37.908800       1 cache.go:1116] bind ok, latency 2.901677ms
+I1212 18:05:37.909641       1 cache.go:1116] bind ok, latency 3.75467ms
+I1212 18:05:37.909830       1 util.go:93] schedulerPodName  is responsible to Pod default/y-1
+I1212 18:05:37.909849       1 util.go:93] schedulerPodName  is responsible to Pod default/y-1
+I1212 18:05:37.909945       1 sub_job_info.go:196] Pod default/y-1 labels group=1,role=y,sample=recovery,worker=yes match selector "worker=yes"
+I1212 18:05:37.909967       1 sub_job_info.go:216] Pod default/y-1 matched MatchLabelKeys [group] with values [1]
+I1212 18:05:37.910003       1 event_handlers.go:602] Updated pod <default/y-1> in cache.
+I1212 18:05:37.910024       1 util.go:93] schedulerPodName  is responsible to Pod default/x-restored
+I1212 18:05:37.910030       1 util.go:93] schedulerPodName  is responsible to Pod default/x-restored
+I1212 18:05:37.910086       1 sub_job_info.go:196] Pod default/x-restored labels component=leader,group=0,role=x,sample=recovery,worker=yes match selector "worker=yes"
+I1212 18:05:37.910105       1 sub_job_info.go:216] Pod default/x-restored matched MatchLabelKeys [group] with values [0]
+I1212 18:05:37.910127       1 event_handlers.go:602] Updated pod <default/x-restored> in cache.
+I1212 18:05:37.910139       1 util.go:93] schedulerPodName  is responsible to Pod default/y-0
+I1212 18:05:37.910145       1 util.go:93] schedulerPodName  is responsible to Pod default/y-0
+I1212 18:05:37.910185       1 sub_job_info.go:196] Pod default/y-0 labels group=1,role=y,sample=recovery,worker=yes match selector "worker=yes"
+I1212 18:05:37.910193       1 sub_job_info.go:216] Pod default/y-0 matched MatchLabelKeys [group] with values [1]
+I1212 18:05:37.910206       1 event_handlers.go:602] Updated pod <default/y-0> in cache.
+I1212 18:05:37.910355       1 cache.go:1116] bind ok, latency 4.406898ms
+I1212 18:05:37.918651       1 util.go:93] schedulerPodName  is responsible to Pod default/y-1
+I1212 18:05:37.918672       1 util.go:93] schedulerPodName  is responsible to Pod default/y-1
+I1212 18:05:37.918768       1 sub_job_info.go:196] Pod default/y-1 labels group=1,role=y,sample=recovery,worker=yes match selector "worker=yes"
+I1212 18:05:37.918791       1 sub_job_info.go:216] Pod default/y-1 matched MatchLabelKeys [group] with values [1]
+I1212 18:05:37.918825       1 event_handlers.go:602] Updated pod <default/y-1> in cache.
+I1212 18:05:37.918844       1 util.go:93] schedulerPodName  is responsible to Pod default/x-restored
+I1212 18:05:37.918850       1 util.go:93] schedulerPodName  is responsible to Pod default/x-restored
+I1212 18:05:37.918892       1 sub_job_info.go:196] Pod default/x-restored labels component=leader,group=0,role=x,sample=recovery,worker=yes match selector "worker=yes"
+I1212 18:05:37.918906       1 sub_job_info.go:216] Pod default/x-restored matched MatchLabelKeys [group] with values [0]
+I1212 18:05:37.918925       1 event_handlers.go:602] Updated pod <default/x-restored> in cache.
+I1212 18:05:37.925589       1 util.go:93] schedulerPodName  is responsible to Pod default/y-0
+I1212 18:05:37.925614       1 util.go:93] schedulerPodName  is responsible to Pod default/y-0
+I1212 18:05:37.925704       1 sub_job_info.go:196] Pod default/y-0 labels group=1,role=y,sample=recovery,worker=yes match selector "worker=yes"
+I1212 18:05:37.925729       1 sub_job_info.go:216] Pod default/y-0 matched MatchLabelKeys [group] with values [1]
+I1212 18:05:37.925761       1 event_handlers.go:602] Updated pod <default/y-0> in cache.
+I1212 18:05:38.314805       1 util.go:93] schedulerPodName  is responsible to Pod default/y-1
+I1212 18:05:38.314828       1 util.go:93] schedulerPodName  is responsible to Pod default/y-1
+I1212 18:05:38.314960       1 sub_job_info.go:196] Pod default/y-1 labels group=1,role=y,sample=recovery,worker=yes match selector "worker=yes"
+I1212 18:05:38.314985       1 sub_job_info.go:216] Pod default/y-1 matched MatchLabelKeys [group] with values [1]
+I1212 18:05:38.315024       1 event_handlers.go:602] Updated pod <default/y-1> in cache.
+I1212 18:05:38.315048       1 util.go:93] schedulerPodName  is responsible to Pod default/x-restored
+I1212 18:05:38.315056       1 util.go:93] schedulerPodName  is responsible to Pod default/x-restored
+I1212 18:05:38.315119       1 sub_job_info.go:196] Pod default/x-restored labels component=leader,group=0,role=x,sample=recovery,worker=yes match selector "worker=yes"
+I1212 18:05:38.315131       1 sub_job_info.go:216] Pod default/x-restored matched MatchLabelKeys [group] with values [0]
+I1212 18:05:38.315166       1 event_handlers.go:602] Updated pod <default/x-restored> in cache.
+I1212 18:05:38.321804       1 util.go:93] schedulerPodName  is responsible to Pod default/y-0
+I1212 18:05:38.321820       1 util.go:93] schedulerPodName  is responsible to Pod default/y-0
+I1212 18:05:38.321904       1 sub_job_info.go:196] Pod default/y-0 labels group=1,role=y,sample=recovery,worker=yes match selector "worker=yes"
+I1212 18:05:38.321925       1 sub_job_info.go:216] Pod default/y-0 matched MatchLabelKeys [group] with values [1]
+I1212 18:05:38.321957       1 event_handlers.go:602] Updated pod <default/y-0> in cache.
+I1212 18:05:38.381495       1 util.go:93] schedulerPodName  is responsible to Pod default/y-1
+I1212 18:05:38.381519       1 util.go:93] schedulerPodName  is responsible to Pod default/y-1
+I1212 18:05:38.381643       1 sub_job_info.go:196] Pod default/y-1 labels group=1,role=y,sample=recovery,worker=yes match selector "worker=yes"
+I1212 18:05:38.381668       1 sub_job_info.go:216] Pod default/y-1 matched MatchLabelKeys [group] with values [1]
+I1212 18:05:38.381702       1 event_handlers.go:602] Updated pod <default/y-1> in cache.
+I1212 18:05:38.381720       1 util.go:93] schedulerPodName  is responsible to Pod default/x-restored
+I1212 18:05:38.381726       1 util.go:93] schedulerPodName  is responsible to Pod default/x-restored
+I1212 18:05:38.381766       1 sub_job_info.go:196] Pod default/x-restored labels component=leader,group=0,role=x,sample=recovery,worker=yes match selector "worker=yes"
+I1212 18:05:38.381780       1 sub_job_info.go:216] Pod default/x-restored matched MatchLabelKeys [group] with values [0]
+I1212 18:05:38.381817       1 event_handlers.go:602] Updated pod <default/x-restored> in cache.
+I1212 18:05:38.385846       1 util.go:93] schedulerPodName  is responsible to Pod default/y-0
+I1212 18:05:38.385879       1 util.go:93] schedulerPodName  is responsible to Pod default/y-0
+I1212 18:05:38.385962       1 sub_job_info.go:196] Pod default/y-0 labels group=1,role=y,sample=recovery,worker=yes match selector "worker=yes"
+I1212 18:05:38.385983       1 sub_job_info.go:216] Pod default/y-0 matched MatchLabelKeys [group] with values [1]
+I1212 18:05:38.386045       1 event_handlers.go:602] Updated pod <default/y-0> in cache.
+I1212 18:05:38.900461       1 scheduler.go:139] Start scheduling ...
+I1212 18:05:38.900771       1 cache.go:1700] The priority of job <default/anchor> is </0>
+I1212 18:05:38.900789       1 cache.go:1700] The priority of job <default/recovery> is </0>
+I1212 18:05:38.900840       1 sub_job_info.go:196] Pod default/y-0 labels group=1,role=y,sample=recovery,worker=yes match selector "worker=yes"
+I1212 18:05:38.900859       1 sub_job_info.go:216] Pod default/y-0 matched MatchLabelKeys [group] with values [1]
+I1212 18:05:38.900879       1 sub_job_info.go:196] Pod default/x-restored labels component=leader,group=0,role=x,sample=recovery,worker=yes match selector "worker=yes"
+I1212 18:05:38.900895       1 sub_job_info.go:216] Pod default/x-restored matched MatchLabelKeys [group] with values [0]
+I1212 18:05:38.900917       1 sub_job_info.go:196] Pod default/y-1 labels group=1,role=y,sample=recovery,worker=yes match selector "worker=yes"
+I1212 18:05:38.900935       1 sub_job_info.go:216] Pod default/y-1 matched MatchLabelKeys [group] with values [1]
+I1212 18:05:38.900955       1 sub_job_info.go:196] Pod default/x-running labels group=0,role=x,sample=recovery,worker=yes match selector "worker=yes"
+I1212 18:05:38.900968       1 sub_job_info.go:216] Pod default/x-running matched MatchLabelKeys [group] with values [0]
+I1212 18:05:38.901028       1 cache.go:1736] "SnapShot for scheduling" jobNum=2 QueueNum=2 NodeNum=4
+I1212 18:05:38.901074       1 cache.go:1739] "HyperNode snapShot for scheduling" tiers={"1":{"rack-a":{},"rack-b":{},"rack-c":{}},"2":{"zone-z":{}}} realNodesSet={"rack-a":{"vc-021-ikhybg-worker":{}},"rack-b":{"vc-021-ikhybg-worker2":{}},"rack-c":{"vc-021-ikhybg-worker3":{}},"zone-z":{"vc-021-ikhybg-worker":{},"vc-021-ikhybg-worker2":{},"vc-021-ikhybg-worker3":{}}} hyperNodesReadyToSchedule=true
+I1212 18:05:38.901115       1 session.go:1071] Start adjusting jobs' network topology spec according to hyperNodeTierNameMap map[rack:1 zone:2]
+I1212 18:05:38.901143       1 session.go:1114] Finish adjusting jobs' network topology spec according to hyperNodeTierNameMap map[rack:1 zone:2]
+I1212 18:05:38.901187       1 session.go:425] "Reconciled subJob allocated HyperNode after topology change" job="default/recovery" subJob="default/recovery/worker-1" old="" new="rack-b" hyperNodeGeneration=4
+I1212 18:05:38.901213       1 session.go:425] "Reconciled subJob allocated HyperNode after topology change" job="default/recovery" subJob="default/recovery/worker-0" old="" new="rack-a" hyperNodeGeneration=4
+I1212 18:05:38.901238       1 session.go:453] "Reconciled job allocated HyperNode after topology change" job="default/recovery" old="" new="zone-z" hyperNodeGeneration=4
+I1212 18:05:38.901258       1 session.go:322] Open Session 92c73d61-62e2-42f9-860e-2f08c77df77a with <2> Job and <2> Queues. HyperNodesReadyToSchedule: true
+I1212 18:05:38.901818       1 job_info.go:1242] job anchor/default actual: map[:1], ji.TaskMinAvailable: map[]
+I1212 18:05:38.901837       1 job_info.go:1242] job recovery/default actual: map[:4], ji.TaskMinAvailable: map[]
+I1212 18:05:38.901853       1 enqueue.go:86] Try to enqueue PodGroup to 0 Queues
+I1212 18:05:38.901866       1 allocate.go:1765] HyperNode tiers in session 92c73d61-62e2-42f9-860e-2f08c77df77a: tierCount=3 total=5; tier-3(tier=3): 1; zone(tier=2): 1; rack(tier=1): 3
+I1212 18:05:38.901872       1 job_info.go:1242] job anchor/default actual: map[:1], ji.TaskMinAvailable: map[]
+I1212 18:05:38.901895       1 job_info.go:1242] job recovery/default actual: map[:4], ji.TaskMinAvailable: map[]
+I1212 18:05:38.901918       1 allocate.go:274] Try to allocate resource: 0 Queues with nominated jobs, 0 Queues with regular jobs
+I1212 18:05:38.901935       1 job_info.go:1242] job anchor/default actual: map[:1], ji.TaskMinAvailable: map[]
+I1212 18:05:38.901954       1 job_info.go:1242] job recovery/default actual: map[:4], ji.TaskMinAvailable: map[]
+I1212 18:05:38.908000       1 util.go:131] schedulerPodName  is responsible to PodGroup default/recovery
+I1212 18:05:38.908013       1 util.go:131] schedulerPodName  is responsible to PodGroup default/recovery
+I1212 18:05:38.908022       1 session.go:569] Close Session 92c73d61-62e2-42f9-860e-2f08c77df77a
+I1212 18:05:38.908033       1 scheduler.go:167] End scheduling ...
+I1212 18:05:39.908522       1 scheduler.go:139] Start scheduling ...
+I1212 18:05:39.908771       1 cache.go:1700] The priority of job <default/recovery> is </0>
+I1212 18:05:39.908814       1 cache.go:1700] The priority of job <default/anchor> is </0>
+I1212 18:05:39.908826       1 sub_job_info.go:196] Pod default/x-running labels group=0,role=x,sample=recovery,worker=yes match selector "worker=yes"
+I1212 18:05:39.908840       1 sub_job_info.go:216] Pod default/x-running matched MatchLabelKeys [group] with values [0]
+I1212 18:05:39.908862       1 sub_job_info.go:196] Pod default/y-0 labels group=1,role=y,sample=recovery,worker=yes match selector "worker=yes"
+I1212 18:05:39.908875       1 sub_job_info.go:216] Pod default/y-0 matched MatchLabelKeys [group] with values [1]
+I1212 18:05:39.908892       1 sub_job_info.go:196] Pod default/x-restored labels component=leader,group=0,role=x,sample=recovery,worker=yes match selector "worker=yes"
+I1212 18:05:39.908905       1 sub_job_info.go:216] Pod default/x-restored matched MatchLabelKeys [group] with values [0]
+I1212 18:05:39.908919       1 sub_job_info.go:196] Pod default/y-1 labels group=1,role=y,sample=recovery,worker=yes match selector "worker=yes"
+I1212 18:05:39.908930       1 sub_job_info.go:216] Pod default/y-1 matched MatchLabelKeys [group] with values [1]
+I1212 18:05:39.908963       1 cache.go:1736] "SnapShot for scheduling" jobNum=2 QueueNum=2 NodeNum=4
+I1212 18:05:39.909011       1 cache.go:1739] "HyperNode snapShot for scheduling" tiers={"1":{"rack-a":{},"rack-b":{},"rack-c":{}},"2":{"zone-z":{}}} realNodesSet={"rack-a":{"vc-021-ikhybg-worker":{}},"rack-b":{"vc-021-ikhybg-worker2":{}},"rack-c":{"vc-021-ikhybg-worker3":{}},"zone-z":{"vc-021-ikhybg-worker":{},"vc-021-ikhybg-worker2":{},"vc-021-ikhybg-worker3":{}}} hyperNodesReadyToSchedule=true
+I1212 18:05:39.909046       1 session.go:1071] Start adjusting jobs' network topology spec according to hyperNodeTierNameMap map[rack:1 zone:2]
+I1212 18:05:39.909067       1 session.go:1114] Finish adjusting jobs' network topology spec according to hyperNodeTierNameMap map[rack:1 zone:2]
+I1212 18:05:39.909082       1 session.go:322] Open Session 4a2165ae-8b86-4f23-8152-f5f794c80a49 with <2> Job and <2> Queues. HyperNodesReadyToSchedule: true
+I1212 18:05:39.909553       1 job_info.go:1242] job anchor/default actual: map[:1], ji.TaskMinAvailable: map[]
+I1212 18:05:39.909569       1 job_info.go:1242] job recovery/default actual: map[:4], ji.TaskMinAvailable: map[]
+I1212 18:05:39.909584       1 enqueue.go:86] Try to enqueue PodGroup to 0 Queues
+I1212 18:05:39.909597       1 allocate.go:1765] HyperNode tiers in session 4a2165ae-8b86-4f23-8152-f5f794c80a49: tierCount=3 total=5; tier-3(tier=3): 1; zone(tier=2): 1; rack(tier=1): 3
+I1212 18:05:39.909603       1 job_info.go:1242] job recovery/default actual: map[:4], ji.TaskMinAvailable: map[]
+I1212 18:05:39.909617       1 job_info.go:1242] job anchor/default actual: map[:1], ji.TaskMinAvailable: map[]
+I1212 18:05:39.909628       1 allocate.go:274] Try to allocate resource: 0 Queues with nominated jobs, 0 Queues with regular jobs
+I1212 18:05:39.909640       1 job_info.go:1242] job anchor/default actual: map[:1], ji.TaskMinAvailable: map[]
+I1212 18:05:39.909649       1 job_info.go:1242] job recovery/default actual: map[:4], ji.TaskMinAvailable: map[]
+I1212 18:05:39.909766       1 session.go:569] Close Session 4a2165ae-8b86-4f23-8152-f5f794c80a49
+I1212 18:05:39.909783       1 scheduler.go:167] End scheduling ...
+I1212 18:05:40.910021       1 scheduler.go:139] Start scheduling ...
+I1212 18:05:40.910311       1 cache.go:1700] The priority of job <default/recovery> is </0>
+I1212 18:05:40.910333       1 cache.go:1700] The priority of job <default/anchor> is </0>
+I1212 18:05:40.910367       1 sub_job_info.go:196] Pod default/y-0 labels group=1,role=y,sample=recovery,worker=yes match selector "worker=yes"
+I1212 18:05:40.910388       1 sub_job_info.go:216] Pod default/y-0 matched MatchLabelKeys [group] with values [1]
+I1212 18:05:40.910433       1 sub_job_info.go:196] Pod default/x-restored labels component=leader,group=0,role=x,sample=recovery,worker=yes match selector "worker=yes"
+I1212 18:05:40.910449       1 sub_job_info.go:216] Pod default/x-restored matched MatchLabelKeys [group] with values [0]
+I1212 18:05:40.910482       1 sub_job_info.go:196] Pod default/y-1 labels group=1,role=y,sample=recovery,worker=yes match selector "worker=yes"
+I1212 18:05:40.910498       1 sub_job_info.go:216] Pod default/y-1 matched MatchLabelKeys [group] with values [1]
+I1212 18:05:40.910513       1 sub_job_info.go:196] Pod default/x-running labels group=0,role=x,sample=recovery,worker=yes match selector "worker=yes"
+I1212 18:05:40.910518       1 sub_job_info.go:216] Pod default/x-running matched MatchLabelKeys [group] with values [0]
+I1212 18:05:40.910550       1 cache.go:1736] "SnapShot for scheduling" jobNum=2 QueueNum=2 NodeNum=4
+I1212 18:05:40.910596       1 cache.go:1739] "HyperNode snapShot for scheduling" tiers={"1":{"rack-a":{},"rack-b":{},"rack-c":{}},"2":{"zone-z":{}}} realNodesSet={"rack-a":{"vc-021-ikhybg-worker":{}},"rack-b":{"vc-021-ikhybg-worker2":{}},"rack-c":{"vc-021-ikhybg-worker3":{}},"zone-z":{"vc-021-ikhybg-worker":{},"vc-021-ikhybg-worker2":{},"vc-021-ikhybg-worker3":{}}} hyperNodesReadyToSchedule=true
+I1212 18:05:40.910631       1 session.go:1071] Start adjusting jobs' network topology spec according to hyperNodeTierNameMap map[rack:1 zone:2]
+I1212 18:05:40.910652       1 session.go:1114] Finish adjusting jobs' network topology spec according to hyperNodeTierNameMap map[rack:1 zone:2]
+I1212 18:05:40.910674       1 session.go:322] Open Session b36e7682-27f5-4e49-803a-6c4a9acc17f4 with <2> Job and <2> Queues. HyperNodesReadyToSchedule: true
+I1212 18:05:40.911137       1 job_info.go:1242] job anchor/default actual: map[:1], ji.TaskMinAvailable: map[]
+I1212 18:05:40.911154       1 job_info.go:1242] job recovery/default actual: map[:4], ji.TaskMinAvailable: map[]
+I1212 18:05:40.911169       1 enqueue.go:86] Try to enqueue PodGroup to 0 Queues
+I1212 18:05:40.911181       1 allocate.go:1765] HyperNode tiers in session b36e7682-27f5-4e49-803a-6c4a9acc17f4: tierCount=3 total=5; tier-3(tier=3): 1; zone(tier=2): 1; rack(tier=1): 3
+I1212 18:05:40.911193       1 job_info.go:1242] job anchor/default actual: map[:1], ji.TaskMinAvailable: map[]
+I1212 18:05:40.911211       1 job_info.go:1242] job recovery/default actual: map[:4], ji.TaskMinAvailable: map[]
+I1212 18:05:40.911227       1 allocate.go:274] Try to allocate resource: 0 Queues with nominated jobs, 0 Queues with regular jobs
+I1212 18:05:40.911235       1 job_info.go:1242] job anchor/default actual: map[:1], ji.TaskMinAvailable: map[]
+I1212 18:05:40.911249       1 job_info.go:1242] job recovery/default actual: map[:4], ji.TaskMinAvailable: map[]
+I1212 18:05:40.911367       1 session.go:569] Close Session b36e7682-27f5-4e49-803a-6c4a9acc17f4
+I1212 18:05:40.911385       1 scheduler.go:167] End scheduling ...
+I1212 18:05:41.911681       1 scheduler.go:139] Start scheduling ...
+I1212 18:05:41.911937       1 cache.go:1700] The priority of job <default/recovery> is </0>
+I1212 18:05:41.911959       1 cache.go:1700] The priority of job <default/anchor> is </0>
+I1212 18:05:41.911996       1 sub_job_info.go:196] Pod default/x-running labels group=0,role=x,sample=recovery,worker=yes match selector "worker=yes"
+I1212 18:05:41.912011       1 sub_job_info.go:216] Pod default/x-running matched MatchLabelKeys [group] with values [0]
+I1212 18:05:41.912026       1 sub_job_info.go:196] Pod default/y-0 labels group=1,role=y,sample=recovery,worker=yes match selector "worker=yes"
+I1212 18:05:41.912039       1 sub_job_info.go:216] Pod default/y-0 matched MatchLabelKeys [group] with values [1]
+I1212 18:05:41.912056       1 sub_job_info.go:196] Pod default/x-restored labels component=leader,group=0,role=x,sample=recovery,worker=yes match selector "worker=yes"
+I1212 18:05:41.912070       1 sub_job_info.go:216] Pod default/x-restored matched MatchLabelKeys [group] with values [0]
+I1212 18:05:41.912087       1 sub_job_info.go:196] Pod default/y-1 labels group=1,role=y,sample=recovery,worker=yes match selector "worker=yes"
+I1212 18:05:41.912100       1 sub_job_info.go:216] Pod default/y-1 matched MatchLabelKeys [group] with values [1]
+I1212 18:05:41.912133       1 cache.go:1736] "SnapShot for scheduling" jobNum=2 QueueNum=2 NodeNum=4
+I1212 18:05:41.912181       1 cache.go:1739] "HyperNode snapShot for scheduling" tiers={"1":{"rack-a":{},"rack-b":{},"rack-c":{}},"2":{"zone-z":{}}} realNodesSet={"rack-a":{"vc-021-ikhybg-worker":{}},"rack-b":{"vc-021-ikhybg-worker2":{}},"rack-c":{"vc-021-ikhybg-worker3":{}},"zone-z":{"vc-021-ikhybg-worker":{},"vc-021-ikhybg-worker2":{},"vc-021-ikhybg-worker3":{}}} hyperNodesReadyToSchedule=true
+I1212 18:05:41.912210       1 session.go:1071] Start adjusting jobs' network topology spec according to hyperNodeTierNameMap map[rack:1 zone:2]
+I1212 18:05:41.912230       1 session.go:1114] Finish adjusting jobs' network topology spec according to hyperNodeTierNameMap map[rack:1 zone:2]
+I1212 18:05:41.912245       1 session.go:322] Open Session 55c0b18d-49a2-4c1f-8ea2-2446b78fae0f with <2> Job and <2> Queues. HyperNodesReadyToSchedule: true
+I1212 18:05:41.912691       1 job_info.go:1242] job anchor/default actual: map[:1], ji.TaskMinAvailable: map[]
+I1212 18:05:41.912710       1 job_info.go:1242] job recovery/default actual: map[:4], ji.TaskMinAvailable: map[]
+I1212 18:05:41.912725       1 enqueue.go:86] Try to enqueue PodGroup to 0 Queues
+I1212 18:05:41.912737       1 allocate.go:1765] HyperNode tiers in session 55c0b18d-49a2-4c1f-8ea2-2446b78fae0f: tierCount=3 total=5; tier-3(tier=3): 1; zone(tier=2): 1; rack(tier=1): 3
+I1212 18:05:41.912743       1 job_info.go:1242] job recovery/default actual: map[:4], ji.TaskMinAvailable: map[]
+I1212 18:05:41.912750       1 job_info.go:1242] job anchor/default actual: map[:1], ji.TaskMinAvailable: map[]
+I1212 18:05:41.912766       1 allocate.go:274] Try to allocate resource: 0 Queues with nominated jobs, 0 Queues with regular jobs
+I1212 18:05:41.912774       1 job_info.go:1242] job recovery/default actual: map[:4], ji.TaskMinAvailable: map[]
+I1212 18:05:41.912789       1 job_info.go:1242] job anchor/default actual: map[:1], ji.TaskMinAvailable: map[]
+I1212 18:05:41.912906       1 session.go:569] Close Session 55c0b18d-49a2-4c1f-8ea2-2446b78fae0f
+I1212 18:05:41.912924       1 scheduler.go:167] End scheduling ...
+I1212 18:05:42.913123       1 scheduler.go:139] Start scheduling ...
+I1212 18:05:42.913480       1 cache.go:1700] The priority of job <default/recovery> is </0>
+I1212 18:05:42.913522       1 cache.go:1700] The priority of job <default/anchor> is </0>
+I1212 18:05:42.913540       1 sub_job_info.go:196] Pod default/y-0 labels group=1,role=y,sample=recovery,worker=yes match selector "worker=yes"
+I1212 18:05:42.913560       1 sub_job_info.go:216] Pod default/y-0 matched MatchLabelKeys [group] with values [1]
+I1212 18:05:42.913588       1 sub_job_info.go:196] Pod default/x-restored labels component=leader,group=0,role=x,sample=recovery,worker=yes match selector "worker=yes"
+I1212 18:05:42.913607       1 sub_job_info.go:216] Pod default/x-restored matched MatchLabelKeys [group] with values [0]
+I1212 18:05:42.913632       1 sub_job_info.go:196] Pod default/y-1 labels group=1,role=y,sample=recovery,worker=yes match selector "worker=yes"
+I1212 18:05:42.913646       1 sub_job_info.go:216] Pod default/y-1 matched MatchLabelKeys [group] with values [1]
+I1212 18:05:42.913667       1 sub_job_info.go:196] Pod default/x-running labels group=0,role=x,sample=recovery,worker=yes match selector "worker=yes"
+I1212 18:05:42.913684       1 sub_job_info.go:216] Pod default/x-running matched MatchLabelKeys [group] with values [0]
+I1212 18:05:42.913725       1 cache.go:1736] "SnapShot for scheduling" jobNum=2 QueueNum=2 NodeNum=4
+I1212 18:05:42.913777       1 cache.go:1739] "HyperNode snapShot for scheduling" tiers={"1":{"rack-a":{},"rack-b":{},"rack-c":{}},"2":{"zone-z":{}}} realNodesSet={"rack-a":{"vc-021-ikhybg-worker":{}},"rack-b":{"vc-021-ikhybg-worker2":{}},"rack-c":{"vc-021-ikhybg-worker3":{}},"zone-z":{"vc-021-ikhybg-worker":{},"vc-021-ikhybg-worker2":{},"vc-021-ikhybg-worker3":{}}} hyperNodesReadyToSchedule=true
+I1212 18:05:42.913823       1 session.go:1071] Start adjusting jobs' network topology spec according to hyperNodeTierNameMap map[rack:1 zone:2]
+I1212 18:05:42.913847       1 session.go:1114] Finish adjusting jobs' network topology spec according to hyperNodeTierNameMap map[rack:1 zone:2]
+I1212 18:05:42.913870       1 session.go:322] Open Session c9662f8d-6b49-4ba6-8664-8a4dfebc35c8 with <2> Job and <2> Queues. HyperNodesReadyToSchedule: true
+I1212 18:05:42.914452       1 job_info.go:1242] job anchor/default actual: map[:1], ji.TaskMinAvailable: map[]
+I1212 18:05:42.914475       1 job_info.go:1242] job recovery/default actual: map[:4], ji.TaskMinAvailable: map[]
+I1212 18:05:42.914493       1 enqueue.go:86] Try to enqueue PodGroup to 0 Queues
+I1212 18:05:42.914507       1 allocate.go:1765] HyperNode tiers in session c9662f8d-6b49-4ba6-8664-8a4dfebc35c8: tierCount=3 total=5; tier-3(tier=3): 1; zone(tier=2): 1; rack(tier=1): 3
+I1212 18:05:42.914521       1 job_info.go:1242] job anchor/default actual: map[:1], ji.TaskMinAvailable: map[]
+I1212 18:05:42.914534       1 job_info.go:1242] job recovery/default actual: map[:4], ji.TaskMinAvailable: map[]
+I1212 18:05:42.914548       1 allocate.go:274] Try to allocate resource: 0 Queues with nominated jobs, 0 Queues with regular jobs
+I1212 18:05:42.914556       1 job_info.go:1242] job anchor/default actual: map[:1], ji.TaskMinAvailable: map[]
+I1212 18:05:42.914569       1 job_info.go:1242] job recovery/default actual: map[:4], ji.TaskMinAvailable: map[]
+I1212 18:05:42.914705       1 session.go:569] Close Session c9662f8d-6b49-4ba6-8664-8a4dfebc35c8
+I1212 18:05:42.914720       1 scheduler.go:167] End scheduling ...
+I1212 18:05:43.915818       1 scheduler.go:139] Start scheduling ...
+I1212 18:05:43.916127       1 cache.go:1700] The priority of job <default/recovery> is </0>
+I1212 18:05:43.916170       1 cache.go:1700] The priority of job <default/anchor> is </0>
+I1212 18:05:43.916192       1 sub_job_info.go:196] Pod default/x-running labels group=0,role=x,sample=recovery,worker=yes match selector "worker=yes"
+I1212 18:05:43.916214       1 sub_job_info.go:216] Pod default/x-running matched MatchLabelKeys [group] with values [0]
+I1212 18:05:43.916241       1 sub_job_info.go:196] Pod default/y-0 labels group=1,role=y,sample=recovery,worker=yes match selector "worker=yes"
+I1212 18:05:43.916258       1 sub_job_info.go:216] Pod default/y-0 matched MatchLabelKeys [group] with values [1]
+I1212 18:05:43.916274       1 sub_job_info.go:196] Pod default/x-restored labels component=leader,group=0,role=x,sample=recovery,worker=yes match selector "worker=yes"
+I1212 18:05:43.916280       1 sub_job_info.go:216] Pod default/x-restored matched MatchLabelKeys [group] with values [0]
+I1212 18:05:43.916289       1 sub_job_info.go:196] Pod default/y-1 labels group=1,role=y,sample=recovery,worker=yes match selector "worker=yes"
+I1212 18:05:43.916300       1 sub_job_info.go:216] Pod default/y-1 matched MatchLabelKeys [group] with values [1]
+I1212 18:05:43.916343       1 cache.go:1736] "SnapShot for scheduling" jobNum=2 QueueNum=2 NodeNum=4
+I1212 18:05:43.916424       1 cache.go:1739] "HyperNode snapShot for scheduling" tiers={"1":{"rack-a":{},"rack-b":{},"rack-c":{}},"2":{"zone-z":{}}} realNodesSet={"rack-a":{"vc-021-ikhybg-worker":{}},"rack-b":{"vc-021-ikhybg-worker2":{}},"rack-c":{"vc-021-ikhybg-worker3":{}},"zone-z":{"vc-021-ikhybg-worker":{},"vc-021-ikhybg-worker2":{},"vc-021-ikhybg-worker3":{}}} hyperNodesReadyToSchedule=true
+I1212 18:05:43.916470       1 session.go:1071] Start adjusting jobs' network topology spec according to hyperNodeTierNameMap map[rack:1 zone:2]
+I1212 18:05:43.916496       1 session.go:1114] Finish adjusting jobs' network topology spec according to hyperNodeTierNameMap map[rack:1 zone:2]
+I1212 18:05:43.916515       1 session.go:322] Open Session 70637414-b965-4b08-a0f6-620d8ada8b29 with <2> Job and <2> Queues. HyperNodesReadyToSchedule: true
+I1212 18:05:43.917012       1 job_info.go:1242] job anchor/default actual: map[:1], ji.TaskMinAvailable: map[]
+I1212 18:05:43.917031       1 job_info.go:1242] job recovery/default actual: map[:4], ji.TaskMinAvailable: map[]
+I1212 18:05:43.917046       1 enqueue.go:86] Try to enqueue PodGroup to 0 Queues
+I1212 18:05:43.917059       1 allocate.go:1765] HyperNode tiers in session 70637414-b965-4b08-a0f6-620d8ada8b29: tierCount=3 total=5; tier-3(tier=3): 1; zone(tier=2): 1; rack(tier=1): 3
+I1212 18:05:43.917079       1 job_info.go:1242] job recovery/default actual: map[:4], ji.TaskMinAvailable: map[]
+I1212 18:05:43.917098       1 job_info.go:1242] job anchor/default actual: map[:1], ji.TaskMinAvailable: map[]
+I1212 18:05:43.917109       1 allocate.go:274] Try to allocate resource: 0 Queues with nominated jobs, 0 Queues with regular jobs
+I1212 18:05:43.917115       1 job_info.go:1242] job anchor/default actual: map[:1], ji.TaskMinAvailable: map[]
+I1212 18:05:43.917127       1 job_info.go:1242] job recovery/default actual: map[:4], ji.TaskMinAvailable: map[]
+I1212 18:05:43.917240       1 session.go:569] Close Session 70637414-b965-4b08-a0f6-620d8ada8b29
+I1212 18:05:43.917256       1 scheduler.go:167] End scheduling ...
+I1212 18:05:44.917698       1 scheduler.go:139] Start scheduling ...
+I1212 18:05:44.917937       1 cache.go:1700] The priority of job <default/recovery> is </0>
+I1212 18:05:44.917974       1 cache.go:1700] The priority of job <default/anchor> is </0>
+I1212 18:05:44.917993       1 sub_job_info.go:196] Pod default/x-running labels group=0,role=x,sample=recovery,worker=yes match selector "worker=yes"
+I1212 18:05:44.918018       1 sub_job_info.go:216] Pod default/x-running matched MatchLabelKeys [group] with values [0]
+I1212 18:05:44.918037       1 sub_job_info.go:196] Pod default/y-0 labels group=1,role=y,sample=recovery,worker=yes match selector "worker=yes"
+I1212 18:05:44.918050       1 sub_job_info.go:216] Pod default/y-0 matched MatchLabelKeys [group] with values [1]
+I1212 18:05:44.918075       1 sub_job_info.go:196] Pod default/x-restored labels component=leader,group=0,role=x,sample=recovery,worker=yes match selector "worker=yes"
+I1212 18:05:44.918087       1 sub_job_info.go:216] Pod default/x-restored matched MatchLabelKeys [group] with values [0]
+I1212 18:05:44.918102       1 sub_job_info.go:196] Pod default/y-1 labels group=1,role=y,sample=recovery,worker=yes match selector "worker=yes"
+I1212 18:05:44.918115       1 sub_job_info.go:216] Pod default/y-1 matched MatchLabelKeys [group] with values [1]
+I1212 18:05:44.918149       1 cache.go:1736] "SnapShot for scheduling" jobNum=2 QueueNum=2 NodeNum=4
+I1212 18:05:44.918197       1 cache.go:1739] "HyperNode snapShot for scheduling" tiers={"1":{"rack-a":{},"rack-b":{},"rack-c":{}},"2":{"zone-z":{}}} realNodesSet={"rack-a":{"vc-021-ikhybg-worker":{}},"rack-b":{"vc-021-ikhybg-worker2":{}},"rack-c":{"vc-021-ikhybg-worker3":{}},"zone-z":{"vc-021-ikhybg-worker":{},"vc-021-ikhybg-worker2":{},"vc-021-ikhybg-worker3":{}}} hyperNodesReadyToSchedule=true
+I1212 18:05:44.918238       1 session.go:1071] Start adjusting jobs' network topology spec according to hyperNodeTierNameMap map[rack:1 zone:2]
+I1212 18:05:44.918259       1 session.go:1114] Finish adjusting jobs' network topology spec according to hyperNodeTierNameMap map[rack:1 zone:2]
+I1212 18:05:44.918273       1 session.go:322] Open Session c33551e6-28d5-4867-8262-8327df90432f with <2> Job and <2> Queues. HyperNodesReadyToSchedule: true
+I1212 18:05:44.918802       1 job_info.go:1242] job anchor/default actual: map[:1], ji.TaskMinAvailable: map[]
+I1212 18:05:44.918821       1 job_info.go:1242] job recovery/default actual: map[:4], ji.TaskMinAvailable: map[]
+I1212 18:05:44.918837       1 enqueue.go:86] Try to enqueue PodGroup to 0 Queues
+I1212 18:05:44.918848       1 allocate.go:1765] HyperNode tiers in session c33551e6-28d5-4867-8262-8327df90432f: tierCount=3 total=5; tier-3(tier=3): 1; zone(tier=2): 1; rack(tier=1): 3
+I1212 18:05:44.918853       1 job_info.go:1242] job anchor/default actual: map[:1], ji.TaskMinAvailable: map[]
+I1212 18:05:44.918861       1 job_info.go:1242] job recovery/default actual: map[:4], ji.TaskMinAvailable: map[]
+I1212 18:05:44.918876       1 allocate.go:274] Try to allocate resource: 0 Queues with nominated jobs, 0 Queues with regular jobs
+I1212 18:05:44.918884       1 job_info.go:1242] job recovery/default actual: map[:4], ji.TaskMinAvailable: map[]
+I1212 18:05:44.918898       1 job_info.go:1242] job anchor/default actual: map[:1], ji.TaskMinAvailable: map[]
+I1212 18:05:44.919055       1 session.go:569] Close Session c33551e6-28d5-4867-8262-8327df90432f
+I1212 18:05:44.919079       1 scheduler.go:167] End scheduling ...
+I1212 18:05:45.920005       1 scheduler.go:139] Start scheduling ...
+I1212 18:05:45.920281       1 cache.go:1700] The priority of job <default/anchor> is </0>
+I1212 18:05:45.920336       1 cache.go:1700] The priority of job <default/recovery> is </0>
+I1212 18:05:45.920449       1 sub_job_info.go:196] Pod default/x-running labels group=0,role=x,sample=recovery,worker=yes match selector "worker=yes"
+I1212 18:05:45.920475       1 sub_job_info.go:216] Pod default/x-running matched MatchLabelKeys [group] with values [0]
+I1212 18:05:45.920501       1 sub_job_info.go:196] Pod default/y-0 labels group=1,role=y,sample=recovery,worker=yes match selector "worker=yes"
+I1212 18:05:45.920507       1 sub_job_info.go:216] Pod default/y-0 matched MatchLabelKeys [group] with values [1]
+I1212 18:05:45.920517       1 sub_job_info.go:196] Pod default/x-restored labels component=leader,group=0,role=x,sample=recovery,worker=yes match selector "worker=yes"
+I1212 18:05:45.920531       1 sub_job_info.go:216] Pod default/x-restored matched MatchLabelKeys [group] with values [0]
+I1212 18:05:45.920547       1 sub_job_info.go:196] Pod default/y-1 labels group=1,role=y,sample=recovery,worker=yes match selector "worker=yes"
+I1212 18:05:45.920561       1 sub_job_info.go:216] Pod default/y-1 matched MatchLabelKeys [group] with values [1]
+I1212 18:05:45.920606       1 cache.go:1736] "SnapShot for scheduling" jobNum=2 QueueNum=2 NodeNum=4
+I1212 18:05:45.920707       1 cache.go:1739] "HyperNode snapShot for scheduling" tiers={"1":{"rack-a":{},"rack-b":{},"rack-c":{}},"2":{"zone-z":{}}} realNodesSet={"rack-a":{"vc-021-ikhybg-worker":{}},"rack-b":{"vc-021-ikhybg-worker2":{}},"rack-c":{"vc-021-ikhybg-worker3":{}},"zone-z":{"vc-021-ikhybg-worker":{},"vc-021-ikhybg-worker2":{},"vc-021-ikhybg-worker3":{}}} hyperNodesReadyToSchedule=true
+I1212 18:05:45.920764       1 session.go:1071] Start adjusting jobs' network topology spec according to hyperNodeTierNameMap map[rack:1 zone:2]
+I1212 18:05:45.920788       1 session.go:1114] Finish adjusting jobs' network topology spec according to hyperNodeTierNameMap map[rack:1 zone:2]
+I1212 18:05:45.920806       1 session.go:322] Open Session 0b3eaf0f-2b65-4308-8c5e-688be827ed7a with <2> Job and <2> Queues. HyperNodesReadyToSchedule: true
+I1212 18:05:45.921356       1 job_info.go:1242] job recovery/default actual: map[:4], ji.TaskMinAvailable: map[]
+I1212 18:05:45.921382       1 job_info.go:1242] job anchor/default actual: map[:1], ji.TaskMinAvailable: map[]
+I1212 18:05:45.921417       1 enqueue.go:86] Try to enqueue PodGroup to 0 Queues
+I1212 18:05:45.921434       1 allocate.go:1765] HyperNode tiers in session 0b3eaf0f-2b65-4308-8c5e-688be827ed7a: tierCount=3 total=5; tier-3(tier=3): 1; zone(tier=2): 1; rack(tier=1): 3
+I1212 18:05:45.921449       1 job_info.go:1242] job anchor/default actual: map[:1], ji.TaskMinAvailable: map[]
+I1212 18:05:45.921462       1 job_info.go:1242] job recovery/default actual: map[:4], ji.TaskMinAvailable: map[]
+I1212 18:05:45.921478       1 allocate.go:274] Try to allocate resource: 0 Queues with nominated jobs, 0 Queues with regular jobs
+I1212 18:05:45.921487       1 job_info.go:1242] job anchor/default actual: map[:1], ji.TaskMinAvailable: map[]
+I1212 18:05:45.921503       1 job_info.go:1242] job recovery/default actual: map[:4], ji.TaskMinAvailable: map[]
+I1212 18:05:45.921682       1 session.go:569] Close Session 0b3eaf0f-2b65-4308-8c5e-688be827ed7a
+I1212 18:05:45.921702       1 scheduler.go:167] End scheduling ...
+I1212 18:05:46.922173       1 scheduler.go:139] Start scheduling ...
+I1212 18:05:46.922494       1 cache.go:1700] The priority of job <default/recovery> is </0>
+I1212 18:05:46.922513       1 cache.go:1700] The priority of job <default/anchor> is </0>
+I1212 18:05:46.922560       1 sub_job_info.go:196] Pod default/x-running labels group=0,role=x,sample=recovery,worker=yes match selector "worker=yes"
+I1212 18:05:46.922580       1 sub_job_info.go:216] Pod default/x-running matched MatchLabelKeys [group] with values [0]
+I1212 18:05:46.922599       1 sub_job_info.go:196] Pod default/y-0 labels group=1,role=y,sample=recovery,worker=yes match selector "worker=yes"
+I1212 18:05:46.922611       1 sub_job_info.go:216] Pod default/y-0 matched MatchLabelKeys [group] with values [1]
+I1212 18:05:46.922626       1 sub_job_info.go:196] Pod default/x-restored labels component=leader,group=0,role=x,sample=recovery,worker=yes match selector "worker=yes"
+I1212 18:05:46.922637       1 sub_job_info.go:216] Pod default/x-restored matched MatchLabelKeys [group] with values [0]
+I1212 18:05:46.922651       1 sub_job_info.go:196] Pod default/y-1 labels group=1,role=y,sample=recovery,worker=yes match selector "worker=yes"
+I1212 18:05:46.922668       1 sub_job_info.go:216] Pod default/y-1 matched MatchLabelKeys [group] with values [1]
+I1212 18:05:46.922708       1 cache.go:1736] "SnapShot for scheduling" jobNum=2 QueueNum=2 NodeNum=4
+I1212 18:05:46.922754       1 cache.go:1739] "HyperNode snapShot for scheduling" tiers={"1":{"rack-a":{},"rack-b":{},"rack-c":{}},"2":{"zone-z":{}}} realNodesSet={"rack-a":{"vc-021-ikhybg-worker":{}},"rack-b":{"vc-021-ikhybg-worker2":{}},"rack-c":{"vc-021-ikhybg-worker3":{}},"zone-z":{"vc-021-ikhybg-worker":{},"vc-021-ikhybg-worker2":{},"vc-021-ikhybg-worker3":{}}} hyperNodesReadyToSchedule=true
+I1212 18:05:46.922795       1 session.go:1071] Start adjusting jobs' network topology spec according to hyperNodeTierNameMap map[rack:1 zone:2]
+I1212 18:05:46.922816       1 session.go:1114] Finish adjusting jobs' network topology spec according to hyperNodeTierNameMap map[rack:1 zone:2]
+I1212 18:05:46.922829       1 session.go:322] Open Session 4ec37873-1cba-45d2-a0f6-f89ae201248a with <2> Job and <2> Queues. HyperNodesReadyToSchedule: true
+I1212 18:05:46.924577       1 job_info.go:1242] job anchor/default actual: map[:1], ji.TaskMinAvailable: map[]
+I1212 18:05:46.924680       1 job_info.go:1242] job recovery/default actual: map[:4], ji.TaskMinAvailable: map[]
+I1212 18:05:46.924743       1 enqueue.go:86] Try to enqueue PodGroup to 0 Queues
+I1212 18:05:46.924802       1 allocate.go:1765] HyperNode tiers in session 4ec37873-1cba-45d2-a0f6-f89ae201248a: tierCount=3 total=5; tier-3(tier=3): 1; zone(tier=2): 1; rack(tier=1): 3
+I1212 18:05:46.924860       1 job_info.go:1242] job anchor/default actual: map[:1], ji.TaskMinAvailable: map[]
+I1212 18:05:46.925128       1 job_info.go:1242] job recovery/default actual: map[:4], ji.TaskMinAvailable: map[]
+I1212 18:05:46.925151       1 allocate.go:274] Try to allocate resource: 0 Queues with nominated jobs, 0 Queues with regular jobs
+I1212 18:05:46.925171       1 job_info.go:1242] job anchor/default actual: map[:1], ji.TaskMinAvailable: map[]
+I1212 18:05:46.925188       1 job_info.go:1242] job recovery/default actual: map[:4], ji.TaskMinAvailable: map[]
+I1212 18:05:46.925309       1 session.go:569] Close Session 4ec37873-1cba-45d2-a0f6-f89ae201248a
+I1212 18:05:46.925327       1 scheduler.go:167] End scheduling ...
+I1212 18:05:47.926125       1 scheduler.go:139] Start scheduling ...
+I1212 18:05:47.926474       1 cache.go:1700] The priority of job <default/recovery> is </0>
+I1212 18:05:47.926534       1 cache.go:1700] The priority of job <default/anchor> is </0>
+I1212 18:05:47.926541       1 sub_job_info.go:196] Pod default/x-running labels group=0,role=x,sample=recovery,worker=yes match selector "worker=yes"
+I1212 18:05:47.926648       1 sub_job_info.go:216] Pod default/x-running matched MatchLabelKeys [group] with values [0]
+I1212 18:05:47.926709       1 sub_job_info.go:196] Pod default/y-0 labels group=1,role=y,sample=recovery,worker=yes match selector "worker=yes"
+I1212 18:05:47.926737       1 sub_job_info.go:216] Pod default/y-0 matched MatchLabelKeys [group] with values [1]
+I1212 18:05:47.926764       1 sub_job_info.go:196] Pod default/x-restored labels component=leader,group=0,role=x,sample=recovery,worker=yes match selector "worker=yes"
+I1212 18:05:47.926785       1 sub_job_info.go:216] Pod default/x-restored matched MatchLabelKeys [group] with values [0]
+I1212 18:05:47.926808       1 sub_job_info.go:196] Pod default/y-1 labels group=1,role=y,sample=recovery,worker=yes match selector "worker=yes"
+I1212 18:05:47.926827       1 sub_job_info.go:216] Pod default/y-1 matched MatchLabelKeys [group] with values [1]
+I1212 18:05:47.926910       1 cache.go:1736] "SnapShot for scheduling" jobNum=2 QueueNum=2 NodeNum=4
+I1212 18:05:47.926971       1 cache.go:1739] "HyperNode snapShot for scheduling" tiers={"1":{"rack-a":{},"rack-b":{},"rack-c":{}},"2":{"zone-z":{}}} realNodesSet={"rack-a":{"vc-021-ikhybg-worker":{}},"rack-b":{"vc-021-ikhybg-worker2":{}},"rack-c":{"vc-021-ikhybg-worker3":{}},"zone-z":{"vc-021-ikhybg-worker":{},"vc-021-ikhybg-worker2":{},"vc-021-ikhybg-worker3":{}}} hyperNodesReadyToSchedule=true
+I1212 18:05:47.927024       1 session.go:1071] Start adjusting jobs' network topology spec according to hyperNodeTierNameMap map[rack:1 zone:2]
+I1212 18:05:47.927053       1 session.go:1114] Finish adjusting jobs' network topology spec according to hyperNodeTierNameMap map[rack:1 zone:2]
+I1212 18:05:47.927073       1 session.go:322] Open Session a130a42c-62cc-4914-8810-4817c0352da0 with <2> Job and <2> Queues. HyperNodesReadyToSchedule: true
+I1212 18:05:47.927706       1 job_info.go:1242] job anchor/default actual: map[:1], ji.TaskMinAvailable: map[]
+I1212 18:05:47.927727       1 job_info.go:1242] job recovery/default actual: map[:4], ji.TaskMinAvailable: map[]
+I1212 18:05:47.927744       1 enqueue.go:86] Try to enqueue PodGroup to 0 Queues
+I1212 18:05:47.927759       1 allocate.go:1765] HyperNode tiers in session a130a42c-62cc-4914-8810-4817c0352da0: tierCount=3 total=5; tier-3(tier=3): 1; zone(tier=2): 1; rack(tier=1): 3
+I1212 18:05:47.927767       1 job_info.go:1242] job anchor/default actual: map[:1], ji.TaskMinAvailable: map[]
+I1212 18:05:47.927781       1 job_info.go:1242] job recovery/default actual: map[:4], ji.TaskMinAvailable: map[]
+I1212 18:05:47.927806       1 allocate.go:274] Try to allocate resource: 0 Queues with nominated jobs, 0 Queues with regular jobs
+I1212 18:05:47.927817       1 job_info.go:1242] job recovery/default actual: map[:4], ji.TaskMinAvailable: map[]
+I1212 18:05:47.927837       1 job_info.go:1242] job anchor/default actual: map[:1], ji.TaskMinAvailable: map[]
+I1212 18:05:47.928002       1 session.go:569] Close Session a130a42c-62cc-4914-8810-4817c0352da0
+I1212 18:05:47.928020       1 scheduler.go:167] End scheduling ...
+I1212 18:05:48.928793       1 scheduler.go:139] Start scheduling ...
+I1212 18:05:48.929099       1 cache.go:1700] The priority of job <default/recovery> is </0>
+I1212 18:05:48.929119       1 cache.go:1700] The priority of job <default/anchor> is </0>
+I1212 18:05:48.929173       1 sub_job_info.go:196] Pod default/y-0 labels group=1,role=y,sample=recovery,worker=yes match selector "worker=yes"
+I1212 18:05:48.929199       1 sub_job_info.go:216] Pod default/y-0 matched MatchLabelKeys [group] with values [1]
+I1212 18:05:48.929226       1 sub_job_info.go:196] Pod default/x-restored labels component=leader,group=0,role=x,sample=recovery,worker=yes match selector "worker=yes"
+I1212 18:05:48.929244       1 sub_job_info.go:216] Pod default/x-restored matched MatchLabelKeys [group] with values [0]
+I1212 18:05:48.929263       1 sub_job_info.go:196] Pod default/y-1 labels group=1,role=y,sample=recovery,worker=yes match selector "worker=yes"
+I1212 18:05:48.929277       1 sub_job_info.go:216] Pod default/y-1 matched MatchLabelKeys [group] with values [1]
+I1212 18:05:48.929294       1 sub_job_info.go:196] Pod default/x-running labels group=0,role=x,sample=recovery,worker=yes match selector "worker=yes"
+I1212 18:05:48.929308       1 sub_job_info.go:216] Pod default/x-running matched MatchLabelKeys [group] with values [0]
+I1212 18:05:48.929350       1 cache.go:1736] "SnapShot for scheduling" jobNum=2 QueueNum=2 NodeNum=4
+I1212 18:05:48.929430       1 cache.go:1739] "HyperNode snapShot for scheduling" tiers={"1":{"rack-a":{},"rack-b":{},"rack-c":{}},"2":{"zone-z":{}}} realNodesSet={"rack-a":{"vc-021-ikhybg-worker":{}},"rack-b":{"vc-021-ikhybg-worker2":{}},"rack-c":{"vc-021-ikhybg-worker3":{}},"zone-z":{"vc-021-ikhybg-worker":{},"vc-021-ikhybg-worker2":{},"vc-021-ikhybg-worker3":{}}} hyperNodesReadyToSchedule=true
+I1212 18:05:48.929474       1 session.go:1071] Start adjusting jobs' network topology spec according to hyperNodeTierNameMap map[rack:1 zone:2]
+I1212 18:05:48.929500       1 session.go:1114] Finish adjusting jobs' network topology spec according to hyperNodeTierNameMap map[rack:1 zone:2]
+I1212 18:05:48.929529       1 session.go:322] Open Session 801a86e8-366e-4b2e-b3b0-07f153262ea8 with <2> Job and <2> Queues. HyperNodesReadyToSchedule: true
+I1212 18:05:48.930094       1 job_info.go:1242] job anchor/default actual: map[:1], ji.TaskMinAvailable: map[]
+I1212 18:05:48.930115       1 job_info.go:1242] job recovery/default actual: map[:4], ji.TaskMinAvailable: map[]
+I1212 18:05:48.930133       1 enqueue.go:86] Try to enqueue PodGroup to 0 Queues
+I1212 18:05:48.930149       1 allocate.go:1765] HyperNode tiers in session 801a86e8-366e-4b2e-b3b0-07f153262ea8: tierCount=3 total=5; tier-3(tier=3): 1; zone(tier=2): 1; rack(tier=1): 3
+I1212 18:05:48.930155       1 job_info.go:1242] job anchor/default actual: map[:1], ji.TaskMinAvailable: map[]
+I1212 18:05:48.930165       1 job_info.go:1242] job recovery/default actual: map[:4], ji.TaskMinAvailable: map[]
+I1212 18:05:48.930186       1 allocate.go:274] Try to allocate resource: 0 Queues with nominated jobs, 0 Queues with regular jobs
+I1212 18:05:48.930206       1 job_info.go:1242] job anchor/default actual: map[:1], ji.TaskMinAvailable: map[]
+I1212 18:05:48.930217       1 job_info.go:1242] job recovery/default actual: map[:4], ji.TaskMinAvailable: map[]
+I1212 18:05:48.930360       1 session.go:569] Close Session 801a86e8-366e-4b2e-b3b0-07f153262ea8
+I1212 18:05:48.930377       1 scheduler.go:167] End scheduling ...

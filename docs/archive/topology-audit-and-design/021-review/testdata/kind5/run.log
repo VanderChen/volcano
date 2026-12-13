@@ -1,0 +1,407 @@
+ 18:04:30 up 17 days, 13:34,  1 user,  load average: 0.40, 0.18, 0.06
+16
+               total        used        free      shared  buff/cache   available
+Mem:              31           0          28           0           2          30
+Swap:              0           0           0
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/sda        323G   20G  287G   7% /
+helm: OK
+base.tar: OK
+vc-scheduler: OK
+=== 18:04:30 vc-021-ikhybg 17de98e0524ff42cb240a252e07cead54f94a116
+ 18:04:30 up 17 days, 13:34,  1 user,  load average: 0.40, 0.18, 0.06
+16
+               total        used        free      shared  buff/cache   available
+Mem:              31           0          28           0           2          30
+Swap:              0           0           0
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/sda        323G   20G  287G   7% /
+fs.inotify.max_user_instances = 256
+nodes=0 inotify=23/256
+a9741738cc580ab8f8ade1570476589a8070c3de0c3a167adaeab80d70cbef06
+Creating cluster "vc-021-ikhybg" ...
+ • Ensuring node image (kindest/node) 🖼️  ...
+WARNING: Overriding docker network due to KIND_EXPERIMENTAL_DOCKER_NETWORK
+WARNING: Here be dragons! This is not supported currently.
+ ✓ Ensuring node image (kindest/node) 🖼️
+ • Preparing nodes 📦 📦 📦 📦   ...
+ ✓ Preparing nodes 📦 📦 📦 📦
+ • Writing configuration 📜  ...
+ ✓ Writing configuration 📜
+ • Starting control-plane 🕹️  ...
+ ✓ Starting control-plane 🕹️
+ • Installing CNI 🔌  ...
+ ✓ Installing CNI 🔌
+ • Installing StorageClass 💾  ...
+ ✓ Installing StorageClass 💾
+ • Joining worker nodes 🚜  ...
+ ✓ Joining worker nodes 🚜
+ • Waiting ≤ 2m0s for control-plane = Ready ⏳  ...
+ ✓ Waiting ≤ 2m0s for control-plane = Ready ⏳
+ • Ready after 6s 💚
+Set kubectl context to "kind-vc-021-ikhybg"
+You can now use your cluster with:
+
+kubectl cluster-info --context kind-vc-021-ikhybg
+
+Have a nice day! 👋
+"v1.37.0"
+NAME                          STATUS     ROLES           AGE   VERSION   INTERNAL-IP   EXTERNAL-IP   OS-IMAGE                       KERNEL-VERSION              CONTAINER-RUNTIME
+vc-021-ikhybg-control-plane   Ready      control-plane   22s   v1.37.0   172.20.0.2    <none>        Debian GNU/Linux 13 (trixie)   6.8.0-139-generic (amd64)   containerd://2.3.4
+vc-021-ikhybg-worker          NotReady   <none>          7s    v1.37.0   172.20.0.3    <none>        Debian GNU/Linux 13 (trixie)   6.8.0-139-generic (amd64)   containerd://2.3.4
+vc-021-ikhybg-worker2         NotReady   <none>          7s    v1.37.0   172.20.0.5    <none>        Debian GNU/Linux 13 (trixie)   6.8.0-139-generic (amd64)   containerd://2.3.4
+vc-021-ikhybg-worker3         NotReady   <none>          7s    v1.37.0   172.20.0.4    <none>        Debian GNU/Linux 13 (trixie)   6.8.0-139-generic (amd64)   containerd://2.3.4
+=== 18:04:57 building volcanosh/vc-scheduler:dev-021-ikhybg for linux/amd64
+ 18:04:57 up 17 days, 13:35,  1 user,  load average: 1.23, 0.40, 0.14
+16
+               total        used        free      shared  buff/cache   available
+Mem:              31           1          24           0           5          29
+Swap:              0           0           0
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/sda        323G   23G  284G   8% /
+42910ab405f93399979ef6949c8095f5501bdb7acf93bdea8ef969aae556bd9b  vc-scheduler
+sha256:e655bdb8f6a2e76bc2b4c368c462703d21951ba836bb23eb3a3c1915becfbf4d
+sha256:e655bdb8f6a2e76bc2b4c368c462703d21951ba836bb23eb3a3c1915becfbf4d amd64
+=== 18:05:00 loading local images
+Image: "volcanosh/vc-scheduler:dev-021-ikhybg" with ID "sha256:e655bdb8f6a2e76bc2b4c368c462703d21951ba836bb23eb3a3c1915becfbf4d" not yet present on node "vc-021-ikhybg-control-plane", loading...
+Image: "volcanosh/vc-scheduler:dev-021-ikhybg" with ID "sha256:e655bdb8f6a2e76bc2b4c368c462703d21951ba836bb23eb3a3c1915becfbf4d" not yet present on node "vc-021-ikhybg-worker3", loading...
+Image: "volcanosh/vc-scheduler:dev-021-ikhybg" with ID "sha256:e655bdb8f6a2e76bc2b4c368c462703d21951ba836bb23eb3a3c1915becfbf4d" not yet present on node "vc-021-ikhybg-worker", loading...
+Image: "volcanosh/vc-scheduler:dev-021-ikhybg" with ID "sha256:e655bdb8f6a2e76bc2b4c368c462703d21951ba836bb23eb3a3c1915becfbf4d" not yet present on node "vc-021-ikhybg-worker2", loading...
+=== 18:05:02 loading baseline
+=== 18:05:04 saving busybox linux/amd64
+=== 18:05:04 installing volcano
+walk.go:75: found symbolic link in path: /tmp/volcano-review021.vXPJVimX/chart/charts/jobflow/crd/v1 resolves to /tmp/volcano-review021.vXPJVimX/chart/charts/jobflow/crd/bases. Contents of linked file included and used
+walk.go:75: found symbolic link in path: /tmp/volcano-review021.vXPJVimX/chart/crd/v1 resolves to /tmp/volcano-review021.vXPJVimX/chart/crd/bases. Contents of linked file included and used
+NAME: volcano
+LAST DEPLOYED: Sat Dec 12 18:05:04 2026
+NAMESPACE: volcano-system
+STATUS: deployed
+REVISION: 1
+TEST SUITE: None
+NOTES:
+Thank you for installing volcano.
+
+Your release is named volcano.
+
+For more information on volcano, visit:
+https://volcano.sh/
+NAME                                  READY   STATUS      RESTARTS   AGE   IP           NODE                    NOMINATED NODE   READINESS GATES
+volcano-admission-7bd75f7f4d-sn76b    1/1     Running     0          2s    10.244.1.2   vc-021-ikhybg-worker2   <none>           <none>
+volcano-admission-init-qbr6m          0/1     Completed   0          5s    10.244.2.2   vc-021-ikhybg-worker3   <none>           <none>
+volcano-controllers-cb6db7d75-s4687   1/1     Running     0          2s    10.244.3.2   vc-021-ikhybg-worker    <none>           <none>
+volcano-scheduler-6658f475ff-2hlqs    1/1     Running     0          2s    10.244.2.3   vc-021-ikhybg-worker3   <none>           <none>
+134
+ 18:05:11 up 17 days, 13:35,  1 user,  load average: 1.49, 0.49, 0.17
+               total        used        free      shared  buff/cache   available
+Mem:              31           2          22           0           7          29
+Swap:              0           0           0
+Error from server (NotFound): queues.scheduling.volcano.sh "default" not found
+NAME      PARENT
+default   root
+NAME      PARENT
+default   root
+deployment.apps/volcano-scheduler scaled
+pod/volcano-scheduler-6658f475ff-2hlqs condition met
+node/vc-021-ikhybg-worker patched
+node/vc-021-ikhybg-worker labeled
+node/vc-021-ikhybg-worker2 patched
+node/vc-021-ikhybg-worker2 labeled
+node/vc-021-ikhybg-worker3 patched
+node/vc-021-ikhybg-worker3 labeled
+node/vc-021-ikhybg-worker labeled
+node/vc-021-ikhybg-worker2 labeled
+node/vc-021-ikhybg-worker2 labeled
+hypernode.topology.volcano.sh/rack-a created
+hypernode.topology.volcano.sh/rack-b created
+hypernode.topology.volcano.sh/rack-c created
+hypernode.topology.volcano.sh/zone-z created
+podgroup.scheduling.volcano.sh/anchor created
+pod/anchor created
+pod/anchor condition met
+=== 18:05:22 base
+Warning: resource configmaps/volcano-scheduler-configmap is missing the kubectl.kubernetes.io/last-applied-configuration annotation which is required by kubectl apply. kubectl apply should only be used on resources created declaratively by either kubectl create --save-config or kubectl apply. The missing annotation will be patched automatically.
+configmap/volcano-scheduler-configmap configured
+deployment.apps/volcano-scheduler image updated
+podgroup.scheduling.volcano.sh/recovery created
+pod/occupant-b created
+pod/occupant-c created
+pod/x-running created
+pod/x-restored created
+pod/y-0 created
+pod/y-1 created
+pod/x-running condition met
+pod/occupant-b condition met
+pod/occupant-c condition met
+deployment.apps/volcano-scheduler scaled
+Waiting for deployment "volcano-scheduler" rollout to finish: 0 of 1 updated replicas are available...
+deployment "volcano-scheduler" successfully rolled out
+volcano-scheduler-db585c4bd-j5c95 volcanosh/vc-scheduler:2006640ed881e632119eedb9d3fac82819402301 docker.io/library/import-2026-12-12@sha256:b190ac7f44eafe3130e95515c65c6e4c1b8595ab5828bb113d5e174be22b1d59
+NAME         READY   STATUS    RESTARTS   AGE   IP           NODE                    NOMINATED NODE   READINESS GATES
+anchor       1/1     Running   0          13s   10.244.3.3   vc-021-ikhybg-worker    <none>           <none>
+occupant-b   1/1     Running   0          12s   10.244.1.3   vc-021-ikhybg-worker2   <none>           <none>
+occupant-c   1/1     Running   0          12s   10.244.2.4   vc-021-ikhybg-worker3   <none>           <none>
+x-restored   1/1     Running   0          12s   10.244.3.5   vc-021-ikhybg-worker    <none>           <none>
+x-running    1/1     Running   0          12s   10.244.3.4   vc-021-ikhybg-worker    <none>           <none>
+y-0          1/1     Running   0          12s   10.244.1.5   vc-021-ikhybg-worker2   <none>           <none>
+y-1          1/1     Running   0          12s   10.244.1.4   vc-021-ikhybg-worker2   <none>           <none>
+podgroup.scheduling.volcano.sh "recovery" deleted from default namespace
+pod "occupant-b" deleted from default namespace
+pod "occupant-c" deleted from default namespace
+pod "x-running" deleted from default namespace
+pod "x-restored" deleted from default namespace
+pod "y-0" deleted from default namespace
+pod "y-1" deleted from default namespace
+deployment.apps/volcano-scheduler scaled
+pod/volcano-scheduler-db585c4bd-j5c95 condition met
+=== 18:05:36 off
+configmap/volcano-scheduler-configmap unchanged
+deployment.apps/volcano-scheduler image updated
+podgroup.scheduling.volcano.sh/recovery created
+pod/occupant-b created
+pod/occupant-c created
+pod/x-running created
+pod/x-restored created
+pod/y-0 created
+pod/y-1 created
+pod/x-running condition met
+pod/occupant-b condition met
+pod/occupant-c condition met
+deployment.apps/volcano-scheduler scaled
+Waiting for deployment "volcano-scheduler" rollout to finish: 0 of 1 updated replicas are available...
+deployment "volcano-scheduler" successfully rolled out
+volcano-scheduler-5bbd9cf675-c945n volcanosh/vc-scheduler:dev-021-ikhybg docker.io/library/import-2026-12-12@sha256:0238c600253870691721f830be88e3fa4868f707891bd8b98981b2e1a2b2fa32
+NAME         READY   STATUS    RESTARTS   AGE   IP           NODE                    NOMINATED NODE   READINESS GATES
+anchor       1/1     Running   0          26s   10.244.3.3   vc-021-ikhybg-worker    <none>           <none>
+occupant-b   1/1     Running   0          12s   10.244.1.6   vc-021-ikhybg-worker2   <none>           <none>
+occupant-c   1/1     Running   0          12s   10.244.2.6   vc-021-ikhybg-worker3   <none>           <none>
+x-restored   1/1     Running   0          12s   10.244.3.7   vc-021-ikhybg-worker    <none>           <none>
+x-running    1/1     Running   0          12s   10.244.3.6   vc-021-ikhybg-worker    <none>           <none>
+y-0          1/1     Running   0          12s   10.244.1.8   vc-021-ikhybg-worker2   <none>           <none>
+y-1          1/1     Running   0          12s   10.244.1.7   vc-021-ikhybg-worker2   <none>           <none>
+podgroup.scheduling.volcano.sh "recovery" deleted from default namespace
+pod "occupant-b" deleted from default namespace
+pod "occupant-c" deleted from default namespace
+pod "x-running" deleted from default namespace
+pod "x-restored" deleted from default namespace
+pod "y-0" deleted from default namespace
+pod "y-1" deleted from default namespace
+=== 18:05:49 off hard
+podgroup.scheduling.volcano.sh/job created
+pod/job-0 created
+pod/job-1 created
+pod/job-2 created
+pod/job-3 created
+NAME     READY   STATUS    RESTARTS   AGE   IP           NODE                   NOMINATED NODE   READINESS GATES
+anchor   1/1     Running   0          35s   10.244.3.3   vc-021-ikhybg-worker   <none>           <none>
+job-0    0/1     Pending   0          8s    <none>       <none>                 <none>           <none>
+job-1    0/1     Pending   0          8s    <none>       <none>                 <none>           <none>
+job-2    0/1     Pending   0          8s    <none>       <none>                 <none>           <none>
+job-3    0/1     Pending   0          8s    <none>       <none>                 <none>           <none>
+podgroup.scheduling.volcano.sh "job" deleted from default namespace
+pod "job-0" deleted from default namespace
+pod "job-1" deleted from default namespace
+pod "job-2" deleted from default namespace
+pod "job-3" deleted from default namespace
+=== 18:05:58 off missing
+podgroup.scheduling.volcano.sh/job created
+pod/job-0 created
+pod/job-1 created
+pod/job-2 created
+pod/job-3 created
+NAME     READY   STATUS    RESTARTS   AGE   IP           NODE                   NOMINATED NODE   READINESS GATES
+anchor   1/1     Running   0          44s   10.244.3.3   vc-021-ikhybg-worker   <none>           <none>
+job-0    0/1     Pending   0          8s    <none>       <none>                 <none>           <none>
+job-1    0/1     Pending   0          8s    <none>       <none>                 <none>           <none>
+job-2    0/1     Pending   0          8s    <none>       <none>                 <none>           <none>
+job-3    0/1     Pending   0          8s    <none>       <none>                 <none>           <none>
+podgroup.scheduling.volcano.sh "job" deleted from default namespace
+pod "job-0" deleted from default namespace
+pod "job-1" deleted from default namespace
+pod "job-2" deleted from default namespace
+pod "job-3" deleted from default namespace
+=== 18:06:08 off span
+podgroup.scheduling.volcano.sh/job created
+pod/job-0 created
+pod/job-1 created
+pod/job-2 created
+pod/job-3 created
+NAME     READY   STATUS    RESTARTS   AGE   IP           NODE                   NOMINATED NODE   READINESS GATES
+anchor   1/1     Running   0          54s   10.244.3.3   vc-021-ikhybg-worker   <none>           <none>
+job-0    0/1     Pending   0          8s    <none>       <none>                 <none>           <none>
+job-1    0/1     Pending   0          8s    <none>       <none>                 <none>           <none>
+job-2    0/1     Pending   0          8s    <none>       <none>                 <none>           <none>
+job-3    0/1     Pending   0          8s    <none>       <none>                 <none>           <none>
+podgroup.scheduling.volcano.sh "job" deleted from default namespace
+pod "job-0" deleted from default namespace
+pod "job-1" deleted from default namespace
+pod "job-2" deleted from default namespace
+pod "job-3" deleted from default namespace
+=== 18:06:17 off rule
+podgroup.scheduling.volcano.sh/job created
+pod/job-0 created
+pod/job-1 created
+pod/job-2 created
+pod/job-3 created
+NAME     READY   STATUS    RESTARTS   AGE   IP           NODE                   NOMINATED NODE   READINESS GATES
+anchor   1/1     Running   0          63s   10.244.3.3   vc-021-ikhybg-worker   <none>           <none>
+job-0    0/1     Pending   0          8s    <none>       <none>                 <none>           <none>
+job-1    0/1     Pending   0          8s    <none>       <none>                 <none>           <none>
+job-2    0/1     Pending   0          8s    <none>       <none>                 <none>           <none>
+job-3    0/1     Pending   0          8s    <none>       <none>                 <none>           <none>
+podgroup.scheduling.volcano.sh "job" deleted from default namespace
+pod "job-0" deleted from default namespace
+pod "job-1" deleted from default namespace
+pod "job-2" deleted from default namespace
+pod "job-3" deleted from default namespace
+deployment.apps/volcano-scheduler scaled
+pod/volcano-scheduler-5bbd9cf675-c945n condition met
+=== 18:06:27 rank
+configmap/volcano-scheduler-configmap configured
+podgroup.scheduling.volcano.sh/recovery created
+pod/occupant-b created
+pod/occupant-c created
+pod/x-running created
+pod/x-restored created
+pod/y-0 created
+pod/y-1 created
+pod/x-running condition met
+pod/occupant-b condition met
+pod/occupant-c condition met
+deployment.apps/volcano-scheduler scaled
+Waiting for deployment "volcano-scheduler" rollout to finish: 0 of 1 updated replicas are available...
+deployment "volcano-scheduler" successfully rolled out
+volcano-scheduler-5bbd9cf675-k4sdt volcanosh/vc-scheduler:dev-021-ikhybg docker.io/library/import-2026-12-12@sha256:0238c600253870691721f830be88e3fa4868f707891bd8b98981b2e1a2b2fa32
+NAME         READY   STATUS    RESTARTS   AGE   IP           NODE                    NOMINATED NODE   READINESS GATES
+anchor       1/1     Running   0          77s   10.244.3.3   vc-021-ikhybg-worker    <none>           <none>
+occupant-b   1/1     Running   0          12s   10.244.1.9   vc-021-ikhybg-worker2   <none>           <none>
+occupant-c   1/1     Running   0          12s   10.244.2.8   vc-021-ikhybg-worker3   <none>           <none>
+x-restored   0/1     Pending   0          12s   <none>       <none>                  <none>           <none>
+x-running    1/1     Running   0          12s   10.244.3.8   vc-021-ikhybg-worker    <none>           <none>
+y-0          0/1     Pending   0          12s   <none>       <none>                  <none>           <none>
+y-1          0/1     Pending   0          12s   <none>       <none>                  <none>           <none>
+podgroup.scheduling.volcano.sh "recovery" deleted from default namespace
+pod "occupant-b" deleted from default namespace
+pod "occupant-c" deleted from default namespace
+pod "x-running" deleted from default namespace
+pod "x-restored" deleted from default namespace
+pod "y-0" deleted from default namespace
+pod "y-1" deleted from default namespace
+deployment.apps/volcano-scheduler scaled
+pod/volcano-scheduler-5bbd9cf675-k4sdt condition met
+=== 18:06:41 all
+configmap/volcano-scheduler-configmap configured
+podgroup.scheduling.volcano.sh/recovery created
+pod/occupant-b created
+pod/occupant-c created
+pod/x-running created
+pod/x-restored created
+pod/y-0 created
+pod/y-1 created
+pod/x-running condition met
+pod/occupant-b condition met
+pod/occupant-c condition met
+deployment.apps/volcano-scheduler scaled
+Waiting for deployment "volcano-scheduler" rollout to finish: 0 of 1 updated replicas are available...
+deployment "volcano-scheduler" successfully rolled out
+volcano-scheduler-5bbd9cf675-7cx2r volcanosh/vc-scheduler:dev-021-ikhybg docker.io/library/import-2026-12-12@sha256:0238c600253870691721f830be88e3fa4868f707891bd8b98981b2e1a2b2fa32
+NAME         READY   STATUS    RESTARTS   AGE   IP            NODE                    NOMINATED NODE   READINESS GATES
+anchor       1/1     Running   0          91s   10.244.3.3    vc-021-ikhybg-worker    <none>           <none>
+occupant-b   1/1     Running   0          12s   10.244.1.10   vc-021-ikhybg-worker2   <none>           <none>
+occupant-c   1/1     Running   0          12s   10.244.2.10   vc-021-ikhybg-worker3   <none>           <none>
+x-restored   0/1     Pending   0          12s   <none>        <none>                  <none>           <none>
+x-running    1/1     Running   0          12s   10.244.3.9    vc-021-ikhybg-worker    <none>           <none>
+y-0          0/1     Pending   0          12s   <none>        <none>                  <none>           <none>
+y-1          0/1     Pending   0          12s   <none>        <none>                  <none>           <none>
+podgroup.scheduling.volcano.sh "recovery" deleted from default namespace
+pod "occupant-b" deleted from default namespace
+pod "occupant-c" deleted from default namespace
+pod "x-running" deleted from default namespace
+pod "x-restored" deleted from default namespace
+pod "y-0" deleted from default namespace
+pod "y-1" deleted from default namespace
+=== 18:06:54 all hard
+podgroup.scheduling.volcano.sh/job created
+pod/job-0 created
+pod/job-1 created
+pod/job-2 created
+pod/job-3 created
+NAME     READY   STATUS    RESTARTS   AGE    IP           NODE                   NOMINATED NODE   READINESS GATES
+anchor   1/1     Running   0          100s   10.244.3.3   vc-021-ikhybg-worker   <none>           <none>
+job-0    0/1     Pending   0          8s     <none>       <none>                 <none>           <none>
+job-1    0/1     Pending   0          8s     <none>       <none>                 <none>           <none>
+job-2    0/1     Pending   0          8s     <none>       <none>                 <none>           <none>
+job-3    0/1     Pending   0          8s     <none>       <none>                 <none>           <none>
+podgroup.scheduling.volcano.sh "job" deleted from default namespace
+pod "job-0" deleted from default namespace
+pod "job-1" deleted from default namespace
+pod "job-2" deleted from default namespace
+pod "job-3" deleted from default namespace
+=== 18:07:03 all missing
+podgroup.scheduling.volcano.sh/job created
+pod/job-0 created
+pod/job-1 created
+pod/job-2 created
+pod/job-3 created
+NAME     READY   STATUS    RESTARTS   AGE    IP            NODE                    NOMINATED NODE   READINESS GATES
+anchor   1/1     Running   0          109s   10.244.3.3    vc-021-ikhybg-worker    <none>           <none>
+job-0    1/1     Running   0          8s     10.244.1.11   vc-021-ikhybg-worker2   <none>           <none>
+job-1    1/1     Running   0          8s     10.244.1.12   vc-021-ikhybg-worker2   <none>           <none>
+job-2    1/1     Running   0          8s     10.244.2.13   vc-021-ikhybg-worker3   <none>           <none>
+job-3    1/1     Running   0          8s     10.244.2.12   vc-021-ikhybg-worker3   <none>           <none>
+podgroup.scheduling.volcano.sh "job" deleted from default namespace
+pod "job-0" deleted from default namespace
+pod "job-1" deleted from default namespace
+pod "job-2" deleted from default namespace
+pod "job-3" deleted from default namespace
+=== 18:07:13 all span
+podgroup.scheduling.volcano.sh/job created
+pod/job-0 created
+pod/job-1 created
+pod/job-2 created
+pod/job-3 created
+NAME     READY   STATUS    RESTARTS   AGE    IP            NODE                    NOMINATED NODE   READINESS GATES
+anchor   1/1     Running   0          119s   10.244.3.3    vc-021-ikhybg-worker    <none>           <none>
+job-0    1/1     Running   0          8s     10.244.1.14   vc-021-ikhybg-worker2   <none>           <none>
+job-1    1/1     Running   0          8s     10.244.1.13   vc-021-ikhybg-worker2   <none>           <none>
+job-2    1/1     Running   0          8s     10.244.2.15   vc-021-ikhybg-worker3   <none>           <none>
+job-3    1/1     Running   0          8s     10.244.2.14   vc-021-ikhybg-worker3   <none>           <none>
+podgroup.scheduling.volcano.sh "job" deleted from default namespace
+pod "job-0" deleted from default namespace
+pod "job-1" deleted from default namespace
+pod "job-2" deleted from default namespace
+pod "job-3" deleted from default namespace
+=== 18:07:22 all rule
+podgroup.scheduling.volcano.sh/job created
+pod/job-0 created
+pod/job-1 created
+pod/job-2 created
+pod/job-3 created
+NAME     READY   STATUS    RESTARTS   AGE    IP           NODE                   NOMINATED NODE   READINESS GATES
+anchor   1/1     Running   0          2m8s   10.244.3.3   vc-021-ikhybg-worker   <none>           <none>
+job-0    0/1     Pending   0          8s     <none>       <none>                 <none>           <none>
+job-1    0/1     Pending   0          8s     <none>       <none>                 <none>           <none>
+job-2    0/1     Pending   0          8s     <none>       <none>                 <none>           <none>
+job-3    0/1     Pending   0          8s     <none>       <none>                 <none>           <none>
+podgroup.scheduling.volcano.sh "job" deleted from default namespace
+pod "job-0" deleted from default namespace
+pod "job-1" deleted from default namespace
+pod "job-2" deleted from default namespace
+pod "job-3" deleted from default namespace
+deployment.apps/volcano-scheduler scaled
+pod/volcano-scheduler-5bbd9cf675-7cx2r condition met
+=== 18:07:32 completed, cleaning up
+Deleting cluster "vc-021-ikhybg" ...
+Deleted nodes: ["vc-021-ikhybg-control-plane" "vc-021-ikhybg-worker3" "vc-021-ikhybg-worker" "vc-021-ikhybg-worker2"]
+remaining containers for vc-021-ikhybg
+Untagged: volcanosh/vc-scheduler:dev-021-ikhybg
+Deleted: sha256:e655bdb8f6a2e76bc2b4c368c462703d21951ba836bb23eb3a3c1915becfbf4d
+vc-021-ikhybg
+fs.inotify.max_user_instances = 128
+inotify after cleanup: 128
+remaining kind nodes: 0
+ 18:07:33 up 17 days, 13:37,  1 user,  load average: 0.50, 0.46, 0.20
+               total        used        free      shared  buff/cache   available
+Mem:              31           0          28           0           2          30
+Swap:              0           0           0
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/sda        323G   20G  287G   7% /

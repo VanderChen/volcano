@@ -1,0 +1,52 @@
+ 18:04:39 up 12 days, 16:10,  3 users,  load average: 1.12, 1.65, 1.43
+32
+               total        used        free      shared  buff/cache   available
+Mem:             125           5          23           0          98         120
+Swap:              0           0           0
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/sda        504G  170G  309G  36% /
+=== RUN   TestAllocatePlanAfterLimitChange
+=== RUN   TestAllocatePlanAfterLimitChange/planLimit8
+    plan_test.go:51: limit=8 plannerOK=false pins=map[]
+=== RUN   TestAllocatePlanAfterLimitChange/planLimit12
+    plan_test.go:51: limit=12 plannerOK=true pins=map[ns/job:zone-0-rack-1]
+    plan_test.go:66: pipeline=map[job-task-0:zone-0-rack-1-node-0 job-task-1:zone-0-rack-1-node-1]
+=== RUN   TestAllocatePlanAfterLimitChange/consume-0
+    plan_test.go:90: limit reduced 12 to 8, used=0m, assigned=map[]
+=== RUN   TestAllocatePlanAfterLimitChange/consume-1
+    plan_test.go:90: limit reduced 12 to 8, used=12000m, assigned=map[job-task-0:zone-0-rack-1-node-0 job-task-1:zone-0-rack-1-node-1]
+    plan_test.go:91:
+                Error Trace:	<workspace>/volcano-015-p10/pkg/scheduler/actions/allocate/plan_test.go:91
+                Error:      	"12000" is not less than or equal to "8000"
+                Test:       	TestAllocatePlanAfterLimitChange/consume-1
+=== RUN   TestAllocatePlanAfterLimitChange/consume-7
+    plan_test.go:90: limit reduced 12 to 8, used=12000m, assigned=map[job-task-0:zone-0-rack-1-node-0 job-task-1:zone-0-rack-1-node-1]
+    plan_test.go:91:
+                Error Trace:	<workspace>/volcano-015-p10/pkg/scheduler/actions/allocate/plan_test.go:91
+                Error:      	"12000" is not less than or equal to "8000"
+                Test:       	TestAllocatePlanAfterLimitChange/consume-7
+--- FAIL: TestAllocatePlanAfterLimitChange (0.02s)
+    --- PASS: TestAllocatePlanAfterLimitChange/planLimit8 (0.01s)
+    --- PASS: TestAllocatePlanAfterLimitChange/planLimit12 (0.00s)
+    --- PASS: TestAllocatePlanAfterLimitChange/consume-0 (0.00s)
+    --- FAIL: TestAllocatePlanAfterLimitChange/consume-1 (0.00s)
+    --- FAIL: TestAllocatePlanAfterLimitChange/consume-7 (0.00s)
+=== RUN   TestAllocateFailedReplayOccupancy
+=== RUN   TestAllocateFailedReplayOccupancy/rank=false
+E1212 18:04:48.473489  333455 statement.go:306] Failed to exec allocate callback functions for task <ns/job-task-1> to node <zone-0-rack-0-node-0> when allocating in Session <bef7404d-72e5-4fc0-9b3d-48ac19f336e3>: review: last replay callback failed
+E1212 18:04:48.473586  333455 statement.go:478] Failed to allocate task <ns/job-task-1>: Task ns/job-task-1 allocate to node zone-0-rack-0-node-0 error and errInfos num is 1, allocation has been rolled back
+E1212 18:04:48.473629  333455 allocate.go:1002] "Failed to recover operations" err="Task ns/job-task-1 allocate to node zone-0-rack-0-node-0 error and errInfos num is 1, allocation has been rolled back" subJob="ns/job" hyperNode="zone-0-rack-0"
+    plan_test.go:120: allocate=4 deallocate=3 used=2000m allocated=1 binding=0 pending=1
+    plan_test.go:127:
+                Error Trace:	<workspace>/volcano-015-p10/pkg/scheduler/actions/allocate/plan_test.go:127
+                Error:      	Should be zero, but was 2000
+                Test:       	TestAllocateFailedReplayOccupancy/rank=false
+                Messages:   	an aborted statement must leave no provisional allocation
+=== RUN   TestAllocateFailedReplayOccupancy/rank=true
+    plan_test.go:120: allocate=2 deallocate=0 used=4000m allocated=0 binding=2 pending=0
+--- FAIL: TestAllocateFailedReplayOccupancy (0.01s)
+    --- FAIL: TestAllocateFailedReplayOccupancy/rank=false (0.00s)
+    --- PASS: TestAllocateFailedReplayOccupancy/rank=true (0.00s)
+FAIL
+FAIL	volcano.sh/volcano/pkg/scheduler/actions/allocate	0.048s
+FAIL

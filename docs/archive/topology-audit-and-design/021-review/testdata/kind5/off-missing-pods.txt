@@ -1,0 +1,6 @@
+NAME     READY   STATUS    RESTARTS   AGE   IP           NODE                   NOMINATED NODE   READINESS GATES
+anchor   1/1     Running   0          44s   10.244.3.3   vc-021-ikhybg-worker   <none>           <none>
+job-0    0/1     Pending   0          8s    <none>       <none>                 <none>           <none>
+job-1    0/1     Pending   0          8s    <none>       <none>                 <none>           <none>
+job-2    0/1     Pending   0          8s    <none>       <none>                 <none>           <none>
+job-3    0/1     Pending   0          8s    <none>       <none>                 <none>           <none>

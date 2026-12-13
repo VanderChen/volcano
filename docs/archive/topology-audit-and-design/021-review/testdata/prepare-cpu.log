@@ -1,0 +1,21 @@
+ 18:02:06 up 12 days, 16:07,  3 users,  load average: 2.14, 1.98, 1.47
+32
+               total        used        free      shared  buff/cache   available
+Mem:             125           5          23           0          97         120
+Swap:              0           0           0
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/sda        504G  169G  309G  36% /
+ 18:02:08 up 12 days, 16:07,  3 users,  load average: 1.97, 1.95, 1.46
+32
+               total        used        free      shared  buff/cache   available
+Mem:             125           5          23           0          97         120
+Swap:              0           0           0
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/sda        504G  169G  309G  36% /
+42910ab405f93399979ef6949c8095f5501bdb7acf93bdea8ef969aae556bd9b  <workspace>/volcano-015-p10/_output/review021/export/vc-scheduler
+sha256:c3b33f141d5a718de67c8823e67db1182cadfdd1ce58ffb4ae9056e9a3042833 amd64
+sha256:3654928af1f829f58627700debd8e3ae5929b7dba9b98760f23776b145e05b94 amd64
+sha256:82503cdf2c41aecf7ca62fea779a4183d2f5250837a3ca99902dabc88dba6766 amd64
+helm: OK
+base.tar: OK
+vc-scheduler: OK

@@ -1,0 +1,1003 @@
+[
+  {
+    "kind": "Pod",
+    "name": "anchor",
+    "reason": "Pulled",
+    "message": "Container image \"busybox:1.36\" already present on machine and can be accessed by the pod",
+    "count": 1
+  },
+  {
+    "kind": "Pod",
+    "name": "anchor",
+    "reason": "Created",
+    "message": "Container created",
+    "count": 1
+  },
+  {
+    "kind": "Pod",
+    "name": "anchor",
+    "reason": "Started",
+    "message": "Container started",
+    "count": 1
+  },
+  {
+    "kind": "PodGroup",
+    "name": "anchor",
+    "reason": "Scheduled",
+    "message": "pod group is ready",
+    "count": 1
+  },
+  {
+    "kind": "Pod",
+    "name": "job-0",
+    "reason": "FailedScheduling",
+    "message": "Pod default/job-0 can possibly be assigned to vc-021-ikhybg-worker3, once minAvailable is satisfied; HyperNode: 2/5 hyperNodes available: tier-3 0/1 (1 podGroupAntiAffinity, 1 networkTopology); zone 0/1 (1 podGroupAntiAffinity, 1 networkTopology); rack 2/3 (1 podGroupAntiAffinity); subJob default/job/decode-3: 0/5 hyperNodes available (minResource: cpu 0.00, memory 0.00, pods 1.00, vc015.volcano.sh/slot 4000.00): tier-3 0/1 (1 podGroupAntiAffinity, 1 networkTopology); zone 0/1 (1 podGroupAntiAffinity, 1 networkTopology); rack 0/3 (2 podGroupAntiAffinity, 2 networkTopology, 1 minResource)",
+    "count": 1
+  },
+  {
+    "kind": "Pod",
+    "name": "job-0",
+    "reason": "FailedScheduling",
+    "message": "Pod default/job-0 can possibly be assigned to vc-021-ikhybg-worker3, once minAvailable is satisfied; HyperNode: 2/5 hyperNodes available: tier-3 0/1 (1 podGroupAntiAffinity); zone 0/1 (1 podGroupAntiAffinity); rack 2/3 (1 podGroupAntiAffinity); subJob default/job/decode-3: 0/5 hyperNodes available (minResource: cpu 0.00, memory 0.00, pods 1.00, vc015.volcano.sh/slot 4000.00): tier-3 0/1 (1 podGroupAntiAffinity, 1 networkTopology); zone 0/1 (1 podGroupAntiAffinity, 1 networkTopology); rack 0/3 (2 podGroupAntiAffinity, 2 networkTopology, 1 minResource)",
+    "count": 1
+  },
+  {
+    "kind": "Pod",
+    "name": "job-0",
+    "reason": "FailedScheduling",
+    "message": "Pod default/job-0 can possibly be assigned to vc-021-ikhybg-worker3, once minAvailable is satisfied; HyperNode: 2/5 hyperNodes available: tier-3 0/1 (1 podGroupAntiAffinity); zone 0/1 (1 podGroupAntiAffinity); rack 2/3 (1 podGroupAntiAffinity); subJob default/job/decode-3: 0/5 hyperNodes available (minResource: cpu 0.00, memory 0.00, pods 1.00, vc015.volcano.sh/slot 4000.00): tier-3 0/1 (1 podGroupAntiAffinity, 1 networkTopology); zone 0/1 (1 podGroupAntiAffinity, 1 networkTopology); rack 0/3 (2 podGroupAntiAffinity, 2 networkTopology, 1 minResource)",
+    "count": 1
+  },
+  {
+    "kind": "Pod",
+    "name": "job-0",
+    "reason": "FailedScheduling",
+    "message": "HyperNode: 0/5 hyperNodes available: tier-3 0/1 (1 podGroupAntiAffinity); zone 0/1 (1 podGroupAntiAffinity); rack 0/3 (3 podGroupAntiAffinity)",
+    "count": 1
+  },
+  {
+    "kind": "Pod",
+    "name": "job-1",
+    "reason": "FailedScheduling",
+    "message": "Pod default/job-1 can possibly be assigned to vc-021-ikhybg-worker3, once minAvailable is satisfied; HyperNode: 2/5 hyperNodes available: tier-3 0/1 (1 podGroupAntiAffinity, 1 networkTopology); zone 0/1 (1 podGroupAntiAffinity, 1 networkTopology); rack 2/3 (1 podGroupAntiAffinity); subJob default/job/decode-3: 0/5 hyperNodes available (minResource: cpu 0.00, memory 0.00, pods 1.00, vc015.volcano.sh/slot 4000.00): tier-3 0/1 (1 podGroupAntiAffinity, 1 networkTopology); zone 0/1 (1 podGroupAntiAffinity, 1 networkTopology); rack 0/3 (2 podGroupAntiAffinity, 2 networkTopology, 1 minResource)",
+    "count": 1
+  },
+  {
+    "kind": "Pod",
+    "name": "job-1",
+    "reason": "FailedScheduling",
+    "message": "Pod default/job-1 can possibly be assigned to vc-021-ikhybg-worker3, once minAvailable is satisfied; HyperNode: 2/5 hyperNodes available: tier-3 0/1 (1 podGroupAntiAffinity); zone 0/1 (1 podGroupAntiAffinity); rack 2/3 (1 podGroupAntiAffinity); subJob default/job/decode-3: 0/5 hyperNodes available (minResource: cpu 0.00, memory 0.00, pods 1.00, vc015.volcano.sh/slot 4000.00): tier-3 0/1 (1 podGroupAntiAffinity, 1 networkTopology); zone 0/1 (1 podGroupAntiAffinity, 1 networkTopology); rack 0/3 (2 podGroupAntiAffinity, 2 networkTopology, 1 minResource)",
+    "count": 1
+  },
+  {
+    "kind": "Pod",
+    "name": "job-1",
+    "reason": "FailedScheduling",
+    "message": "Pod default/job-1 can possibly be assigned to vc-021-ikhybg-worker3, once minAvailable is satisfied; HyperNode: 2/5 hyperNodes available: tier-3 0/1 (1 podGroupAntiAffinity); zone 0/1 (1 podGroupAntiAffinity); rack 2/3 (1 podGroupAntiAffinity); subJob default/job/decode-3: 0/5 hyperNodes available (minResource: cpu 0.00, memory 0.00, pods 1.00, vc015.volcano.sh/slot 4000.00): tier-3 0/1 (1 podGroupAntiAffinity, 1 networkTopology); zone 0/1 (1 podGroupAntiAffinity, 1 networkTopology); rack 0/3 (2 podGroupAntiAffinity, 2 networkTopology, 1 minResource)",
+    "count": 1
+  },
+  {
+    "kind": "Pod",
+    "name": "job-1",
+    "reason": "FailedScheduling",
+    "message": "HyperNode: 0/5 hyperNodes available: tier-3 0/1 (1 podGroupAntiAffinity); zone 0/1 (1 podGroupAntiAffinity); rack 0/3 (3 podGroupAntiAffinity)",
+    "count": 1
+  },
+  {
+    "kind": "Pod",
+    "name": "job-2",
+    "reason": "FailedScheduling",
+    "message": "HyperNode: 2/5 hyperNodes available: tier-3 0/1 (1 podGroupAntiAffinity, 1 networkTopology); zone 0/1 (1 podGroupAntiAffinity, 1 networkTopology); rack 2/3 (1 podGroupAntiAffinity); subJob default/job/decode-3: 0/5 hyperNodes available (minResource: cpu 0.00, memory 0.00, pods 1.00, vc015.volcano.sh/slot 4000.00): tier-3 0/1 (1 podGroupAntiAffinity, 1 networkTopology); zone 0/1 (1 podGroupAntiAffinity, 1 networkTopology); rack 0/3 (2 podGroupAntiAffinity, 2 networkTopology, 1 minResource)",
+    "count": 1
+  },
+  {
+    "kind": "Pod",
+    "name": "job-2",
+    "reason": "FailedScheduling",
+    "message": "HyperNode: 2/5 hyperNodes available: tier-3 0/1 (1 podGroupAntiAffinity); zone 0/1 (1 podGroupAntiAffinity); rack 2/3 (1 podGroupAntiAffinity); subJob default/job/decode-3: 0/5 hyperNodes available (minResource: cpu 0.00, memory 0.00, pods 1.00, vc015.volcano.sh/slot 4000.00): tier-3 0/1 (1 podGroupAntiAffinity, 1 networkTopology); zone 0/1 (1 podGroupAntiAffinity, 1 networkTopology); rack 0/3 (2 podGroupAntiAffinity, 2 networkTopology, 1 minResource)",
+    "count": 1
+  },
+  {
+    "kind": "Pod",
+    "name": "job-2",
+    "reason": "FailedScheduling",
+    "message": "HyperNode: 2/5 hyperNodes available: tier-3 0/1 (1 podGroupAntiAffinity); zone 0/1 (1 podGroupAntiAffinity); rack 2/3 (1 podGroupAntiAffinity); subJob default/job/decode-3: 0/5 hyperNodes available (minResource: cpu 0.00, memory 0.00, pods 1.00, vc015.volcano.sh/slot 4000.00): tier-3 0/1 (1 podGroupAntiAffinity, 1 networkTopology); zone 0/1 (1 podGroupAntiAffinity, 1 networkTopology); rack 0/3 (2 podGroupAntiAffinity, 2 networkTopology, 1 minResource)",
+    "count": 1
+  },
+  {
+    "kind": "Pod",
+    "name": "job-2",
+    "reason": "FailedScheduling",
+    "message": "HyperNode: 0/5 hyperNodes available: tier-3 0/1 (1 podGroupAntiAffinity); zone 0/1 (1 podGroupAntiAffinity); rack 0/3 (3 podGroupAntiAffinity)",
+    "count": 1
+  },
+  {
+    "kind": "Pod",
+    "name": "job-3",
+    "reason": "FailedScheduling",
+    "message": "HyperNode: 2/5 hyperNodes available: tier-3 0/1 (1 podGroupAntiAffinity, 1 networkTopology); zone 0/1 (1 podGroupAntiAffinity, 1 networkTopology); rack 2/3 (1 podGroupAntiAffinity); subJob default/job/decode-3: 0/5 hyperNodes available (minResource: cpu 0.00, memory 0.00, pods 1.00, vc015.volcano.sh/slot 4000.00): tier-3 0/1 (1 podGroupAntiAffinity, 1 networkTopology); zone 0/1 (1 podGroupAntiAffinity, 1 networkTopology); rack 0/3 (2 podGroupAntiAffinity, 2 networkTopology, 1 minResource)",
+    "count": 1
+  },
+  {
+    "kind": "Pod",
+    "name": "job-3",
+    "reason": "FailedScheduling",
+    "message": "HyperNode: 2/5 hyperNodes available: tier-3 0/1 (1 podGroupAntiAffinity); zone 0/1 (1 podGroupAntiAffinity); rack 2/3 (1 podGroupAntiAffinity); subJob default/job/decode-3: 0/5 hyperNodes available (minResource: cpu 0.00, memory 0.00, pods 1.00, vc015.volcano.sh/slot 4000.00): tier-3 0/1 (1 podGroupAntiAffinity, 1 networkTopology); zone 0/1 (1 podGroupAntiAffinity, 1 networkTopology); rack 0/3 (2 podGroupAntiAffinity, 2 networkTopology, 1 minResource)",
+    "count": 1
+  },
+  {
+    "kind": "Pod",
+    "name": "job-3",
+    "reason": "FailedScheduling",
+    "message": "HyperNode: 2/5 hyperNodes available: tier-3 0/1 (1 podGroupAntiAffinity); zone 0/1 (1 podGroupAntiAffinity); rack 2/3 (1 podGroupAntiAffinity); subJob default/job/decode-3: 0/5 hyperNodes available (minResource: cpu 0.00, memory 0.00, pods 1.00, vc015.volcano.sh/slot 4000.00): tier-3 0/1 (1 podGroupAntiAffinity, 1 networkTopology); zone 0/1 (1 podGroupAntiAffinity, 1 networkTopology); rack 0/3 (2 podGroupAntiAffinity, 2 networkTopology, 1 minResource)",
+    "count": 1
+  },
+  {
+    "kind": "Pod",
+    "name": "job-3",
+    "reason": "FailedScheduling",
+    "message": "HyperNode: 0/5 hyperNodes available: tier-3 0/1 (1 podGroupAntiAffinity); zone 0/1 (1 podGroupAntiAffinity); rack 0/3 (3 podGroupAntiAffinity)",
+    "count": 1
+  },
+  {
+    "kind": "PodGroup",
+    "name": "job",
+    "reason": "Unschedulable",
+    "message": "4/4 tasks in gang unschedulable: pod group is not ready, 4 Pending, 4 minAvailable; Pending: 2 Schedulable, 2 Unschedulable. HyperNode: 2/5 hyperNodes available: tier-3 0/1 (1 podGroupAntiAffinity, 1 networkTopology); zone 0/1 (1 podGroupAntiAffinity, 1 networkTopology); rack 2/3 (1 podGroupAntiAffinity); subJob default/job/decode-3: 0/5 hyperNodes available (minResource: cpu 0.00, memory 0.00, pods 1.00, vc015.volcano.sh/slot 4000.00): tier-3 0/1 (1 podGroupAntiAffinity, 1 networkTopology); zone 0/1 (1 podGroupAntiAffinity, 1 networkTopology); rack 0/3 (2 podGroupAntiAffinity, 2 networkTopology, 1 minResource)",
+    "count": 8
+  },
+  {
+    "kind": "PodGroup",
+    "name": "job",
+    "reason": "Unschedulable",
+    "message": "4/4 tasks in gang unschedulable: pod group is not ready, 4 Pending, 4 minAvailable; Pending: 2 Schedulable, 2 Unschedulable. HyperNode: 2/5 hyperNodes available: tier-3 0/1 (1 podGroupAntiAffinity); zone 0/1 (1 podGroupAntiAffinity); rack 2/3 (1 podGroupAntiAffinity); subJob default/job/decode-3: 0/5 hyperNodes available (minResource: cpu 0.00, memory 0.00, pods 1.00, vc015.volcano.sh/slot 4000.00): tier-3 0/1 (1 podGroupAntiAffinity, 1 networkTopology); zone 0/1 (1 podGroupAntiAffinity, 1 networkTopology); rack 0/3 (2 podGroupAntiAffinity, 2 networkTopology, 1 minResource)",
+    "count": 8
+  },
+  {
+    "kind": "PodGroup",
+    "name": "job",
+    "reason": "Unschedulable",
+    "message": "4/4 tasks in gang unschedulable: pod group is not ready, 4 Pending, 4 minAvailable; Pending: 2 Schedulable, 2 Unschedulable. HyperNode: 2/5 hyperNodes available: tier-3 0/1 (1 podGroupAntiAffinity); zone 0/1 (1 podGroupAntiAffinity); rack 2/3 (1 podGroupAntiAffinity); subJob default/job/decode-3: 0/5 hyperNodes available (minResource: cpu 0.00, memory 0.00, pods 1.00, vc015.volcano.sh/slot 4000.00): tier-3 0/1 (1 podGroupAntiAffinity, 1 networkTopology); zone 0/1 (1 podGroupAntiAffinity, 1 networkTopology); rack 0/3 (2 podGroupAntiAffinity, 2 networkTopology, 1 minResource)",
+    "count": 8
+  },
+  {
+    "kind": "PodGroup",
+    "name": "job",
+    "reason": "Unschedulable",
+    "message": "4/4 tasks in gang unschedulable: pod group is not ready, 4 Pending, 4 minAvailable; Pending: 4 Unschedulable. HyperNode: 0/5 hyperNodes available: tier-3 0/1 (1 podGroupAntiAffinity); zone 0/1 (1 podGroupAntiAffinity); rack 0/3 (3 podGroupAntiAffinity)",
+    "count": 8
+  },
+  {
+    "kind": "Pod",
+    "name": "occupant-b",
+    "reason": "Pulled",
+    "message": "Container image \"busybox:1.36\" already present on machine and can be accessed by the pod",
+    "count": 1
+  },
+  {
+    "kind": "Pod",
+    "name": "occupant-b",
+    "reason": "Created",
+    "message": "Container created",
+    "count": 1
+  },
+  {
+    "kind": "Pod",
+    "name": "occupant-b",
+    "reason": "Started",
+    "message": "Container started",
+    "count": 1
+  },
+  {
+    "kind": "Pod",
+    "name": "occupant-b",
+    "reason": "Killing",
+    "message": "Stopping container main",
+    "count": 1
+  },
+  {
+    "kind": "Pod",
+    "name": "occupant-b",
+    "reason": "Pulled",
+    "message": "Container image \"busybox:1.36\" already present on machine and can be accessed by the pod",
+    "count": 1
+  },
+  {
+    "kind": "Pod",
+    "name": "occupant-b",
+    "reason": "Created",
+    "message": "Container created",
+    "count": 1
+  },
+  {
+    "kind": "Pod",
+    "name": "occupant-b",
+    "reason": "Started",
+    "message": "Container started",
+    "count": 1
+  },
+  {
+    "kind": "Pod",
+    "name": "occupant-b",
+    "reason": "Killing",
+    "message": "Stopping container main",
+    "count": 1
+  },
+  {
+    "kind": "Pod",
+    "name": "occupant-b",
+    "reason": "Pulled",
+    "message": "Container image \"busybox:1.36\" already present on machine and can be accessed by the pod",
+    "count": 1
+  },
+  {
+    "kind": "Pod",
+    "name": "occupant-b",
+    "reason": "Created",
+    "message": "Container created",
+    "count": 1
+  },
+  {
+    "kind": "Pod",
+    "name": "occupant-b",
+    "reason": "Started",
+    "message": "Container started",
+    "count": 1
+  },
+  {
+    "kind": "Pod",
+    "name": "occupant-b",
+    "reason": "Killing",
+    "message": "Stopping container main",
+    "count": 1
+  },
+  {
+    "kind": "Pod",
+    "name": "occupant-b",
+    "reason": "Pulled",
+    "message": "Container image \"busybox:1.36\" already present on machine and can be accessed by the pod",
+    "count": 1
+  },
+  {
+    "kind": "Pod",
+    "name": "occupant-b",
+    "reason": "Created",
+    "message": "Container created",
+    "count": 1
+  },
+  {
+    "kind": "Pod",
+    "name": "occupant-b",
+    "reason": "Started",
+    "message": "Container started",
+    "count": 1
+  },
+  {
+    "kind": "Pod",
+    "name": "occupant-c",
+    "reason": "Pulled",
+    "message": "Container image \"busybox:1.36\" already present on machine and can be accessed by the pod",
+    "count": 1
+  },
+  {
+    "kind": "Pod",
+    "name": "occupant-c",
+    "reason": "Created",
+    "message": "Container created",
+    "count": 1
+  },
+  {
+    "kind": "Pod",
+    "name": "occupant-c",
+    "reason": "Started",
+    "message": "Container started",
+    "count": 1
+  },
+  {
+    "kind": "Pod",
+    "name": "occupant-c",
+    "reason": "Killing",
+    "message": "Stopping container main",
+    "count": 1
+  },
+  {
+    "kind": "Pod",
+    "name": "occupant-c",
+    "reason": "Pulled",
+    "message": "Container image \"busybox:1.36\" already present on machine and can be accessed by the pod",
+    "count": 1
+  },
+  {
+    "kind": "Pod",
+    "name": "occupant-c",
+    "reason": "Created",
+    "message": "Container created",
+    "count": 1
+  },
+  {
+    "kind": "Pod",
+    "name": "occupant-c",
+    "reason": "Started",
+    "message": "Container started",
+    "count": 1
+  },
+  {
+    "kind": "Pod",
+    "name": "occupant-c",
+    "reason": "Killing",
+    "message": "Stopping container main",
+    "count": 1
+  },
+  {
+    "kind": "Pod",
+    "name": "occupant-c",
+    "reason": "Pulled",
+    "message": "Container image \"busybox:1.36\" already present on machine and can be accessed by the pod",
+    "count": 1
+  },
+  {
+    "kind": "Pod",
+    "name": "occupant-c",
+    "reason": "Created",
+    "message": "Container created",
+    "count": 1
+  },
+  {
+    "kind": "Pod",
+    "name": "occupant-c",
+    "reason": "Started",
+    "message": "Container started",
+    "count": 1
+  },
+  {
+    "kind": "Pod",
+    "name": "occupant-c",
+    "reason": "Killing",
+    "message": "Stopping container main",
+    "count": 1
+  },
+  {
+    "kind": "Pod",
+    "name": "occupant-c",
+    "reason": "Pulled",
+    "message": "Container image \"busybox:1.36\" already present on machine and can be accessed by the pod",
+    "count": 1
+  },
+  {
+    "kind": "Pod",
+    "name": "occupant-c",
+    "reason": "Created",
+    "message": "Container created",
+    "count": 1
+  },
+  {
+    "kind": "Pod",
+    "name": "occupant-c",
+    "reason": "Started",
+    "message": "Container started",
+    "count": 1
+  },
+  {
+    "kind": "PodGroup",
+    "name": "recovery",
+    "reason": "Unschedulable",
+    "message": "0/4 tasks in gang unschedulable: pod group is ready, 1 Running, 3 Binding, 4 minAvailable. HyperNode: 4/5 hyperNodes available: tier-3 0/1 (1 networkTopology); zone 1/1; rack 3/3; Node: x-restored: In hyperNode rack-c: 0/1 nodes are unavailable: 1 node(s) didn't match Pod's node affinity/selector.",
+    "count": 1
+  },
+  {
+    "kind": "PodGroup",
+    "name": "recovery",
+    "reason": "Scheduled",
+    "message": "pod group is ready",
+    "count": 1
+  },
+  {
+    "kind": "PodGroup",
+    "name": "recovery",
+    "reason": "Unschedulable",
+    "message": "0/4 tasks in gang unschedulable: pod group is ready, 1 Running, 3 Binding, 4 minAvailable. HyperNode: 4/5 hyperNodes available: tier-3 0/1 (1 networkTopology); zone 1/1; rack 3/3; Node: x-restored: In hyperNode rack-c: 0/1 nodes are unavailable: 1 node(s) didn't match Pod's node affinity/selector.",
+    "count": 1
+  },
+  {
+    "kind": "PodGroup",
+    "name": "recovery",
+    "reason": "Scheduled",
+    "message": "pod group is ready",
+    "count": 1
+  },
+  {
+    "kind": "PodGroup",
+    "name": "recovery",
+    "reason": "Unschedulable",
+    "message": "3/4 tasks in gang unschedulable: pod group is not ready, 1 Running, 3 Pending, 4 minAvailable; Pending: 1 Unschedulable, 2 Schedulable. HyperNode: 4/5 hyperNodes available: tier-3 0/1 (1 networkTopology); zone 1/1; rack 3/3; Node: y-1: In hyperNode zone-z: 0/3 nodes are unavailable: 1 Insufficient vc015.volcano.sh/slot, 2 node(s) didn't match Pod's node affinity/selector.",
+    "count": 12
+  },
+  {
+    "kind": "PodGroup",
+    "name": "recovery",
+    "reason": "Unschedulable",
+    "message": "3/4 tasks in gang unschedulable: pod group is not ready, 1 Running, 3 Pending, 4 minAvailable; Pending: 1 Unschedulable, 2 Schedulable. HyperNode: 4/5 hyperNodes available: tier-3 0/1 (1 networkTopology); zone 1/1; rack 3/3; Search: no placement found, zone: 1 failed verification; rack: 3 failed verification; Node: y-0: In hyperNode zone-z: 0/3 nodes are unavailable: 1 Insufficient vc015.volcano.sh/slot, 2 node(s) didn't match Pod's node affinity/selector.",
+    "count": 11
+  },
+  {
+    "kind": "Node",
+    "name": "vc-021-ikhybg-control-plane",
+    "reason": "Starting",
+    "message": "Starting kubelet.",
+    "count": 1
+  },
+  {
+    "kind": "Node",
+    "name": "vc-021-ikhybg-control-plane",
+    "reason": "NodeAllocatableEnforced",
+    "message": "Updated Node Allocatable limit across pods",
+    "count": 1
+  },
+  {
+    "kind": "Node",
+    "name": "vc-021-ikhybg-control-plane",
+    "reason": "NodeHasSufficientMemory",
+    "message": "Node vc-021-ikhybg-control-plane status is now: NodeHasSufficientMemory",
+    "count": 1
+  },
+  {
+    "kind": "Node",
+    "name": "vc-021-ikhybg-control-plane",
+    "reason": "NodeHasNoDiskPressure",
+    "message": "Node vc-021-ikhybg-control-plane status is now: NodeHasNoDiskPressure",
+    "count": 1
+  },
+  {
+    "kind": "Node",
+    "name": "vc-021-ikhybg-control-plane",
+    "reason": "NodeHasSufficientPID",
+    "message": "Node vc-021-ikhybg-control-plane status is now: NodeHasSufficientPID",
+    "count": 1
+  },
+  {
+    "kind": "Node",
+    "name": "vc-021-ikhybg-control-plane",
+    "reason": "RegisteredNode",
+    "message": "Node vc-021-ikhybg-control-plane event: Registered Node vc-021-ikhybg-control-plane in Controller",
+    "count": 1
+  },
+  {
+    "kind": "Node",
+    "name": "vc-021-ikhybg-control-plane",
+    "reason": "Starting",
+    "message": null,
+    "count": null
+  },
+  {
+    "kind": "Node",
+    "name": "vc-021-ikhybg-control-plane",
+    "reason": "NodeReady",
+    "message": "Node vc-021-ikhybg-control-plane status is now: NodeReady",
+    "count": 1
+  },
+  {
+    "kind": "Node",
+    "name": "vc-021-ikhybg-worker",
+    "reason": "Starting",
+    "message": "Starting kubelet.",
+    "count": 1
+  },
+  {
+    "kind": "Node",
+    "name": "vc-021-ikhybg-worker",
+    "reason": "NodeHasSufficientMemory",
+    "message": "Node vc-021-ikhybg-worker status is now: NodeHasSufficientMemory",
+    "count": 3
+  },
+  {
+    "kind": "Node",
+    "name": "vc-021-ikhybg-worker",
+    "reason": "NodeHasNoDiskPressure",
+    "message": "Node vc-021-ikhybg-worker status is now: NodeHasNoDiskPressure",
+    "count": 3
+  },
+  {
+    "kind": "Node",
+    "name": "vc-021-ikhybg-worker",
+    "reason": "NodeHasSufficientPID",
+    "message": "Node vc-021-ikhybg-worker status is now: NodeHasSufficientPID",
+    "count": 3
+  },
+  {
+    "kind": "Node",
+    "name": "vc-021-ikhybg-worker",
+    "reason": "NodeAllocatableEnforced",
+    "message": "Updated Node Allocatable limit across pods",
+    "count": 1
+  },
+  {
+    "kind": "Node",
+    "name": "vc-021-ikhybg-worker",
+    "reason": "Starting",
+    "message": null,
+    "count": null
+  },
+  {
+    "kind": "Node",
+    "name": "vc-021-ikhybg-worker",
+    "reason": "RegisteredNode",
+    "message": "Node vc-021-ikhybg-worker event: Registered Node vc-021-ikhybg-worker in Controller",
+    "count": 1
+  },
+  {
+    "kind": "Node",
+    "name": "vc-021-ikhybg-worker",
+    "reason": "NodeReady",
+    "message": "Node vc-021-ikhybg-worker status is now: NodeReady",
+    "count": 1
+  },
+  {
+    "kind": "Node",
+    "name": "vc-021-ikhybg-worker2",
+    "reason": "Starting",
+    "message": "Starting kubelet.",
+    "count": 1
+  },
+  {
+    "kind": "Node",
+    "name": "vc-021-ikhybg-worker2",
+    "reason": "NodeHasSufficientMemory",
+    "message": "Node vc-021-ikhybg-worker2 status is now: NodeHasSufficientMemory",
+    "count": 3
+  },
+  {
+    "kind": "Node",
+    "name": "vc-021-ikhybg-worker2",
+    "reason": "NodeHasNoDiskPressure",
+    "message": "Node vc-021-ikhybg-worker2 status is now: NodeHasNoDiskPressure",
+    "count": 3
+  },
+  {
+    "kind": "Node",
+    "name": "vc-021-ikhybg-worker2",
+    "reason": "NodeHasSufficientPID",
+    "message": "Node vc-021-ikhybg-worker2 status is now: NodeHasSufficientPID",
+    "count": 3
+  },
+  {
+    "kind": "Node",
+    "name": "vc-021-ikhybg-worker2",
+    "reason": "NodeAllocatableEnforced",
+    "message": "Updated Node Allocatable limit across pods",
+    "count": 1
+  },
+  {
+    "kind": "Node",
+    "name": "vc-021-ikhybg-worker2",
+    "reason": "Starting",
+    "message": null,
+    "count": null
+  },
+  {
+    "kind": "Node",
+    "name": "vc-021-ikhybg-worker2",
+    "reason": "RegisteredNode",
+    "message": "Node vc-021-ikhybg-worker2 event: Registered Node vc-021-ikhybg-worker2 in Controller",
+    "count": 1
+  },
+  {
+    "kind": "Node",
+    "name": "vc-021-ikhybg-worker2",
+    "reason": "NodeReady",
+    "message": "Node vc-021-ikhybg-worker2 status is now: NodeReady",
+    "count": 1
+  },
+  {
+    "kind": "Node",
+    "name": "vc-021-ikhybg-worker3",
+    "reason": "Starting",
+    "message": "Starting kubelet.",
+    "count": 1
+  },
+  {
+    "kind": "Node",
+    "name": "vc-021-ikhybg-worker3",
+    "reason": "NodeHasSufficientMemory",
+    "message": "Node vc-021-ikhybg-worker3 status is now: NodeHasSufficientMemory",
+    "count": 3
+  },
+  {
+    "kind": "Node",
+    "name": "vc-021-ikhybg-worker3",
+    "reason": "NodeHasNoDiskPressure",
+    "message": "Node vc-021-ikhybg-worker3 status is now: NodeHasNoDiskPressure",
+    "count": 3
+  },
+  {
+    "kind": "Node",
+    "name": "vc-021-ikhybg-worker3",
+    "reason": "NodeHasSufficientPID",
+    "message": "Node vc-021-ikhybg-worker3 status is now: NodeHasSufficientPID",
+    "count": 3
+  },
+  {
+    "kind": "Node",
+    "name": "vc-021-ikhybg-worker3",
+    "reason": "NodeAllocatableEnforced",
+    "message": "Updated Node Allocatable limit across pods",
+    "count": 1
+  },
+  {
+    "kind": "Node",
+    "name": "vc-021-ikhybg-worker3",
+    "reason": "Starting",
+    "message": null,
+    "count": null
+  },
+  {
+    "kind": "Node",
+    "name": "vc-021-ikhybg-worker3",
+    "reason": "RegisteredNode",
+    "message": "Node vc-021-ikhybg-worker3 event: Registered Node vc-021-ikhybg-worker3 in Controller",
+    "count": 1
+  },
+  {
+    "kind": "Node",
+    "name": "vc-021-ikhybg-worker3",
+    "reason": "NodeReady",
+    "message": "Node vc-021-ikhybg-worker3 status is now: NodeReady",
+    "count": 1
+  },
+  {
+    "kind": "Pod",
+    "name": "x-restored",
+    "reason": "Scheduled",
+    "message": "Successfully assigned default/x-restored to vc-021-ikhybg-worker",
+    "count": 1
+  },
+  {
+    "kind": "Pod",
+    "name": "x-restored",
+    "reason": "Pulled",
+    "message": "Container image \"busybox:1.36\" already present on machine and can be accessed by the pod",
+    "count": 1
+  },
+  {
+    "kind": "Pod",
+    "name": "x-restored",
+    "reason": "Created",
+    "message": "Container created",
+    "count": 1
+  },
+  {
+    "kind": "Pod",
+    "name": "x-restored",
+    "reason": "Started",
+    "message": "Container started",
+    "count": 1
+  },
+  {
+    "kind": "Pod",
+    "name": "x-restored",
+    "reason": "Killing",
+    "message": "Stopping container main",
+    "count": 1
+  },
+  {
+    "kind": "Pod",
+    "name": "x-restored",
+    "reason": "Scheduled",
+    "message": "Successfully assigned default/x-restored to vc-021-ikhybg-worker",
+    "count": 1
+  },
+  {
+    "kind": "Pod",
+    "name": "x-restored",
+    "reason": "Pulled",
+    "message": "Container image \"busybox:1.36\" already present on machine and can be accessed by the pod",
+    "count": 1
+  },
+  {
+    "kind": "Pod",
+    "name": "x-restored",
+    "reason": "Created",
+    "message": "Container created",
+    "count": 1
+  },
+  {
+    "kind": "Pod",
+    "name": "x-restored",
+    "reason": "Started",
+    "message": "Container started",
+    "count": 1
+  },
+  {
+    "kind": "Pod",
+    "name": "x-restored",
+    "reason": "Killing",
+    "message": "Stopping container main",
+    "count": 1
+  },
+  {
+    "kind": "Pod",
+    "name": "x-restored",
+    "reason": "FailedScheduling",
+    "message": "Pod default/x-restored can possibly be assigned to vc-021-ikhybg-worker2, once minAvailable is satisfied; HyperNode: 4/5 hyperNodes available: tier-3 0/1 (1 networkTopology); zone 1/1; rack 3/3",
+    "count": 1
+  },
+  {
+    "kind": "Pod",
+    "name": "x-restored",
+    "reason": "FailedScheduling",
+    "message": "Pod default/x-restored can possibly be assigned to vc-021-ikhybg-worker2, once minAvailable is satisfied; HyperNode: 4/5 hyperNodes available: tier-3 0/1 (1 networkTopology); zone 1/1; rack 3/3",
+    "count": 1
+  },
+  {
+    "kind": "Pod",
+    "name": "x-running",
+    "reason": "Pulled",
+    "message": "Container image \"busybox:1.36\" already present on machine and can be accessed by the pod",
+    "count": 1
+  },
+  {
+    "kind": "Pod",
+    "name": "x-running",
+    "reason": "Created",
+    "message": "Container created",
+    "count": 1
+  },
+  {
+    "kind": "Pod",
+    "name": "x-running",
+    "reason": "Started",
+    "message": "Container started",
+    "count": 1
+  },
+  {
+    "kind": "Pod",
+    "name": "x-running",
+    "reason": "Killing",
+    "message": "Stopping container main",
+    "count": 1
+  },
+  {
+    "kind": "Pod",
+    "name": "x-running",
+    "reason": "Pulled",
+    "message": "Container image \"busybox:1.36\" already present on machine and can be accessed by the pod",
+    "count": 1
+  },
+  {
+    "kind": "Pod",
+    "name": "x-running",
+    "reason": "Created",
+    "message": "Container created",
+    "count": 1
+  },
+  {
+    "kind": "Pod",
+    "name": "x-running",
+    "reason": "Started",
+    "message": "Container started",
+    "count": 1
+  },
+  {
+    "kind": "Pod",
+    "name": "x-running",
+    "reason": "Killing",
+    "message": "Stopping container main",
+    "count": 1
+  },
+  {
+    "kind": "Pod",
+    "name": "x-running",
+    "reason": "Pulled",
+    "message": "Container image \"busybox:1.36\" already present on machine and can be accessed by the pod",
+    "count": 1
+  },
+  {
+    "kind": "Pod",
+    "name": "x-running",
+    "reason": "Created",
+    "message": "Container created",
+    "count": 1
+  },
+  {
+    "kind": "Pod",
+    "name": "x-running",
+    "reason": "Started",
+    "message": "Container started",
+    "count": 1
+  },
+  {
+    "kind": "Pod",
+    "name": "x-running",
+    "reason": "Killing",
+    "message": "Stopping container main",
+    "count": 1
+  },
+  {
+    "kind": "Pod",
+    "name": "x-running",
+    "reason": "Pulled",
+    "message": "Container image \"busybox:1.36\" already present on machine and can be accessed by the pod",
+    "count": 1
+  },
+  {
+    "kind": "Pod",
+    "name": "x-running",
+    "reason": "Created",
+    "message": "Container created",
+    "count": 1
+  },
+  {
+    "kind": "Pod",
+    "name": "x-running",
+    "reason": "Started",
+    "message": "Container started",
+    "count": 1
+  },
+  {
+    "kind": "Pod",
+    "name": "y-0",
+    "reason": "Scheduled",
+    "message": "Successfully assigned default/y-0 to vc-021-ikhybg-worker2",
+    "count": 1
+  },
+  {
+    "kind": "Pod",
+    "name": "y-0",
+    "reason": "Pulled",
+    "message": "Container image \"busybox:1.36\" already present on machine and can be accessed by the pod",
+    "count": 1
+  },
+  {
+    "kind": "Pod",
+    "name": "y-0",
+    "reason": "Created",
+    "message": "Container created",
+    "count": 1
+  },
+  {
+    "kind": "Pod",
+    "name": "y-0",
+    "reason": "Started",
+    "message": "Container started",
+    "count": 1
+  },
+  {
+    "kind": "Pod",
+    "name": "y-0",
+    "reason": "Killing",
+    "message": "Stopping container main",
+    "count": 1
+  },
+  {
+    "kind": "Pod",
+    "name": "y-0",
+    "reason": "Scheduled",
+    "message": "Successfully assigned default/y-0 to vc-021-ikhybg-worker2",
+    "count": 1
+  },
+  {
+    "kind": "Pod",
+    "name": "y-0",
+    "reason": "Pulled",
+    "message": "Container image \"busybox:1.36\" already present on machine and can be accessed by the pod",
+    "count": 1
+  },
+  {
+    "kind": "Pod",
+    "name": "y-0",
+    "reason": "Created",
+    "message": "Container created",
+    "count": 1
+  },
+  {
+    "kind": "Pod",
+    "name": "y-0",
+    "reason": "Started",
+    "message": "Container started",
+    "count": 1
+  },
+  {
+    "kind": "Pod",
+    "name": "y-0",
+    "reason": "Killing",
+    "message": "Stopping container main",
+    "count": 1
+  },
+  {
+    "kind": "Pod",
+    "name": "y-0",
+    "reason": "FailedScheduling",
+    "message": "Pod default/y-0 can possibly be assigned to vc-021-ikhybg-worker2, once minAvailable is satisfied; HyperNode: 4/5 hyperNodes available: tier-3 0/1 (1 networkTopology); zone 1/1; rack 3/3",
+    "count": 1
+  },
+  {
+    "kind": "Pod",
+    "name": "y-0",
+    "reason": "FailedScheduling",
+    "message": "HyperNode: 4/5 hyperNodes available: tier-3 0/1 (1 networkTopology); zone 1/1; rack 3/3; Node: In hyperNode zone-z: 0/3 nodes are unavailable: 1 Insufficient vc015.volcano.sh/slot, 2 node(s) didn't match Pod's node affinity/selector.",
+    "count": 1
+  },
+  {
+    "kind": "Pod",
+    "name": "y-1",
+    "reason": "Scheduled",
+    "message": "Successfully assigned default/y-1 to vc-021-ikhybg-worker2",
+    "count": 1
+  },
+  {
+    "kind": "Pod",
+    "name": "y-1",
+    "reason": "Pulled",
+    "message": "Container image \"busybox:1.36\" already present on machine and can be accessed by the pod",
+    "count": 1
+  },
+  {
+    "kind": "Pod",
+    "name": "y-1",
+    "reason": "Created",
+    "message": "Container created",
+    "count": 1
+  },
+  {
+    "kind": "Pod",
+    "name": "y-1",
+    "reason": "Started",
+    "message": "Container started",
+    "count": 1
+  },
+  {
+    "kind": "Pod",
+    "name": "y-1",
+    "reason": "Killing",
+    "message": "Stopping container main",
+    "count": 1
+  },
+  {
+    "kind": "Pod",
+    "name": "y-1",
+    "reason": "Scheduled",
+    "message": "Successfully assigned default/y-1 to vc-021-ikhybg-worker2",
+    "count": 1
+  },
+  {
+    "kind": "Pod",
+    "name": "y-1",
+    "reason": "Pulled",
+    "message": "Container image \"busybox:1.36\" already present on machine and can be accessed by the pod",
+    "count": 1
+  },
+  {
+    "kind": "Pod",
+    "name": "y-1",
+    "reason": "Created",
+    "message": "Container created",
+    "count": 1
+  },
+  {
+    "kind": "Pod",
+    "name": "y-1",
+    "reason": "Started",
+    "message": "Container started",
+    "count": 1
+  },
+  {
+    "kind": "Pod",
+    "name": "y-1",
+    "reason": "Killing",
+    "message": "Stopping container main",
+    "count": 1
+  },
+  {
+    "kind": "Pod",
+    "name": "y-1",
+    "reason": "FailedScheduling",
+    "message": "HyperNode: 4/5 hyperNodes available: tier-3 0/1 (1 networkTopology); zone 1/1; rack 3/3; Node: In hyperNode zone-z: 0/3 nodes are unavailable: 1 Insufficient vc015.volcano.sh/slot, 2 node(s) didn't match Pod's node affinity/selector.",
+    "count": 1
+  },
+  {
+    "kind": "Pod",
+    "name": "y-1",
+    "reason": "FailedScheduling",
+    "message": "Pod default/y-1 can possibly be assigned to vc-021-ikhybg-worker2, once minAvailable is satisfied; HyperNode: 4/5 hyperNodes available: tier-3 0/1 (1 networkTopology); zone 1/1; rack 3/3",
+    "count": 1
+  }
+]

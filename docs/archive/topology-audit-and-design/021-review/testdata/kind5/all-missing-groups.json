@@ -1,0 +1,96 @@
+[
+  {
+    "name": "anchor",
+    "spec": {
+      "minMember": 1,
+      "queue": "default"
+    },
+    "status": {
+      "conditions": [
+        {
+          "lastTransitionTime": "2026-12-12T18:05:24Z",
+          "reason": "tasks in gang are ready to be scheduled",
+          "status": "True",
+          "transitionID": "7243c71d-d6b1-480e-8be5-dc202e4cc367",
+          "type": "Scheduled"
+        }
+      ],
+      "phase": "Running",
+      "running": 1
+    }
+  },
+  {
+    "name": "job",
+    "spec": {
+      "minMember": 4,
+      "networkTopology": {
+        "highestTierName": "retired-rack",
+        "mode": "hard"
+      },
+      "queue": "default",
+      "subGroupPolicy": [
+        {
+          "labelSelector": {
+            "matchLabels": {
+              "role": "prefill"
+            }
+          },
+          "matchLabelKeys": [
+            "index"
+          ],
+          "minSubGroups": 2,
+          "name": "prefill",
+          "networkTopology": {
+            "highestTierAllowed": 1,
+            "mode": "hard"
+          },
+          "subGroupSize": 1
+        },
+        {
+          "labelSelector": {
+            "matchLabels": {
+              "role": "decode"
+            }
+          },
+          "matchLabelKeys": [
+            "index"
+          ],
+          "minSubGroups": 2,
+          "name": "decode",
+          "networkTopology": {
+            "highestTierAllowed": 1,
+            "mode": "hard"
+          },
+          "subGroupSize": 1
+        }
+      ],
+      "topologyAffinity": {
+        "podGroupAntiAffinity": {
+          "required": [
+            {
+              "podGroupSelector": {
+                "matchLabels": {
+                  "app": "inference"
+                }
+              },
+              "topologyTier": 1
+            }
+          ]
+        }
+      }
+    },
+    "status": {
+      "conditions": [
+        {
+          "lastTransitionTime": "2026-12-12T18:07:05Z",
+          "reason": "tasks in gang are ready to be scheduled",
+          "status": "True",
+          "transitionID": "90801aa9-6c4d-459a-b236-baa8a0687113",
+          "type": "Scheduled"
+        }
+      ],
+      "phase": "Running",
+      "running": 4
+    }
+  }
+]

@@ -1,0 +1,1 @@
+volcano-scheduler-db585c4bd-j5c95 volcanosh/vc-scheduler:2006640ed881e632119eedb9d3fac82819402301 docker.io/library/import-2026-12-12@sha256:b190ac7f44eafe3130e95515c65c6e4c1b8595ab5828bb113d5e174be22b1d59

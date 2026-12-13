@@ -1,0 +1,12 @@
+ 17:47:47 up 12 days, 15:53,  4 users,  load average: 0.42, 1.07, 0.71
+32
+               total        used        free      shared  buff/cache   available
+Mem:             125           3          32           0          91         122
+Swap:              0           0           0
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/sda        504G  163G  316G  34% /
+# volcano.sh/volcano/pkg/scheduler/actions/allocate
+pkg/scheduler/actions/allocate/allocate.go:31:2: no required module provides package volcano.sh/volcano/cmd/scheduler/app/options; to add it:
+        go get volcano.sh/volcano/cmd/scheduler/app/options
+FAIL	volcano.sh/volcano/pkg/scheduler/actions/allocate [setup failed]
+FAIL

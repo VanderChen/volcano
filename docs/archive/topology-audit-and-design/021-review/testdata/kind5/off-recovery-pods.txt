@@ -1,0 +1,8 @@
+NAME         READY   STATUS    RESTARTS   AGE   IP           NODE                    NOMINATED NODE   READINESS GATES
+anchor       1/1     Running   0          26s   10.244.3.3   vc-021-ikhybg-worker    <none>           <none>
+occupant-b   1/1     Running   0          12s   10.244.1.6   vc-021-ikhybg-worker2   <none>           <none>
+occupant-c   1/1     Running   0          12s   10.244.2.6   vc-021-ikhybg-worker3   <none>           <none>
+x-restored   1/1     Running   0          12s   10.244.3.7   vc-021-ikhybg-worker    <none>           <none>
+x-running    1/1     Running   0          12s   10.244.3.6   vc-021-ikhybg-worker    <none>           <none>
+y-0          1/1     Running   0          12s   10.244.1.8   vc-021-ikhybg-worker2   <none>           <none>
+y-1          1/1     Running   0          12s   10.244.1.7   vc-021-ikhybg-worker2   <none>           <none>

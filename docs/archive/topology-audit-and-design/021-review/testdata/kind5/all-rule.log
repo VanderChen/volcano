@@ -1,0 +1,519 @@
+I1212 18:07:22.245523       1 scheduler.go:139] Start scheduling ...
+I1212 18:07:22.245746       1 cache.go:1700] The priority of job <default/anchor> is </0>
+I1212 18:07:22.245800       1 cache.go:1736] "SnapShot for scheduling" jobNum=1 QueueNum=2 NodeNum=4
+I1212 18:07:22.245851       1 cache.go:1739] "HyperNode snapShot for scheduling" tiers={"1":{"rack-a":{},"rack-b":{},"rack-c":{}},"2":{"zone-z":{}}} realNodesSet={"rack-a":{"vc-021-ikhybg-worker":{}},"rack-b":{"vc-021-ikhybg-worker2":{}},"rack-c":{"vc-021-ikhybg-worker3":{}},"zone-z":{"vc-021-ikhybg-worker":{},"vc-021-ikhybg-worker2":{},"vc-021-ikhybg-worker3":{}}} hyperNodesReadyToSchedule=true
+I1212 18:07:22.245887       1 session.go:1071] Start adjusting jobs' network topology spec according to hyperNodeTierNameMap map[rack:1 zone:2]
+I1212 18:07:22.245908       1 session.go:1114] Finish adjusting jobs' network topology spec according to hyperNodeTierNameMap map[rack:1 zone:2]
+I1212 18:07:22.245923       1 session.go:322] Open Session b178ce58-5e90-4b7c-a2c8-5af0464d6c87 with <1> Job and <2> Queues. HyperNodesReadyToSchedule: true
+I1212 18:07:22.246249       1 job_info.go:1242] job anchor/default actual: map[:1], ji.TaskMinAvailable: map[]
+I1212 18:07:22.246273       1 enqueue.go:86] Try to enqueue PodGroup to 0 Queues
+I1212 18:07:22.246291       1 allocate.go:1765] HyperNode tiers in session b178ce58-5e90-4b7c-a2c8-5af0464d6c87: tierCount=3 total=5; tier-3(tier=3): 1; zone(tier=2): 1; rack(tier=1): 3
+I1212 18:07:22.246305       1 job_info.go:1242] job anchor/default actual: map[:1], ji.TaskMinAvailable: map[]
+I1212 18:07:22.246334       1 allocate.go:274] Try to allocate resource: 0 Queues with nominated jobs, 0 Queues with regular jobs
+I1212 18:07:22.246348       1 job_info.go:1242] job anchor/default actual: map[:1], ji.TaskMinAvailable: map[]
+I1212 18:07:22.252574       1 session.go:569] Close Session b178ce58-5e90-4b7c-a2c8-5af0464d6c87
+I1212 18:07:22.252602       1 scheduler.go:167] End scheduling ...
+I1212 18:07:22.684357       1 util.go:131] schedulerPodName  is responsible to PodGroup default/job
+I1212 18:07:22.684389       1 event_handlers.go:1097] Add PodGroup(job) into cache, spec(v1beta1.PodGroupSpec{MinMember:4, MinTaskMember:map[string]int32(nil), Queue:"default", PriorityClassName:"", MinResources:(*v1.ResourceList)(nil), NetworkTopology:(*v1beta1.NetworkTopologySpec)(nil), SubGroupPolicy:[]v1beta1.SubGroupPolicySpec{v1beta1.SubGroupPolicySpec{Name:"prefill", NetworkTopology:(*v1beta1.NetworkTopologySpec)(0x67ab7e81a70), SubGroupSize:(*int32)(0x67ab78c8a24), MinSubGroups:(*int32)(0x67ab78c8a08), LabelSelector:(*v1.LabelSelector)(0x67ab7708da0), MatchLabelKeys:[]string{"index"}}, v1beta1.SubGroupPolicySpec{Name:"decode", NetworkTopology:(*v1beta1.NetworkTopologySpec)(0x67ab7e81ad0), SubGroupSize:(*int32)(0x67ab78c8a64), MinSubGroups:(*int32)(0x67ab78c8a48), LabelSelector:(*v1.LabelSelector)(0x67ab7708dc0), MatchLabelKeys:[]string{"index"}}}, TopologyAffinity:(*v1beta1.TopologyAffinitySpec)(0x67ab79a4068)})
+I1212 18:07:22.689437       1 util.go:93] schedulerPodName  is responsible to Pod default/job-0
+I1212 18:07:22.689497       1 sub_job_info.go:196] Pod default/job-0 labels index=0,role=prefill,vc015/job=job match selector "role=prefill"
+I1212 18:07:22.689516       1 sub_job_info.go:216] Pod default/job-0 matched MatchLabelKeys [index] with values [0]
+I1212 18:07:22.689536       1 event_handlers.go:577] Added pod <default/job-0> into cache.
+I1212 18:07:22.693144       1 util.go:93] schedulerPodName  is responsible to Pod default/job-1
+I1212 18:07:22.693183       1 sub_job_info.go:196] Pod default/job-1 labels index=1,role=prefill,vc015/job=job match selector "role=prefill"
+I1212 18:07:22.693200       1 sub_job_info.go:216] Pod default/job-1 matched MatchLabelKeys [index] with values [1]
+I1212 18:07:22.693220       1 event_handlers.go:577] Added pod <default/job-1> into cache.
+I1212 18:07:22.697004       1 util.go:93] schedulerPodName  is responsible to Pod default/job-2
+I1212 18:07:22.697041       1 sub_job_info.go:193] Pod default/job-2 labels index=2,role=decode,vc015/job=job do not match selector "role=prefill"
+I1212 18:07:22.697062       1 sub_job_info.go:196] Pod default/job-2 labels index=2,role=decode,vc015/job=job match selector "role=decode"
+I1212 18:07:22.697083       1 sub_job_info.go:216] Pod default/job-2 matched MatchLabelKeys [index] with values [2]
+I1212 18:07:22.697103       1 event_handlers.go:577] Added pod <default/job-2> into cache.
+I1212 18:07:22.700386       1 util.go:93] schedulerPodName  is responsible to Pod default/job-3
+I1212 18:07:22.700448       1 sub_job_info.go:193] Pod default/job-3 labels index=3,role=decode,vc015/job=job do not match selector "role=prefill"
+I1212 18:07:22.700465       1 sub_job_info.go:196] Pod default/job-3 labels index=3,role=decode,vc015/job=job match selector "role=decode"
+I1212 18:07:22.700479       1 sub_job_info.go:216] Pod default/job-3 matched MatchLabelKeys [index] with values [3]
+I1212 18:07:22.700494       1 event_handlers.go:577] Added pod <default/job-3> into cache.
+I1212 18:07:23.253378       1 scheduler.go:139] Start scheduling ...
+I1212 18:07:23.253622       1 cache.go:1700] The priority of job <default/anchor> is </0>
+I1212 18:07:23.253646       1 cache.go:1700] The priority of job <default/job> is </0>
+I1212 18:07:23.253725       1 sub_job_info.go:193] Pod default/job-2 labels index=2,role=decode,vc015/job=job do not match selector "role=prefill"
+I1212 18:07:23.253754       1 sub_job_info.go:196] Pod default/job-2 labels index=2,role=decode,vc015/job=job match selector "role=decode"
+I1212 18:07:23.253767       1 sub_job_info.go:216] Pod default/job-2 matched MatchLabelKeys [index] with values [2]
+I1212 18:07:23.253805       1 sub_job_info.go:193] Pod default/job-3 labels index=3,role=decode,vc015/job=job do not match selector "role=prefill"
+I1212 18:07:23.253825       1 sub_job_info.go:196] Pod default/job-3 labels index=3,role=decode,vc015/job=job match selector "role=decode"
+I1212 18:07:23.253839       1 sub_job_info.go:216] Pod default/job-3 matched MatchLabelKeys [index] with values [3]
+I1212 18:07:23.253867       1 sub_job_info.go:196] Pod default/job-0 labels index=0,role=prefill,vc015/job=job match selector "role=prefill"
+I1212 18:07:23.253886       1 sub_job_info.go:216] Pod default/job-0 matched MatchLabelKeys [index] with values [0]
+I1212 18:07:23.253909       1 sub_job_info.go:196] Pod default/job-1 labels index=1,role=prefill,vc015/job=job match selector "role=prefill"
+I1212 18:07:23.253924       1 sub_job_info.go:216] Pod default/job-1 matched MatchLabelKeys [index] with values [1]
+I1212 18:07:23.253970       1 cache.go:1736] "SnapShot for scheduling" jobNum=2 QueueNum=2 NodeNum=4
+I1212 18:07:23.254027       1 cache.go:1739] "HyperNode snapShot for scheduling" tiers={"1":{"rack-a":{},"rack-b":{},"rack-c":{}},"2":{"zone-z":{}}} realNodesSet={"rack-a":{"vc-021-ikhybg-worker":{}},"rack-b":{"vc-021-ikhybg-worker2":{}},"rack-c":{"vc-021-ikhybg-worker3":{}},"zone-z":{"vc-021-ikhybg-worker":{},"vc-021-ikhybg-worker2":{},"vc-021-ikhybg-worker3":{}}} hyperNodesReadyToSchedule=true
+I1212 18:07:23.254070       1 session.go:1071] Start adjusting jobs' network topology spec according to hyperNodeTierNameMap map[rack:1 zone:2]
+I1212 18:07:23.254095       1 session.go:1114] Finish adjusting jobs' network topology spec according to hyperNodeTierNameMap map[rack:1 zone:2]
+I1212 18:07:23.254121       1 session.go:322] Open Session ee10ca4d-1cb8-4d83-a898-681158f82749 with <2> Job and <2> Queues. HyperNodesReadyToSchedule: true
+I1212 18:07:23.254564       1 job_info.go:1242] job anchor/default actual: map[:1], ji.TaskMinAvailable: map[]
+I1212 18:07:23.254583       1 job_info.go:1242] job job/default actual: map[:4], ji.TaskMinAvailable: map[]
+I1212 18:07:23.254603       1 enqueue.go:86] Try to enqueue PodGroup to 1 Queues
+I1212 18:07:23.254616       1 allocate.go:1765] HyperNode tiers in session ee10ca4d-1cb8-4d83-a898-681158f82749: tierCount=3 total=5; tier-3(tier=3): 1; zone(tier=2): 1; rack(tier=1): 3
+I1212 18:07:23.254628       1 job_info.go:1242] job anchor/default actual: map[:1], ji.TaskMinAvailable: map[]
+I1212 18:07:23.254642       1 job_info.go:1242] job job/default actual: map[:4], ji.TaskMinAvailable: map[]
+I1212 18:07:23.254661       1 priority.go:95] Priority SubJobOrderFn: <default/job/decode-2> priority: 0, <default/job/prefill-1> priority: 0
+I1212 18:07:23.254678       1 gang.go:176] Gang SubJobOrderFn: <default/job/decode-2> is ready: false, <default/job/prefill-1> is ready: false
+I1212 18:07:23.254688       1 priority.go:95] Priority SubJobOrderFn: <default/job/decode-3> priority: 0, <default/job/decode-2> priority: 0
+I1212 18:07:23.254701       1 gang.go:176] Gang SubJobOrderFn: <default/job/decode-3> is ready: false, <default/job/decode-2> is ready: false
+I1212 18:07:23.254710       1 priority.go:95] Priority SubJobOrderFn: <default/job/prefill-0> priority: 0, <default/job/decode-3> priority: 0
+I1212 18:07:23.254714       1 gang.go:176] Gang SubJobOrderFn: <default/job/prefill-0> is ready: false, <default/job/decode-3> is ready: false
+I1212 18:07:23.254717       1 priority.go:95] Priority SubJobOrderFn: <default/job/prefill-0> priority: 0, <default/job/decode-2> priority: 0
+I1212 18:07:23.254720       1 gang.go:176] Gang SubJobOrderFn: <default/job/prefill-0> is ready: false, <default/job/decode-2> is ready: false
+I1212 18:07:23.254722       1 priority.go:95] Priority SubJobOrderFn: <default/job/prefill-0> priority: 0, <default/job/prefill-1> priority: 0
+I1212 18:07:23.254735       1 gang.go:176] Gang SubJobOrderFn: <default/job/prefill-0> is ready: false, <default/job/prefill-1> is ready: false
+I1212 18:07:23.254747       1 priority.go:95] Priority SubJobOrderFn: <default/job/decode-2> priority: 0, <default/job/prefill-1> priority: 0
+I1212 18:07:23.254759       1 gang.go:176] Gang SubJobOrderFn: <default/job/decode-2> is ready: false, <default/job/prefill-1> is ready: false
+I1212 18:07:23.254767       1 priority.go:95] Priority SubJobOrderFn: <default/job/decode-3> priority: 0, <default/job/prefill-1> priority: 0
+I1212 18:07:23.254771       1 gang.go:176] Gang SubJobOrderFn: <default/job/decode-3> is ready: false, <default/job/prefill-1> is ready: false
+I1212 18:07:23.254774       1 priority.go:95] Priority SubJobOrderFn: <default/job/prefill-0> priority: 0, <default/job/decode-2> priority: 0
+I1212 18:07:23.254779       1 gang.go:176] Gang SubJobOrderFn: <default/job/prefill-0> is ready: false, <default/job/decode-2> is ready: false
+I1212 18:07:23.254792       1 priority.go:95] Priority SubJobOrderFn: <default/job/prefill-0> priority: 0, <default/job/prefill-1> priority: 0
+I1212 18:07:23.254800       1 gang.go:176] Gang SubJobOrderFn: <default/job/prefill-0> is ready: false, <default/job/prefill-1> is ready: false
+I1212 18:07:23.254810       1 allocate.go:369] Added Job <default/job> into Queue <default> in regular phase
+I1212 18:07:23.254824       1 allocate.go:274] Try to allocate resource: 0 Queues with nominated jobs, 1 Queues with regular jobs
+I1212 18:07:23.254835       1 allocate.go:475] "Allocating jobs without NominatedHyperNode" queues=1
+I1212 18:07:23.254858       1 allocate.go:516] "Try to allocate resource for job with tie round" job="default/job" tieRound=0
+I1212 18:07:23.254881       1 allocate.go:523] "Try to allocate resource for job contains hard topology or subjob policy" queue="default" job="default/job" allocatedHyperNode="" subJobNum=4
+E1212 18:07:23.254904       1 group_topology_affinity.go:196] compile podGroup anti-affinity terms failed, job=default/job, err=term 0: unknown topologyTierName "retired-rack"
+I1212 18:07:23.254945       1 allocate.go:630] "No hyperNode gradient for job" job="default/job" fitError="0/5 hyperNodes available: tier-3 0/1 (1 podGroupAntiAffinity); zone 0/1 (1 podGroupAntiAffinity); rack 0/3 (3 podGroupAntiAffinity)"
+I1212 18:07:23.254974       1 decision_record.go:905] "No hyperNode found for job" job="default/job" search="no placement exists, no hyperNode is available" candidates=0 trials=0 removedBeforeRanking="5 by container rules" subJobSearches=""
+I1212 18:07:23.254991       1 allocate.go:507] Can not find jobs for queue default.
+I1212 18:07:23.255002       1 job_info.go:1242] job anchor/default actual: map[:1], ji.TaskMinAvailable: map[]
+I1212 18:07:23.255019       1 job_info.go:1242] job job/default actual: map[:4], ji.TaskMinAvailable: map[]
+I1212 18:07:23.260427       1 cache.go:1227] Updating pod condition for default/job-3 to (PodScheduled==False)
+I1212 18:07:23.260446       1 cache.go:1227] Updating pod condition for default/job-0 to (PodScheduled==False)
+I1212 18:07:23.260514       1 util.go:131] schedulerPodName  is responsible to PodGroup default/job
+I1212 18:07:23.260528       1 util.go:131] schedulerPodName  is responsible to PodGroup default/job
+I1212 18:07:23.260529       1 cache.go:1227] Updating pod condition for default/job-1 to (PodScheduled==False)
+I1212 18:07:23.260568       1 cache.go:1227] Updating pod condition for default/job-2 to (PodScheduled==False)
+I1212 18:07:23.263907       1 util.go:93] schedulerPodName  is responsible to Pod default/job-0
+I1212 18:07:23.263932       1 util.go:93] schedulerPodName  is responsible to Pod default/job-0
+I1212 18:07:23.264008       1 sub_job_info.go:196] Pod default/job-0 labels index=0,role=prefill,vc015/job=job match selector "role=prefill"
+I1212 18:07:23.264023       1 sub_job_info.go:216] Pod default/job-0 matched MatchLabelKeys [index] with values [0]
+I1212 18:07:23.264047       1 event_handlers.go:602] Updated pod <default/job-0> in cache.
+I1212 18:07:23.264317       1 util.go:93] schedulerPodName  is responsible to Pod default/job-3
+I1212 18:07:23.264334       1 util.go:93] schedulerPodName  is responsible to Pod default/job-3
+I1212 18:07:23.264370       1 session.go:569] Close Session ee10ca4d-1cb8-4d83-a898-681158f82749
+I1212 18:07:23.264383       1 scheduler.go:167] End scheduling ...
+I1212 18:07:23.264440       1 sub_job_info.go:193] Pod default/job-3 labels index=3,role=decode,vc015/job=job do not match selector "role=prefill"
+I1212 18:07:23.264462       1 sub_job_info.go:196] Pod default/job-3 labels index=3,role=decode,vc015/job=job match selector "role=decode"
+I1212 18:07:23.264472       1 sub_job_info.go:216] Pod default/job-3 matched MatchLabelKeys [index] with values [3]
+I1212 18:07:23.264513       1 event_handlers.go:602] Updated pod <default/job-3> in cache.
+I1212 18:07:23.265020       1 util.go:93] schedulerPodName  is responsible to Pod default/job-1
+I1212 18:07:23.265036       1 util.go:93] schedulerPodName  is responsible to Pod default/job-1
+I1212 18:07:23.265082       1 sub_job_info.go:196] Pod default/job-1 labels index=1,role=prefill,vc015/job=job match selector "role=prefill"
+I1212 18:07:23.265104       1 sub_job_info.go:216] Pod default/job-1 matched MatchLabelKeys [index] with values [1]
+I1212 18:07:23.265126       1 event_handlers.go:602] Updated pod <default/job-1> in cache.
+I1212 18:07:23.265147       1 util.go:93] schedulerPodName  is responsible to Pod default/job-2
+I1212 18:07:23.265153       1 util.go:93] schedulerPodName  is responsible to Pod default/job-2
+I1212 18:07:23.265200       1 sub_job_info.go:193] Pod default/job-2 labels index=2,role=decode,vc015/job=job do not match selector "role=prefill"
+I1212 18:07:23.265223       1 sub_job_info.go:196] Pod default/job-2 labels index=2,role=decode,vc015/job=job match selector "role=decode"
+I1212 18:07:23.265234       1 sub_job_info.go:216] Pod default/job-2 matched MatchLabelKeys [index] with values [2]
+I1212 18:07:23.265254       1 event_handlers.go:602] Updated pod <default/job-2> in cache.
+I1212 18:07:24.264534       1 scheduler.go:139] Start scheduling ...
+I1212 18:07:24.264763       1 cache.go:1700] The priority of job <default/job> is </0>
+I1212 18:07:24.264816       1 cache.go:1700] The priority of job <default/anchor> is </0>
+I1212 18:07:24.264823       1 sub_job_info.go:196] Pod default/job-0 labels index=0,role=prefill,vc015/job=job match selector "role=prefill"
+I1212 18:07:24.264909       1 sub_job_info.go:216] Pod default/job-0 matched MatchLabelKeys [index] with values [0]
+I1212 18:07:24.264947       1 sub_job_info.go:196] Pod default/job-1 labels index=1,role=prefill,vc015/job=job match selector "role=prefill"
+I1212 18:07:24.264964       1 sub_job_info.go:216] Pod default/job-1 matched MatchLabelKeys [index] with values [1]
+I1212 18:07:24.264982       1 sub_job_info.go:193] Pod default/job-2 labels index=2,role=decode,vc015/job=job do not match selector "role=prefill"
+I1212 18:07:24.264999       1 sub_job_info.go:196] Pod default/job-2 labels index=2,role=decode,vc015/job=job match selector "role=decode"
+I1212 18:07:24.265007       1 sub_job_info.go:216] Pod default/job-2 matched MatchLabelKeys [index] with values [2]
+I1212 18:07:24.265019       1 sub_job_info.go:193] Pod default/job-3 labels index=3,role=decode,vc015/job=job do not match selector "role=prefill"
+I1212 18:07:24.265034       1 sub_job_info.go:196] Pod default/job-3 labels index=3,role=decode,vc015/job=job match selector "role=decode"
+I1212 18:07:24.265043       1 sub_job_info.go:216] Pod default/job-3 matched MatchLabelKeys [index] with values [3]
+I1212 18:07:24.265081       1 cache.go:1736] "SnapShot for scheduling" jobNum=2 QueueNum=2 NodeNum=4
+I1212 18:07:24.265130       1 cache.go:1739] "HyperNode snapShot for scheduling" tiers={"1":{"rack-a":{},"rack-b":{},"rack-c":{}},"2":{"zone-z":{}}} realNodesSet={"rack-a":{"vc-021-ikhybg-worker":{}},"rack-b":{"vc-021-ikhybg-worker2":{}},"rack-c":{"vc-021-ikhybg-worker3":{}},"zone-z":{"vc-021-ikhybg-worker":{},"vc-021-ikhybg-worker2":{},"vc-021-ikhybg-worker3":{}}} hyperNodesReadyToSchedule=true
+I1212 18:07:24.265184       1 session.go:1071] Start adjusting jobs' network topology spec according to hyperNodeTierNameMap map[rack:1 zone:2]
+I1212 18:07:24.265208       1 session.go:1114] Finish adjusting jobs' network topology spec according to hyperNodeTierNameMap map[rack:1 zone:2]
+I1212 18:07:24.265227       1 session.go:322] Open Session 48665a4b-3dc0-4d74-a8f1-9ce520f3afc4 with <2> Job and <2> Queues. HyperNodesReadyToSchedule: true
+I1212 18:07:24.265633       1 job_info.go:1242] job anchor/default actual: map[:1], ji.TaskMinAvailable: map[]
+I1212 18:07:24.265653       1 job_info.go:1242] job job/default actual: map[:4], ji.TaskMinAvailable: map[]
+I1212 18:07:24.265675       1 enqueue.go:86] Try to enqueue PodGroup to 0 Queues
+I1212 18:07:24.265690       1 allocate.go:1765] HyperNode tiers in session 48665a4b-3dc0-4d74-a8f1-9ce520f3afc4: tierCount=3 total=5; tier-3(tier=3): 1; zone(tier=2): 1; rack(tier=1): 3
+I1212 18:07:24.265703       1 job_info.go:1242] job anchor/default actual: map[:1], ji.TaskMinAvailable: map[]
+I1212 18:07:24.265719       1 job_info.go:1242] job job/default actual: map[:4], ji.TaskMinAvailable: map[]
+I1212 18:07:24.265738       1 priority.go:95] Priority SubJobOrderFn: <default/job/prefill-1> priority: 0, <default/job/prefill-0> priority: 0
+I1212 18:07:24.265753       1 gang.go:176] Gang SubJobOrderFn: <default/job/prefill-1> is ready: false, <default/job/prefill-0> is ready: false
+I1212 18:07:24.265759       1 priority.go:95] Priority SubJobOrderFn: <default/job/decode-2> priority: 0, <default/job/prefill-1> priority: 0
+I1212 18:07:24.265762       1 gang.go:176] Gang SubJobOrderFn: <default/job/decode-2> is ready: false, <default/job/prefill-1> is ready: false
+I1212 18:07:24.265764       1 priority.go:95] Priority SubJobOrderFn: <default/job/decode-3> priority: 0, <default/job/decode-2> priority: 0
+I1212 18:07:24.265766       1 gang.go:176] Gang SubJobOrderFn: <default/job/decode-3> is ready: false, <default/job/decode-2> is ready: false
+I1212 18:07:24.265773       1 priority.go:95] Priority SubJobOrderFn: <default/job/prefill-1> priority: 0, <default/job/prefill-0> priority: 0
+I1212 18:07:24.265786       1 gang.go:176] Gang SubJobOrderFn: <default/job/prefill-1> is ready: false, <default/job/prefill-0> is ready: false
+I1212 18:07:24.265793       1 priority.go:95] Priority SubJobOrderFn: <default/job/decode-2> priority: 0, <default/job/prefill-0> priority: 0
+I1212 18:07:24.265796       1 gang.go:176] Gang SubJobOrderFn: <default/job/decode-2> is ready: false, <default/job/prefill-0> is ready: false
+I1212 18:07:24.265799       1 priority.go:95] Priority SubJobOrderFn: <default/job/decode-3> priority: 0, <default/job/prefill-1> priority: 0
+I1212 18:07:24.265801       1 gang.go:176] Gang SubJobOrderFn: <default/job/decode-3> is ready: false, <default/job/prefill-1> is ready: false
+I1212 18:07:24.265808       1 allocate.go:369] Added Job <default/job> into Queue <default> in regular phase
+I1212 18:07:24.265822       1 allocate.go:274] Try to allocate resource: 0 Queues with nominated jobs, 1 Queues with regular jobs
+I1212 18:07:24.265830       1 allocate.go:475] "Allocating jobs without NominatedHyperNode" queues=1
+I1212 18:07:24.265852       1 allocate.go:516] "Try to allocate resource for job with tie round" job="default/job" tieRound=1
+I1212 18:07:24.265861       1 allocate.go:523] "Try to allocate resource for job contains hard topology or subjob policy" queue="default" job="default/job" allocatedHyperNode="" subJobNum=4
+E1212 18:07:24.265887       1 group_topology_affinity.go:196] compile podGroup anti-affinity terms failed, job=default/job, err=term 0: unknown topologyTierName "retired-rack"
+I1212 18:07:24.265924       1 allocate.go:630] "No hyperNode gradient for job" job="default/job" fitError="0/5 hyperNodes available: tier-3 0/1 (1 podGroupAntiAffinity); zone 0/1 (1 podGroupAntiAffinity); rack 0/3 (3 podGroupAntiAffinity)"
+I1212 18:07:24.265949       1 decision_record.go:905] "No hyperNode found for job" job="default/job" search="no placement exists, no hyperNode is available" candidates=0 trials=0 removedBeforeRanking="5 by container rules" subJobSearches=""
+I1212 18:07:24.265958       1 allocate.go:507] Can not find jobs for queue default.
+I1212 18:07:24.265972       1 job_info.go:1242] job job/default actual: map[:4], ji.TaskMinAvailable: map[]
+I1212 18:07:24.265983       1 job_info.go:1242] job anchor/default actual: map[:1], ji.TaskMinAvailable: map[]
+I1212 18:07:24.266161       1 cache.go:1252] task unscheduleable default/job-0, message: HyperNode: 0/5 hyperNodes available: tier-3 0/1 (1 podGroupAntiAffinity); zone 0/1 (1 podGroupAntiAffinity); rack 0/3 (3 podGroupAntiAffinity), skip by no condition update
+I1212 18:07:24.266166       1 cache.go:1252] task unscheduleable default/job-1, message: HyperNode: 0/5 hyperNodes available: tier-3 0/1 (1 podGroupAntiAffinity); zone 0/1 (1 podGroupAntiAffinity); rack 0/3 (3 podGroupAntiAffinity), skip by no condition update
+I1212 18:07:24.266178       1 cache.go:1252] task unscheduleable default/job-2, message: HyperNode: 0/5 hyperNodes available: tier-3 0/1 (1 podGroupAntiAffinity); zone 0/1 (1 podGroupAntiAffinity); rack 0/3 (3 podGroupAntiAffinity), skip by no condition update
+I1212 18:07:24.266178       1 cache.go:1252] task unscheduleable default/job-3, message: HyperNode: 0/5 hyperNodes available: tier-3 0/1 (1 podGroupAntiAffinity); zone 0/1 (1 podGroupAntiAffinity); rack 0/3 (3 podGroupAntiAffinity), skip by no condition update
+I1212 18:07:24.266211       1 session.go:569] Close Session 48665a4b-3dc0-4d74-a8f1-9ce520f3afc4
+I1212 18:07:24.266225       1 scheduler.go:167] End scheduling ...
+I1212 18:07:25.267129       1 scheduler.go:139] Start scheduling ...
+I1212 18:07:25.267356       1 cache.go:1700] The priority of job <default/anchor> is </0>
+I1212 18:07:25.267418       1 cache.go:1700] The priority of job <default/job> is </0>
+I1212 18:07:25.267473       1 sub_job_info.go:193] Pod default/job-3 labels index=3,role=decode,vc015/job=job do not match selector "role=prefill"
+I1212 18:07:25.267497       1 sub_job_info.go:196] Pod default/job-3 labels index=3,role=decode,vc015/job=job match selector "role=decode"
+I1212 18:07:25.267507       1 sub_job_info.go:216] Pod default/job-3 matched MatchLabelKeys [index] with values [3]
+I1212 18:07:25.267524       1 sub_job_info.go:196] Pod default/job-0 labels index=0,role=prefill,vc015/job=job match selector "role=prefill"
+I1212 18:07:25.267541       1 sub_job_info.go:216] Pod default/job-0 matched MatchLabelKeys [index] with values [0]
+I1212 18:07:25.267557       1 sub_job_info.go:196] Pod default/job-1 labels index=1,role=prefill,vc015/job=job match selector "role=prefill"
+I1212 18:07:25.267562       1 sub_job_info.go:216] Pod default/job-1 matched MatchLabelKeys [index] with values [1]
+I1212 18:07:25.267571       1 sub_job_info.go:193] Pod default/job-2 labels index=2,role=decode,vc015/job=job do not match selector "role=prefill"
+I1212 18:07:25.267589       1 sub_job_info.go:196] Pod default/job-2 labels index=2,role=decode,vc015/job=job match selector "role=decode"
+I1212 18:07:25.267597       1 sub_job_info.go:216] Pod default/job-2 matched MatchLabelKeys [index] with values [2]
+I1212 18:07:25.267629       1 cache.go:1736] "SnapShot for scheduling" jobNum=2 QueueNum=2 NodeNum=4
+I1212 18:07:25.267675       1 cache.go:1739] "HyperNode snapShot for scheduling" tiers={"1":{"rack-a":{},"rack-b":{},"rack-c":{}},"2":{"zone-z":{}}} realNodesSet={"rack-a":{"vc-021-ikhybg-worker":{}},"rack-b":{"vc-021-ikhybg-worker2":{}},"rack-c":{"vc-021-ikhybg-worker3":{}},"zone-z":{"vc-021-ikhybg-worker":{},"vc-021-ikhybg-worker2":{},"vc-021-ikhybg-worker3":{}}} hyperNodesReadyToSchedule=true
+I1212 18:07:25.267710       1 session.go:1071] Start adjusting jobs' network topology spec according to hyperNodeTierNameMap map[rack:1 zone:2]
+I1212 18:07:25.267733       1 session.go:1114] Finish adjusting jobs' network topology spec according to hyperNodeTierNameMap map[rack:1 zone:2]
+I1212 18:07:25.267747       1 session.go:322] Open Session 9561f3a6-eef7-4cc7-8805-eff932977a71 with <2> Job and <2> Queues. HyperNodesReadyToSchedule: true
+I1212 18:07:25.268091       1 job_info.go:1242] job job/default actual: map[:4], ji.TaskMinAvailable: map[]
+I1212 18:07:25.268115       1 job_info.go:1242] job anchor/default actual: map[:1], ji.TaskMinAvailable: map[]
+I1212 18:07:25.268130       1 enqueue.go:86] Try to enqueue PodGroup to 0 Queues
+I1212 18:07:25.268144       1 allocate.go:1765] HyperNode tiers in session 9561f3a6-eef7-4cc7-8805-eff932977a71: tierCount=3 total=5; tier-3(tier=3): 1; zone(tier=2): 1; rack(tier=1): 3
+I1212 18:07:25.268156       1 job_info.go:1242] job anchor/default actual: map[:1], ji.TaskMinAvailable: map[]
+I1212 18:07:25.268171       1 job_info.go:1242] job job/default actual: map[:4], ji.TaskMinAvailable: map[]
+I1212 18:07:25.268188       1 priority.go:95] Priority SubJobOrderFn: <default/job/decode-3> priority: 0, <default/job/decode-2> priority: 0
+I1212 18:07:25.268196       1 gang.go:176] Gang SubJobOrderFn: <default/job/decode-3> is ready: false, <default/job/decode-2> is ready: false
+I1212 18:07:25.268199       1 priority.go:95] Priority SubJobOrderFn: <default/job/prefill-0> priority: 0, <default/job/decode-3> priority: 0
+I1212 18:07:25.268201       1 gang.go:176] Gang SubJobOrderFn: <default/job/prefill-0> is ready: false, <default/job/decode-3> is ready: false
+I1212 18:07:25.268204       1 priority.go:95] Priority SubJobOrderFn: <default/job/prefill-0> priority: 0, <default/job/decode-2> priority: 0
+I1212 18:07:25.268207       1 gang.go:176] Gang SubJobOrderFn: <default/job/prefill-0> is ready: false, <default/job/decode-2> is ready: false
+I1212 18:07:25.268209       1 priority.go:95] Priority SubJobOrderFn: <default/job/prefill-1> priority: 0, <default/job/decode-3> priority: 0
+I1212 18:07:25.268212       1 gang.go:176] Gang SubJobOrderFn: <default/job/prefill-1> is ready: false, <default/job/decode-3> is ready: false
+I1212 18:07:25.268214       1 priority.go:95] Priority SubJobOrderFn: <default/job/prefill-1> priority: 0, <default/job/decode-2> priority: 0
+I1212 18:07:25.268216       1 gang.go:176] Gang SubJobOrderFn: <default/job/prefill-1> is ready: false, <default/job/decode-2> is ready: false
+I1212 18:07:25.268218       1 priority.go:95] Priority SubJobOrderFn: <default/job/prefill-1> priority: 0, <default/job/prefill-0> priority: 0
+I1212 18:07:25.268220       1 gang.go:176] Gang SubJobOrderFn: <default/job/prefill-1> is ready: false, <default/job/prefill-0> is ready: false
+I1212 18:07:25.268226       1 priority.go:95] Priority SubJobOrderFn: <default/job/decode-2> priority: 0, <default/job/prefill-1> priority: 0
+I1212 18:07:25.268237       1 gang.go:176] Gang SubJobOrderFn: <default/job/decode-2> is ready: false, <default/job/prefill-1> is ready: false
+I1212 18:07:25.268244       1 priority.go:95] Priority SubJobOrderFn: <default/job/decode-3> priority: 0, <default/job/prefill-1> priority: 0
+I1212 18:07:25.268247       1 gang.go:176] Gang SubJobOrderFn: <default/job/decode-3> is ready: false, <default/job/prefill-1> is ready: false
+I1212 18:07:25.268251       1 priority.go:95] Priority SubJobOrderFn: <default/job/prefill-0> priority: 0, <default/job/decode-2> priority: 0
+I1212 18:07:25.268254       1 gang.go:176] Gang SubJobOrderFn: <default/job/prefill-0> is ready: false, <default/job/decode-2> is ready: false
+I1212 18:07:25.268256       1 priority.go:95] Priority SubJobOrderFn: <default/job/prefill-0> priority: 0, <default/job/prefill-1> priority: 0
+I1212 18:07:25.268258       1 gang.go:176] Gang SubJobOrderFn: <default/job/prefill-0> is ready: false, <default/job/prefill-1> is ready: false
+I1212 18:07:25.268265       1 allocate.go:369] Added Job <default/job> into Queue <default> in regular phase
+I1212 18:07:25.268270       1 allocate.go:274] Try to allocate resource: 0 Queues with nominated jobs, 1 Queues with regular jobs
+I1212 18:07:25.268277       1 allocate.go:475] "Allocating jobs without NominatedHyperNode" queues=1
+I1212 18:07:25.268289       1 allocate.go:516] "Try to allocate resource for job with tie round" job="default/job" tieRound=2
+I1212 18:07:25.268297       1 allocate.go:523] "Try to allocate resource for job contains hard topology or subjob policy" queue="default" job="default/job" allocatedHyperNode="" subJobNum=4
+E1212 18:07:25.268311       1 group_topology_affinity.go:196] compile podGroup anti-affinity terms failed, job=default/job, err=term 0: unknown topologyTierName "retired-rack"
+I1212 18:07:25.268347       1 allocate.go:630] "No hyperNode gradient for job" job="default/job" fitError="0/5 hyperNodes available: tier-3 0/1 (1 podGroupAntiAffinity); zone 0/1 (1 podGroupAntiAffinity); rack 0/3 (3 podGroupAntiAffinity)"
+I1212 18:07:25.268372       1 decision_record.go:905] "No hyperNode found for job" job="default/job" search="no placement exists, no hyperNode is available" candidates=0 trials=0 removedBeforeRanking="5 by container rules" subJobSearches=""
+I1212 18:07:25.268388       1 allocate.go:507] Can not find jobs for queue default.
+I1212 18:07:25.268416       1 job_info.go:1242] job anchor/default actual: map[:1], ji.TaskMinAvailable: map[]
+I1212 18:07:25.268438       1 job_info.go:1242] job job/default actual: map[:4], ji.TaskMinAvailable: map[]
+I1212 18:07:25.268585       1 cache.go:1252] task unscheduleable default/job-3, message: HyperNode: 0/5 hyperNodes available: tier-3 0/1 (1 podGroupAntiAffinity); zone 0/1 (1 podGroupAntiAffinity); rack 0/3 (3 podGroupAntiAffinity), skip by no condition update
+I1212 18:07:25.268602       1 cache.go:1252] task unscheduleable default/job-2, message: HyperNode: 0/5 hyperNodes available: tier-3 0/1 (1 podGroupAntiAffinity); zone 0/1 (1 podGroupAntiAffinity); rack 0/3 (3 podGroupAntiAffinity), skip by no condition update
+I1212 18:07:25.268604       1 cache.go:1252] task unscheduleable default/job-1, message: HyperNode: 0/5 hyperNodes available: tier-3 0/1 (1 podGroupAntiAffinity); zone 0/1 (1 podGroupAntiAffinity); rack 0/3 (3 podGroupAntiAffinity), skip by no condition update
+I1212 18:07:25.268586       1 cache.go:1252] task unscheduleable default/job-0, message: HyperNode: 0/5 hyperNodes available: tier-3 0/1 (1 podGroupAntiAffinity); zone 0/1 (1 podGroupAntiAffinity); rack 0/3 (3 podGroupAntiAffinity), skip by no condition update
+I1212 18:07:25.268646       1 session.go:569] Close Session 9561f3a6-eef7-4cc7-8805-eff932977a71
+I1212 18:07:25.268666       1 scheduler.go:167] End scheduling ...
+I1212 18:07:26.269678       1 scheduler.go:139] Start scheduling ...
+I1212 18:07:26.269968       1 cache.go:1700] The priority of job <default/anchor> is </0>
+I1212 18:07:26.270005       1 cache.go:1700] The priority of job <default/job> is </0>
+I1212 18:07:26.270066       1 sub_job_info.go:193] Pod default/job-3 labels index=3,role=decode,vc015/job=job do not match selector "role=prefill"
+I1212 18:07:26.270093       1 sub_job_info.go:196] Pod default/job-3 labels index=3,role=decode,vc015/job=job match selector "role=decode"
+I1212 18:07:26.270104       1 sub_job_info.go:216] Pod default/job-3 matched MatchLabelKeys [index] with values [3]
+I1212 18:07:26.270134       1 sub_job_info.go:196] Pod default/job-0 labels index=0,role=prefill,vc015/job=job match selector "role=prefill"
+I1212 18:07:26.270151       1 sub_job_info.go:216] Pod default/job-0 matched MatchLabelKeys [index] with values [0]
+I1212 18:07:26.270174       1 sub_job_info.go:196] Pod default/job-1 labels index=1,role=prefill,vc015/job=job match selector "role=prefill"
+I1212 18:07:26.270191       1 sub_job_info.go:216] Pod default/job-1 matched MatchLabelKeys [index] with values [1]
+I1212 18:07:26.270213       1 sub_job_info.go:193] Pod default/job-2 labels index=2,role=decode,vc015/job=job do not match selector "role=prefill"
+I1212 18:07:26.270234       1 sub_job_info.go:196] Pod default/job-2 labels index=2,role=decode,vc015/job=job match selector "role=decode"
+I1212 18:07:26.270247       1 sub_job_info.go:216] Pod default/job-2 matched MatchLabelKeys [index] with values [2]
+I1212 18:07:26.270312       1 cache.go:1736] "SnapShot for scheduling" jobNum=2 QueueNum=2 NodeNum=4
+I1212 18:07:26.270380       1 cache.go:1739] "HyperNode snapShot for scheduling" tiers={"1":{"rack-a":{},"rack-b":{},"rack-c":{}},"2":{"zone-z":{}}} realNodesSet={"rack-a":{"vc-021-ikhybg-worker":{}},"rack-b":{"vc-021-ikhybg-worker2":{}},"rack-c":{"vc-021-ikhybg-worker3":{}},"zone-z":{"vc-021-ikhybg-worker":{},"vc-021-ikhybg-worker2":{},"vc-021-ikhybg-worker3":{}}} hyperNodesReadyToSchedule=true
+I1212 18:07:26.270450       1 session.go:1071] Start adjusting jobs' network topology spec according to hyperNodeTierNameMap map[rack:1 zone:2]
+I1212 18:07:26.270478       1 session.go:1114] Finish adjusting jobs' network topology spec according to hyperNodeTierNameMap map[rack:1 zone:2]
+I1212 18:07:26.270503       1 session.go:322] Open Session 96974123-bd49-41f8-987d-addc9211680d with <2> Job and <2> Queues. HyperNodesReadyToSchedule: true
+I1212 18:07:26.270888       1 job_info.go:1242] job anchor/default actual: map[:1], ji.TaskMinAvailable: map[]
+I1212 18:07:26.270909       1 job_info.go:1242] job job/default actual: map[:4], ji.TaskMinAvailable: map[]
+I1212 18:07:26.270932       1 enqueue.go:86] Try to enqueue PodGroup to 0 Queues
+I1212 18:07:26.270954       1 allocate.go:1765] HyperNode tiers in session 96974123-bd49-41f8-987d-addc9211680d: tierCount=3 total=5; tier-3(tier=3): 1; zone(tier=2): 1; rack(tier=1): 3
+I1212 18:07:26.270971       1 job_info.go:1242] job anchor/default actual: map[:1], ji.TaskMinAvailable: map[]
+I1212 18:07:26.270989       1 job_info.go:1242] job job/default actual: map[:4], ji.TaskMinAvailable: map[]
+I1212 18:07:26.271013       1 priority.go:95] Priority SubJobOrderFn: <default/job/decode-2> priority: 0, <default/job/prefill-1> priority: 0
+I1212 18:07:26.271026       1 gang.go:176] Gang SubJobOrderFn: <default/job/decode-2> is ready: false, <default/job/prefill-1> is ready: false
+I1212 18:07:26.271037       1 priority.go:95] Priority SubJobOrderFn: <default/job/decode-3> priority: 0, <default/job/decode-2> priority: 0
+I1212 18:07:26.271046       1 gang.go:176] Gang SubJobOrderFn: <default/job/decode-3> is ready: false, <default/job/decode-2> is ready: false
+I1212 18:07:26.271055       1 priority.go:95] Priority SubJobOrderFn: <default/job/prefill-0> priority: 0, <default/job/decode-3> priority: 0
+I1212 18:07:26.271064       1 gang.go:176] Gang SubJobOrderFn: <default/job/prefill-0> is ready: false, <default/job/decode-3> is ready: false
+I1212 18:07:26.271068       1 priority.go:95] Priority SubJobOrderFn: <default/job/prefill-0> priority: 0, <default/job/decode-2> priority: 0
+I1212 18:07:26.271071       1 gang.go:176] Gang SubJobOrderFn: <default/job/prefill-0> is ready: false, <default/job/decode-2> is ready: false
+I1212 18:07:26.271077       1 priority.go:95] Priority SubJobOrderFn: <default/job/prefill-0> priority: 0, <default/job/prefill-1> priority: 0
+I1212 18:07:26.271081       1 gang.go:176] Gang SubJobOrderFn: <default/job/prefill-0> is ready: false, <default/job/prefill-1> is ready: false
+I1212 18:07:26.271089       1 priority.go:95] Priority SubJobOrderFn: <default/job/prefill-0> priority: 0, <default/job/decode-3> priority: 0
+I1212 18:07:26.271104       1 gang.go:176] Gang SubJobOrderFn: <default/job/prefill-0> is ready: false, <default/job/decode-3> is ready: false
+I1212 18:07:26.271114       1 priority.go:95] Priority SubJobOrderFn: <default/job/prefill-1> priority: 0, <default/job/prefill-0> priority: 0
+I1212 18:07:26.271122       1 gang.go:176] Gang SubJobOrderFn: <default/job/prefill-1> is ready: false, <default/job/prefill-0> is ready: false
+I1212 18:07:26.271137       1 priority.go:95] Priority SubJobOrderFn: <default/job/decode-2> priority: 0, <default/job/decode-3> priority: 0
+I1212 18:07:26.271145       1 gang.go:176] Gang SubJobOrderFn: <default/job/decode-2> is ready: false, <default/job/decode-3> is ready: false
+I1212 18:07:26.271153       1 priority.go:95] Priority SubJobOrderFn: <default/job/decode-2> priority: 0, <default/job/prefill-0> priority: 0
+I1212 18:07:26.271159       1 gang.go:176] Gang SubJobOrderFn: <default/job/decode-2> is ready: false, <default/job/prefill-0> is ready: false
+I1212 18:07:26.271169       1 allocate.go:369] Added Job <default/job> into Queue <default> in regular phase
+I1212 18:07:26.271186       1 allocate.go:274] Try to allocate resource: 0 Queues with nominated jobs, 1 Queues with regular jobs
+I1212 18:07:26.271198       1 allocate.go:475] "Allocating jobs without NominatedHyperNode" queues=1
+I1212 18:07:26.271224       1 allocate.go:516] "Try to allocate resource for job with tie round" job="default/job" tieRound=3
+I1212 18:07:26.271243       1 allocate.go:523] "Try to allocate resource for job contains hard topology or subjob policy" queue="default" job="default/job" allocatedHyperNode="" subJobNum=4
+E1212 18:07:26.271273       1 group_topology_affinity.go:196] compile podGroup anti-affinity terms failed, job=default/job, err=term 0: unknown topologyTierName "retired-rack"
+I1212 18:07:26.271319       1 allocate.go:630] "No hyperNode gradient for job" job="default/job" fitError="0/5 hyperNodes available: tier-3 0/1 (1 podGroupAntiAffinity); zone 0/1 (1 podGroupAntiAffinity); rack 0/3 (3 podGroupAntiAffinity)"
+I1212 18:07:26.271351       1 decision_record.go:905] "No hyperNode found for job" job="default/job" search="no placement exists, no hyperNode is available" candidates=0 trials=0 removedBeforeRanking="5 by container rules" subJobSearches=""
+I1212 18:07:26.271363       1 allocate.go:507] Can not find jobs for queue default.
+I1212 18:07:26.271378       1 job_info.go:1242] job anchor/default actual: map[:1], ji.TaskMinAvailable: map[]
+I1212 18:07:26.271394       1 job_info.go:1242] job job/default actual: map[:4], ji.TaskMinAvailable: map[]
+I1212 18:07:26.271572       1 cache.go:1252] task unscheduleable default/job-3, message: HyperNode: 0/5 hyperNodes available: tier-3 0/1 (1 podGroupAntiAffinity); zone 0/1 (1 podGroupAntiAffinity); rack 0/3 (3 podGroupAntiAffinity), skip by no condition update
+I1212 18:07:26.271586       1 cache.go:1252] task unscheduleable default/job-0, message: HyperNode: 0/5 hyperNodes available: tier-3 0/1 (1 podGroupAntiAffinity); zone 0/1 (1 podGroupAntiAffinity); rack 0/3 (3 podGroupAntiAffinity), skip by no condition update
+I1212 18:07:26.271589       1 cache.go:1252] task unscheduleable default/job-1, message: HyperNode: 0/5 hyperNodes available: tier-3 0/1 (1 podGroupAntiAffinity); zone 0/1 (1 podGroupAntiAffinity); rack 0/3 (3 podGroupAntiAffinity), skip by no condition update
+I1212 18:07:26.271602       1 cache.go:1252] task unscheduleable default/job-2, message: HyperNode: 0/5 hyperNodes available: tier-3 0/1 (1 podGroupAntiAffinity); zone 0/1 (1 podGroupAntiAffinity); rack 0/3 (3 podGroupAntiAffinity), skip by no condition update
+I1212 18:07:26.271650       1 session.go:569] Close Session 96974123-bd49-41f8-987d-addc9211680d
+I1212 18:07:26.271667       1 scheduler.go:167] End scheduling ...
+I1212 18:07:27.272206       1 scheduler.go:139] Start scheduling ...
+I1212 18:07:27.272444       1 cache.go:1700] The priority of job <default/anchor> is </0>
+I1212 18:07:27.272474       1 cache.go:1700] The priority of job <default/job> is </0>
+I1212 18:07:27.272517       1 sub_job_info.go:196] Pod default/job-0 labels index=0,role=prefill,vc015/job=job match selector "role=prefill"
+I1212 18:07:27.272537       1 sub_job_info.go:216] Pod default/job-0 matched MatchLabelKeys [index] with values [0]
+I1212 18:07:27.272558       1 sub_job_info.go:196] Pod default/job-1 labels index=1,role=prefill,vc015/job=job match selector "role=prefill"
+I1212 18:07:27.272563       1 sub_job_info.go:216] Pod default/job-1 matched MatchLabelKeys [index] with values [1]
+I1212 18:07:27.272572       1 sub_job_info.go:193] Pod default/job-2 labels index=2,role=decode,vc015/job=job do not match selector "role=prefill"
+I1212 18:07:27.272587       1 sub_job_info.go:196] Pod default/job-2 labels index=2,role=decode,vc015/job=job match selector "role=decode"
+I1212 18:07:27.272595       1 sub_job_info.go:216] Pod default/job-2 matched MatchLabelKeys [index] with values [2]
+I1212 18:07:27.272606       1 sub_job_info.go:193] Pod default/job-3 labels index=3,role=decode,vc015/job=job do not match selector "role=prefill"
+I1212 18:07:27.272619       1 sub_job_info.go:196] Pod default/job-3 labels index=3,role=decode,vc015/job=job match selector "role=decode"
+I1212 18:07:27.272627       1 sub_job_info.go:216] Pod default/job-3 matched MatchLabelKeys [index] with values [3]
+I1212 18:07:27.272661       1 cache.go:1736] "SnapShot for scheduling" jobNum=2 QueueNum=2 NodeNum=4
+I1212 18:07:27.272707       1 cache.go:1739] "HyperNode snapShot for scheduling" tiers={"1":{"rack-a":{},"rack-b":{},"rack-c":{}},"2":{"zone-z":{}}} realNodesSet={"rack-a":{"vc-021-ikhybg-worker":{}},"rack-b":{"vc-021-ikhybg-worker2":{}},"rack-c":{"vc-021-ikhybg-worker3":{}},"zone-z":{"vc-021-ikhybg-worker":{},"vc-021-ikhybg-worker2":{},"vc-021-ikhybg-worker3":{}}} hyperNodesReadyToSchedule=true
+I1212 18:07:27.272740       1 session.go:1071] Start adjusting jobs' network topology spec according to hyperNodeTierNameMap map[rack:1 zone:2]
+I1212 18:07:27.272761       1 session.go:1114] Finish adjusting jobs' network topology spec according to hyperNodeTierNameMap map[rack:1 zone:2]
+I1212 18:07:27.272776       1 session.go:322] Open Session 818482f1-9e7a-4b4a-908e-b0ca361fa133 with <2> Job and <2> Queues. HyperNodesReadyToSchedule: true
+I1212 18:07:27.273116       1 job_info.go:1242] job anchor/default actual: map[:1], ji.TaskMinAvailable: map[]
+I1212 18:07:27.273133       1 job_info.go:1242] job job/default actual: map[:4], ji.TaskMinAvailable: map[]
+I1212 18:07:27.273151       1 enqueue.go:86] Try to enqueue PodGroup to 0 Queues
+I1212 18:07:27.273163       1 allocate.go:1765] HyperNode tiers in session 818482f1-9e7a-4b4a-908e-b0ca361fa133: tierCount=3 total=5; tier-3(tier=3): 1; zone(tier=2): 1; rack(tier=1): 3
+I1212 18:07:27.273175       1 job_info.go:1242] job anchor/default actual: map[:1], ji.TaskMinAvailable: map[]
+I1212 18:07:27.273189       1 job_info.go:1242] job job/default actual: map[:4], ji.TaskMinAvailable: map[]
+I1212 18:07:27.273200       1 priority.go:95] Priority SubJobOrderFn: <default/job/prefill-1> priority: 0, <default/job/prefill-0> priority: 0
+I1212 18:07:27.273205       1 gang.go:176] Gang SubJobOrderFn: <default/job/prefill-1> is ready: false, <default/job/prefill-0> is ready: false
+I1212 18:07:27.273208       1 priority.go:95] Priority SubJobOrderFn: <default/job/decode-2> priority: 0, <default/job/prefill-1> priority: 0
+I1212 18:07:27.273210       1 gang.go:176] Gang SubJobOrderFn: <default/job/decode-2> is ready: false, <default/job/prefill-1> is ready: false
+I1212 18:07:27.273212       1 priority.go:95] Priority SubJobOrderFn: <default/job/decode-3> priority: 0, <default/job/decode-2> priority: 0
+I1212 18:07:27.273214       1 gang.go:176] Gang SubJobOrderFn: <default/job/decode-3> is ready: false, <default/job/decode-2> is ready: false
+I1212 18:07:27.273219       1 priority.go:95] Priority SubJobOrderFn: <default/job/prefill-1> priority: 0, <default/job/prefill-0> priority: 0
+I1212 18:07:27.273223       1 gang.go:176] Gang SubJobOrderFn: <default/job/prefill-1> is ready: false, <default/job/prefill-0> is ready: false
+I1212 18:07:27.273225       1 priority.go:95] Priority SubJobOrderFn: <default/job/decode-2> priority: 0, <default/job/prefill-0> priority: 0
+I1212 18:07:27.273227       1 gang.go:176] Gang SubJobOrderFn: <default/job/decode-2> is ready: false, <default/job/prefill-0> is ready: false
+I1212 18:07:27.273230       1 priority.go:95] Priority SubJobOrderFn: <default/job/decode-3> priority: 0, <default/job/prefill-1> priority: 0
+I1212 18:07:27.273233       1 gang.go:176] Gang SubJobOrderFn: <default/job/decode-3> is ready: false, <default/job/prefill-1> is ready: false
+I1212 18:07:27.273240       1 allocate.go:369] Added Job <default/job> into Queue <default> in regular phase
+I1212 18:07:27.273251       1 allocate.go:274] Try to allocate resource: 0 Queues with nominated jobs, 1 Queues with regular jobs
+I1212 18:07:27.273260       1 allocate.go:475] "Allocating jobs without NominatedHyperNode" queues=1
+I1212 18:07:27.273272       1 allocate.go:516] "Try to allocate resource for job with tie round" job="default/job" tieRound=4
+I1212 18:07:27.273281       1 allocate.go:523] "Try to allocate resource for job contains hard topology or subjob policy" queue="default" job="default/job" allocatedHyperNode="" subJobNum=4
+E1212 18:07:27.273295       1 group_topology_affinity.go:196] compile podGroup anti-affinity terms failed, job=default/job, err=term 0: unknown topologyTierName "retired-rack"
+I1212 18:07:27.273326       1 allocate.go:630] "No hyperNode gradient for job" job="default/job" fitError="0/5 hyperNodes available: tier-3 0/1 (1 podGroupAntiAffinity); zone 0/1 (1 podGroupAntiAffinity); rack 0/3 (3 podGroupAntiAffinity)"
+I1212 18:07:27.273349       1 decision_record.go:905] "No hyperNode found for job" job="default/job" search="no placement exists, no hyperNode is available" candidates=0 trials=0 removedBeforeRanking="5 by container rules" subJobSearches=""
+I1212 18:07:27.273357       1 allocate.go:507] Can not find jobs for queue default.
+I1212 18:07:27.273363       1 job_info.go:1242] job anchor/default actual: map[:1], ji.TaskMinAvailable: map[]
+I1212 18:07:27.273370       1 job_info.go:1242] job job/default actual: map[:4], ji.TaskMinAvailable: map[]
+I1212 18:07:27.273526       1 cache.go:1252] task unscheduleable default/job-2, message: HyperNode: 0/5 hyperNodes available: tier-3 0/1 (1 podGroupAntiAffinity); zone 0/1 (1 podGroupAntiAffinity); rack 0/3 (3 podGroupAntiAffinity), skip by no condition update
+I1212 18:07:27.273537       1 cache.go:1252] task unscheduleable default/job-3, message: HyperNode: 0/5 hyperNodes available: tier-3 0/1 (1 podGroupAntiAffinity); zone 0/1 (1 podGroupAntiAffinity); rack 0/3 (3 podGroupAntiAffinity), skip by no condition update
+I1212 18:07:27.273541       1 cache.go:1252] task unscheduleable default/job-0, message: HyperNode: 0/5 hyperNodes available: tier-3 0/1 (1 podGroupAntiAffinity); zone 0/1 (1 podGroupAntiAffinity); rack 0/3 (3 podGroupAntiAffinity), skip by no condition update
+I1212 18:07:27.273547       1 cache.go:1252] task unscheduleable default/job-1, message: HyperNode: 0/5 hyperNodes available: tier-3 0/1 (1 podGroupAntiAffinity); zone 0/1 (1 podGroupAntiAffinity); rack 0/3 (3 podGroupAntiAffinity), skip by no condition update
+I1212 18:07:27.273590       1 session.go:569] Close Session 818482f1-9e7a-4b4a-908e-b0ca361fa133
+I1212 18:07:27.273607       1 scheduler.go:167] End scheduling ...
+I1212 18:07:28.274069       1 scheduler.go:139] Start scheduling ...
+I1212 18:07:28.274310       1 cache.go:1700] The priority of job <default/job> is </0>
+I1212 18:07:28.274340       1 cache.go:1700] The priority of job <default/anchor> is </0>
+I1212 18:07:28.274371       1 sub_job_info.go:196] Pod default/job-0 labels index=0,role=prefill,vc015/job=job match selector "role=prefill"
+I1212 18:07:28.274413       1 sub_job_info.go:216] Pod default/job-0 matched MatchLabelKeys [index] with values [0]
+I1212 18:07:28.274446       1 sub_job_info.go:196] Pod default/job-1 labels index=1,role=prefill,vc015/job=job match selector "role=prefill"
+I1212 18:07:28.274464       1 sub_job_info.go:216] Pod default/job-1 matched MatchLabelKeys [index] with values [1]
+I1212 18:07:28.274490       1 sub_job_info.go:193] Pod default/job-2 labels index=2,role=decode,vc015/job=job do not match selector "role=prefill"
+I1212 18:07:28.274513       1 sub_job_info.go:196] Pod default/job-2 labels index=2,role=decode,vc015/job=job match selector "role=decode"
+I1212 18:07:28.274525       1 sub_job_info.go:216] Pod default/job-2 matched MatchLabelKeys [index] with values [2]
+I1212 18:07:28.274555       1 sub_job_info.go:193] Pod default/job-3 labels index=3,role=decode,vc015/job=job do not match selector "role=prefill"
+I1212 18:07:28.274579       1 sub_job_info.go:196] Pod default/job-3 labels index=3,role=decode,vc015/job=job match selector "role=decode"
+I1212 18:07:28.274599       1 sub_job_info.go:216] Pod default/job-3 matched MatchLabelKeys [index] with values [3]
+I1212 18:07:28.274644       1 cache.go:1736] "SnapShot for scheduling" jobNum=2 QueueNum=2 NodeNum=4
+I1212 18:07:28.274695       1 cache.go:1739] "HyperNode snapShot for scheduling" tiers={"1":{"rack-a":{},"rack-b":{},"rack-c":{}},"2":{"zone-z":{}}} realNodesSet={"rack-a":{"vc-021-ikhybg-worker":{}},"rack-b":{"vc-021-ikhybg-worker2":{}},"rack-c":{"vc-021-ikhybg-worker3":{}},"zone-z":{"vc-021-ikhybg-worker":{},"vc-021-ikhybg-worker2":{},"vc-021-ikhybg-worker3":{}}} hyperNodesReadyToSchedule=true
+I1212 18:07:28.274734       1 session.go:1071] Start adjusting jobs' network topology spec according to hyperNodeTierNameMap map[rack:1 zone:2]
+I1212 18:07:28.274757       1 session.go:1114] Finish adjusting jobs' network topology spec according to hyperNodeTierNameMap map[rack:1 zone:2]
+I1212 18:07:28.274782       1 session.go:322] Open Session 9c9c6bb9-f10d-412c-ad69-d699d84c78de with <2> Job and <2> Queues. HyperNodesReadyToSchedule: true
+I1212 18:07:28.275127       1 job_info.go:1242] job anchor/default actual: map[:1], ji.TaskMinAvailable: map[]
+I1212 18:07:28.275146       1 job_info.go:1242] job job/default actual: map[:4], ji.TaskMinAvailable: map[]
+I1212 18:07:28.275166       1 enqueue.go:86] Try to enqueue PodGroup to 0 Queues
+I1212 18:07:28.275179       1 allocate.go:1765] HyperNode tiers in session 9c9c6bb9-f10d-412c-ad69-d699d84c78de: tierCount=3 total=5; tier-3(tier=3): 1; zone(tier=2): 1; rack(tier=1): 3
+I1212 18:07:28.275193       1 job_info.go:1242] job anchor/default actual: map[:1], ji.TaskMinAvailable: map[]
+I1212 18:07:28.275207       1 job_info.go:1242] job job/default actual: map[:4], ji.TaskMinAvailable: map[]
+I1212 18:07:28.275227       1 priority.go:95] Priority SubJobOrderFn: <default/job/decode-3> priority: 0, <default/job/decode-2> priority: 0
+I1212 18:07:28.275235       1 gang.go:176] Gang SubJobOrderFn: <default/job/decode-3> is ready: false, <default/job/decode-2> is ready: false
+I1212 18:07:28.275238       1 priority.go:95] Priority SubJobOrderFn: <default/job/prefill-0> priority: 0, <default/job/decode-3> priority: 0
+I1212 18:07:28.275241       1 gang.go:176] Gang SubJobOrderFn: <default/job/prefill-0> is ready: false, <default/job/decode-3> is ready: false
+I1212 18:07:28.275244       1 priority.go:95] Priority SubJobOrderFn: <default/job/prefill-0> priority: 0, <default/job/decode-2> priority: 0
+I1212 18:07:28.275246       1 gang.go:176] Gang SubJobOrderFn: <default/job/prefill-0> is ready: false, <default/job/decode-2> is ready: false
+I1212 18:07:28.275260       1 priority.go:95] Priority SubJobOrderFn: <default/job/prefill-1> priority: 0, <default/job/decode-3> priority: 0
+I1212 18:07:28.275266       1 gang.go:176] Gang SubJobOrderFn: <default/job/prefill-1> is ready: false, <default/job/decode-3> is ready: false
+I1212 18:07:28.275269       1 priority.go:95] Priority SubJobOrderFn: <default/job/prefill-1> priority: 0, <default/job/decode-2> priority: 0
+I1212 18:07:28.275272       1 gang.go:176] Gang SubJobOrderFn: <default/job/prefill-1> is ready: false, <default/job/decode-2> is ready: false
+I1212 18:07:28.275274       1 priority.go:95] Priority SubJobOrderFn: <default/job/prefill-1> priority: 0, <default/job/prefill-0> priority: 0
+I1212 18:07:28.275279       1 gang.go:176] Gang SubJobOrderFn: <default/job/prefill-1> is ready: false, <default/job/prefill-0> is ready: false
+I1212 18:07:28.275285       1 priority.go:95] Priority SubJobOrderFn: <default/job/decode-3> priority: 0, <default/job/decode-2> priority: 0
+I1212 18:07:28.275296       1 gang.go:176] Gang SubJobOrderFn: <default/job/decode-3> is ready: false, <default/job/decode-2> is ready: false
+I1212 18:07:28.275303       1 priority.go:95] Priority SubJobOrderFn: <default/job/prefill-0> priority: 0, <default/job/decode-2> priority: 0
+I1212 18:07:28.275306       1 gang.go:176] Gang SubJobOrderFn: <default/job/prefill-0> is ready: false, <default/job/decode-2> is ready: false
+I1212 18:07:28.275310       1 priority.go:95] Priority SubJobOrderFn: <default/job/prefill-1> priority: 0, <default/job/decode-3> priority: 0
+I1212 18:07:28.275312       1 gang.go:176] Gang SubJobOrderFn: <default/job/prefill-1> is ready: false, <default/job/decode-3> is ready: false
+I1212 18:07:28.275314       1 priority.go:95] Priority SubJobOrderFn: <default/job/prefill-1> priority: 0, <default/job/prefill-0> priority: 0
+I1212 18:07:28.275317       1 gang.go:176] Gang SubJobOrderFn: <default/job/prefill-1> is ready: false, <default/job/prefill-0> is ready: false
+I1212 18:07:28.275335       1 allocate.go:369] Added Job <default/job> into Queue <default> in regular phase
+I1212 18:07:28.275343       1 allocate.go:274] Try to allocate resource: 0 Queues with nominated jobs, 1 Queues with regular jobs
+I1212 18:07:28.275351       1 allocate.go:475] "Allocating jobs without NominatedHyperNode" queues=1
+I1212 18:07:28.275373       1 allocate.go:516] "Try to allocate resource for job with tie round" job="default/job" tieRound=5
+I1212 18:07:28.275382       1 allocate.go:523] "Try to allocate resource for job contains hard topology or subjob policy" queue="default" job="default/job" allocatedHyperNode="" subJobNum=4
+E1212 18:07:28.275417       1 group_topology_affinity.go:196] compile podGroup anti-affinity terms failed, job=default/job, err=term 0: unknown topologyTierName "retired-rack"
+I1212 18:07:28.275459       1 allocate.go:630] "No hyperNode gradient for job" job="default/job" fitError="0/5 hyperNodes available: tier-3 0/1 (1 podGroupAntiAffinity); zone 0/1 (1 podGroupAntiAffinity); rack 0/3 (3 podGroupAntiAffinity)"
+I1212 18:07:28.275500       1 decision_record.go:905] "No hyperNode found for job" job="default/job" search="no placement exists, no hyperNode is available" candidates=0 trials=0 removedBeforeRanking="5 by container rules" subJobSearches=""
+I1212 18:07:28.275516       1 allocate.go:507] Can not find jobs for queue default.
+I1212 18:07:28.275526       1 job_info.go:1242] job anchor/default actual: map[:1], ji.TaskMinAvailable: map[]
+I1212 18:07:28.275543       1 job_info.go:1242] job job/default actual: map[:4], ji.TaskMinAvailable: map[]
+I1212 18:07:28.275687       1 cache.go:1252] task unscheduleable default/job-2, message: HyperNode: 0/5 hyperNodes available: tier-3 0/1 (1 podGroupAntiAffinity); zone 0/1 (1 podGroupAntiAffinity); rack 0/3 (3 podGroupAntiAffinity), skip by no condition update
+I1212 18:07:28.275699       1 cache.go:1252] task unscheduleable default/job-3, message: HyperNode: 0/5 hyperNodes available: tier-3 0/1 (1 podGroupAntiAffinity); zone 0/1 (1 podGroupAntiAffinity); rack 0/3 (3 podGroupAntiAffinity), skip by no condition update
+I1212 18:07:28.275705       1 cache.go:1252] task unscheduleable default/job-0, message: HyperNode: 0/5 hyperNodes available: tier-3 0/1 (1 podGroupAntiAffinity); zone 0/1 (1 podGroupAntiAffinity); rack 0/3 (3 podGroupAntiAffinity), skip by no condition update
+I1212 18:07:28.275706       1 cache.go:1252] task unscheduleable default/job-1, message: HyperNode: 0/5 hyperNodes available: tier-3 0/1 (1 podGroupAntiAffinity); zone 0/1 (1 podGroupAntiAffinity); rack 0/3 (3 podGroupAntiAffinity), skip by no condition update
+I1212 18:07:28.275738       1 session.go:569] Close Session 9c9c6bb9-f10d-412c-ad69-d699d84c78de
+I1212 18:07:28.275756       1 scheduler.go:167] End scheduling ...
+I1212 18:07:29.276684       1 scheduler.go:139] Start scheduling ...
+I1212 18:07:29.276912       1 cache.go:1700] The priority of job <default/anchor> is </0>
+I1212 18:07:29.276939       1 cache.go:1700] The priority of job <default/job> is </0>
+I1212 18:07:29.277001       1 sub_job_info.go:196] Pod default/job-0 labels index=0,role=prefill,vc015/job=job match selector "role=prefill"
+I1212 18:07:29.277024       1 sub_job_info.go:216] Pod default/job-0 matched MatchLabelKeys [index] with values [0]
+I1212 18:07:29.277046       1 sub_job_info.go:196] Pod default/job-1 labels index=1,role=prefill,vc015/job=job match selector "role=prefill"
+I1212 18:07:29.277059       1 sub_job_info.go:216] Pod default/job-1 matched MatchLabelKeys [index] with values [1]
+I1212 18:07:29.277075       1 sub_job_info.go:193] Pod default/job-2 labels index=2,role=decode,vc015/job=job do not match selector "role=prefill"
+I1212 18:07:29.277082       1 sub_job_info.go:196] Pod default/job-2 labels index=2,role=decode,vc015/job=job match selector "role=decode"
+I1212 18:07:29.277101       1 sub_job_info.go:216] Pod default/job-2 matched MatchLabelKeys [index] with values [2]
+I1212 18:07:29.277123       1 sub_job_info.go:193] Pod default/job-3 labels index=3,role=decode,vc015/job=job do not match selector "role=prefill"
+I1212 18:07:29.277132       1 sub_job_info.go:196] Pod default/job-3 labels index=3,role=decode,vc015/job=job match selector "role=decode"
+I1212 18:07:29.277137       1 sub_job_info.go:216] Pod default/job-3 matched MatchLabelKeys [index] with values [3]
+I1212 18:07:29.277170       1 cache.go:1736] "SnapShot for scheduling" jobNum=2 QueueNum=2 NodeNum=4
+I1212 18:07:29.277221       1 cache.go:1739] "HyperNode snapShot for scheduling" tiers={"1":{"rack-a":{},"rack-b":{},"rack-c":{}},"2":{"zone-z":{}}} realNodesSet={"rack-a":{"vc-021-ikhybg-worker":{}},"rack-b":{"vc-021-ikhybg-worker2":{}},"rack-c":{"vc-021-ikhybg-worker3":{}},"zone-z":{"vc-021-ikhybg-worker":{},"vc-021-ikhybg-worker2":{},"vc-021-ikhybg-worker3":{}}} hyperNodesReadyToSchedule=true
+I1212 18:07:29.277258       1 session.go:1071] Start adjusting jobs' network topology spec according to hyperNodeTierNameMap map[rack:1 zone:2]
+I1212 18:07:29.277281       1 session.go:1114] Finish adjusting jobs' network topology spec according to hyperNodeTierNameMap map[rack:1 zone:2]
+I1212 18:07:29.277295       1 session.go:322] Open Session f1d7828e-2aa7-49c5-b41f-f5f6c01670b6 with <2> Job and <2> Queues. HyperNodesReadyToSchedule: true
+I1212 18:07:29.278573       1 job_info.go:1242] job anchor/default actual: map[:1], ji.TaskMinAvailable: map[]
+I1212 18:07:29.278601       1 job_info.go:1242] job job/default actual: map[:4], ji.TaskMinAvailable: map[]
+I1212 18:07:29.278625       1 enqueue.go:86] Try to enqueue PodGroup to 0 Queues
+I1212 18:07:29.278639       1 allocate.go:1765] HyperNode tiers in session f1d7828e-2aa7-49c5-b41f-f5f6c01670b6: tierCount=3 total=5; tier-3(tier=3): 1; zone(tier=2): 1; rack(tier=1): 3
+I1212 18:07:29.278661       1 job_info.go:1242] job anchor/default actual: map[:1], ji.TaskMinAvailable: map[]
+I1212 18:07:29.278716       1 job_info.go:1242] job job/default actual: map[:4], ji.TaskMinAvailable: map[]
+I1212 18:07:29.278760       1 priority.go:95] Priority SubJobOrderFn: <default/job/prefill-1> priority: 0, <default/job/prefill-0> priority: 0
+I1212 18:07:29.278788       1 gang.go:176] Gang SubJobOrderFn: <default/job/prefill-1> is ready: false, <default/job/prefill-0> is ready: false
+I1212 18:07:29.278797       1 priority.go:95] Priority SubJobOrderFn: <default/job/decode-2> priority: 0, <default/job/prefill-1> priority: 0
+I1212 18:07:29.278802       1 gang.go:176] Gang SubJobOrderFn: <default/job/decode-2> is ready: false, <default/job/prefill-1> is ready: false
+I1212 18:07:29.278806       1 priority.go:95] Priority SubJobOrderFn: <default/job/decode-3> priority: 0, <default/job/decode-2> priority: 0
+I1212 18:07:29.278815       1 gang.go:176] Gang SubJobOrderFn: <default/job/decode-3> is ready: false, <default/job/decode-2> is ready: false
+I1212 18:07:29.278844       1 priority.go:95] Priority SubJobOrderFn: <default/job/prefill-0> priority: 0, <default/job/decode-3> priority: 0
+I1212 18:07:29.278887       1 gang.go:176] Gang SubJobOrderFn: <default/job/prefill-0> is ready: false, <default/job/decode-3> is ready: false
+I1212 18:07:29.278897       1 priority.go:95] Priority SubJobOrderFn: <default/job/prefill-1> priority: 0, <default/job/prefill-0> priority: 0
+I1212 18:07:29.278901       1 gang.go:176] Gang SubJobOrderFn: <default/job/prefill-1> is ready: false, <default/job/prefill-0> is ready: false
+I1212 18:07:29.278904       1 priority.go:95] Priority SubJobOrderFn: <default/job/decode-2> priority: 0, <default/job/decode-3> priority: 0
+I1212 18:07:29.278907       1 gang.go:176] Gang SubJobOrderFn: <default/job/decode-2> is ready: false, <default/job/decode-3> is ready: false
+I1212 18:07:29.278923       1 priority.go:95] Priority SubJobOrderFn: <default/job/decode-2> priority: 0, <default/job/prefill-0> priority: 0
+I1212 18:07:29.278930       1 gang.go:176] Gang SubJobOrderFn: <default/job/decode-2> is ready: false, <default/job/prefill-0> is ready: false
+I1212 18:07:29.278939       1 allocate.go:369] Added Job <default/job> into Queue <default> in regular phase
+I1212 18:07:29.278945       1 allocate.go:274] Try to allocate resource: 0 Queues with nominated jobs, 1 Queues with regular jobs
+I1212 18:07:29.278963       1 allocate.go:475] "Allocating jobs without NominatedHyperNode" queues=1
+I1212 18:07:29.278986       1 allocate.go:516] "Try to allocate resource for job with tie round" job="default/job" tieRound=6
+I1212 18:07:29.279011       1 allocate.go:523] "Try to allocate resource for job contains hard topology or subjob policy" queue="default" job="default/job" allocatedHyperNode="" subJobNum=4
+E1212 18:07:29.279031       1 group_topology_affinity.go:196] compile podGroup anti-affinity terms failed, job=default/job, err=term 0: unknown topologyTierName "retired-rack"
+I1212 18:07:29.279098       1 allocate.go:630] "No hyperNode gradient for job" job="default/job" fitError="0/5 hyperNodes available: tier-3 0/1 (1 podGroupAntiAffinity); zone 0/1 (1 podGroupAntiAffinity); rack 0/3 (3 podGroupAntiAffinity)"
+I1212 18:07:29.279146       1 decision_record.go:905] "No hyperNode found for job" job="default/job" search="no placement exists, no hyperNode is available" candidates=0 trials=0 removedBeforeRanking="5 by container rules" subJobSearches=""
+I1212 18:07:29.279167       1 allocate.go:507] Can not find jobs for queue default.
+I1212 18:07:29.279434       1 job_info.go:1242] job anchor/default actual: map[:1], ji.TaskMinAvailable: map[]
+I1212 18:07:29.279458       1 job_info.go:1242] job job/default actual: map[:4], ji.TaskMinAvailable: map[]
+I1212 18:07:29.279607       1 cache.go:1252] task unscheduleable default/job-0, message: HyperNode: 0/5 hyperNodes available: tier-3 0/1 (1 podGroupAntiAffinity); zone 0/1 (1 podGroupAntiAffinity); rack 0/3 (3 podGroupAntiAffinity), skip by no condition update
+I1212 18:07:29.279619       1 cache.go:1252] task unscheduleable default/job-1, message: HyperNode: 0/5 hyperNodes available: tier-3 0/1 (1 podGroupAntiAffinity); zone 0/1 (1 podGroupAntiAffinity); rack 0/3 (3 podGroupAntiAffinity), skip by no condition update
+I1212 18:07:29.279623       1 cache.go:1252] task unscheduleable default/job-2, message: HyperNode: 0/5 hyperNodes available: tier-3 0/1 (1 podGroupAntiAffinity); zone 0/1 (1 podGroupAntiAffinity); rack 0/3 (3 podGroupAntiAffinity), skip by no condition update
+I1212 18:07:29.279633       1 cache.go:1252] task unscheduleable default/job-3, message: HyperNode: 0/5 hyperNodes available: tier-3 0/1 (1 podGroupAntiAffinity); zone 0/1 (1 podGroupAntiAffinity); rack 0/3 (3 podGroupAntiAffinity), skip by no condition update
+I1212 18:07:29.279685       1 session.go:569] Close Session f1d7828e-2aa7-49c5-b41f-f5f6c01670b6
+I1212 18:07:29.279703       1 scheduler.go:167] End scheduling ...
+I1212 18:07:30.280392       1 scheduler.go:139] Start scheduling ...
+I1212 18:07:30.280650       1 cache.go:1700] The priority of job <default/anchor> is </0>
+I1212 18:07:30.280688       1 cache.go:1700] The priority of job <default/job> is </0>
+I1212 18:07:30.280766       1 sub_job_info.go:196] Pod default/job-0 labels index=0,role=prefill,vc015/job=job match selector "role=prefill"
+I1212 18:07:30.280793       1 sub_job_info.go:216] Pod default/job-0 matched MatchLabelKeys [index] with values [0]
+I1212 18:07:30.280825       1 sub_job_info.go:196] Pod default/job-1 labels index=1,role=prefill,vc015/job=job match selector "role=prefill"
+I1212 18:07:30.280842       1 sub_job_info.go:216] Pod default/job-1 matched MatchLabelKeys [index] with values [1]
+I1212 18:07:30.280862       1 sub_job_info.go:193] Pod default/job-2 labels index=2,role=decode,vc015/job=job do not match selector "role=prefill"
+I1212 18:07:30.280880       1 sub_job_info.go:196] Pod default/job-2 labels index=2,role=decode,vc015/job=job match selector "role=decode"
+I1212 18:07:30.280893       1 sub_job_info.go:216] Pod default/job-2 matched MatchLabelKeys [index] with values [2]
+I1212 18:07:30.280924       1 sub_job_info.go:193] Pod default/job-3 labels index=3,role=decode,vc015/job=job do not match selector "role=prefill"
+I1212 18:07:30.280934       1 sub_job_info.go:196] Pod default/job-3 labels index=3,role=decode,vc015/job=job match selector "role=decode"
+I1212 18:07:30.280945       1 sub_job_info.go:216] Pod default/job-3 matched MatchLabelKeys [index] with values [3]
+I1212 18:07:30.280990       1 cache.go:1736] "SnapShot for scheduling" jobNum=2 QueueNum=2 NodeNum=4
+I1212 18:07:30.281054       1 cache.go:1739] "HyperNode snapShot for scheduling" tiers={"1":{"rack-a":{},"rack-b":{},"rack-c":{}},"2":{"zone-z":{}}} realNodesSet={"rack-a":{"vc-021-ikhybg-worker":{}},"rack-b":{"vc-021-ikhybg-worker2":{}},"rack-c":{"vc-021-ikhybg-worker3":{}},"zone-z":{"vc-021-ikhybg-worker":{},"vc-021-ikhybg-worker2":{},"vc-021-ikhybg-worker3":{}}} hyperNodesReadyToSchedule=true
+I1212 18:07:30.281102       1 session.go:1071] Start adjusting jobs' network topology spec according to hyperNodeTierNameMap map[rack:1 zone:2]
+I1212 18:07:30.281130       1 session.go:1114] Finish adjusting jobs' network topology spec according to hyperNodeTierNameMap map[rack:1 zone:2]
+I1212 18:07:30.281155       1 session.go:322] Open Session dfc70c19-0a1b-4ab5-9b42-ed605e69f19e with <2> Job and <2> Queues. HyperNodesReadyToSchedule: true
+I1212 18:07:30.281722       1 job_info.go:1242] job anchor/default actual: map[:1], ji.TaskMinAvailable: map[]
+I1212 18:07:30.281744       1 job_info.go:1242] job job/default actual: map[:4], ji.TaskMinAvailable: map[]
+I1212 18:07:30.281766       1 enqueue.go:86] Try to enqueue PodGroup to 0 Queues
+I1212 18:07:30.281782       1 allocate.go:1765] HyperNode tiers in session dfc70c19-0a1b-4ab5-9b42-ed605e69f19e: tierCount=3 total=5; tier-3(tier=3): 1; zone(tier=2): 1; rack(tier=1): 3
+I1212 18:07:30.281797       1 job_info.go:1242] job anchor/default actual: map[:1], ji.TaskMinAvailable: map[]
+I1212 18:07:30.281821       1 job_info.go:1242] job job/default actual: map[:4], ji.TaskMinAvailable: map[]
+I1212 18:07:30.281845       1 priority.go:95] Priority SubJobOrderFn: <default/job/decode-2> priority: 0, <default/job/prefill-1> priority: 0
+I1212 18:07:30.281862       1 gang.go:176] Gang SubJobOrderFn: <default/job/decode-2> is ready: false, <default/job/prefill-1> is ready: false
+I1212 18:07:30.281873       1 priority.go:95] Priority SubJobOrderFn: <default/job/decode-3> priority: 0, <default/job/decode-2> priority: 0
+I1212 18:07:30.281888       1 gang.go:176] Gang SubJobOrderFn: <default/job/decode-3> is ready: false, <default/job/decode-2> is ready: false
+I1212 18:07:30.281896       1 priority.go:95] Priority SubJobOrderFn: <default/job/prefill-0> priority: 0, <default/job/decode-3> priority: 0
+I1212 18:07:30.281900       1 gang.go:176] Gang SubJobOrderFn: <default/job/prefill-0> is ready: false, <default/job/decode-3> is ready: false
+I1212 18:07:30.281904       1 priority.go:95] Priority SubJobOrderFn: <default/job/prefill-0> priority: 0, <default/job/decode-2> priority: 0
+I1212 18:07:30.281907       1 gang.go:176] Gang SubJobOrderFn: <default/job/prefill-0> is ready: false, <default/job/decode-2> is ready: false
+I1212 18:07:30.281918       1 priority.go:95] Priority SubJobOrderFn: <default/job/prefill-0> priority: 0, <default/job/prefill-1> priority: 0
+I1212 18:07:30.281926       1 gang.go:176] Gang SubJobOrderFn: <default/job/prefill-0> is ready: false, <default/job/prefill-1> is ready: false
+I1212 18:07:30.281933       1 priority.go:95] Priority SubJobOrderFn: <default/job/decode-3> priority: 0, <default/job/decode-2> priority: 0
+I1212 18:07:30.281946       1 gang.go:176] Gang SubJobOrderFn: <default/job/decode-3> is ready: false, <default/job/decode-2> is ready: false
+I1212 18:07:30.281958       1 priority.go:95] Priority SubJobOrderFn: <default/job/prefill-0> priority: 0, <default/job/decode-2> priority: 0
+I1212 18:07:30.281973       1 gang.go:176] Gang SubJobOrderFn: <default/job/prefill-0> is ready: false, <default/job/decode-2> is ready: false
+I1212 18:07:30.281982       1 priority.go:95] Priority SubJobOrderFn: <default/job/prefill-1> priority: 0, <default/job/decode-3> priority: 0
+I1212 18:07:30.281993       1 gang.go:176] Gang SubJobOrderFn: <default/job/prefill-1> is ready: false, <default/job/decode-3> is ready: false
+I1212 18:07:30.281999       1 priority.go:95] Priority SubJobOrderFn: <default/job/prefill-1> priority: 0, <default/job/prefill-0> priority: 0
+I1212 18:07:30.282003       1 gang.go:176] Gang SubJobOrderFn: <default/job/prefill-1> is ready: false, <default/job/prefill-0> is ready: false
+I1212 18:07:30.282011       1 allocate.go:369] Added Job <default/job> into Queue <default> in regular phase
+I1212 18:07:30.282018       1 allocate.go:274] Try to allocate resource: 0 Queues with nominated jobs, 1 Queues with regular jobs
+I1212 18:07:30.282025       1 allocate.go:475] "Allocating jobs without NominatedHyperNode" queues=1
+I1212 18:07:30.282049       1 allocate.go:516] "Try to allocate resource for job with tie round" job="default/job" tieRound=7
+I1212 18:07:30.282072       1 allocate.go:523] "Try to allocate resource for job contains hard topology or subjob policy" queue="default" job="default/job" allocatedHyperNode="" subJobNum=4
+E1212 18:07:30.282092       1 group_topology_affinity.go:196] compile podGroup anti-affinity terms failed, job=default/job, err=term 0: unknown topologyTierName "retired-rack"
+I1212 18:07:30.282135       1 allocate.go:630] "No hyperNode gradient for job" job="default/job" fitError="0/5 hyperNodes available: tier-3 0/1 (1 podGroupAntiAffinity); zone 0/1 (1 podGroupAntiAffinity); rack 0/3 (3 podGroupAntiAffinity)"
+I1212 18:07:30.282164       1 decision_record.go:905] "No hyperNode found for job" job="default/job" search="no placement exists, no hyperNode is available" candidates=0 trials=0 removedBeforeRanking="5 by container rules" subJobSearches=""
+I1212 18:07:30.282181       1 allocate.go:507] Can not find jobs for queue default.
+I1212 18:07:30.282191       1 job_info.go:1242] job anchor/default actual: map[:1], ji.TaskMinAvailable: map[]
+I1212 18:07:30.282206       1 job_info.go:1242] job job/default actual: map[:4], ji.TaskMinAvailable: map[]
+I1212 18:07:30.282392       1 cache.go:1252] task unscheduleable default/job-2, message: HyperNode: 0/5 hyperNodes available: tier-3 0/1 (1 podGroupAntiAffinity); zone 0/1 (1 podGroupAntiAffinity); rack 0/3 (3 podGroupAntiAffinity), skip by no condition update
+I1212 18:07:30.282429       1 cache.go:1252] task unscheduleable default/job-1, message: HyperNode: 0/5 hyperNodes available: tier-3 0/1 (1 podGroupAntiAffinity); zone 0/1 (1 podGroupAntiAffinity); rack 0/3 (3 podGroupAntiAffinity), skip by no condition update
+I1212 18:07:30.282415       1 cache.go:1252] task unscheduleable default/job-3, message: HyperNode: 0/5 hyperNodes available: tier-3 0/1 (1 podGroupAntiAffinity); zone 0/1 (1 podGroupAntiAffinity); rack 0/3 (3 podGroupAntiAffinity), skip by no condition update
+I1212 18:07:30.282436       1 cache.go:1252] task unscheduleable default/job-0, message: HyperNode: 0/5 hyperNodes available: tier-3 0/1 (1 podGroupAntiAffinity); zone 0/1 (1 podGroupAntiAffinity); rack 0/3 (3 podGroupAntiAffinity), skip by no condition update
+I1212 18:07:30.282470       1 session.go:569] Close Session dfc70c19-0a1b-4ab5-9b42-ed605e69f19e
+I1212 18:07:30.282482       1 scheduler.go:167] End scheduling ...

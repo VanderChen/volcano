@@ -1,0 +1,253 @@
+ 17:47:24 up 12 days, 15:52,  4 users,  load average: 0.49, 1.12, 0.72
+32
+               total        used        free      shared  buff/cache   available
+Mem:             125           3          32           0          91         122
+Swap:              0           0           0
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/sda        504G  163G  316G  34% /
+=== RUN   TestAllocateCandidateCompetition
+=== RUN   TestAllocateCandidateCompetition/off/withDependency=false
+    compare_test.go:128: X input [1 0], by plugin map[group-topology-affinity:map[zone-0-rack-0:100 zone-0-rack-1:80] network-topology-aware:map[zone-0-rack-0:56.25 zone-0-rack-1:106.25] search-callback-counter:map[]]
+    compare_test.go:128: X input [1 0 2], by plugin map[group-topology-affinity:map[zone-0-rack-0:100 zone-0-rack-1:80 zone-0-rack-2:100] network-topology-aware:map[zone-0-rack-0:56.25 zone-0-rack-1:56.25 zone-0-rack-2:65.625] search-callback-counter:map[]]
+    compare_test.go:133: keys=[] new=3/3 ready=true placed=map[x-restored:zone-0-rack-1-node-0 y-0:zone-0-rack-0-node-0 y-1:zone-0-rack-0-node-0] fit=pod group is ready, 1 Running, 3 Binding, 4 minAvailable. HyperNode: 4/5 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 1/1; tier-1 3/3; Node: x-restored: In hyperNode zone-0-rack-2: 0/1 nodes are unavailable: 1 node(s) didn't match Pod's node affinity/selector.
+=== RUN   TestAllocateCandidateCompetition/off/withDependency=true
+    compare_test.go:128: X input [1 0], by plugin map[group-topology-affinity:map[zone-0-rack-0:100 zone-0-rack-1:80] network-topology-aware:map[zone-0-rack-0:56.25 zone-0-rack-1:106.25] search-callback-counter:map[]]
+    compare_test.go:128: X input [1 0 2], by plugin map[group-topology-affinity:map[zone-0-rack-0:100 zone-0-rack-1:80 zone-0-rack-2:100] network-topology-aware:map[zone-0-rack-0:56.25 zone-0-rack-1:56.25 zone-0-rack-2:65.625] search-callback-counter:map[]]
+    compare_test.go:133: keys=[] new=3/3 ready=true placed=map[x-restored:zone-0-rack-1-node-0 y-0:zone-0-rack-0-node-0 y-1:zone-0-rack-0-node-0] fit=pod group is ready, 1 Running, 3 Binding, 4 minAvailable. HyperNode: 4/5 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 1/1; tier-1 3/3; Node: x-restored: In hyperNode zone-0-rack-2: 0/1 nodes are unavailable: 1 node(s) didn't match Pod's node affinity/selector.
+=== RUN   TestAllocateCandidateCompetition/tie/withDependency=false
+    compare_test.go:128: X input [1 0], by plugin map[group-topology-affinity:map[zone-0-rack-0:100 zone-0-rack-1:80] network-topology-aware:map[zone-0-rack-0:56.25 zone-0-rack-1:106.25] search-callback-counter:map[]]
+    compare_test.go:128: X input [1 0 2], by plugin map[group-topology-affinity:map[zone-0-rack-0:100 zone-0-rack-1:80 zone-0-rack-2:100] network-topology-aware:map[zone-0-rack-0:56.25 zone-0-rack-1:56.25 zone-0-rack-2:65.625] search-callback-counter:map[]]
+    compare_test.go:133: keys=[deterministicTieBreakEnable] new=3/3 ready=true placed=map[x-restored:zone-0-rack-1-node-0 y-0:zone-0-rack-0-node-0 y-1:zone-0-rack-0-node-0] fit=pod group is ready, 1 Running, 3 Binding, 4 minAvailable. HyperNode: 4/5 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 1/1; tier-1 3/3; Node: x-restored: In hyperNode zone-0-rack-2: 0/1 nodes are unavailable: 1 node(s) didn't match Pod's node affinity/selector.
+=== RUN   TestAllocateCandidateCompetition/tie/withDependency=true
+    compare_test.go:128: X input [1 0], by plugin map[group-topology-affinity:map[zone-0-rack-0:100 zone-0-rack-1:80] network-topology-aware:map[zone-0-rack-0:56.25 zone-0-rack-1:106.25] search-callback-counter:map[]]
+    compare_test.go:128: X input [1 0 2], by plugin map[group-topology-affinity:map[zone-0-rack-0:100 zone-0-rack-1:80 zone-0-rack-2:100] network-topology-aware:map[zone-0-rack-0:56.25 zone-0-rack-1:56.25 zone-0-rack-2:65.625] search-callback-counter:map[]]
+    compare_test.go:133: keys=[deterministicTieBreakEnable] new=3/3 ready=true placed=map[x-restored:zone-0-rack-1-node-0 y-0:zone-0-rack-0-node-0 y-1:zone-0-rack-0-node-0] fit=pod group is ready, 1 Running, 3 Binding, 4 minAvailable. HyperNode: 4/5 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 1/1; tier-1 3/3; Node: x-restored: In hyperNode zone-0-rack-2: 0/1 nodes are unavailable: 1 node(s) didn't match Pod's node affinity/selector.
+=== RUN   TestAllocateCandidateCompetition/rank/withDependency=false
+    compare_test.go:128: X input [1 0], by plugin map[group-topology-affinity:map[zone-0-rack-0:100 zone-0-rack-1:80] network-topology-aware:map[zone-0-rack-0:56.25 zone-0-rack-1:106.25] search-callback-counter:map[]]
+    compare_test.go:128: X input [1 0 2], by plugin map[group-topology-affinity:map[zone-0-rack-0:100 zone-0-rack-1:80 zone-0-rack-2:100] network-topology-aware:map[zone-0-rack-0:56.25 zone-0-rack-1:56.25 zone-0-rack-2:65.625] search-callback-counter:map[]]
+    compare_test.go:133: keys=[hyperNodeRankVerifyEnable] new=0/3 ready=false placed=map[] fit=pod group is not ready, 1 Running, 3 Pending, 4 minAvailable; Pending: 1 Unschedulable, 2 Schedulable. HyperNode: 4/5 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 1/1; tier-1 3/3; Node: y-1: In hyperNode zone-0: 0/3 nodes are unavailable: 1 Insufficient cpu, 2 node(s) didn't match Pod's node affinity/selector.
+    compare_test.go:135:
+                Error Trace:	<workspace>/volcano-015-p10/pkg/scheduler/actions/allocate/compare_test.go:135
+                Error:      	Not equal:
+                                expected: map[string]string{"x-restored":"zone-0-rack-1-node-0", "y-0":"zone-0-rack-0-node-0", "y-1":"zone-0-rack-0-node-0"}
+                                actual  : map[string]string{}
+
+                                Diff:
+                                --- Expected
+                                +++ Actual
+                                @@ -1,5 +1,2 @@
+                                -(map[string]string) (len=3) {
+                                - (string) (len=10) "x-restored": (string) (len=20) "zone-0-rack-1-node-0",
+                                - (string) (len=3) "y-0": (string) (len=20) "zone-0-rack-0-node-0",
+                                - (string) (len=3) "y-1": (string) (len=20) "zone-0-rack-0-node-0"
+                                +(map[string]string) {
+                                 }
+                Test:       	TestAllocateCandidateCompetition/rank/withDependency=false
+=== RUN   TestAllocateCandidateCompetition/rank/withDependency=true
+    compare_test.go:128: X input [1 0], by plugin map[group-topology-affinity:map[zone-0-rack-0:100 zone-0-rack-1:80] network-topology-aware:map[zone-0-rack-0:56.25 zone-0-rack-1:106.25] search-callback-counter:map[]]
+    compare_test.go:128: X input [1 0 2], by plugin map[group-topology-affinity:map[zone-0-rack-0:100 zone-0-rack-1:80 zone-0-rack-2:100] network-topology-aware:map[zone-0-rack-0:56.25 zone-0-rack-1:56.25 zone-0-rack-2:65.625] search-callback-counter:map[]]
+    compare_test.go:133: keys=[hyperNodeRankVerifyEnable] new=0/3 ready=false placed=map[] fit=pod group is not ready, 1 Running, 3 Pending, 4 minAvailable; Pending: 1 Unschedulable, 2 Schedulable. HyperNode: 4/5 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 1/1; tier-1 3/3; Node: y-1: In hyperNode zone-0: 0/3 nodes are unavailable: 1 Insufficient cpu, 2 node(s) didn't match Pod's node affinity/selector.
+    compare_test.go:135:
+                Error Trace:	<workspace>/volcano-015-p10/pkg/scheduler/actions/allocate/compare_test.go:135
+                Error:      	Not equal:
+                                expected: map[string]string{"x-restored":"zone-0-rack-1-node-0", "y-0":"zone-0-rack-0-node-0", "y-1":"zone-0-rack-0-node-0"}
+                                actual  : map[string]string{}
+
+                                Diff:
+                                --- Expected
+                                +++ Actual
+                                @@ -1,5 +1,2 @@
+                                -(map[string]string) (len=3) {
+                                - (string) (len=10) "x-restored": (string) (len=20) "zone-0-rack-1-node-0",
+                                - (string) (len=3) "y-0": (string) (len=20) "zone-0-rack-0-node-0",
+                                - (string) (len=3) "y-1": (string) (len=20) "zone-0-rack-0-node-0"
+                                +(map[string]string) {
+                                 }
+                Test:       	TestAllocateCandidateCompetition/rank/withDependency=true
+=== RUN   TestAllocateCandidateCompetition/tieRank/withDependency=false
+    compare_test.go:128: X input [1 0], by plugin map[group-topology-affinity:map[zone-0-rack-0:100 zone-0-rack-1:80] network-topology-aware:map[zone-0-rack-0:56.25 zone-0-rack-1:106.25] search-callback-counter:map[]]
+    compare_test.go:128: X input [1 0 2], by plugin map[group-topology-affinity:map[zone-0-rack-0:100 zone-0-rack-1:80 zone-0-rack-2:100] network-topology-aware:map[zone-0-rack-0:56.25 zone-0-rack-1:56.25 zone-0-rack-2:65.625] search-callback-counter:map[]]
+    compare_test.go:133: keys=[deterministicTieBreakEnable hyperNodeRankVerifyEnable] new=0/3 ready=false placed=map[] fit=pod group is not ready, 1 Running, 3 Pending, 4 minAvailable; Pending: 1 Unschedulable, 2 Schedulable. HyperNode: 4/5 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 1/1; tier-1 3/3; Node: y-1: In hyperNode zone-0: 0/3 nodes are unavailable: 1 Insufficient cpu, 2 node(s) didn't match Pod's node affinity/selector.
+    compare_test.go:135:
+                Error Trace:	<workspace>/volcano-015-p10/pkg/scheduler/actions/allocate/compare_test.go:135
+                Error:      	Not equal:
+                                expected: map[string]string{"x-restored":"zone-0-rack-1-node-0", "y-0":"zone-0-rack-0-node-0", "y-1":"zone-0-rack-0-node-0"}
+                                actual  : map[string]string{}
+
+                                Diff:
+                                --- Expected
+                                +++ Actual
+                                @@ -1,5 +1,2 @@
+                                -(map[string]string) (len=3) {
+                                - (string) (len=10) "x-restored": (string) (len=20) "zone-0-rack-1-node-0",
+                                - (string) (len=3) "y-0": (string) (len=20) "zone-0-rack-0-node-0",
+                                - (string) (len=3) "y-1": (string) (len=20) "zone-0-rack-0-node-0"
+                                +(map[string]string) {
+                                 }
+                Test:       	TestAllocateCandidateCompetition/tieRank/withDependency=false
+=== RUN   TestAllocateCandidateCompetition/tieRank/withDependency=true
+    compare_test.go:128: X input [1 0], by plugin map[group-topology-affinity:map[zone-0-rack-0:100 zone-0-rack-1:80] network-topology-aware:map[zone-0-rack-0:56.25 zone-0-rack-1:106.25] search-callback-counter:map[]]
+    compare_test.go:128: X input [1 0 2], by plugin map[group-topology-affinity:map[zone-0-rack-0:100 zone-0-rack-1:80 zone-0-rack-2:100] network-topology-aware:map[zone-0-rack-0:56.25 zone-0-rack-1:56.25 zone-0-rack-2:65.625] search-callback-counter:map[]]
+    compare_test.go:133: keys=[deterministicTieBreakEnable hyperNodeRankVerifyEnable] new=0/3 ready=false placed=map[] fit=pod group is not ready, 1 Running, 3 Pending, 4 minAvailable; Pending: 1 Unschedulable, 2 Schedulable. HyperNode: 4/5 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 1/1; tier-1 3/3; Node: y-1: In hyperNode zone-0: 0/3 nodes are unavailable: 1 Insufficient cpu, 2 node(s) didn't match Pod's node affinity/selector.
+    compare_test.go:135:
+                Error Trace:	<workspace>/volcano-015-p10/pkg/scheduler/actions/allocate/compare_test.go:135
+                Error:      	Not equal:
+                                expected: map[string]string{"x-restored":"zone-0-rack-1-node-0", "y-0":"zone-0-rack-0-node-0", "y-1":"zone-0-rack-0-node-0"}
+                                actual  : map[string]string{}
+
+                                Diff:
+                                --- Expected
+                                +++ Actual
+                                @@ -1,5 +1,2 @@
+                                -(map[string]string) (len=3) {
+                                - (string) (len=10) "x-restored": (string) (len=20) "zone-0-rack-1-node-0",
+                                - (string) (len=3) "y-0": (string) (len=20) "zone-0-rack-0-node-0",
+                                - (string) (len=3) "y-1": (string) (len=20) "zone-0-rack-0-node-0"
+                                +(map[string]string) {
+                                 }
+                Test:       	TestAllocateCandidateCompetition/tieRank/withDependency=true
+=== RUN   TestAllocateCandidateCompetition/rankRecord/withDependency=false
+    compare_test.go:128: X input [1 0], by plugin map[group-topology-affinity:map[zone-0-rack-0:100 zone-0-rack-1:80] network-topology-aware:map[zone-0-rack-0:56.25 zone-0-rack-1:106.25] search-callback-counter:map[]]
+    compare_test.go:128: X input [1 0 2], by plugin map[group-topology-affinity:map[zone-0-rack-0:100 zone-0-rack-1:80 zone-0-rack-2:100] network-topology-aware:map[zone-0-rack-0:56.25 zone-0-rack-1:56.25 zone-0-rack-2:65.625] search-callback-counter:map[]]
+    compare_test.go:133: keys=[hyperNodeRankVerifyEnable hyperNodeDecisionRecordEnable] new=0/3 ready=false placed=map[] fit=pod group is not ready, 1 Running, 3 Pending, 4 minAvailable; Pending: 1 Unschedulable, 2 Schedulable. HyperNode: 4/5 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 1/1; tier-1 3/3; Search: no placement found, tier-2: 1 failed verification; tier-1: 3 failed verification; Node: y-1: In hyperNode zone-0: 0/3 nodes are unavailable: 1 Insufficient cpu, 2 node(s) didn't match Pod's node affinity/selector.
+    compare_test.go:135:
+                Error Trace:	<workspace>/volcano-015-p10/pkg/scheduler/actions/allocate/compare_test.go:135
+                Error:      	Not equal:
+                                expected: map[string]string{"x-restored":"zone-0-rack-1-node-0", "y-0":"zone-0-rack-0-node-0", "y-1":"zone-0-rack-0-node-0"}
+                                actual  : map[string]string{}
+
+                                Diff:
+                                --- Expected
+                                +++ Actual
+                                @@ -1,5 +1,2 @@
+                                -(map[string]string) (len=3) {
+                                - (string) (len=10) "x-restored": (string) (len=20) "zone-0-rack-1-node-0",
+                                - (string) (len=3) "y-0": (string) (len=20) "zone-0-rack-0-node-0",
+                                - (string) (len=3) "y-1": (string) (len=20) "zone-0-rack-0-node-0"
+                                +(map[string]string) {
+                                 }
+                Test:       	TestAllocateCandidateCompetition/rankRecord/withDependency=false
+=== RUN   TestAllocateCandidateCompetition/rankRecord/withDependency=true
+    compare_test.go:128: X input [1 0], by plugin map[group-topology-affinity:map[zone-0-rack-0:100 zone-0-rack-1:80] network-topology-aware:map[zone-0-rack-0:56.25 zone-0-rack-1:106.25] search-callback-counter:map[]]
+    compare_test.go:128: X input [1 0 2], by plugin map[group-topology-affinity:map[zone-0-rack-0:100 zone-0-rack-1:80 zone-0-rack-2:100] network-topology-aware:map[zone-0-rack-0:56.25 zone-0-rack-1:56.25 zone-0-rack-2:65.625] search-callback-counter:map[]]
+    compare_test.go:133: keys=[hyperNodeRankVerifyEnable hyperNodeDecisionRecordEnable] new=0/3 ready=false placed=map[] fit=pod group is not ready, 1 Running, 3 Pending, 4 minAvailable; Pending: 1 Unschedulable, 2 Schedulable. HyperNode: 4/5 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 1/1; tier-1 3/3; Search: no placement found, tier-2: 1 failed verification; tier-1: 3 failed verification; Node: y-1: In hyperNode zone-0: 0/3 nodes are unavailable: 1 Insufficient cpu, 2 node(s) didn't match Pod's node affinity/selector.
+    compare_test.go:135:
+                Error Trace:	<workspace>/volcano-015-p10/pkg/scheduler/actions/allocate/compare_test.go:135
+                Error:      	Not equal:
+                                expected: map[string]string{"x-restored":"zone-0-rack-1-node-0", "y-0":"zone-0-rack-0-node-0", "y-1":"zone-0-rack-0-node-0"}
+                                actual  : map[string]string{}
+
+                                Diff:
+                                --- Expected
+                                +++ Actual
+                                @@ -1,5 +1,2 @@
+                                -(map[string]string) (len=3) {
+                                - (string) (len=10) "x-restored": (string) (len=20) "zone-0-rack-1-node-0",
+                                - (string) (len=3) "y-0": (string) (len=20) "zone-0-rack-0-node-0",
+                                - (string) (len=3) "y-1": (string) (len=20) "zone-0-rack-0-node-0"
+                                +(map[string]string) {
+                                 }
+                Test:       	TestAllocateCandidateCompetition/rankRecord/withDependency=true
+=== RUN   TestAllocateCandidateCompetition/rankRetry/withDependency=false
+    compare_test.go:128: X input [1 0], by plugin map[group-topology-affinity:map[zone-0-rack-0:100 zone-0-rack-1:80] network-topology-aware:map[zone-0-rack-0:56.25 zone-0-rack-1:106.25] search-callback-counter:map[]]
+    compare_test.go:128: X input [1 0 2], by plugin map[group-topology-affinity:map[zone-0-rack-0:100 zone-0-rack-1:80 zone-0-rack-2:100] network-topology-aware:map[zone-0-rack-0:56.25 zone-0-rack-1:56.25 zone-0-rack-2:65.625] search-callback-counter:map[]]
+    compare_test.go:133: keys=[hyperNodeRankVerifyEnable subJobOrderRetryEnable hyperNodeDecisionRecordEnable] new=3/3 ready=true placed=map[x-restored:zone-0-rack-1-node-0 y-0:zone-0-rack-0-node-0 y-1:zone-0-rack-0-node-0] fit=pod group is ready, 1 Running, 3 Binding, 4 minAvailable. HyperNode: 4/5 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 1/1; tier-1 3/3
+=== RUN   TestAllocateCandidateCompetition/rankRetry/withDependency=true
+    compare_test.go:128: X input [1 0], by plugin map[group-topology-affinity:map[zone-0-rack-0:100 zone-0-rack-1:80] network-topology-aware:map[zone-0-rack-0:56.25 zone-0-rack-1:106.25] search-callback-counter:map[]]
+    compare_test.go:128: X input [1 0 2], by plugin map[group-topology-affinity:map[zone-0-rack-0:100 zone-0-rack-1:80 zone-0-rack-2:100] network-topology-aware:map[zone-0-rack-0:56.25 zone-0-rack-1:56.25 zone-0-rack-2:65.625] search-callback-counter:map[]]
+    compare_test.go:133: keys=[hyperNodeRankVerifyEnable subJobOrderRetryEnable hyperNodeDecisionRecordEnable] new=0/3 ready=false placed=map[] fit=pod group is not ready, 1 Running, 3 Pending, 4 minAvailable; Pending: 1 Unschedulable, 2 Schedulable. HyperNode: 4/5 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 1/1; tier-1 3/3; Search: no placement found, tier-2: 1 failed verification; tier-1: 3 failed verification; Node: y-1: In hyperNode zone-0: 0/3 nodes are unavailable: 1 Insufficient cpu, 2 node(s) didn't match Pod's node affinity/selector.
+    compare_test.go:135:
+                Error Trace:	<workspace>/volcano-015-p10/pkg/scheduler/actions/allocate/compare_test.go:135
+                Error:      	Not equal:
+                                expected: map[string]string{"x-restored":"zone-0-rack-1-node-0", "y-0":"zone-0-rack-0-node-0", "y-1":"zone-0-rack-0-node-0"}
+                                actual  : map[string]string{}
+
+                                Diff:
+                                --- Expected
+                                +++ Actual
+                                @@ -1,5 +1,2 @@
+                                -(map[string]string) (len=3) {
+                                - (string) (len=10) "x-restored": (string) (len=20) "zone-0-rack-1-node-0",
+                                - (string) (len=3) "y-0": (string) (len=20) "zone-0-rack-0-node-0",
+                                - (string) (len=3) "y-1": (string) (len=20) "zone-0-rack-0-node-0"
+                                +(map[string]string) {
+                                 }
+                Test:       	TestAllocateCandidateCompetition/rankRetry/withDependency=true
+=== RUN   TestAllocateCandidateCompetition/all/withDependency=false
+    compare_test.go:128: X input [1 0], by plugin map[group-topology-affinity:map[zone-0-rack-0:100 zone-0-rack-1:80] network-topology-aware:map[zone-0-rack-0:56.25 zone-0-rack-1:106.25] search-callback-counter:map[]]
+    compare_test.go:128: X input [1 0 2], by plugin map[group-topology-affinity:map[zone-0-rack-0:100 zone-0-rack-1:80 zone-0-rack-2:100] network-topology-aware:map[zone-0-rack-0:56.25 zone-0-rack-1:56.25 zone-0-rack-2:65.625] search-callback-counter:map[]]
+    compare_test.go:133: keys=[deterministicTieBreakEnable hyperNodeRankVerifyEnable hyperNodeDecisionRecordEnable hyperNodeQueueNodeFilterEnable subJobOrderRetryEnable subGroupJobRankVerifyEnable hyperNodeFitBoundEnable] new=3/3 ready=true placed=map[x-restored:zone-0-rack-1-node-0 y-0:zone-0-rack-0-node-0 y-1:zone-0-rack-0-node-0] fit=pod group is ready, 1 Running, 3 Binding, 4 minAvailable. HyperNode: 4/5 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 1/1; tier-1 3/3
+=== RUN   TestAllocateCandidateCompetition/all/withDependency=true
+    compare_test.go:128: X input [1 0], by plugin map[group-topology-affinity:map[zone-0-rack-0:100 zone-0-rack-1:80] network-topology-aware:map[zone-0-rack-0:56.25 zone-0-rack-1:106.25] search-callback-counter:map[]]
+    compare_test.go:128: X input [1 0 2], by plugin map[group-topology-affinity:map[zone-0-rack-0:100 zone-0-rack-1:80 zone-0-rack-2:100] network-topology-aware:map[zone-0-rack-0:56.25 zone-0-rack-1:56.25 zone-0-rack-2:65.625] search-callback-counter:map[]]
+    compare_test.go:133: keys=[deterministicTieBreakEnable hyperNodeRankVerifyEnable hyperNodeDecisionRecordEnable hyperNodeQueueNodeFilterEnable subJobOrderRetryEnable subGroupJobRankVerifyEnable hyperNodeFitBoundEnable] new=0/3 ready=false placed=map[] fit=pod group is not ready, 1 Running, 3 Pending, 4 minAvailable; Pending: 1 Unschedulable, 2 Schedulable. HyperNode: 4/5 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 1/1; tier-1 3/3; Search: no placement found, tier-2: 1 failed verification; tier-1: 3 failed verification; Node: y-1: In hyperNode zone-0: 0/3 nodes are unavailable: 1 Insufficient cpu, 2 node(s) didn't match Pod's node affinity/selector.
+    compare_test.go:135:
+                Error Trace:	<workspace>/volcano-015-p10/pkg/scheduler/actions/allocate/compare_test.go:135
+                Error:      	Not equal:
+                                expected: map[string]string{"x-restored":"zone-0-rack-1-node-0", "y-0":"zone-0-rack-0-node-0", "y-1":"zone-0-rack-0-node-0"}
+                                actual  : map[string]string{}
+
+                                Diff:
+                                --- Expected
+                                +++ Actual
+                                @@ -1,5 +1,2 @@
+                                -(map[string]string) (len=3) {
+                                - (string) (len=10) "x-restored": (string) (len=20) "zone-0-rack-1-node-0",
+                                - (string) (len=3) "y-0": (string) (len=20) "zone-0-rack-0-node-0",
+                                - (string) (len=3) "y-1": (string) (len=20) "zone-0-rack-0-node-0"
+                                +(map[string]string) {
+                                 }
+                Test:       	TestAllocateCandidateCompetition/all/withDependency=true
+--- FAIL: TestAllocateCandidateCompetition (0.05s)
+    --- PASS: TestAllocateCandidateCompetition/off/withDependency=false (0.01s)
+    --- PASS: TestAllocateCandidateCompetition/off/withDependency=true (0.00s)
+    --- PASS: TestAllocateCandidateCompetition/tie/withDependency=false (0.00s)
+    --- PASS: TestAllocateCandidateCompetition/tie/withDependency=true (0.00s)
+    --- FAIL: TestAllocateCandidateCompetition/rank/withDependency=false (0.00s)
+    --- FAIL: TestAllocateCandidateCompetition/rank/withDependency=true (0.00s)
+    --- FAIL: TestAllocateCandidateCompetition/tieRank/withDependency=false (0.00s)
+    --- FAIL: TestAllocateCandidateCompetition/tieRank/withDependency=true (0.00s)
+    --- FAIL: TestAllocateCandidateCompetition/rankRecord/withDependency=false (0.00s)
+    --- FAIL: TestAllocateCandidateCompetition/rankRecord/withDependency=true (0.00s)
+    --- PASS: TestAllocateCandidateCompetition/rankRetry/withDependency=false (0.00s)
+    --- FAIL: TestAllocateCandidateCompetition/rankRetry/withDependency=true (0.00s)
+    --- PASS: TestAllocateCandidateCompetition/all/withDependency=false (0.00s)
+    --- FAIL: TestAllocateCandidateCompetition/all/withDependency=true (0.00s)
+=== RUN   TestAllocateNominatedNodeGroupLimit
+=== RUN   TestAllocateNominatedNodeGroupLimit/ordinary
+    compare_test.go:187: keys=[] team_mCPU=0/8000 ready=false new=map[] fit=pod group is not ready, 2 Pending, 2 minAvailable; Pending: 1 Schedulable, 1 Unschedulable. HyperNode: 2/4 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 2/2; Node: job-task-1: In hyperNode zone-0-rack-1: 0/2 nodes are unavailable: 1 Insufficient cpu, 1 node group resource limit exceeded.
+=== RUN   TestAllocateNominatedNodeGroupLimit/ordinaryFilter
+    compare_test.go:187: keys=[hyperNodeQueueNodeFilterEnable] team_mCPU=0/8000 ready=false new=map[] fit=pod group is not ready, 2 Pending, 2 minAvailable; Pending: 1 Schedulable, 1 Unschedulable. HyperNode: 1/4 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 1/2 (1 excluded by queueNodeFilter); Node: job-task-1: In hyperNode zone-0-rack-1: 0/2 nodes are unavailable: 1 Insufficient cpu, 1 node group resource limit exceeded.
+=== RUN   TestAllocateNominatedNodeGroupLimit/second
+    compare_test.go:187: keys=[] team_mCPU=0/8000 ready=false new=map[] fit=pod group is not ready, 2 Pending, 2 minAvailable; Pending: 1 Schedulable, 1 Unschedulable. HyperNode: 2/4 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 2/2; Node: job-task-1: In hyperNode zone-0-rack-1: 0/2 nodes are unavailable: 1 Insufficient cpu, 1 node group resource limit exceeded.
+=== RUN   TestAllocateNominatedNodeGroupLimit/secondFilter
+    compare_test.go:187: keys=[hyperNodeQueueNodeFilterEnable] team_mCPU=12000/8000 ready=true new=map[job-task-0:zone-0-rack-1-node-0 job-task-1:zone-0-rack-1-node-1] fit=pod group is ready, 2 Binding, 2 minAvailable. HyperNode: 1/4 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 1/2 (1 excluded by queueNodeFilter)
+    compare_test.go:188:
+                Error Trace:	<workspace>/volcano-015-p10/pkg/scheduler/actions/allocate/compare_test.go:188
+                Error:      	"12000" is not less than or equal to "8000"
+                Test:       	TestAllocateNominatedNodeGroupLimit/secondFilter
+                Messages:   	team CPU limit must hold after allocate
+=== RUN   TestAllocateNominatedNodeGroupLimit/secondAll
+    compare_test.go:187: keys=[deterministicTieBreakEnable hyperNodeRankVerifyEnable hyperNodeDecisionRecordEnable hyperNodeQueueNodeFilterEnable subJobOrderRetryEnable subGroupJobRankVerifyEnable hyperNodeFitBoundEnable] team_mCPU=12000/8000 ready=true new=map[job-task-0:zone-0-rack-1-node-0 job-task-1:zone-0-rack-1-node-1] fit=pod group is ready, 2 Binding, 2 minAvailable. HyperNode: 1/4 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 1/2 (1 excluded by queueNodeFilter)
+    compare_test.go:188:
+                Error Trace:	<workspace>/volcano-015-p10/pkg/scheduler/actions/allocate/compare_test.go:188
+                Error:      	"12000" is not less than or equal to "8000"
+                Test:       	TestAllocateNominatedNodeGroupLimit/secondAll
+                Messages:   	team CPU limit must hold after allocate
+=== RUN   TestAllocateNominatedNodeGroupLimit/first
+    compare_test.go:187: keys=[] team_mCPU=12000/8000 ready=true new=map[job-task-0:zone-0-rack-0-node-0 job-task-1:zone-0-rack-0-node-1] fit=pod group is ready, 2 Binding, 2 minAvailable. HyperNode: 2/4 hyperNodes available: tier-3 0/1 (1 networkTopology); tier-2 0/1 (1 networkTopology); tier-1 2/2; Node: job-task-0: 0/0 nodes are unavailable
+    compare_test.go:188:
+                Error Trace:	<workspace>/volcano-015-p10/pkg/scheduler/actions/allocate/compare_test.go:188
+                Error:      	"12000" is not less than or equal to "8000"
+                Test:       	TestAllocateNominatedNodeGroupLimit/first
+                Messages:   	team CPU limit must hold after allocate
+--- FAIL: TestAllocateNominatedNodeGroupLimit (0.01s)
+    --- PASS: TestAllocateNominatedNodeGroupLimit/ordinary (0.00s)
+    --- PASS: TestAllocateNominatedNodeGroupLimit/ordinaryFilter (0.00s)
+    --- PASS: TestAllocateNominatedNodeGroupLimit/second (0.00s)
+    --- FAIL: TestAllocateNominatedNodeGroupLimit/secondFilter (0.00s)
+    --- FAIL: TestAllocateNominatedNodeGroupLimit/secondAll (0.00s)
+    --- FAIL: TestAllocateNominatedNodeGroupLimit/first (0.00s)
+FAIL
+FAIL	volcano.sh/volcano/pkg/scheduler/actions/allocate	0.094s
+FAIL

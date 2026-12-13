@@ -1,0 +1,2 @@
+# Preserve original checksums across checkouts with automatic EOL conversion.
+021-review/testdata/kind5/** -text

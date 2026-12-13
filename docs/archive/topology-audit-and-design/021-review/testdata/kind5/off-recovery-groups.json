@@ -1,0 +1,80 @@
+[
+  {
+    "name": "anchor",
+    "spec": {
+      "minMember": 1,
+      "queue": "default"
+    },
+    "status": {
+      "conditions": [
+        {
+          "lastTransitionTime": "2026-12-12T18:05:24Z",
+          "reason": "tasks in gang are ready to be scheduled",
+          "status": "True",
+          "transitionID": "7243c71d-d6b1-480e-8be5-dc202e4cc367",
+          "type": "Scheduled"
+        }
+      ],
+      "phase": "Running",
+      "running": 1
+    }
+  },
+  {
+    "name": "recovery",
+    "spec": {
+      "minMember": 4,
+      "networkTopology": {
+        "highestTierAllowed": 2,
+        "mode": "hard"
+      },
+      "queue": "default",
+      "subGroupPolicy": [
+        {
+          "labelSelector": {
+            "matchLabels": {
+              "worker": "yes"
+            }
+          },
+          "matchLabelKeys": [
+            "group"
+          ],
+          "minSubGroups": 2,
+          "name": "worker",
+          "networkTopology": {
+            "highestTierAllowed": 2,
+            "mode": "hard"
+          },
+          "subGroupSize": 2
+        }
+      ],
+      "topologyAffinity": {
+        "podGroupAntiAffinity": {
+          "preferred": [
+            {
+              "podGroupSelector": {
+                "matchLabels": {
+                  "app": "inference"
+                }
+              },
+              "topologyTier": 1,
+              "weight": 20
+            }
+          ]
+        }
+      }
+    },
+    "status": {
+      "conditions": [
+        {
+          "lastTransitionTime": "2026-12-12T18:05:38Z",
+          "reason": "tasks in gang are ready to be scheduled",
+          "status": "True",
+          "transitionID": "92c73d61-62e2-42f9-860e-2f08c77df77a",
+          "type": "Scheduled"
+        }
+      ],
+      "phase": "Running",
+      "running": 4
+    }
+  }
+]

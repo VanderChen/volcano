@@ -1,0 +1,96 @@
+[
+  {
+    "name": "anchor",
+    "spec": {
+      "minMember": 1,
+      "queue": "default"
+    },
+    "status": {
+      "conditions": [
+        {
+          "lastTransitionTime": "2026-12-12T18:05:24Z",
+          "reason": "tasks in gang are ready to be scheduled",
+          "status": "True",
+          "transitionID": "7243c71d-d6b1-480e-8be5-dc202e4cc367",
+          "type": "Scheduled"
+        }
+      ],
+      "phase": "Running",
+      "running": 1
+    }
+  },
+  {
+    "name": "job",
+    "spec": {
+      "minMember": 4,
+      "networkTopology": {
+        "highestTierName": "retired-rack",
+        "mode": "hard"
+      },
+      "queue": "default",
+      "subGroupPolicy": [
+        {
+          "labelSelector": {
+            "matchLabels": {
+              "role": "prefill"
+            }
+          },
+          "matchLabelKeys": [
+            "index"
+          ],
+          "minSubGroups": 2,
+          "name": "prefill",
+          "networkTopology": {
+            "highestTierAllowed": 1,
+            "mode": "hard"
+          },
+          "subGroupSize": 1
+        },
+        {
+          "labelSelector": {
+            "matchLabels": {
+              "role": "decode"
+            }
+          },
+          "matchLabelKeys": [
+            "index"
+          ],
+          "minSubGroups": 2,
+          "name": "decode",
+          "networkTopology": {
+            "highestTierAllowed": 1,
+            "mode": "hard"
+          },
+          "subGroupSize": 1
+        }
+      ],
+      "topologyAffinity": {
+        "podGroupAntiAffinity": {
+          "required": [
+            {
+              "podGroupSelector": {
+                "matchLabels": {
+                  "app": "inference"
+                }
+              },
+              "topologyTier": 1
+            }
+          ]
+        }
+      }
+    },
+    "status": {
+      "conditions": [
+        {
+          "lastTransitionTime": "2026-12-12T18:05:58Z",
+          "message": "2/4 tasks in gang unschedulable: pod group is not ready, 4 Pending, 4 minAvailable; Pending: 2 Schedulable, 2 Unschedulable. HyperNode: 2/5 hyperNodes available: tier-3 0/1 (1 podGroupAntiAffinity); zone 0/1 (1 podGroupAntiAffinity); rack 2/3 (1 podGroupAntiAffinity); subJob default/job/decode-3: 0/5 hyperNodes available (minResource: cpu 0.00, memory 0.00, pods 1.00, vc015.volcano.sh/slot 4000.00): tier-3 0/1 (1 podGroupAntiAffinity, 1 networkTopology); zone 0/1 (1 podGroupAntiAffinity, 1 networkTopology); rack 0/3 (2 podGroupAntiAffinity, 2 networkTopology, 1 minResource)",
+          "reason": "NotEnoughResources",
+          "status": "True",
+          "transitionID": "0e07d171-dcda-4a8c-a525-8e9851eedfe4",
+          "type": "Unschedulable"
+        }
+      ],
+      "phase": "Inqueue"
+    }
+  }
+]

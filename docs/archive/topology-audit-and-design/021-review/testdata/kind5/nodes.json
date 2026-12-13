@@ -1,0 +1,85 @@
+[
+  {
+    "name": "vc-021-ikhybg-control-plane",
+    "labels": {
+      "beta.kubernetes.io/arch": "amd64",
+      "beta.kubernetes.io/os": "linux",
+      "kubernetes.io/arch": "amd64",
+      "kubernetes.io/hostname": "vc-021-ikhybg-control-plane",
+      "kubernetes.io/os": "linux",
+      "node-role.kubernetes.io/control-plane": "",
+      "node.kubernetes.io/exclude-from-external-load-balancers": ""
+    },
+    "allocatable": {
+      "cpu": "16",
+      "ephemeral-storage": "346058600448",
+      "hugepages-1Gi": "0",
+      "hugepages-2Mi": "0",
+      "memory": "32862396Ki",
+      "pods": "110"
+    }
+  },
+  {
+    "name": "vc-021-ikhybg-worker",
+    "labels": {
+      "beta.kubernetes.io/arch": "amd64",
+      "beta.kubernetes.io/os": "linux",
+      "kubernetes.io/arch": "amd64",
+      "kubernetes.io/hostname": "vc-021-ikhybg-worker",
+      "kubernetes.io/os": "linux",
+      "pool": "x",
+      "zone": "z"
+    },
+    "allocatable": {
+      "cpu": "16",
+      "ephemeral-storage": "346058600448",
+      "hugepages-1Gi": "0",
+      "hugepages-2Mi": "0",
+      "memory": "32862396Ki",
+      "pods": "110",
+      "vc015.volcano.sh/slot": "8"
+    }
+  },
+  {
+    "name": "vc-021-ikhybg-worker2",
+    "labels": {
+      "beta.kubernetes.io/arch": "amd64",
+      "beta.kubernetes.io/os": "linux",
+      "kubernetes.io/arch": "amd64",
+      "kubernetes.io/hostname": "vc-021-ikhybg-worker2",
+      "kubernetes.io/os": "linux",
+      "only": "y",
+      "pool": "x",
+      "zone": "z"
+    },
+    "allocatable": {
+      "cpu": "16",
+      "ephemeral-storage": "346058600448",
+      "hugepages-1Gi": "0",
+      "hugepages-2Mi": "0",
+      "memory": "32862396Ki",
+      "pods": "110",
+      "vc015.volcano.sh/slot": "8"
+    }
+  },
+  {
+    "name": "vc-021-ikhybg-worker3",
+    "labels": {
+      "beta.kubernetes.io/arch": "amd64",
+      "beta.kubernetes.io/os": "linux",
+      "kubernetes.io/arch": "amd64",
+      "kubernetes.io/hostname": "vc-021-ikhybg-worker3",
+      "kubernetes.io/os": "linux",
+      "zone": "z"
+    },
+    "allocatable": {
+      "cpu": "16",
+      "ephemeral-storage": "346058600448",
+      "hugepages-1Gi": "0",
+      "hugepages-2Mi": "0",
+      "memory": "32862396Ki",
+      "pods": "110",
+      "vc015.volcano.sh/slot": "8"
+    }
+  }
+]

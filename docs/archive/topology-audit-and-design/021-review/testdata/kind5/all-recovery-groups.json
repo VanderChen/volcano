@@ -1,0 +1,81 @@
+[
+  {
+    "name": "anchor",
+    "spec": {
+      "minMember": 1,
+      "queue": "default"
+    },
+    "status": {
+      "conditions": [
+        {
+          "lastTransitionTime": "2026-12-12T18:05:24Z",
+          "reason": "tasks in gang are ready to be scheduled",
+          "status": "True",
+          "transitionID": "7243c71d-d6b1-480e-8be5-dc202e4cc367",
+          "type": "Scheduled"
+        }
+      ],
+      "phase": "Running",
+      "running": 1
+    }
+  },
+  {
+    "name": "recovery",
+    "spec": {
+      "minMember": 4,
+      "networkTopology": {
+        "highestTierAllowed": 2,
+        "mode": "hard"
+      },
+      "queue": "default",
+      "subGroupPolicy": [
+        {
+          "labelSelector": {
+            "matchLabels": {
+              "worker": "yes"
+            }
+          },
+          "matchLabelKeys": [
+            "group"
+          ],
+          "minSubGroups": 2,
+          "name": "worker",
+          "networkTopology": {
+            "highestTierAllowed": 2,
+            "mode": "hard"
+          },
+          "subGroupSize": 2
+        }
+      ],
+      "topologyAffinity": {
+        "podGroupAntiAffinity": {
+          "preferred": [
+            {
+              "podGroupSelector": {
+                "matchLabels": {
+                  "app": "inference"
+                }
+              },
+              "topologyTier": 1,
+              "weight": 20
+            }
+          ]
+        }
+      }
+    },
+    "status": {
+      "conditions": [
+        {
+          "lastTransitionTime": "2026-12-12T18:06:42Z",
+          "message": "1/4 tasks in gang unschedulable: pod group is not ready, 1 Running, 3 Pending, 4 minAvailable; Pending: 1 Unschedulable, 2 Schedulable. HyperNode: 4/5 hyperNodes available: tier-3 0/1 (1 networkTopology); zone 1/1; rack 3/3; Search: no placement found, zone: 1 failed verification; rack: 3 failed verification; Node: y-0: In hyperNode zone-z: 0/3 nodes are unavailable: 1 Insufficient vc015.volcano.sh/slot, 2 node(s) didn't match Pod's node affinity/selector.",
+          "reason": "NotEnoughResources",
+          "status": "True",
+          "transitionID": "7d759e42-d3d2-41d6-b57d-c22443b967d7",
+          "type": "Unschedulable"
+        }
+      ],
+      "phase": "Unknown",
+      "running": 1
+    }
+  }
+]

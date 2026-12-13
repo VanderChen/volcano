@@ -1,0 +1,92 @@
+[
+  {
+    "name": "anchor",
+    "spec": {
+      "minMember": 1,
+      "queue": "default"
+    },
+    "status": {
+      "conditions": [
+        {
+          "lastTransitionTime": "2026-12-12T18:05:24Z",
+          "reason": "tasks in gang are ready to be scheduled",
+          "status": "True",
+          "transitionID": "7243c71d-d6b1-480e-8be5-dc202e4cc367",
+          "type": "Scheduled"
+        }
+      ],
+      "phase": "Running",
+      "running": 1
+    }
+  },
+  {
+    "name": "job",
+    "spec": {
+      "minMember": 4,
+      "queue": "default",
+      "subGroupPolicy": [
+        {
+          "labelSelector": {
+            "matchLabels": {
+              "role": "prefill"
+            }
+          },
+          "matchLabelKeys": [
+            "index"
+          ],
+          "minSubGroups": 2,
+          "name": "prefill",
+          "networkTopology": {
+            "highestTierAllowed": 1,
+            "mode": "hard"
+          },
+          "subGroupSize": 1
+        },
+        {
+          "labelSelector": {
+            "matchLabels": {
+              "role": "decode"
+            }
+          },
+          "matchLabelKeys": [
+            "index"
+          ],
+          "minSubGroups": 2,
+          "name": "decode",
+          "networkTopology": {
+            "highestTierAllowed": 1,
+            "mode": "hard"
+          },
+          "subGroupSize": 1
+        }
+      ],
+      "topologyAffinity": {
+        "podGroupAntiAffinity": {
+          "required": [
+            {
+              "podGroupSelector": {
+                "matchLabels": {
+                  "app": "inference"
+                }
+              },
+              "topologyTierName": "retired-rack"
+            }
+          ]
+        }
+      }
+    },
+    "status": {
+      "conditions": [
+        {
+          "lastTransitionTime": "2026-12-12T18:06:18Z",
+          "message": "4/4 tasks in gang unschedulable: pod group is not ready, 4 Pending, 4 minAvailable; Pending: 4 Unschedulable. HyperNode: 0/5 hyperNodes available: tier-3 0/1 (1 podGroupAntiAffinity); zone 0/1 (1 podGroupAntiAffinity); rack 0/3 (3 podGroupAntiAffinity)",
+          "reason": "NotEnoughResources",
+          "status": "True",
+          "transitionID": "e5bc0fa1-a53a-464a-96a0-68f429e11c3a",
+          "type": "Unschedulable"
+        }
+      ],
+      "phase": "Inqueue"
+    }
+  }
+]
